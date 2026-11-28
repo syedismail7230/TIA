@@ -47,7 +47,7 @@ export function CreateCampaignModal({
           backgroundColor: '#FFFFFF',
           borderRadius: '20px',
           border: '1px solid #E2E8F0',
-          padding: '28px 32px',
+          padding: 'clamp(18px, 4vw, 32px)',
           maxWidth: '600px',
           width: '100%',
           maxHeight: '90vh',
@@ -90,7 +90,7 @@ export function CreateCampaignModal({
             />
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+          <div className="modal-form-grid-2col">
             <div>
               <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '4px' }}>
                 Niche Category
@@ -212,7 +212,7 @@ export function AddFundsModal({
           backgroundColor: '#FFFFFF',
           borderRadius: '20px',
           border: '1px solid #E2E8F0',
-          padding: '28px 32px',
+          padding: 'clamp(18px, 4vw, 32px)',
           maxWidth: '480px',
           width: '100%',
           boxShadow: '0 20px 40px rgba(0,0,0,0.2)',

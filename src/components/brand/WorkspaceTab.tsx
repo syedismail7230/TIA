@@ -69,9 +69,9 @@ export function WorkspaceTab({
 
       {/* Right Chat & Review Workspace */}
       {activeCollab && (
-        <div style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', border: '1px solid #E2E8F0', padding: '24px', boxShadow: '0 1px 3px rgba(0,0,0,0.02)' }}>
+        <div style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', border: '1px solid #E2E8F0', padding: 'clamp(14px, 3vw, 24px)', boxShadow: '0 1px 3px rgba(0,0,0,0.02)' }}>
           {/* Header info */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '16px', borderBottom: '1px solid #F1F5F9', marginBottom: '18px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '16px', borderBottom: '1px solid #F1F5F9', marginBottom: '18px', flexWrap: 'wrap', gap: '8px' }}>
             <div>
               <h3 style={{ fontSize: '16px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
                 {activeCollab.creatorName} ({activeCollab.creatorHandle})
@@ -144,7 +144,7 @@ export function WorkspaceTab({
                       <div style={{ fontSize: '11.5px', opacity: 0.85, marginBottom: '8px' }}>
                         {msg.deliverableMeta.notes}
                       </div>
-                      <div style={{ display: 'flex', gap: '8px' }}>
+                      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                         <a
                           href={msg.deliverableMeta.url}
                           target="_blank"

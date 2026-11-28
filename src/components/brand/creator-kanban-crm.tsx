@@ -97,7 +97,7 @@ export function CreatorKanbanCRM() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
       {/* CRM Header Bar */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 20px', backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '12px' }}>
+      <div className="crm-header-bar">
         <div>
           <div style={{ fontSize: '11px', fontWeight: 800, color: '#0052FF', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
             Upfluence-Grade Influencer CRM
@@ -106,7 +106,7 @@ export function CreatorKanbanCRM() {
             Creator Pipeline & Deal Lifecycle
           </h2>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
           <span style={{ fontSize: '12px', fontWeight: 700, color: '#059669', backgroundColor: '#ECFDF5', padding: '6px 12px', borderRadius: '20px', border: '1px solid #A7F3D0' }}>
             🔒 100% Protected Milestones
           </span>
@@ -116,14 +116,20 @@ export function CreatorKanbanCRM() {
         </div>
       </div>
 
+      {/* Mobile Swipe Navigation Hint */}
+      <div className="tia-mobile-only" style={{ padding: '8px 12px', backgroundColor: '#EFF6FF', borderRadius: '8px', border: '1px solid #BFDBFE', fontSize: '11.5px', color: '#0052FF', fontWeight: 600, textAlign: 'center' }}>
+        ← Swipe horizontally to navigate all 6 stages of the deal pipeline →
+      </div>
+
       {/* 6-Column Kanban Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: '14px', alignItems: 'start', overflowX: 'auto', paddingBottom: '16px' }}>
+      <div className="kanban-pipeline-scroll-track">
         {COLUMNS.map((col, colIdx) => {
           const colCards = cards.filter((c) => c.stage === col.id);
 
           return (
             <div
               key={col.id}
+              className="kanban-pipeline-column"
               style={{
                 backgroundColor: '#F8FAFC',
                 borderRadius: '12px',
@@ -132,7 +138,7 @@ export function CreatorKanbanCRM() {
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '10px',
-                minWidth: '220px',
+                minWidth: '260px',
               }}
             >
               {/* Column Header */}

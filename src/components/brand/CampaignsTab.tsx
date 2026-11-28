@@ -88,7 +88,7 @@ export const CampaignsTab: React.FC<CampaignsTabProps> = ({
 
       {/* Campaign Filters & Search Bar */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
-        <div style={{ position: 'relative', minWidth: '280px', flex: 1 }}>
+        <div style={{ position: 'relative', minWidth: '220px', flex: 1 }}>
           <div style={{ position: 'absolute', left: '12px', top: '11px' }}>
             <SearchIcon size={15} color="#94A3B8" />
           </div>
@@ -109,7 +109,7 @@ export const CampaignsTab: React.FC<CampaignsTabProps> = ({
           />
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: '#FFFFFF', padding: '4px', borderRadius: '8px', border: '1px solid #E2E8F0' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: '#FFFFFF', padding: '4px', borderRadius: '8px', border: '1px solid #E2E8F0', overflowX: 'auto', maxWidth: '100%', WebkitOverflowScrolling: 'touch' }}>
           {['ALL', 'PUBLISHED', 'IN_PROGRESS', 'CONTENT_REVIEW'].map((status) => (
             <button
               key={status}

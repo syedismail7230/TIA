@@ -39,7 +39,7 @@ export function ApplicationsTab({ applicants, onAccept, onDecline }: Application
                 backgroundColor: '#FFFFFF',
                 borderRadius: '16px',
                 border: '1px solid #E2E8F0',
-                padding: '22px 24px',
+                padding: 'clamp(16px, 3.5vw, 24px)',
                 boxShadow: '0 1px 3px rgba(0,0,0,0.02)',
                 display: 'flex',
                 justifyContent: 'space-between',
@@ -48,7 +48,7 @@ export function ApplicationsTab({ applicants, onAccept, onDecline }: Application
                 gap: '16px',
               }}
             >
-              <div style={{ flex: 1, minWidth: '280px' }}>
+              <div style={{ flex: 1, minWidth: '240px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
                   <div className="tia-avatar" style={{ width: '38px', height: '38px', borderRadius: '50%', backgroundColor: '#0052FF', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '14px' }}>
                     {app.avatarText}

@@ -535,7 +535,7 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <div style={{
+          <div className="admin-pooler-badge" style={{
             background: 'rgba(255, 255, 255, 0.05)',
             border: '1px solid rgba(255, 255, 255, 0.1)',
             borderRadius: '10px',
@@ -551,7 +551,7 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <div style={{ textAlign: 'right' }}>
+            <div className="admin-user-details" style={{ textAlign: 'right' }}>
               <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#FFFFFF' }}>{initialUser.name || 'TIA Administrator'}</div>
               <div style={{ fontSize: '11px', color: '#38BDF8', fontWeight: 600 }}>{initialUser.role}</div>
             </div>
@@ -681,7 +681,7 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
       </nav>
 
       {/* MAIN CONTENT REGION */}
-      <main style={{ flex: 1, padding: '28px', maxWidth: '1600px', width: '100%', margin: '0 auto', boxSizing: 'border-box' }}>
+      <main className="admin-main-container">
         {/* =========================================================
             TAB 1: OVERVIEW & PLATFORM PULSE
            ========================================================= */}
@@ -984,7 +984,7 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
             </div>
 
             {/* Table */}
-            <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '14px', overflow: 'hidden' }}>
+            <div className="admin-table-container">
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
                 <thead>
                   <tr style={{ background: '#F8FAFC', borderBottom: '1px solid #E2E8F0', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>
@@ -1156,7 +1156,7 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
             </div>
 
             {/* Table */}
-            <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '14px', overflow: 'hidden' }}>
+            <div className="admin-table-container">
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
                 <thead>
                   <tr style={{ background: '#F8FAFC', borderBottom: '1px solid #E2E8F0', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>
@@ -1301,7 +1301,7 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
             </div>
 
             {/* Table */}
-            <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '14px', overflow: 'hidden' }}>
+            <div className="admin-table-container">
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
                 <thead>
                   <tr style={{ background: '#F8FAFC', borderBottom: '1px solid #E2E8F0', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>
@@ -1434,7 +1434,7 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
             </div>
 
             {/* Table */}
-            <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '14px', overflow: 'hidden' }}>
+            <div className="admin-table-container">
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
                 <thead>
                   <tr style={{ background: '#F8FAFC', borderBottom: '1px solid #E2E8F0', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>
@@ -1544,7 +1544,7 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
             </div>
 
             {/* Table */}
-            <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '14px', overflow: 'hidden' }}>
+            <div className="admin-table-container">
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
                 <thead>
                   <tr style={{ background: '#F8FAFC', borderBottom: '1px solid #E2E8F0', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>
@@ -1635,7 +1635,7 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
               <p style={{ fontSize: '13px', color: '#64748B', margin: '4px 0 0 0' }}>Review non-delivery, creative divergence, and contractual breaches. Admin verdicts are final.</p>
             </div>
 
-            <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '14px', overflow: 'hidden' }}>
+            <div className="admin-table-container">
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
                 <thead>
                   <tr style={{ background: '#F8FAFC', borderBottom: '1px solid #E2E8F0', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>
@@ -1724,7 +1724,7 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
               <p style={{ fontSize: '13px', color: '#64748B', margin: '4px 0 0 0' }}>Prohibited direct contact sharing (phone, email, WhatsApp, UPI links) detected across messaging streams.</p>
             </div>
 
-            <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '14px', overflow: 'hidden' }}>
+            <div className="admin-table-container">
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
                 <thead>
                   <tr style={{ background: '#F8FAFC', borderBottom: '1px solid #E2E8F0', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>
@@ -1794,7 +1794,7 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
               <p style={{ fontSize: '13px', color: '#64748B', margin: '4px 0 0 0' }}>Cryptographic trace of all logins, registrations, administrative edits, and financial events.</p>
             </div>
 
-            <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '14px', overflow: 'hidden' }}>
+            <div className="admin-table-container">
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
                 <thead>
                   <tr style={{ background: '#F8FAFC', borderBottom: '1px solid #E2E8F0', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>

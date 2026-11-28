@@ -64,7 +64,10 @@ export function BrandSettingsTab({
 
       <div className="brand-settings-grid">
         {/* Left Settings Sidebar */}
-        <div style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', border: '1px solid #E2E8F0', padding: '16px', height: 'fit-content' }}>
+        <div
+          className={`brand-settings-sidebar ${!mobileSettingsOpen ? 'tia-desktop-only' : ''}`}
+          style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', border: '1px solid #E2E8F0', padding: '16px', height: 'fit-content' }}
+        >
           <div style={{ fontSize: '11px', fontWeight: 800, color: '#94A3B8', textTransform: 'uppercase', marginBottom: '10px', paddingLeft: '8px' }}>
             Enterprise Settings
           </div>
@@ -83,7 +86,10 @@ export function BrandSettingsTab({
                 <button
                   key={sub.id}
                   type="button"
-                  onClick={() => onSetSubTab(sub.id)}
+                  onClick={() => {
+                    onSetSubTab(sub.id);
+                    if (mobileSettingsOpen) onToggleMobileSettings();
+                  }}
                   style={{
                     display: 'flex',
                     alignItems: 'center',

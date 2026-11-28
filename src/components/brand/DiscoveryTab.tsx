@@ -30,7 +30,7 @@ export const DiscoveryTab: React.FC<DiscoveryTabProps> = ({
     <div style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
       {/* Discovery Header & Filters */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
-        <div style={{ position: 'relative', minWidth: '320px', flex: 1 }}>
+        <div style={{ position: 'relative', minWidth: '240px', flex: 1 }}>
           <div style={{ position: 'absolute', left: '12px', top: '11px' }}>
             <SearchIcon size={15} color="#94A3B8" />
           </div>
@@ -52,7 +52,7 @@ export const DiscoveryTab: React.FC<DiscoveryTabProps> = ({
         </div>
 
         {/* Category Pills */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', overflowX: 'auto' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', overflowX: 'auto', maxWidth: '100%', WebkitOverflowScrolling: 'touch' }}>
           {['ALL', 'Tech', 'Fitness', 'Lifestyle', 'Gaming'].map((cat) => (
             <button
               key={cat}

@@ -866,8 +866,30 @@ function BrandDashboardContent() {
           .brand-kpi-grid {
             grid-template-columns: 1fr !important;
           }
+          .brand-campaigns-grid,
+          .brand-creators-grid {
+            grid-template-columns: 1fr !important;
+          }
           .brand-collab-split {
             grid-template-columns: 1fr !important;
+          }
+          .brand-header-org-badge {
+            display: none !important;
+          }
+          .brand-enterprise-tag {
+            display: none !important;
+          }
+          .brand-header-divider {
+            display: none !important;
+          }
+          .brand-create-btn-text {
+            display: none !important;
+          }
+          .brand-wallet-text {
+            display: none !important;
+          }
+          .mobile-settings-toggle {
+            display: block !important;
           }
         }
       `}} />
@@ -904,6 +926,7 @@ function BrandDashboardContent() {
                 style={{ height: '28px', width: 'auto', objectFit: 'contain' }}
               />
               <span
+                className="brand-enterprise-tag"
                 style={{
                   fontSize: '10px',
                   fontWeight: 800,
@@ -918,10 +941,10 @@ function BrandDashboardContent() {
               </span>
             </Link>
 
-            <div style={{ height: '20px', width: '1px', backgroundColor: '#E2E8F0' }} />
+            <div className="brand-header-divider" style={{ height: '20px', width: '1px', backgroundColor: '#E2E8F0' }} />
 
             {/* Org Brand Identity Badge */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <div className="brand-header-org-badge" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <span style={{ fontSize: '13.5px', fontWeight: 800, color: '#0F172A' }}>
                 {orgProfile.name}
               </span>
@@ -950,7 +973,7 @@ function BrandDashboardContent() {
               title="Click to view Payment Protection wallet & transactions"
             >
               <ShieldCheckIcon size={14} color="#0052FF" />
-              <span>Wallet: ₹{walletBalance.toLocaleString('en-IN')}</span>
+              <span><span className="brand-wallet-text">Wallet: </span>₹{walletBalance.toLocaleString('en-IN')}</span>
             </div>
 
             {/* Quick + Create Campaign Button */}
@@ -973,7 +996,7 @@ function BrandDashboardContent() {
               }}
             >
               <PlusIcon size={14} color="#FFFFFF" />
-              <span>Create Campaign</span>
+              <span className="brand-create-btn-text">Create Campaign</span>
             </button>
 
             {/* Realtime Notification Bell */}
@@ -1019,6 +1042,7 @@ function BrandDashboardContent() {
                     top: '46px',
                     right: 0,
                     width: '340px',
+                    maxWidth: 'calc(100vw - 32px)',
                     backgroundColor: '#FFFFFF',
                     borderRadius: '14px',
                     border: '1px solid #E2E8F0',
