@@ -40,6 +40,9 @@ export function CreateCampaignModal({
       onClick={onClose}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="create-campaign-modal-title"
         style={{
           backgroundColor: '#FFFFFF',
           borderRadius: '20px',
@@ -55,7 +58,7 @@ export function CreateCampaignModal({
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
           <div>
-            <h3 style={{ fontSize: '18px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
+            <h3 id="create-campaign-modal-title" style={{ fontSize: '18px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
               Create New Brand Campaign Brief
             </h3>
             <p style={{ fontSize: '12.5px', color: '#64748B', margin: '3px 0 0 0' }}>
@@ -65,7 +68,8 @@ export function CreateCampaignModal({
           <button
             type="button"
             onClick={onClose}
-            style={{ background: 'transparent', border: 'none', fontSize: '20px', color: '#94A3B8', cursor: 'pointer' }}
+            aria-label="Close campaign modal"
+            style={{ minWidth: '36px', minHeight: '36px', background: 'transparent', border: 'none', fontSize: '20px', color: '#64748B', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
           >
             ✕
           </button>
@@ -201,6 +205,9 @@ export function AddFundsModal({
       onClick={onClose}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="add-funds-modal-title"
         style={{
           backgroundColor: '#FFFFFF',
           borderRadius: '20px',
@@ -214,7 +221,7 @@ export function AddFundsModal({
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
           <div>
-            <h3 style={{ fontSize: '18px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
+            <h3 id="add-funds-modal-title" style={{ fontSize: '18px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
               Top-Up Payment Protection Wallet
             </h3>
             <p style={{ fontSize: '12.5px', color: '#64748B', margin: '3px 0 0 0' }}>
@@ -224,7 +231,8 @@ export function AddFundsModal({
           <button
             type="button"
             onClick={onClose}
-            style={{ background: 'transparent', border: 'none', fontSize: '20px', color: '#94A3B8', cursor: 'pointer' }}
+            aria-label="Close funds modal"
+            style={{ minWidth: '36px', minHeight: '36px', background: 'transparent', border: 'none', fontSize: '20px', color: '#64748B', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
           >
             ✕
           </button>

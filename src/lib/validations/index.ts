@@ -127,6 +127,36 @@ export const createCampaignSchema = z.object({
   requiredPlatforms: z.array(z.string()).optional(),
 });
 
+export const createApplicationSchema = z.object({
+  campaignId: z.string({ required_error: 'Campaign ID is required' }),
+  pitch: z
+    .string({ required_error: 'Pitch is required' })
+    .min(10, 'Pitch must be at least 10 characters')
+    .max(5000, 'Pitch cannot exceed 5,000 characters')
+    .trim(),
+  proposedRate: z
+    .number({ required_error: 'Proposed rate is required' })
+    .positive('Proposed rate must be greater than zero'),
+  timelineDays: z.number().int().min(1).max(90).default(14),
+  conceptNote: z.string().max(2000).optional(),
+});
+
+export const createInvoiceSchema = z.object({
+  grossCampaignAmount: z
+    .number({ required_error: 'Gross campaign amount is required' })
+    .positive('Gross campaign amount must be greater than zero'),
+  brandLegalName: z.string().min(2).max(150).optional(),
+  brandGstin: z
+    .string()
+    .regex(
+      /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/,
+      'Invalid Indian GSTIN format. Expected 15 characters (e.g. 27AAAAA0000A1Z5)'
+    )
+    .optional(),
+  campaignTitle: z.string().min(2).max(200).optional(),
+  transactionId: z.string().optional(),
+});
+
 // ---------------------------------------------------
 // 4. CONTRACT SCHEMAS
 // ---------------------------------------------------

@@ -5,6 +5,7 @@
 import React from 'react';
 import { SearchIcon } from '@/components/dashboard/icons';
 import { BlueCheckBadge } from '@/components/ui/blue-check-badge';
+import { EmptyState } from '@/components/ui/EmptyState';
 
 interface DiscoveryTabProps {
   discoverySearchQuery: string;
@@ -75,42 +76,62 @@ export const DiscoveryTab: React.FC<DiscoveryTabProps> = ({
         </div>
       </div>
 
-      {/* Creators Grid */}
-      <div className="brand-creators-grid">
-        {filteredCreators.map((creator) => (
-          <div
-            key={creator.id}
-            style={{
-              backgroundColor: '#FFFFFF',
-              borderRadius: '16px',
-              border: '1px solid #E2E8F0',
-              padding: '22px',
-              boxShadow: '0 1px 3px rgba(0,0,0,0.02)',
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between',
-            }}
-          >
-            <div>
-              {/* Avatar & Header */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '14px' }}>
-                <div
-                  style={{
-                    width: '52px',
-                    height: '52px',
-                    borderRadius: '50%',
-                    backgroundColor: '#0052FF',
-                    color: '#FFFFFF',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontSize: '18px',
-                    fontWeight: 900,
-                    flexShrink: 0,
-                  }}
-                >
-                  {creator.avatarText}
-                </div>
+      {/* Creators Grid or Empty State */}
+      {filteredCreators.length === 0 ? (
+        <EmptyState
+          title="No Creators Match Your Filters"
+          description={
+            discoverySearchQuery || discoveryCategory !== 'ALL'
+              ? 'No creators were found matching your keywords or niche filter. Try expanding your search criteria.'
+              : 'No creators available in the directory right now.'
+          }
+          actionText={
+            discoverySearchQuery || discoveryCategory !== 'ALL'
+              ? 'Reset All Filters'
+              : undefined
+          }
+          onAction={() => {
+            setDiscoverySearchQuery('');
+            setDiscoveryCategory('ALL');
+          }}
+        />
+      ) : (
+        <div className="brand-creators-grid">
+          {filteredCreators.map((creator) => (
+            <div
+              key={creator.id}
+              style={{
+                backgroundColor: '#FFFFFF',
+                borderRadius: '16px',
+                border: '1px solid #E2E8F0',
+                padding: '22px',
+                boxShadow: '0 1px 3px rgba(0,0,0,0.02)',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+              }}
+            >
+              <div>
+                {/* Avatar & Header */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '14px' }}>
+                  <div
+                    className="tia-avatar"
+                    style={{
+                      width: '52px',
+                      height: '52px',
+                      borderRadius: '50%',
+                      backgroundColor: '#0052FF',
+                      color: '#FFFFFF',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: '18px',
+                      fontWeight: 900,
+                      flexShrink: 0,
+                    }}
+                  >
+                    {creator.avatarText}
+                  </div>
 
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -192,8 +213,9 @@ export const DiscoveryTab: React.FC<DiscoveryTabProps> = ({
               </div>
             </div>
           </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

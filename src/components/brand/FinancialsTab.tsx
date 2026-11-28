@@ -110,59 +110,67 @@ export function FinancialsTab({
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px', textAlign: 'left' }}>
             <thead>
               <tr style={{ backgroundColor: '#F8FAFC', borderBottom: '1px solid #E2E8F0', color: '#64748B', fontWeight: 700, fontSize: '11.5px', textTransform: 'uppercase' }}>
-                <th style={{ padding: '12px 18px' }}>Tx ID & Date</th>
-                <th style={{ padding: '12px 18px' }}>Campaign & Creator</th>
-                <th style={{ padding: '12px 18px' }}>Gross Budget</th>
-                <th style={{ padding: '12px 18px' }}>5% TIA Fee</th>
-                <th style={{ padding: '12px 18px' }}>Net Creator</th>
-                <th style={{ padding: '12px 18px' }}>Status</th>
-                <th style={{ padding: '12px 18px' }}>Receipt</th>
+                <th scope="col" style={{ padding: '12px 18px' }}>Tx ID & Date</th>
+                <th scope="col" style={{ padding: '12px 18px' }}>Campaign & Creator</th>
+                <th scope="col" style={{ padding: '12px 18px' }}>Gross Budget</th>
+                <th scope="col" style={{ padding: '12px 18px' }}>5% TIA Fee</th>
+                <th scope="col" style={{ padding: '12px 18px' }}>Net Creator</th>
+                <th scope="col" style={{ padding: '12px 18px' }}>Status</th>
+                <th scope="col" style={{ padding: '12px 18px' }}>Receipt</th>
               </tr>
             </thead>
             <tbody>
-              {transactionsLedger.map((tx) => (
-                <tr key={tx.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
-                  <td style={{ padding: '14px 18px' }}>
-                    <div style={{ fontWeight: 800, color: '#0F172A' }}>{tx.id}</div>
-                    <div style={{ fontSize: '11px', color: '#94A3B8' }}>{tx.date}</div>
+              {transactionsLedger.length === 0 ? (
+                <tr>
+                  <td colSpan={7} style={{ padding: '36px 18px', textAlign: 'center', color: '#64748B' }}>
+                    No transactions recorded in the payment protection financial ledger yet.
                   </td>
-                  <td style={{ padding: '14px 18px' }}>
-                    <div style={{ fontWeight: 700, color: '#0F172A' }}>{tx.campaign}</div>
-                    <div style={{ fontSize: '11.5px', color: '#0052FF' }}>{tx.creator}</div>
-                  </td>
-                  <td style={{ padding: '14px 18px', fontWeight: 800, color: '#0F172A' }}>
-                    ₹{tx.grossAmount.toLocaleString('en-IN')}
-                  </td>
-                  <td style={{ padding: '14px 18px', color: '#64748B' }}>
-                    ₹{tx.tiaFee.toLocaleString('en-IN')}
-                  </td>
-                  <td style={{ padding: '14px 18px', fontWeight: 800, color: '#059669' }}>
-                    ₹{tx.netCreator.toLocaleString('en-IN')}
-                  </td>
-                  <td style={{ padding: '14px 18px' }}>
-                    <span
-                      style={{
-                        fontSize: '11px',
-                        fontWeight: 800,
-                        color: tx.status === 'DISBURSED' ? '#059669' : '#0052FF',
-                        backgroundColor: tx.status === 'DISBURSED' ? '#ECFDF5' : '#EFF6FF',
-                        padding: '3px 8px',
-                        borderRadius: '6px',
-                      }}
-                    >
-                      {tx.status.replace(/_/g, ' ')}
-                    </span>
-                  </td>
-                  <td style={{ padding: '14px 18px' }}>
-                    <button
-                      type="button"
-                      onClick={() => onDownloadInvoice(tx.id)}
-                      style={{
-                        padding: '5px 10px',
-                        backgroundColor: '#F1F5F9',
-                        border: '1px solid #E2E8F0',
-                        borderRadius: '6px',
-                        fontSize: '11.5px',
+                </tr>
+              ) : (
+                transactionsLedger.map((tx) => (
+                  <tr key={tx.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
+                    <td style={{ padding: '14px 18px' }}>
+                      <div style={{ fontWeight: 800, color: '#0F172A' }}>{tx.id}</div>
+                      <div style={{ fontSize: '11px', color: '#64748B' }}>{tx.date}</div>
+                    </td>
+                    <td style={{ padding: '14px 18px' }}>
+                      <div style={{ fontWeight: 700, color: '#0F172A' }}>{tx.campaign}</div>
+                      <div style={{ fontSize: '11.5px', color: '#0052FF' }}>{tx.creator}</div>
+                    </td>
+                    <td className="font-tabular" style={{ padding: '14px 18px', fontWeight: 800, color: '#0F172A', fontVariantNumeric: 'tabular-nums' }}>
+                      ₹{tx.grossAmount.toLocaleString('en-IN')}
+                    </td>
+                    <td className="font-tabular" style={{ padding: '14px 18px', color: '#64748B', fontVariantNumeric: 'tabular-nums' }}>
+                      ₹{tx.tiaFee.toLocaleString('en-IN')}
+                    </td>
+                    <td className="font-tabular" style={{ padding: '14px 18px', fontWeight: 800, color: '#059669', fontVariantNumeric: 'tabular-nums' }}>
+                      ₹{tx.netCreator.toLocaleString('en-IN')}
+                    </td>
+                    <td style={{ padding: '14px 18px' }}>
+                      <span
+                        style={{
+                          fontSize: '11px',
+                          fontWeight: 800,
+                          color: tx.status === 'DISBURSED' ? '#059669' : '#0052FF',
+                          backgroundColor: tx.status === 'DISBURSED' ? '#ECFDF5' : '#EFF6FF',
+                          padding: '3px 8px',
+                          borderRadius: '6px',
+                        }}
+                      >
+                        {tx.status.replace(/_/g, ' ')}
+                      </span>
+                    </td>
+                    <td style={{ padding: '14px 18px' }}>
+                      <button
+                        type="button"
+                        onClick={() => onDownloadInvoice(tx.id)}
+                        aria-label={`Download invoice for transaction ${tx.id}`}
+                        style={{
+                          padding: '5px 10px',
+                          backgroundColor: '#F1F5F9',
+                          border: '1px solid #E2E8F0',
+                          borderRadius: '6px',
+                          fontSize: '11.5px',
                         fontWeight: 700,
                         color: '#334155',
                         cursor: 'pointer',
@@ -176,7 +184,7 @@ export function FinancialsTab({
                     </button>
                   </td>
                 </tr>
-              ))}
+              )))}
             </tbody>
           </table>
         </div>

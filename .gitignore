@@ -41,6 +41,7 @@ Thumbs.db
 
 .data/
 scripts/deep_test_results.json
+scripts/persona_results.json
 .github/
 tsconfig.tsbuildinfo
 

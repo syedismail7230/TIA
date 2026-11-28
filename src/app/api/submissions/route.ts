@@ -149,6 +149,18 @@ export async function POST(request: Request) {
 
     // Action 2: Approve Deliverable
     if (action === 'APPROVE' && deliverableId) {
+      const existing = await prisma.campaignDeliverable.findUnique({
+        where: { id: deliverableId },
+      });
+
+      if (existing?.status === 'APPROVED') {
+        return NextResponse.json({
+          success: true,
+          deliverable: existing,
+          message: 'Deliverable milestone is already approved and settled.',
+        });
+      }
+
       const updated = await prisma.campaignDeliverable.update({
         where: { id: deliverableId },
         data: {
@@ -187,6 +199,35 @@ export async function POST(request: Request) {
         success: true,
         deliverable: updated,
         message: 'Deliverable approved successfully.',
+      });
+    }
+
+    // Action 3: Request Revision (Protected against already approved milestones)
+    if (action === 'REQUEST_REVISION' && deliverableId) {
+      const existing = await prisma.campaignDeliverable.findUnique({
+        where: { id: deliverableId },
+      });
+
+      if (!existing) {
+        return NextResponse.json({ success: false, error: 'Deliverable not found' }, { status: 404 });
+      }
+
+      if (existing.status === 'APPROVED') {
+        return NextResponse.json({
+          success: false,
+          error: 'Deliverable milestone has already been approved and payout released. Revisions cannot be requested on finalized deliverables.',
+        }, { status: 400 });
+      }
+
+      const updated = await prisma.campaignDeliverable.update({
+        where: { id: deliverableId },
+        data: { status: 'REVISION_REQUESTED' },
+      });
+
+      return NextResponse.json({
+        success: true,
+        deliverable: updated,
+        message: 'Revision requested from creator.',
       });
     }
 

@@ -189,11 +189,32 @@ export async function PATCH(
     const body = await request.json();
     const { status, title, description, budget } = body;
 
+    // Safeguard: Prevent unilateral campaign cancellation if active contracts exist
+    if (status === 'CANCELLED' || status === 'TERMINATED') {
+      const activeContracts = await prisma.campaignContract.count({
+        where: {
+          campaignId: params.id,
+          status: { in: ['SIGNED', 'IN_PROGRESS', 'DELIVERABLE_SUBMITTED'] },
+        },
+      });
+      if (activeContracts > 0) {
+        return NextResponse.json({
+          error: `Cannot cancel campaign with ${activeContracts} active signed contract(s). Active contracts must be fulfilled or settled via dispute resolution.`,
+        }, { status: 400 });
+      }
+    }
+
     const updateData: any = {};
     if (status) updateData.status = status;
     if (title) updateData.title = title;
     if (description) updateData.description = description;
-    if (budget !== undefined) updateData.budget = Math.round(Number(budget) * 100);
+    if (budget !== undefined) {
+      const numBudget = Number(budget);
+      if (numBudget <= 0 || isNaN(numBudget)) {
+        return NextResponse.json({ error: 'Budget must be a positive number' }, { status: 400 });
+      }
+      updateData.budget = Math.round(numBudget * 100);
+    }
 
     const updated = await prisma.campaign.update({
       where: { id: params.id },

@@ -5,6 +5,7 @@
 import React from 'react';
 import { BrandCampaign, BrandTabType } from './types';
 import { CheckIcon, SearchIcon } from '@/components/dashboard/icons';
+import { EmptyState } from '@/components/ui/EmptyState';
 
 interface CampaignsTabProps {
   campaigns: BrandCampaign[];
@@ -132,110 +133,130 @@ export const CampaignsTab: React.FC<CampaignsTabProps> = ({
         </div>
       </div>
 
-      {/* Campaigns Grid */}
-      <div className="brand-campaigns-grid">
-        {filteredCampaigns.map((camp) => (
-          <div
-            key={camp.id}
-            style={{
-              backgroundColor: '#FFFFFF',
-              borderRadius: '16px',
-              border: '1px solid #E2E8F0',
-              padding: '24px',
-              boxShadow: '0 1px 3px rgba(0,0,0,0.02)',
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between',
-            }}
-          >
-            <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-                <span style={{ fontSize: '11px', fontWeight: 800, color: '#0052FF', backgroundColor: '#EFF6FF', padding: '2px 8px', borderRadius: '4px' }}>
-                  {camp.category}
-                </span>
-                <span
-                  style={{
-                    fontSize: '11px',
-                    fontWeight: 800,
-                    color: camp.status === 'COMPLETED' ? '#059669' : '#0052FF',
-                    backgroundColor: camp.status === 'COMPLETED' ? '#ECFDF5' : '#EFF6FF',
-                    padding: '2px 8px',
-                    borderRadius: '4px',
-                  }}
-                >
-                  {camp.status.replace('_', ' ')}
-                </span>
+      {/* Campaigns Grid or Empty State */}
+      {filteredCampaigns.length === 0 ? (
+        <EmptyState
+          title="No Campaigns Found"
+          description={
+            campaignSearchQuery || campaignStatusFilter !== 'ALL'
+              ? 'No campaigns match your active search filters. Try adjusting your search query or filter status.'
+              : 'You have not created any campaigns yet. Launch a new campaign brief to begin receiving creator proposals.'
+          }
+          actionText={
+            campaignSearchQuery || campaignStatusFilter !== 'ALL'
+              ? 'Clear Filters'
+              : undefined
+          }
+          onAction={() => {
+            setCampaignSearchQuery('');
+            setCampaignStatusFilter('ALL');
+          }}
+        />
+      ) : (
+        <div className="brand-campaigns-grid">
+          {filteredCampaigns.map((camp) => (
+            <div
+              key={camp.id}
+              style={{
+                backgroundColor: '#FFFFFF',
+                borderRadius: '16px',
+                border: '1px solid #E2E8F0',
+                padding: '24px',
+                boxShadow: '0 1px 3px rgba(0,0,0,0.02)',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+              }}
+            >
+              <div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+                  <span style={{ fontSize: '11px', fontWeight: 800, color: '#0052FF', backgroundColor: '#EFF6FF', padding: '2px 8px', borderRadius: '4px' }}>
+                    {camp.category}
+                  </span>
+                  <span
+                    style={{
+                      fontSize: '11px',
+                      fontWeight: 800,
+                      color: camp.status === 'COMPLETED' ? '#059669' : '#0052FF',
+                      backgroundColor: camp.status === 'COMPLETED' ? '#ECFDF5' : '#EFF6FF',
+                      padding: '2px 8px',
+                      borderRadius: '4px',
+                    }}
+                  >
+                    {camp.status.replace('_', ' ')}
+                  </span>
+                </div>
+
+                <h3 style={{ fontSize: '16.5px', fontWeight: 800, color: '#0F172A', margin: '0 0 8px 0', lineHeight: 1.35 }}>
+                  {camp.title}
+                </h3>
+                <p style={{ fontSize: '12.5px', color: '#64748B', margin: '0 0 16px 0' }}>
+                  {camp.deliverables}
+                </p>
+
+                <div style={{ marginBottom: '16px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11.5px', fontWeight: 700, color: '#475569', marginBottom: '6px' }}>
+                    <span>Stage {camp.stage}/4: {camp.stageLabel}</span>
+                    <span>{Math.round((camp.stage / 4) * 100)}%</span>
+                  </div>
+                  <div style={{ width: '100%', height: '6px', backgroundColor: '#F1F5F9', borderRadius: '999px', overflow: 'hidden' }}>
+                    <div style={{ width: `${(camp.stage / 4) * 100}%`, height: '100%', backgroundColor: '#0052FF', borderRadius: '999px' }} />
+                  </div>
+                </div>
               </div>
 
-              <h3 style={{ fontSize: '16.5px', fontWeight: 800, color: '#0F172A', margin: '0 0 8px 0', lineHeight: 1.35 }}>
-                {camp.title}
-              </h3>
-              <p style={{ fontSize: '12.5px', color: '#64748B', margin: '0 0 16px 0' }}>
-                {camp.deliverables}
-              </p>
-
-              <div style={{ marginBottom: '16px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11.5px', fontWeight: 700, color: '#475569', marginBottom: '6px' }}>
-                  <span>Stage {camp.stage}/4: {camp.stageLabel}</span>
-                  <span>{Math.round((camp.stage / 4) * 100)}%</span>
+              <div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 14px', backgroundColor: '#F8FAFC', borderRadius: '10px', border: '1px solid #F1F5F9', marginBottom: '14px' }}>
+                  <div>
+                    <div style={{ fontSize: '10.5px', color: '#64748B', fontWeight: 700 }}>Total Budget</div>
+                    <div style={{ fontSize: '15px', fontWeight: 900, color: '#0F172A' }}>₹{camp.budget.toLocaleString('en-IN')}</div>
+                  </div>
+                  <div style={{ textAlign: 'right' }}>
+                    <div style={{ fontSize: '10.5px', color: '#64748B', fontWeight: 700 }}>Proposals</div>
+                    <div style={{ fontSize: '15px', fontWeight: 800, color: '#0052FF' }}>{camp.applicationsCount} Applicants</div>
+                  </div>
                 </div>
-                <div style={{ width: '100%', height: '6px', backgroundColor: '#F1F5F9', borderRadius: '999px', overflow: 'hidden' }}>
-                  <div style={{ width: `${(camp.stage / 4) * 100}%`, height: '100%', backgroundColor: '#0052FF', borderRadius: '999px' }} />
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <button
+                    type="button"
+                    onClick={() => handleTabChange('applications')}
+                    style={{
+                      flex: 1,
+                      padding: '8px 12px',
+                      backgroundColor: '#0052FF',
+                      color: '#FFFFFF',
+                      border: 'none',
+                      borderRadius: '8px',
+                      fontSize: '12.5px',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Review Bids ({camp.applicationsCount})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleTabChange('workspace')}
+                    style={{
+                      padding: '8px 14px',
+                      backgroundColor: '#F1F5F9',
+                      color: '#334155',
+                      border: 'none',
+                      borderRadius: '8px',
+                      fontSize: '12.5px',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Workspace
+                  </button>
                 </div>
               </div>
             </div>
-
-            <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 14px', backgroundColor: '#F8FAFC', borderRadius: '10px', border: '1px solid #F1F5F9', marginBottom: '14px' }}>
-                <div>
-                  <div style={{ fontSize: '10.5px', color: '#64748B', fontWeight: 700 }}>Total Budget</div>
-                  <div style={{ fontSize: '15px', fontWeight: 900, color: '#0F172A' }}>₹{camp.budget.toLocaleString('en-IN')}</div>
-                </div>
-                <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontSize: '10.5px', color: '#64748B', fontWeight: 700 }}>Proposals</div>
-                  <div style={{ fontSize: '15px', fontWeight: 800, color: '#0052FF' }}>{camp.applicationsCount} Applicants</div>
-                </div>
-              </div>
-
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <button
-                  type="button"
-                  onClick={() => handleTabChange('applications')}
-                  style={{
-                    flex: 1,
-                    padding: '8px 12px',
-                    backgroundColor: '#0052FF',
-                    color: '#FFFFFF',
-                    border: 'none',
-                    borderRadius: '8px',
-                    fontSize: '12.5px',
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                  }}
-                >
-                  Review Bids ({camp.applicationsCount})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleTabChange('workspace')}
-                  style={{
-                    padding: '8px 14px',
-                    backgroundColor: '#F1F5F9',
-                    color: '#334155',
-                    border: 'none',
-                    borderRadius: '8px',
-                    fontSize: '12.5px',
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                  }}
-                >
-                  Workspace
-                </button>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

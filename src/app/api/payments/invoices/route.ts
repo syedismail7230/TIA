@@ -6,6 +6,8 @@ import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth/session';
 import prisma from '@/lib/db/prisma';
 import { EmailService } from '@/lib/services/email.service';
+import { validateRequest, createInvoiceSchema } from '@/lib/validations';
+import { handleApiError } from '@/lib/errors/api-error';
 
 export const dynamic = 'force-dynamic';
 
@@ -52,18 +54,15 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const user = await getCurrentUser();
-    const body = await request.json();
+    const rawBody = await request.json();
+    const validated = validateRequest(createInvoiceSchema, rawBody);
     const {
       brandLegalName,
       brandGstin,
       campaignTitle = 'Campaign Partnership',
       transactionId,
       grossCampaignAmount,
-    } = body;
-
-    if (!grossCampaignAmount) {
-      return NextResponse.json({ success: false, error: 'Missing grossCampaignAmount' }, { status: 400 });
-    }
+    } = validated;
 
     let org = await prisma.organization.findFirst();
     if (!org) {
@@ -142,8 +141,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ success: true, invoice: formatted });
   } catch (error: any) {
-    console.error('Create Invoice Error:', error);
-    return NextResponse.json({ success: false, error: error.message || 'Invoice generation failed' }, { status: 500 });
+    return handleApiError(error, 'POST /api/payments/invoices');
   }
 }
 
@@ -167,6 +165,8 @@ function formatInvoice(inv: any) {
     igst: 0,
     totalGst: gstAmount,
     totalInvoiceAmount: totalInvoice,
+    hsnSacCode: '998371',
+    sacDescription: 'Sale of internet advertising space and creator marketing platform services',
     currency: inv.currency,
     pdfUrl: inv.pdfUrl || `https://cdn.theinfluencers.agency/invoices/${inv.invoiceNumber}.pdf`,
     status: inv.status,

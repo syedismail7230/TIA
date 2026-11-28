@@ -163,6 +163,7 @@ export function CreatorKanbanCRM() {
                     {/* Creator Identity */}
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <img
+                        className="tia-avatar"
                         src={card.avatarUrl}
                         alt={card.name}
                         style={{ width: '32px', height: '32px', borderRadius: '50%', objectFit: 'cover' }}
@@ -177,7 +178,7 @@ export function CreatorKanbanCRM() {
 
                     {/* Deal Value & Authenticity */}
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '11px', paddingTop: '4px', borderTop: '1px solid #F1F5F9' }}>
-                      <span style={{ fontWeight: 800, color: '#0052FF' }}>₹{card.dealValue.toLocaleString('en-IN')}</span>
+                      <span className="font-tabular" style={{ fontWeight: 800, color: '#0052FF', fontVariantNumeric: 'tabular-nums' }}>₹{card.dealValue.toLocaleString('en-IN')}</span>
                       <span style={{ fontWeight: 700, color: '#059669', backgroundColor: '#ECFDF5', padding: '1px 6px', borderRadius: '6px' }}>
                         🛡️ {card.authenticityScore}% Real
                       </span>
@@ -197,9 +198,10 @@ export function CreatorKanbanCRM() {
                           type="button"
                           onClick={() => handleMoveStage(card.id, COLUMNS[colIdx - 1].id)}
                           disabled={movingId === card.id}
+                          aria-label={`Move ${card.name} back to ${COLUMNS[colIdx - 1].label}`}
                           style={{
                             flex: 1,
-                            padding: '4px 0',
+                            padding: '7px 0',
                             backgroundColor: '#F1F5F9',
                             border: 'none',
                             borderRadius: '6px',
@@ -217,9 +219,10 @@ export function CreatorKanbanCRM() {
                           type="button"
                           onClick={() => handleMoveStage(card.id, COLUMNS[colIdx + 1].id)}
                           disabled={movingId === card.id}
+                          aria-label={`Advance ${card.name} to ${COLUMNS[colIdx + 1].label}`}
                           style={{
                             flex: 1,
-                            padding: '4px 0',
+                            padding: '7px 0',
                             backgroundColor: '#EFF6FF',
                             border: '1px solid #BFDBFE',
                             borderRadius: '6px',

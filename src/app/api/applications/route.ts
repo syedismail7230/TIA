@@ -6,6 +6,8 @@ import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth/session';
 import prisma from '@/lib/db/prisma';
 import { EmailService } from '@/lib/services/email.service';
+import { validateRequest, createApplicationSchema } from '@/lib/validations';
+import { handleApiError } from '@/lib/errors/api-error';
 
 export const dynamic = 'force-dynamic';
 
@@ -69,17 +71,22 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const user = await getCurrentUser();
-    const body = await request.json();
+    const rawBody = await request.json();
+    const validated = validateRequest(createApplicationSchema, rawBody);
     const {
       campaignId,
       pitch,
       proposedRate,
       conceptNote,
-      timelineDays = 14,
-    } = body;
+      timelineDays,
+    } = validated;
 
-    if (!campaignId || !pitch || !proposedRate) {
-      return NextResponse.json({ success: false, error: 'Missing proposal requirements' }, { status: 400 });
+    // Verify target campaign exists before creating proposal
+    const campaign = await prisma.campaign.findUnique({
+      where: { id: campaignId },
+    });
+    if (!campaign) {
+      return NextResponse.json({ success: false, error: 'Target campaign not found or inactive' }, { status: 404 });
     }
 
     // Resolve creator profile
@@ -124,8 +131,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ success: true, application });
   } catch (error: any) {
-    console.error('Submit Proposal Error:', error);
-    return NextResponse.json({ success: false, error: error.message || 'Failed to submit proposal' }, { status: 500 });
+    return handleApiError(error, 'POST /api/applications');
   }
 }
 

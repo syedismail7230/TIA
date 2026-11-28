@@ -1,5 +1,6 @@
 import React from 'react';
 import { BlueCheckBadge } from '@/components/ui/blue-check-badge';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { CreatorApplicant } from './types';
 
 interface ApplicationsTabProps {
@@ -22,28 +23,36 @@ export function ApplicationsTab({ applicants, onAccept, onDecline }: Application
         </div>
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-        {applicants.map((app) => (
-          <div
-            key={app.id}
-            style={{
-              backgroundColor: '#FFFFFF',
-              borderRadius: '16px',
-              border: '1px solid #E2E8F0',
-              padding: '22px 24px',
-              boxShadow: '0 1px 3px rgba(0,0,0,0.02)',
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'flex-start',
-              flexWrap: 'wrap',
-              gap: '16px',
-            }}
-          >
-            <div style={{ flex: 1, minWidth: '280px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
-                <div style={{ width: '38px', height: '38px', borderRadius: '50%', backgroundColor: '#0052FF', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '14px' }}>
-                  {app.avatarText}
-                </div>
+      {applicants.length === 0 ? (
+        <EmptyState
+          title="No Inbound Creator Proposals Yet"
+          description="When you publish campaigns to the marketplace, verified creators will pitch and submit deliverable bids here. You can also actively discover and invite talent."
+          actionText="Discover Verified Creators"
+          actionHref="/brand?tab=discovery"
+        />
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+          {applicants.map((app) => (
+            <div
+              key={app.id}
+              style={{
+                backgroundColor: '#FFFFFF',
+                borderRadius: '16px',
+                border: '1px solid #E2E8F0',
+                padding: '22px 24px',
+                boxShadow: '0 1px 3px rgba(0,0,0,0.02)',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'flex-start',
+                flexWrap: 'wrap',
+                gap: '16px',
+              }}
+            >
+              <div style={{ flex: 1, minWidth: '280px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
+                  <div className="tia-avatar" style={{ width: '38px', height: '38px', borderRadius: '50%', backgroundColor: '#0052FF', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '14px' }}>
+                    {app.avatarText}
+                  </div>
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <span style={{ fontSize: '14.5px', fontWeight: 800, color: '#0F172A' }}>{app.creatorName}</span>
@@ -125,6 +134,7 @@ export function ApplicationsTab({ applicants, onAccept, onDecline }: Application
           </div>
         ))}
       </div>
+      )}
     </div>
   );
 }
