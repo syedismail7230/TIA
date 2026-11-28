@@ -131,11 +131,34 @@ export async function POST(request: Request) {
 
 export async function PATCH(request: Request) {
   try {
+    const user = await getCurrentUser();
+    if (!user) {
+      return NextResponse.json({ success: false, error: 'Authentication required' }, { status: 401 });
+    }
+
     const body = await request.json();
     const { applicationId, status } = body;
 
     if (!applicationId || !status) {
       return NextResponse.json({ success: false, error: 'Application ID and status are required' }, { status: 400 });
+    }
+
+    // SEC-05 Fix: Broken Object-Level Authorization (BOLA/IDOR) check
+    const application = await prisma.campaignApplication.findUnique({
+      where: { id: applicationId },
+      include: { campaign: true, creator: true },
+    });
+
+    if (!application) {
+      return NextResponse.json({ success: false, error: 'Application not found' }, { status: 404 });
+    }
+
+    const isSuperAdmin = user.role === 'TIA_SUPER_ADMIN';
+    const isBrandOwner = user.organizationId && application.campaign?.organizationId === user.organizationId;
+    const isCreatorWithdrawing = user.role === 'CREATOR' && application.creatorId === user.creatorId && status === 'WITHDRAWN';
+
+    if (!isSuperAdmin && !isBrandOwner && !isCreatorWithdrawing) {
+      return NextResponse.json({ success: false, error: 'Forbidden: Insufficient permissions to modify application' }, { status: 403 });
     }
 
     const updated = await prisma.campaignApplication.update({

@@ -2,8 +2,14 @@ import { SignJWT, jwtVerify } from 'jose';
 import { cookies } from 'next/headers';
 import prisma from '@/lib/db/prisma';
 
+const isProd = process.env.NODE_ENV === 'production';
+const rawJwtSecret = process.env.JWT_SECRET;
+if (isProd && (!rawJwtSecret || rawJwtSecret.includes('tia_production_grade_jwt_secret_key'))) {
+  console.warn('[SECURITY CRITICAL] Default or weak JWT_SECRET is configured in production environment! Set an independent 256-bit entropy secret.');
+}
+
 const JWT_SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET || 'tia_production_grade_jwt_secret_key_minimum_32_characters_long_entropy_secure_2026'
+  rawJwtSecret || 'tia_production_grade_jwt_secret_key_minimum_32_characters_long_entropy_secure_2026'
 );
 
 const SESSION_COOKIE_NAME = 'tia_session_token';
@@ -122,6 +128,8 @@ export async function getCurrentUser(): Promise<{
   name: string;
   phone?: string;
   role: string;
+  creatorId?: string;
+  organizationId?: string;
   creatorProfile: any | null;
   orgMemberships: any[];
 } | null> {
@@ -165,6 +173,9 @@ export async function getCurrentUser(): Promise<{
         ? payload.email.split('@')[0].replace(/[._-]/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase())
         : 'TIA User';
 
+      const fallbackCreatorId = payload.role === 'CREATOR' ? (payload.creatorId || `creator_${payload.userId}`) : undefined;
+      const fallbackOrgId = payload.role.startsWith('BRAND_') ? (payload.organizationId || `org_${payload.userId}`) : undefined;
+
       return {
         id: payload.userId,
         userId: payload.userId,
@@ -172,9 +183,11 @@ export async function getCurrentUser(): Promise<{
         name: derivedName,
         phone: (payload as any).phone || '',
         role: payload.role,
+        creatorId: fallbackCreatorId,
+        organizationId: fallbackOrgId,
         creatorProfile: payload.role === 'CREATOR'
           ? {
-              id: payload.creatorId || `creator_${payload.userId}`,
+              id: fallbackCreatorId,
               displayName: derivedName,
               username: payload.email.split('@')[0],
               verificationStatus: 'IDENTITY_VERIFIED',
@@ -186,7 +199,7 @@ export async function getCurrentUser(): Promise<{
               {
                 role: payload.orgRole || 'OWNER',
                 organization: {
-                  id: payload.organizationId || `org_${payload.userId}`,
+                  id: fallbackOrgId,
                   name: `${derivedName}'s Brand`,
                   verificationStatus: 'VERIFIED',
                 },
@@ -197,6 +210,8 @@ export async function getCurrentUser(): Promise<{
     }
 
     const userPhone = (user as any).phone || user.creatorProfile?.phone || '';
+    const userCreatorId = user.creatorProfile?.id || (payload.role === 'CREATOR' ? (payload.creatorId || `creator_${payload.userId}`) : undefined);
+    const userOrgId = user.orgMemberships?.[0]?.organizationId || user.orgMemberships?.[0]?.organization?.id || (payload.role.startsWith('BRAND_') ? (payload.organizationId || `org_${payload.userId}`) : undefined);
 
     return {
       id: user.id,
@@ -205,6 +220,8 @@ export async function getCurrentUser(): Promise<{
       name: user.name,
       phone: userPhone,
       role: user.role,
+      creatorId: userCreatorId,
+      organizationId: userOrgId,
       creatorProfile: user.creatorProfile,
       orgMemberships: user.orgMemberships,
     };

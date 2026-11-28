@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getCurrentUser } from '@/lib/auth/session';
+import { enforceRateLimit, getClientIp, RATE_LIMIT_TIERS } from '@/lib/security/rate-limiter';
 
 const REPLICATE_API_TOKEN = process.env.REPLICATE_API_TOKEN;
 const COLAB_AI_URL = process.env.COLAB_AI_URL || process.env.NEXT_PUBLIC_AI_BACKEND_URL;
@@ -36,6 +38,14 @@ const BLAZER_TEMPLATES = [
 
 export async function POST(req: NextRequest) {
   try {
+    const clientIp = getClientIp(req);
+    await enforceRateLimit(clientIp, RATE_LIMIT_TIERS.AI);
+
+    const user = await getCurrentUser();
+    if (!user) {
+      return NextResponse.json({ success: false, error: 'Authentication required to generate AI avatar portraits' }, { status: 401 });
+    }
+
     const body = await req.json().catch(() => ({}));
     const { image, creatorName = 'Creator' } = body;
 

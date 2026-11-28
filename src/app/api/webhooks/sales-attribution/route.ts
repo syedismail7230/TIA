@@ -4,12 +4,20 @@
 // ===================================================
 
 import { NextResponse } from 'next/server';
+import { getCurrentUser } from '@/lib/auth/session';
 import { AffiliateAttributionService } from '@/lib/finance/affiliate';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: Request) {
   try {
+    const webhookSecret = process.env.ATTRIBUTION_WEBHOOK_SECRET;
+    const providedSecret = request.headers.get('x-attribution-secret') || request.headers.get('x-tia-secret');
+
+    if (webhookSecret && providedSecret !== webhookSecret) {
+      return NextResponse.json({ success: false, error: 'Unauthorized webhook request' }, { status: 401 });
+    }
+
     const body = await request.json();
     const { orderId, promoCode, discountCode, orderTotal, total_price, currency = 'INR', customerEmail } = body;
 
@@ -57,6 +65,11 @@ export async function POST(request: Request) {
 }
 
 export async function GET(request: Request) {
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json({ success: false, error: 'Authentication required to view attribution data' }, { status: 401 });
+  }
+
   const { searchParams } = new URL(request.url);
   const campaignId = searchParams.get('campaignId');
   const creatorId = searchParams.get('creatorId');

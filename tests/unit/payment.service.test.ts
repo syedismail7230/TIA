@@ -67,6 +67,7 @@ describe('TIA Backend - Payment Protection & Ledger Engine QA Tests', () => {
       orderId,
       paymentId,
       signature: validSignature,
+      secret: keySecret,
     });
     assert.equal(isValid, true);
 
@@ -74,6 +75,7 @@ describe('TIA Backend - Payment Protection & Ledger Engine QA Tests', () => {
       orderId,
       paymentId,
       signature: 'fake_tampered_signature_123',
+      secret: keySecret,
     });
     assert.equal(isInvalid, false);
   });

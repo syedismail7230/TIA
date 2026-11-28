@@ -76,7 +76,7 @@ export async function GET(
         profile: ${JSON.stringify(profile)}
       };
       if (window.opener && !window.opener.closed) {
-        window.opener.postMessage(payload, '*');
+        window.opener.postMessage(payload, window.location.origin);
         setTimeout(() => window.close(), 1000);
       } else {
         setTimeout(() => {

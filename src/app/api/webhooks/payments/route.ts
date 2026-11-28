@@ -3,9 +3,9 @@
 // ===================================================
 
 import { NextResponse } from 'next/server';
-import crypto from 'crypto';
 import prisma from '@/lib/db/prisma';
 import { PaymentService } from '@/lib/services/payment.service';
+import { verifyWebhookSignature } from '@/lib/finance/razorpay';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,16 +15,19 @@ export async function POST(request: Request) {
     const signature = request.headers.get('x-razorpay-signature');
     const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
 
-    // Verify HMAC signature if webhook secret is set
-    if (signature && webhookSecret) {
-      const expectedSignature = crypto
-        .createHmac('sha256', webhookSecret)
-        .update(rawBody)
-        .digest('hex');
+    // SEC-01 & SEC-11 Fix: Mandatory signature verification with fail-closed semantics
+    if (!signature) {
+      return NextResponse.json({ error: 'Missing x-razorpay-signature header' }, { status: 401 });
+    }
 
-      if (expectedSignature !== signature) {
-        return NextResponse.json({ error: 'Invalid webhook signature' }, { status: 400 });
-      }
+    if (!webhookSecret && process.env.NODE_ENV === 'production') {
+      console.error('[CRITICAL] RAZORPAY_WEBHOOK_SECRET is not configured on the production server.');
+      return NextResponse.json({ error: 'Payment gateway webhook configuration error' }, { status: 500 });
+    }
+
+    const isValid = verifyWebhookSignature(rawBody, signature, webhookSecret);
+    if (!isValid) {
+      return NextResponse.json({ error: 'Invalid cryptographic webhook signature' }, { status: 400 });
     }
 
     const event = JSON.parse(rawBody);

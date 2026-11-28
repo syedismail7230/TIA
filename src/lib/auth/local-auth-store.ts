@@ -18,54 +18,57 @@ export interface StoredUser {
 const DATA_DIR = path.join(process.cwd(), '.data');
 const USERS_FILE = path.join(DATA_DIR, 'auth_users.json');
 
-// Default initial accounts
-const DEFAULT_ACCOUNTS: StoredUser[] = [
-  {
-    id: 'demo-brand-user-id',
-    email: 'brand@tia.agency',
-    passwordHash: bcrypt.hashSync('Password@123', 10),
-    name: 'Nexus Brand Manager',
-    role: 'BRAND_ADMIN',
-    country: 'India',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'demo-creator-user-id',
-    email: 'creator@tia.agency',
-    passwordHash: bcrypt.hashSync('Password@123', 10),
-    name: 'Aarav Sharma',
-    role: 'CREATOR',
-    country: 'India',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'admin-super-id-2026',
-    email: 'admin@theinfluencers.agency',
-    passwordHash: bcrypt.hashSync('Admin@TIA#2026!SecureKey', 10),
-    name: 'TIA Super Admin',
-    role: 'TIA_SUPER_ADMIN',
-    country: 'India',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'demo-admin-user-id',
-    email: 'admin@tia.agency',
-    passwordHash: bcrypt.hashSync('Admin@TIA#2026!SecureKey', 10),
-    name: 'TIA Super Admin',
-    role: 'TIA_SUPER_ADMIN',
-    country: 'India',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'user_creators_alliance',
-    email: 'creatorsalliance.media@gmail.com',
-    passwordHash: bcrypt.hashSync('Password@123', 10),
-    name: 'Creators Alliance',
-    role: 'CREATOR',
-    country: 'India',
-    createdAt: new Date().toISOString(),
-  },
-];
+// Default initial accounts (disabled in production mode to prevent hardcoded credential exposure)
+const isProd = process.env.NODE_ENV === 'production';
+const DEFAULT_ACCOUNTS: StoredUser[] = isProd
+  ? []
+  : [
+      {
+        id: 'demo-brand-user-id',
+        email: 'brand@tia.agency',
+        passwordHash: bcrypt.hashSync('Password@123', 10),
+        name: 'Nexus Brand Manager',
+        role: 'BRAND_ADMIN',
+        country: 'India',
+        createdAt: new Date().toISOString(),
+      },
+      {
+        id: 'demo-creator-user-id',
+        email: 'creator@tia.agency',
+        passwordHash: bcrypt.hashSync('Password@123', 10),
+        name: 'Aarav Sharma',
+        role: 'CREATOR',
+        country: 'India',
+        createdAt: new Date().toISOString(),
+      },
+      {
+        id: 'admin-super-id-2026',
+        email: 'admin@theinfluencers.agency',
+        passwordHash: bcrypt.hashSync('Admin@TIA#2026!SecureKey', 10),
+        name: 'TIA Super Admin',
+        role: 'TIA_SUPER_ADMIN',
+        country: 'India',
+        createdAt: new Date().toISOString(),
+      },
+      {
+        id: 'demo-admin-user-id',
+        email: 'admin@tia.agency',
+        passwordHash: bcrypt.hashSync('Admin@TIA#2026!SecureKey', 10),
+        name: 'TIA Super Admin',
+        role: 'TIA_SUPER_ADMIN',
+        country: 'India',
+        createdAt: new Date().toISOString(),
+      },
+      {
+        id: 'user_creators_alliance',
+        email: 'creatorsalliance.media@gmail.com',
+        passwordHash: bcrypt.hashSync('Password@123', 10),
+        name: 'Creators Alliance',
+        role: 'CREATOR',
+        country: 'India',
+        createdAt: new Date().toISOString(),
+      },
+    ];
 
 // In-memory cache for serverless environments
 let memoryUsers: StoredUser[] = [...DEFAULT_ACCOUNTS];

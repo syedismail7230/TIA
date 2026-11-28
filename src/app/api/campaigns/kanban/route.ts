@@ -3,18 +3,43 @@
 // ===================================================
 
 import { NextResponse } from 'next/server';
+import { getCurrentUser } from '@/lib/auth/session';
 import prisma from '@/lib/db/prisma';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: Request) {
   try {
+    const user = await getCurrentUser();
+    if (!user) {
+      return NextResponse.json({ success: false, error: 'Authentication required to access CRM' }, { status: 401 });
+    }
+
     const { searchParams } = new URL(request.url);
     const campaignId = searchParams.get('campaignId') || undefined;
 
+    // Tenant isolation filter
+    const appWhere: any = {};
+    const contractWhere: any = {};
+
+    if (campaignId) {
+      appWhere.campaignId = campaignId;
+      contractWhere.campaignId = campaignId;
+    }
+
+    if (user.role !== 'TIA_SUPER_ADMIN') {
+      if (user.role === 'CREATOR' && user.creatorId) {
+        appWhere.creatorId = user.creatorId;
+        contractWhere.creatorId = user.creatorId;
+      } else if (user.organizationId) {
+        appWhere.campaign = { organizationId: user.organizationId };
+        contractWhere.campaign = { organizationId: user.organizationId };
+      }
+    }
+
     // Fetch live applications
     const applications = await prisma.campaignApplication.findMany({
-      where: campaignId ? { campaignId } : undefined,
+      where: appWhere,
       include: {
         campaign: true,
         creator: {
@@ -28,7 +53,7 @@ export async function GET(request: Request) {
 
     // Fetch live contracts
     const contracts = await prisma.campaignContract.findMany({
-      where: campaignId ? { campaignId } : undefined,
+      where: contractWhere,
       include: {
         campaign: true,
         creator: {
@@ -119,6 +144,11 @@ export async function GET(request: Request) {
 
 export async function PATCH(request: Request) {
   try {
+    const user = await getCurrentUser();
+    if (!user) {
+      return NextResponse.json({ success: false, error: 'Authentication required to update CRM stage' }, { status: 401 });
+    }
+
     const body = await request.json();
     const { cardId, targetStage } = body;
 
@@ -129,9 +159,25 @@ export async function PATCH(request: Request) {
       );
     }
 
+    const isSuperAdmin = user.role === 'TIA_SUPER_ADMIN';
+
     // Determine target model
     if (cardId.startsWith('k-app-')) {
       const appId = cardId.replace('k-app-', '');
+      const app = await prisma.campaignApplication.findUnique({
+        where: { id: appId },
+        include: { campaign: true },
+      });
+
+      if (!app) {
+        return NextResponse.json({ success: false, error: 'Application not found' }, { status: 404 });
+      }
+
+      const isBrandOwner = user.organizationId && app.campaign?.organizationId === user.organizationId;
+      if (!isSuperAdmin && !isBrandOwner) {
+        return NextResponse.json({ success: false, error: 'Forbidden: Insufficient permissions to modify application' }, { status: 403 });
+      }
+
       let appStatus = 'SUBMITTED';
       if (targetStage === 'SHORTLISTED') appStatus = 'SHORTLISTED';
       if (targetStage === 'NEGOTIATING') appStatus = 'NEGOTIATING';
@@ -143,6 +189,20 @@ export async function PATCH(request: Request) {
       });
     } else if (cardId.startsWith('k-contract-')) {
       const contractId = cardId.replace('k-contract-', '');
+      const contract = await prisma.campaignContract.findUnique({
+        where: { id: contractId },
+        include: { campaign: true },
+      });
+
+      if (!contract) {
+        return NextResponse.json({ success: false, error: 'Contract not found' }, { status: 404 });
+      }
+
+      const isBrandOwner = user.organizationId && contract.campaign?.organizationId === user.organizationId;
+      if (!isSuperAdmin && !isBrandOwner) {
+        return NextResponse.json({ success: false, error: 'Forbidden: Insufficient permissions to modify contract' }, { status: 403 });
+      }
+
       let contractStatus = 'SIGNED';
       if (targetStage === 'COMPLETED_PAID') contractStatus = 'TERMINATED';
 

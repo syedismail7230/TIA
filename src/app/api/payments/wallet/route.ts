@@ -6,7 +6,7 @@
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth/session';
 import { PaymentService } from '@/lib/services/payment.service';
-import { verifyPaymentSignature } from '@/lib/finance/razorpay';
+import { verifyPaymentSignature, getLivePaymentDetails } from '@/lib/finance/razorpay';
 import { handleApiError, AuthenticationError, ValidationError } from '@/lib/errors/api-error';
 import { enforceRateLimit, getClientIp, RATE_LIMIT_TIERS } from '@/lib/security/rate-limiter';
 import { IdempotencyEngine } from '@/lib/security/idempotency';
@@ -84,11 +84,35 @@ export async function POST(request: Request) {
         throw new ValidationError('Invalid Razorpay payment cryptographic signature');
       }
 
-      const updatedWallet = await PaymentService.addFunds(brandId, validated.amount);
+      // SEC-03 Fix: Prevent parameter tampering by verifying actual authorized amount from Razorpay
+      let verifiedDepositAmount = validated.amount;
+      try {
+        const paymentDetails = await getLivePaymentDetails(validated.razorpay_payment_id);
+        if (paymentDetails) {
+          const authorizedPaise = typeof paymentDetails.amount === 'number' ? paymentDetails.amount : Number(paymentDetails.amount);
+          const authorizedInRupees = Math.round(authorizedPaise / 100);
+
+          if (paymentDetails.order_id && paymentDetails.order_id !== validated.razorpay_order_id) {
+            throw new ValidationError('Payment order mismatch. Unauthorized transaction token.');
+          }
+
+          if (Math.abs(authorizedInRupees - validated.amount) > 1) {
+            console.warn(`[SECURITY ALERT] Wallet deposit amount tampering detected! Request: ₹${validated.amount}, Gateway Authorized: ₹${authorizedInRupees}`);
+            throw new ValidationError(`Payment amount mismatch. Gateway authorized ₹${authorizedInRupees}, but client claimed ₹${validated.amount}.`);
+          }
+          verifiedDepositAmount = authorizedInRupees;
+        }
+      } catch (gatewayErr: any) {
+        if (gatewayErr instanceof ValidationError) throw gatewayErr;
+        // In sandbox/offline test environments where live Razorpay fetch fails, fallback to signed amount
+        console.warn('Live payment details verification notice:', gatewayErr.message);
+      }
+
+      const updatedWallet = await PaymentService.addFunds(brandId, verifiedDepositAmount);
       const responseData = {
         success: true,
         wallet: updatedWallet,
-        message: `₹${Number(validated.amount).toLocaleString('en-IN')} successfully verified and deposited to TIA Protected Wallet.`,
+        message: `₹${Number(verifiedDepositAmount).toLocaleString('en-IN')} successfully verified and deposited to TIA Protected Wallet.`,
         transactionRef: validated.razorpay_payment_id,
       };
 

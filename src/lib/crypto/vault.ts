@@ -10,9 +10,14 @@ const IV_LENGTH = 16;
 const AUTH_TAG_LENGTH = 16;
 
 function getMasterKey(): Buffer {
-  const secret = process.env.ENCRYPTION_MASTER_KEY || process.env.JWT_SECRET || 'tia_production_grade_jwt_secret_key_minimum_32_characters_long_entropy_secure_2026';
+  const isProd = process.env.NODE_ENV === 'production';
+  const secret = process.env.ENCRYPTION_MASTER_KEY || process.env.JWT_SECRET;
+  if (isProd && (!secret || secret.includes('tia_production_grade_jwt_secret_key'))) {
+    console.warn('[SECURITY CRITICAL] Default or weak encryption master key detected in production environment! Set ENCRYPTION_MASTER_KEY.');
+  }
+  const effectiveSecret = secret || 'tia_production_grade_jwt_secret_key_minimum_32_characters_long_entropy_secure_2026';
   // Generate deterministic 32-byte key via SHA-256
-  return crypto.createHash('sha256').update(secret).digest();
+  return crypto.createHash('sha256').update(effectiveSecret).digest();
 }
 
 /**

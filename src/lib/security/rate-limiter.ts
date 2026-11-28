@@ -144,4 +144,5 @@ export const RATE_LIMIT_TIERS = {
   PAYMENT: { windowMs: 60 * 1000, maxRequests: 20, keyPrefix: 'pay' },    // 20 req/min
   STANDARD: { windowMs: 60 * 1000, maxRequests: 120, keyPrefix: 'std' },  // 120 req/min
   STRICT: { windowMs: 60 * 1000, maxRequests: 5, keyPrefix: 'strict' },   // 5 req/min (e.g. OTP generation)
+  AI: { windowMs: 60 * 1000, maxRequests: 5, keyPrefix: 'ai' },           // 5 req/min (GPU face swap protection)
 };
