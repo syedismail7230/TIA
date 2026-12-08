@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useSignUp, useAuth, useClerk, useUser } from '@clerk/nextjs';
 import { Eye, EyeOff, Mail, Phone } from 'lucide-react';
 import { SOCIAL_PROVIDER_CONFIG } from '@/lib/social/scopes';
+import { ActiveSessionNotice } from './ActiveSessionNotice';
 
 async function withClerkTimeout<T>(promise: Promise<T>, label: string, timeoutMs = 15000): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -462,16 +463,17 @@ function TiaClerkSignUpContent() {
   const numericStep = step === 1 ? 1 : step === 3 ? 3 : 2;
 
   if (isSignedIn && step !== 3) {
+    const resolvedRole =
+      (user?.publicMetadata?.role as string | undefined) ||
+      (user?.unsafeMetadata?.role as string | undefined) ||
+      role;
+    const targetHref = resolvedRole === 'CREATOR' ? '/creator' : '/brand';
     return (
-      <div className="auth-viewport">
-        <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '14px' }}>
-          <img src="/logo-cropped.png" alt="The Influencer's Agency" style={{ height: '34px' }} />
-          <p style={{ color: '#475569', fontSize: '14px' }}>Your account is active.</p>
-          <Link href={role === 'CREATOR' ? '/creator' : '/brand'} className="tia-btn-primary">
-            Open Workspace →
-          </Link>
-        </div>
-      </div>
+      <ActiveSessionNotice
+        message="Your account is active."
+        ctaLabel="Open Workspace →"
+        ctaHref={targetHref}
+      />
     );
   }
 

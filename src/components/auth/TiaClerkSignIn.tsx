@@ -4,6 +4,7 @@ import React, { useState, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useSignIn, useAuth, useClerk } from '@clerk/nextjs';
+import { ActiveSessionNotice } from './ActiveSessionNotice';
 
 function TiaClerkSignInContent() {
   const router = useRouter();
@@ -262,15 +263,11 @@ function TiaClerkSignInContent() {
 
   if (isSignedIn) {
     return (
-      <div className="auth-viewport">
-        <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '14px' }}>
-          <img src="/logo-cropped.png" alt="The Influencer's Agency" style={{ height: '34px' }} />
-          <p style={{ color: '#475569', fontSize: '14px' }}>You are already signed in.</p>
-          <Link href={safeRedirect || '/creator'} className="tia-btn-primary">
-            Continue to Dashboard →
-          </Link>
-        </div>
-      </div>
+      <ActiveSessionNotice
+        message="You are already signed in."
+        ctaLabel="Continue to Dashboard →"
+        ctaHref={safeRedirect || '/creator'}
+      />
     );
   }
 
