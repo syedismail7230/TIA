@@ -528,7 +528,7 @@ function TiaClerkSignUpContent() {
                           value={countryCode}
                           onChange={(e) => setCountryCode(e.target.value)}
                           className="auth-input"
-                          style={{ width: '92px', background: '#FFFFFF', cursor: 'pointer' }}
+                          style={{ width: '108px', flexShrink: 0, padding: '12px 10px', background: '#FFFFFF', cursor: 'pointer' }}
                         >
                           <option value="+91">+91 IN</option>
                           <option value="+1">+1 US</option>
@@ -543,7 +543,7 @@ function TiaClerkSignUpContent() {
                           value={phoneNumber}
                           onChange={(e) => setPhoneNumber(e.target.value)}
                           className="auth-input"
-                          style={{ flex: 1 }}
+                          style={{ flex: 1, minWidth: 0 }}
                         />
                       </div>
                     </div>
