@@ -15,7 +15,7 @@ async function withClerkTimeout<T>(promise: Promise<T>, label: string, timeoutMs
       promise,
       new Promise<never>((_, reject) => {
         timer = setTimeout(
-          () => reject(new Error(`${label} timed out. Verify Clerk keys & network connectivity.`)),
+          () => reject(new Error(`${label} timed out. Please check your connection and try again.`)),
           timeoutMs
         );
       }),
@@ -114,7 +114,7 @@ function TiaClerkSignUpContent() {
       return {
         handle,
         verified: true,
-        audience: 'Connected via Clerk',
+        audience: 'Connected',
         engagement: '',
       };
     };
@@ -162,7 +162,7 @@ function TiaClerkSignUpContent() {
 
   const ensureClerkReady = (): string | null => {
     if (!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) {
-      return 'Authentication is not configured for this deployment (missing NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY).';
+      return 'Authentication is temporarily unavailable. Please try again later.';
     }
     if (!clerk.loaded || !signUp) {
       return 'Authentication service is still initializing. Please refresh the page and try again.';
@@ -236,7 +236,7 @@ function TiaClerkSignUpContent() {
     setError(
       status
         ? `Sign-up stopped in unexpected state "${status}". Please review your details and try again.`
-        : 'Unable to advance registration. Please verify Clerk environment settings.'
+        : 'Unable to advance registration. Please review your details and try again.'
     );
   };
 
@@ -463,7 +463,7 @@ function TiaClerkSignUpContent() {
       setError(
         getClerkError(
           err,
-          `Unable to link ${cfg.label}. Ensure ${cfg.label} OAuth is enabled in Clerk.`
+          `${cfg.label} connection is currently unavailable. Please try again shortly.`
         )
       );
     } finally {

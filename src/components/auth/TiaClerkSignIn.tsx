@@ -91,7 +91,7 @@ function TiaClerkSignInContent() {
     setSuccessMsg('');
 
     if (!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) {
-      setError('Authentication is not configured for this deployment (missing NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY).');
+      setError('Authentication is temporarily unavailable. Please try again later.');
       return;
     }
     if (!clerk.loaded || !signIn) {
@@ -108,7 +108,7 @@ function TiaClerkSignInContent() {
           password,
         }),
         new Promise<never>((_, reject) =>
-          setTimeout(() => reject(new Error('Sign-in timed out. Verify Clerk keys & network.')), 15000)
+          setTimeout(() => reject(new Error('Sign-in timed out. Please check your connection and try again.')), 15000)
         ),
       ]);
 

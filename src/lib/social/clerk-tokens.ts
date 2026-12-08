@@ -141,7 +141,7 @@ export async function getClerkOAuthToken(params: {
 
   if (lastNotFound) {
     throw new SocialTokenError({
-      message: `No connected ${params.logicalPlatform} account found for this Clerk profile.`,
+      message: `No connected ${params.logicalPlatform} account found for this profile.`,
       code: 'NOT_CONNECTED',
       status: 404,
       provider: params.logicalPlatform,

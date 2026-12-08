@@ -161,7 +161,7 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
       additionalScopes: string[];
     }) => {
       if (!user) {
-        throw new Error('Please sign in with Clerk before linking social accounts.');
+        throw new Error('Please sign in before linking social accounts.');
       }
       return user.createExternalAccount(params);
     }
@@ -224,7 +224,7 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
     if (!user) {
       setBannerMessage({
         type: 'error',
-        text: 'Please sign in with Clerk before linking social accounts.',
+        text: 'Please sign in before linking social accounts.',
       });
       return;
     }
@@ -463,7 +463,7 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
       >
         <div>
           <h2 style={{ fontSize: '17px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
-            Connected Social Accounts (Clerk OAuth)
+            Connected Social Accounts
           </h2>
           <p style={{ fontSize: '12px', color: '#64748B', margin: '3px 0 0 0' }}>
             Link YouTube, Instagram Business, Facebook Pages, and X to sync verified live metrics
@@ -524,11 +524,11 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
 
       {!isLoaded ? (
         <div style={{ fontSize: '13px', color: '#64748B', padding: '12px 0' }}>
-          Loading Clerk session & external accounts...
+          Loading connected social accounts...
         </div>
       ) : !isSignedIn ? (
         <div style={{ fontSize: '13px', color: '#64748B', padding: '12px 0' }}>
-          Sign in with your TIA creator account to connect social channels via Clerk.
+          Sign in with your TIA creator account to connect social channels.
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
