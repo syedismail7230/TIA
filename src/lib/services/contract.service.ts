@@ -69,7 +69,7 @@ function ensureDataFile() {
     if (!fs.existsSync(CONTRACTS_FILE)) {
       fs.writeFileSync(CONTRACTS_FILE, JSON.stringify(INITIAL_CONTRACTS, null, 2), 'utf-8');
     }
-  } catch {}
+  } catch { }
 }
 
 function readContracts(): CampaignContractRecord[] {
@@ -80,7 +80,7 @@ function readContracts(): CampaignContractRecord[] {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed) && parsed.length > 0) return parsed;
     }
-  } catch {}
+  } catch { }
   return memoryContracts;
 }
 
@@ -89,7 +89,7 @@ function writeContracts(contracts: CampaignContractRecord[]) {
   try {
     ensureDataFile();
     fs.writeFileSync(CONTRACTS_FILE, JSON.stringify(contracts, null, 2), 'utf-8');
-  } catch {}
+  } catch { }
 }
 
 export class ContractService {

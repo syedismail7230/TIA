@@ -6,7 +6,6 @@
 import { NextResponse } from 'next/server';
 import { EmailVerificationService } from '@/lib/services/email-verification.service';
 import prisma from '@/lib/db/prisma';
-import { FirestoreService } from '@/lib/services/firestore.service';
 import { setSessionCookie } from '@/lib/auth/session';
 
 export const dynamic = 'force-dynamic';
@@ -59,19 +58,6 @@ export async function GET(request: Request) {
         email: userEmail,
         role: result.record.role,
       });
-    }
-
-    // 2. Update Firestore if user profile exists
-    if (result.record.userId) {
-      try {
-        await FirestoreService.saveUser({
-          id: result.record.userId,
-          email: userEmail,
-          displayName: user?.name || 'Verified TIA User',
-          role: result.record.role,
-          authProvider: 'password',
-        });
-      } catch {}
     }
   } catch (err) {
     console.warn('Database sync note in verify-email:', err);

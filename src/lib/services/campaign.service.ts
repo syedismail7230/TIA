@@ -131,7 +131,7 @@ function ensureDataFile() {
     if (!fs.existsSync(CAMPAIGNS_FILE)) {
       fs.writeFileSync(CAMPAIGNS_FILE, JSON.stringify(INITIAL_CAMPAIGNS, null, 2), 'utf-8');
     }
-  } catch {}
+  } catch { }
 }
 
 function readCampaigns(): CampaignRecord[] {
@@ -142,7 +142,7 @@ function readCampaigns(): CampaignRecord[] {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed) && parsed.length > 0) return parsed;
     }
-  } catch {}
+  } catch { }
   return memoryCampaigns;
 }
 
@@ -151,7 +151,7 @@ function writeCampaigns(campaigns: CampaignRecord[]) {
   try {
     ensureDataFile();
     fs.writeFileSync(CAMPAIGNS_FILE, JSON.stringify(campaigns, null, 2), 'utf-8');
-  } catch {}
+  } catch { }
 }
 
 export class CampaignService {

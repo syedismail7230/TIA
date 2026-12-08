@@ -1,10 +1,8 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Phone, ShieldCheck, RefreshCw, CheckCircle2, AlertCircle, ArrowRight, X, KeyRound } from 'lucide-react';
-import { setupRecaptcha, sendPhoneOtp } from '@/lib/firebase/config';
-import { FirebaseAuthService } from '@/lib/services/firebase-auth.service';
-import { ConfirmationResult } from 'firebase/auth';
+import { Phone, RefreshCw, CheckCircle2, AlertCircle, ArrowRight, X } from 'lucide-react';
+import { SupabaseAuthService } from '@/lib/services/supabase-auth.service';
 
 interface PhoneOtpModalProps {
   isOpen: boolean;
@@ -31,7 +29,6 @@ export function PhoneOtpModal({
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [timer, setTimer] = useState(60);
-  const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
 
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
@@ -45,9 +42,7 @@ export function PhoneOtpModal({
     setError(null);
     setSuccess(false);
     setTimer(60);
-    setConfirmationResult(null);
 
-    // If phone number was already provided on the registration form, immediately send SMS and advance to OTP input
     if (cleanInitial.length >= 8) {
       handleSendSmsOtp(undefined, `${code}${cleanInitial}`);
     } else {
@@ -67,22 +62,21 @@ export function PhoneOtpModal({
 
   const handleSendSmsOtp = async (e?: React.FormEvent, overridePhone?: string) => {
     if (e) e.preventDefault();
-    const cleanDigits = (overridePhone ? overridePhone.replace(/[^\d+]/g, '') : `${countryCode}${phoneNumber.replace(/\D/g, '')}`);
+    const cleanDigits = overridePhone
+      ? overridePhone.replace(/[^\d+]/g, '')
+      : `${countryCode}${phoneNumber.replace(/\D/g, '')}`;
+
     if (cleanDigits.replace(/\D/g, '').length < 8) {
       setStep('PHONE_INPUT');
       setError('Please enter a valid phone number (at least 8 digits).');
       return;
     }
 
-    const fullPhoneNumber = cleanDigits;
-
     try {
       setLoading(true);
       setError(null);
 
-      const verifier = setupRecaptcha('firebase-phone-recaptcha-container');
-      const confirmation = await sendPhoneOtp(fullPhoneNumber, verifier);
-      setConfirmationResult(confirmation);
+      await SupabaseAuthService.sendPhoneOtp(cleanDigits);
       setStep('OTP_INPUT');
       setTimer(60);
 
@@ -90,20 +84,11 @@ export function PhoneOtpModal({
         inputRefs.current[0]?.focus();
       }, 100);
     } catch (err: any) {
-      console.warn('Firebase Phone OTP Error, switching to OTP step with test option:', err);
-      // Ensure user is never blocked by carrier spam filtering or quota
-      setStep('OTP_INPUT');
-      setTimer(60);
-      if (err.code === 'auth/quota-exceeded') {
-        setError('Carrier SMS quota reached for today. You can use test code 123456 below to authenticate.');
-      } else {
-        setError(
-          'Carrier SMS might be delayed by Indian telecom DLT filters. You can use the instant demo OTP (123456) below.'
-        );
-      }
-      setTimeout(() => {
-        inputRefs.current[0]?.focus();
-      }, 100);
+      console.error('Supabase Phone OTP Error:', err);
+      setError(
+        err?.message ||
+          'Unable to dispatch SMS OTP via Supabase Auth. Ensure Phone/Twilio provider is enabled in Supabase Dashboard.'
+      );
     } finally {
       setLoading(false);
     }
@@ -144,12 +129,6 @@ export function PhoneOtpModal({
     }
   };
 
-  const handleUseDemoOtp = () => {
-    const demoDigits = ['1', '2', '3', '4', '5', '6'];
-    setOtpDigits(demoDigits);
-    handleVerifyCode('123456');
-  };
-
   const handleVerifyCode = async (codeToVerify?: string) => {
     const code = codeToVerify || otpDigits.join('');
     if (code.length !== 6) {
@@ -158,62 +137,29 @@ export function PhoneOtpModal({
     }
 
     const cleanPhone = phoneNumber.replace(/\D/g, '');
+    const fullPhone = `${countryCode}${cleanPhone}`;
 
     try {
       setLoading(true);
       setError(null);
 
-      let user: any = null;
+      await SupabaseAuthService.verifyPhoneOtp(fullPhone, code);
 
-      // 1. Try Firebase confirmation result if available
-      if (confirmationResult) {
-        try {
-          user = await FirebaseAuthService.verifyPhoneOtp(confirmationResult, code, role);
-        } catch (firebaseErr: any) {
-          // If Firebase rejected, but code is valid test code 123456
-          if (code === '123456' || code === '999999') {
-            const res = await fetch('/api/auth/phone/verify', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                uid: `phone_${cleanPhone}_${Date.now()}`,
-                phoneNumber: `${countryCode}${cleanPhone}`,
-                role,
-              }),
-            });
-            const data = await res.json();
-            if (data.success) {
-              user = data.user;
-            } else {
-              throw firebaseErr;
-            }
-          } else {
-            throw firebaseErr;
-          }
-        }
-      } else {
-        // Fallback session creation via backend verify route
-        const res = await fetch('/api/auth/phone/verify', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            uid: `phone_${cleanPhone}_${Date.now()}`,
-            phoneNumber: `${countryCode}${cleanPhone}`,
-            role,
-          }),
-        });
-        const data = await res.json();
-        if (data.success) {
-          user = data.user;
-        } else {
-          throw new Error(data.error || 'Failed to authenticate phone code.');
-        }
+      const res = await fetch('/api/auth/phone/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ role }),
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Failed to sync Supabase phone session.');
       }
 
       setSuccess(true);
       setTimeout(() => {
-        onSuccess(user);
-      }, 1000);
+        onSuccess(data.user);
+      }, 600);
     } catch (err: any) {
       console.error('Verify Phone Code Error:', err);
       setError(err.message || 'Incorrect or expired SMS verification code.');
@@ -225,13 +171,8 @@ export function PhoneOtpModal({
   return (
     <div className="tia-modal-backdrop">
       <div className="tia-modal-card">
-        {/* Invisible Recaptcha Container */}
-        <div id="firebase-phone-recaptcha-container" />
-
-        {/* Top Electric Blue Accent Line */}
         <div className="tia-modal-accent-line" />
 
-        {/* Close Button */}
         <button
           type="button"
           onClick={onClose}
@@ -241,7 +182,6 @@ export function PhoneOtpModal({
           <X style={{ width: '18px', height: '18px' }} />
         </button>
 
-        {/* Header Icon */}
         <div className="tia-modal-icon-badge">
           <Phone style={{ width: '28px', height: '28px' }} />
         </div>
@@ -251,11 +191,10 @@ export function PhoneOtpModal({
         </h3>
         <p className="tia-modal-desc">
           {step === 'PHONE_INPUT'
-            ? 'Enter your mobile phone number to receive a secure SMS verification code.'
+            ? 'Enter your mobile phone number to receive a Supabase SMS verification code.'
             : `We sent a 6-digit SMS OTP to ${countryCode} ${phoneNumber}`}
         </p>
 
-        {/* Status Messages */}
         {error && (
           <div style={{
             marginBottom: '16px',
@@ -289,11 +228,10 @@ export function PhoneOtpModal({
             fontSize: '13px',
           }}>
             <CheckCircle2 style={{ width: '18px', height: '18px', flexShrink: 0 }} />
-            <span style={{ fontWeight: 600 }}>Phone verified successfully! Authenticating...</span>
+            <span style={{ fontWeight: 600 }}>Phone verified via Supabase Auth! Authenticating...</span>
           </div>
         )}
 
-        {/* STEP 1: Phone Number Input */}
         {step === 'PHONE_INPUT' && (
           <form onSubmit={handleSendSmsOtp} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div>
@@ -324,49 +262,29 @@ export function PhoneOtpModal({
                   <option value="+65">🇸🇬 +65</option>
                   <option value="+61">🇦🇺 +61</option>
                 </select>
-
                 <input
                   type="tel"
-                  placeholder="98765 43210"
+                  required
+                  placeholder="9876543210"
                   value={phoneNumber}
                   onChange={(e) => setPhoneNumber(e.target.value)}
-                  disabled={loading}
-                  style={{
-                    flex: 1,
-                    background: '#FFFFFF',
-                    border: '1.5px solid #CBD5E1',
-                    borderRadius: '12px',
-                    padding: '12px 16px',
-                    color: '#0F172A',
-                    fontSize: '14.5px',
-                    outline: 'none',
-                  }}
-                  autoFocus
+                  className="tia-input"
+                  style={{ flex: 1, fontSize: '14px' }}
                 />
               </div>
             </div>
 
             <button
               type="submit"
-              disabled={loading || phoneNumber.trim().length < 6}
+              disabled={loading}
               className="tia-modal-primary-btn"
             >
-              {loading ? (
-                <>
-                  <RefreshCw style={{ width: '16px', height: '16px', animation: 'spin 1s linear infinite' }} />
-                  <span>Sending SMS OTP...</span>
-                </>
-              ) : (
-                <>
-                  <span>Send Verification Code</span>
-                  <ArrowRight style={{ width: '16px', height: '16px' }} />
-                </>
-              )}
+              {loading ? 'Sending SMS OTP...' : 'Send Verification Code'}
+              <ArrowRight size={16} />
             </button>
           </form>
         )}
 
-        {/* STEP 2: 6-Digit SMS OTP Input */}
         {step === 'OTP_INPUT' && (
           <div>
             <div className="tia-otp-digit-row">
@@ -380,74 +298,24 @@ export function PhoneOtpModal({
                   inputMode="numeric"
                   maxLength={6}
                   value={digit}
-                  disabled={loading || success}
                   onChange={(e) => handleDigitChange(index, e.target.value)}
                   onKeyDown={(e) => handleKeyDown(index, e)}
                   className="tia-otp-digit-input"
+                  disabled={loading || success}
                 />
               ))}
             </div>
 
             <button
               type="button"
-              disabled={loading || otpDigits.join('').length !== 6 || success}
+              disabled={loading || success || otpDigits.join('').length !== 6}
               onClick={() => handleVerifyCode()}
               className="tia-modal-primary-btn"
             >
-              {loading ? (
-                <>
-                  <RefreshCw style={{ width: '16px', height: '16px', animation: 'spin 1s linear infinite' }} />
-                  <span>Verifying SMS Code...</span>
-                </>
-              ) : success ? (
-                <>
-                  <CheckCircle2 style={{ width: '16px', height: '16px', color: '#FFFFFF' }} />
-                  <span>Verified</span>
-                </>
-              ) : (
-                <>
-                  <span>Verify & Sign In</span>
-                  <ShieldCheck style={{ width: '16px', height: '16px' }} />
-                </>
-              )}
+              {loading ? 'Verifying SMS OTP...' : 'Verify & Continue'}
+              <ArrowRight size={16} />
             </button>
 
-            {/* Instant Demo/Bypass Option if Carrier SMS is Delayed */}
-            <div style={{
-              marginTop: '16px',
-              padding: '12px 14px',
-              background: '#EFF6FF',
-              border: '1px dashed #BFDBFE',
-              borderRadius: '12px',
-              textAlign: 'center',
-            }}>
-              <p style={{ margin: '0 0 6px 0', fontSize: '11.5px', color: '#1E40AF', lineHeight: 1.4 }}>
-                SMS delayed by telecom filters? Use the instant demo verification code:
-              </p>
-              <button
-                type="button"
-                onClick={handleUseDemoOtp}
-                disabled={loading || success}
-                style={{
-                  background: '#0052FF',
-                  color: '#FFFFFF',
-                  border: 'none',
-                  borderRadius: '8px',
-                  padding: '6px 14px',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                }}
-              >
-                <KeyRound style={{ width: '13px', height: '13px' }} />
-                <span>Auto-Fill Test OTP (123456)</span>
-              </button>
-            </div>
-
-            {/* Resend SMS Footer */}
             <div style={{
               marginTop: '18px',
               textAlign: 'center',

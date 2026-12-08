@@ -1,12 +1,15 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, Suspense } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { FirebaseAuthService } from '@/lib/services/firebase-auth.service';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { SupabaseAuthService } from '@/lib/services/supabase-auth.service';
 
-export default function LoginPage() {
+function LoginContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirectParam = searchParams.get('redirect');
+  const urlError = searchParams.get('error');
 
   // Email/Password State
   const [email, setEmail] = useState('');
@@ -14,11 +17,31 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
 
   // Status & Loading State
-  const [error, setError] = useState('');
+  const [error, setError] = useState(
+    urlError === 'forbidden'
+      ? 'Administrative privileges are required to access that workspace.'
+      : urlError || ''
+  );
+  const [needsEmailConfirmation, setNeedsEmailConfirmation] = useState(false);
+  const [resendingConfirmation, setResendingConfirmation] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
   const [loading, setLoading] = useState(false);
 
+  const getSafeRedirect = (): string | null => {
+    if (redirectParam && redirectParam.startsWith('/') && !redirectParam.startsWith('//')) {
+      return redirectParam;
+    }
+    return null;
+  };
+
   const handleRouteRedirect = (role: string) => {
+    const safeRedirect = getSafeRedirect();
+    if (safeRedirect) {
+      router.push(safeRedirect);
+      router.refresh();
+      return;
+    }
+
     if (role === 'CREATOR') {
       router.push('/creator');
     } else if (role.startsWith('BRAND_')) {
@@ -32,24 +55,16 @@ export default function LoginPage() {
   };
 
   /**
-   * Email / Password Login Submit
+   * Email / Password Login Submit via Supabase Auth API
    */
   const handleEmailSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setSuccessMsg('');
+    setNeedsEmailConfirmation(false);
     setLoading(true);
 
     try {
-      // 1. Firebase Auth Attempt
-      let firebaseUser = null;
-      try {
-        firebaseUser = await FirebaseAuthService.signInWithEmail(email, password);
-      } catch (fbErr: any) {
-        console.log('Firebase signIn note:', fbErr.message);
-      }
-
-      // 2. Server Session Login
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -57,11 +72,14 @@ export default function LoginPage() {
       });
 
       const data = await res.json();
-      if (!res.ok && !firebaseUser) {
+      if (!res.ok) {
+        if (data?.code === 'EMAIL_NOT_CONFIRMED') {
+          setNeedsEmailConfirmation(true);
+        }
         throw new Error(data.error || 'Failed to sign in');
       }
 
-      const role = data?.user?.role || firebaseUser?.role || 'CREATOR';
+      const role = data?.user?.role || 'CREATOR';
       handleRouteRedirect(role);
     } catch (err: any) {
       setError(err.message || 'Invalid email or password');
@@ -70,33 +88,41 @@ export default function LoginPage() {
     }
   };
 
+  const handleResendConfirmation = async () => {
+    if (!email) return;
+    setResendingConfirmation(true);
+    setError('');
+    setSuccessMsg('');
+    try {
+      await SupabaseAuthService.resendConfirmationEmail(email);
+      setSuccessMsg(`Verification link re-sent to ${email}. Please check your inbox.`);
+      setNeedsEmailConfirmation(false);
+    } catch (err: any) {
+      setError(err?.message || 'Unable to resend confirmation email right now.');
+    } finally {
+      setResendingConfirmation(false);
+    }
+  };
+
   /**
-   * Google 1-Click Popup Sign In
+   * Google OAuth Sign In via Supabase Auth
    */
   const handleGoogleSignIn = async () => {
     setError('');
     setSuccessMsg('');
+    setNeedsEmailConfirmation(false);
     setLoading(true);
     try {
-      const user = await FirebaseAuthService.signInWithGoogle('CREATOR');
-
-      // Establish server session cookie
-      await fetch('/api/auth/phone/verify', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          uid: user.uid,
-          email: user.email,
-          displayName: user.displayName,
-          role: user.role || 'CREATOR',
-        }),
-      });
-
-      handleRouteRedirect(user.role || 'CREATOR');
+      const safeRedirect = getSafeRedirect();
+      await SupabaseAuthService.signInWithGoogle('CREATOR', safeRedirect || undefined);
     } catch (err: any) {
-      console.error('Google Sign In Error:', err);
-      setError(err.message || 'Google sign-in was cancelled.');
-    } finally {
+      console.error('Supabase Google Sign In Error:', err);
+      const msg = String(err?.message || '');
+      if (msg.toLowerCase().includes('provider') || msg.toLowerCase().includes('unsupported')) {
+        setError('Google OAuth is not enabled in Supabase Auth yet. Enable Google under Authentication → Sign In / Providers in Supabase Dashboard.');
+      } else {
+        setError(msg || 'Google sign-in could not be initiated.');
+      }
       setLoading(false);
     }
   };
@@ -134,18 +160,38 @@ export default function LoginPage() {
 
             <h1 className="auth-title">Welcome back to TIA</h1>
             <p className="auth-subtitle">
-              Sign in to manage your creator deals, campaigns &amp; deliverables.
+              Sign in with Supabase Auth to manage your creator deals, campaigns &amp; deliverables.
             </p>
 
             {/* Error Message Box */}
             {error && (
-              <div className="auth-error-box">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <circle cx="12" cy="12" r="10" />
-                  <line x1="12" y1="8" x2="12" y2="12" />
-                  <line x1="12" y1="16" x2="12.01" y2="16" />
-                </svg>
-                <span>{error}</span>
+              <div className="auth-error-box" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '8px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ flexShrink: 0 }}>
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="8" x2="12" y2="12" />
+                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                  </svg>
+                  <span>{error}</span>
+                </div>
+                {needsEmailConfirmation && email && (
+                  <button
+                    type="button"
+                    disabled={resendingConfirmation}
+                    onClick={handleResendConfirmation}
+                    style={{
+                      background: '#0052FF',
+                      color: '#FFFFFF',
+                      border: 'none',
+                      padding: '6px 12px',
+                      fontSize: '12px',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {resendingConfirmation ? 'Sending...' : 'Resend Confirmation Email'}
+                  </button>
+                )}
               </div>
             )}
 
@@ -212,7 +258,7 @@ export default function LoginPage() {
                 <div className="auth-input-group">
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <label className="auth-label">Password</label>
-                    <Link href="/privacy" style={{ fontSize: '11.5px', color: '#0052FF', textDecoration: 'none', fontWeight: 600 }}>Forgot password?</Link>
+                    <Link href="/forgot-password" style={{ fontSize: '11.5px', color: '#0052FF', textDecoration: 'none', fontWeight: 600 }}>Forgot password?</Link>
                   </div>
                   <div className="auth-password-wrapper">
                     <input
@@ -302,5 +348,13 @@ export default function LoginPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#F8FAFC', color: '#64748B' }}>Loading...</div>}>
+      <LoginContent />
+    </Suspense>
   );
 }

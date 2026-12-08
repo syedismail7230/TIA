@@ -4,7 +4,7 @@ import React, { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Building2, Sparkles, ArrowRight, ShieldCheck, Check, Mail, Lock, Eye, EyeOff } from 'lucide-react';
-import { FirebaseAuthService } from '@/lib/services/firebase-auth.service';
+import { SupabaseAuthService } from '@/lib/services/supabase-auth.service';
 
 function RegisterContent() {
   const router = useRouter();
@@ -45,6 +45,9 @@ function RegisterContent() {
   // Status & Loading State
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [awaitingEmailConfirm, setAwaitingEmailConfirm] = useState(false);
+  const [resendMsg, setResendMsg] = useState('');
+  const [resending, setResending] = useState(false);
 
   // Step 3 (Creator Social Connect) State
   const [connectedSocials, setConnectedSocials] = useState<{ [key: string]: { handle: string; verified: boolean; audience: string; engagement: string } | null }>({
@@ -159,6 +162,11 @@ function RegisterContent() {
         throw new Error(data.error || 'Failed to create account');
       }
 
+      if (data.requiresEmailConfirmation) {
+        setAwaitingEmailConfirm(true);
+        return;
+      }
+
       // If Creator, proceed to Step 3 for social channel linking; if Brand, direct to workspace
       if (role === 'CREATOR') {
         setStep(3);
@@ -170,6 +178,20 @@ function RegisterContent() {
       setError(err.message);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleResendSignupEmail = async () => {
+    setResending(true);
+    setResendMsg('');
+    setError('');
+    try {
+      await SupabaseAuthService.resendConfirmationEmail(email);
+      setResendMsg(`Confirmation email resent to ${email}.`);
+    } catch (err: any) {
+      setError(err?.message || 'Unable to resend confirmation email right now.');
+    } finally {
+      setResending(false);
     }
   };
 
@@ -306,6 +328,36 @@ function RegisterContent() {
               {/* ============================================================== */}
               {/* STEP 1: CREDENTIALS (BRAND OR CREATOR) */}
               {/* ============================================================== */}
+              {awaitingEmailConfirm ? (
+                <div style={{ width: '100%', animation: 'fadeIn 0.2s ease' }}>
+                  <div style={{ width: '48px', height: '48px', background: '#EFF6FF', border: '1px solid #BFDBFE', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#0052FF', marginBottom: '16px' }}>
+                    <Mail size={22} />
+                  </div>
+                  <h1 className="auth-title">Confirm your email address</h1>
+                  <p className="auth-subtitle">
+                    Supabase Auth sent a verification link to <strong>{email}</strong>. Click that link to activate your TIA workspace and continue.
+                  </p>
+                  {resendMsg && (
+                    <div style={{ padding: '10px 14px', background: '#ECFDF5', border: '1px solid #A7F3D0', color: '#047857', fontSize: '12.5px', marginBottom: '14px' }}>
+                      {resendMsg}
+                    </div>
+                  )}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '18px' }}>
+                    <Link href="/login" className="auth-submit-btn" style={{ textDecoration: 'none', textAlign: 'center' }}>
+                      Proceed to Sign In →
+                    </Link>
+                    <button
+                      type="button"
+                      disabled={resending}
+                      onClick={handleResendSignupEmail}
+                      className="auth-social-btn"
+                    >
+                      {resending ? 'Sending verification email...' : 'Resend Confirmation Email'}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+              <>
               {step === 1 && (
                 <div style={{ width: '100%', animation: 'fadeIn 0.2s ease' }}>
                   <h1 className="auth-title">
@@ -718,6 +770,8 @@ function RegisterContent() {
                     </button>
                   </div>
                 </div>
+              )}
+              </>
               )}
             </div>
           </div>

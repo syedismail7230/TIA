@@ -1,58 +1,89 @@
 // ===================================================
-// TIA BACKEND - FIREBASE / OAUTH SESSION VERIFY API
+// TIA BACKEND - SUPABASE AUTH SESSION SYNC & VERIFY API
+// Verifies authoritative Supabase SSR session before syncing Prisma & cookies
 // ===================================================
 
 import { NextResponse } from 'next/server';
-import { setSessionCookie } from '@/lib/auth/session';
+import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { syncSupabaseUserToPrisma, extractSupabaseUserRole, resolveSafeRole } from '@/lib/auth/supabase-sync';
+import { setSessionCookie, clearImpersonationState } from '@/lib/auth/session';
 import { logAuditEvent } from '@/lib/audit/logger';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
-    const { uid, phoneNumber, email: rawEmail, displayName, role = 'CREATOR' } = body;
+    const body = await request.json().catch(() => ({}));
+    const requestedRole = body?.role ? resolveSafeRole(body.role) : undefined;
 
-    if (!uid && !rawEmail && !phoneNumber) {
-      return NextResponse.json({ success: false, error: 'UID, Email, or Phone Number is required' }, { status: 400 });
+    const supabase = createServerSupabaseClient();
+    const {
+      data: { user: sbUser },
+      error,
+    } = await supabase.auth.getUser();
+
+    if (error || !sbUser) {
+      return NextResponse.json(
+        { success: false, error: 'Unauthorized: Valid Supabase Auth session required' },
+        { status: 401 }
+      );
     }
 
-    const resolvedUid = uid || `oauth_${Date.now()}`;
-    const email = rawEmail || (phoneNumber ? `${phoneNumber.replace(/\D/g, '')}@phone.tia.agency` : `${resolvedUid}@auth.tia.agency`);
-    const resolvedName = displayName || (email ? email.split('@')[0] : `User`);
+    const dbUser = await syncSupabaseUserToPrisma(
+      sbUser,
+      requestedRole ? { role: requestedRole } : {}
+    );
 
+    const resolvedRole = extractSupabaseUserRole(sbUser, dbUser?.role);
+    const resolvedEmail = (
+      dbUser?.email ||
+      sbUser.email ||
+      (sbUser.phone ? `${sbUser.phone.replace(/\D/g, '')}@phone.tia.agency` : `${sbUser.id}@auth.tia.agency`)
+    ).toLowerCase();
+    const resolvedName =
+      dbUser?.name ||
+      sbUser.user_metadata?.name ||
+      resolvedEmail.split('@')[0];
+    const primaryOrg = dbUser?.orgMemberships?.[0];
+
+    clearImpersonationState();
     await setSessionCookie({
-      userId: resolvedUid,
-      email,
-      role,
+      userId: dbUser?.id || sbUser.id,
+      email: resolvedEmail,
+      role: resolvedRole,
       name: resolvedName,
-      creatorId: role === 'CREATOR' ? `creator_${resolvedUid}` : undefined,
-      organizationId: role.startsWith('BRAND_') ? `org_${resolvedUid}` : undefined,
+      phone: dbUser?.phone || sbUser.phone || undefined,
+      creatorId: dbUser?.creatorProfile?.id,
+      organizationId: primaryOrg?.organizationId,
+      orgRole: primaryOrg?.role,
     });
 
     try {
       await logAuditEvent({
-        userId: resolvedUid,
-        userRole: role,
-        action: 'OAUTH_LOGIN',
+        userId: dbUser?.id || sbUser.id,
+        userRole: resolvedRole,
+        action: 'SUPABASE_SESSION_SYNC',
         entityType: 'USER',
-        entityId: resolvedUid,
+        entityId: dbUser?.id || sbUser.id,
       });
     } catch {}
 
     return NextResponse.json({
       success: true,
-      message: 'Session established',
+      message: 'Supabase session verified & synced',
       user: {
-        id: resolvedUid,
-        email,
+        id: dbUser?.id || sbUser.id,
+        email: resolvedEmail,
         name: resolvedName,
-        role,
-        phoneNumber,
+        role: resolvedRole,
+        phoneNumber: dbUser?.phone || sbUser.phone || undefined,
       },
     });
   } catch (error: any) {
-    console.error('Session Verify API Error:', error);
-    return NextResponse.json({ success: false, error: error.message || 'Failed to establish session' }, { status: 500 });
+    console.error('Supabase Session Sync API Error:', error);
+    return NextResponse.json(
+      { success: false, error: error.message || 'Failed to verify Supabase session' },
+      { status: 500 }
+    );
   }
 }

@@ -1,6 +1,8 @@
 import { SignJWT, jwtVerify } from 'jose';
 import { cookies } from 'next/headers';
 import prisma from '@/lib/db/prisma';
+import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { syncSupabaseUserToPrisma, extractSupabaseUserRole } from '@/lib/auth/supabase-sync';
 
 const isProd = process.env.NODE_ENV === 'production';
 const rawJwtSecret = process.env.JWT_SECRET;
@@ -136,9 +138,113 @@ export async function getCurrentUser(): Promise<{
   try {
     const cookieStore = cookies();
     const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
-    if (!token) return null;
+    const impersonatorToken = cookieStore.get(IMPERSONATOR_COOKIE_NAME)?.value;
 
-    const payload = await verifySessionToken(token);
+    let payload: SessionPayload | null = null;
+    let isImpersonating = false;
+
+    // 1. Honor active admin impersonation session first
+    if (impersonatorToken && token) {
+      const adminPayload = await verifySessionToken(impersonatorToken);
+      const targetPayload = await verifySessionToken(token);
+      if (adminPayload && targetPayload?.userId) {
+        payload = targetPayload;
+        isImpersonating = true;
+      }
+    }
+
+    // 2. Check authoritative Supabase Auth session (unless impersonating)
+    if (!isImpersonating) {
+      try {
+        const supabase = createServerSupabaseClient();
+        const {
+          data: { user: sbUser },
+        } = await supabase.auth.getUser();
+
+        if (sbUser) {
+          const dbUser = await syncSupabaseUserToPrisma(sbUser);
+          const meta = sbUser.user_metadata || {};
+          const resolvedEmail = (
+            dbUser?.email ||
+            sbUser.email ||
+            (sbUser.phone ? `${sbUser.phone.replace(/\D/g, '')}@phone.tia.agency` : `${sbUser.id}@auth.tia.agency`)
+          ).toLowerCase();
+          const resolvedRole = extractSupabaseUserRole(sbUser, dbUser?.role);
+          const resolvedName =
+            dbUser?.name ||
+            meta.name ||
+            meta.full_name ||
+            (resolvedEmail.includes('@') ? resolvedEmail.split('@')[0] : 'TIA User');
+
+          if (dbUser) {
+            const userPhone = dbUser.phone || dbUser.creatorProfile?.phone || sbUser.phone || '';
+            const userCreatorId =
+              dbUser.creatorProfile?.id ||
+              (resolvedRole === 'CREATOR' ? `creator_${dbUser.id}` : undefined);
+            const userOrgId =
+              dbUser.orgMemberships?.[0]?.organizationId ||
+              dbUser.orgMemberships?.[0]?.organization?.id ||
+              (resolvedRole.startsWith('BRAND_') ? `org_${dbUser.id}` : undefined);
+
+            return {
+              id: dbUser.id,
+              userId: dbUser.id,
+              email: resolvedEmail,
+              name: resolvedName,
+              phone: userPhone,
+              role: resolvedRole,
+              creatorId: userCreatorId,
+              organizationId: userOrgId,
+              creatorProfile: dbUser.creatorProfile,
+              orgMemberships: dbUser.orgMemberships || [],
+            };
+          }
+
+          // Fallback when DB is unreachable but Supabase session is verified
+          const fallbackCreatorId = resolvedRole === 'CREATOR' ? `creator_${sbUser.id}` : undefined;
+          const fallbackOrgId = resolvedRole.startsWith('BRAND_') ? `org_${sbUser.id}` : undefined;
+          return {
+            id: sbUser.id,
+            userId: sbUser.id,
+            email: resolvedEmail,
+            name: resolvedName,
+            phone: sbUser.phone || meta.phone || '',
+            role: resolvedRole,
+            creatorId: fallbackCreatorId,
+            organizationId: fallbackOrgId,
+            creatorProfile:
+              resolvedRole === 'CREATOR'
+                ? {
+                    id: fallbackCreatorId,
+                    displayName: resolvedName,
+                    username: resolvedEmail.split('@')[0],
+                    verificationStatus: sbUser.email_confirmed_at ? 'EMAIL_VERIFIED' : 'UNVERIFIED',
+                    bio: 'Verified Creator • India',
+                  }
+                : null,
+            orgMemberships: resolvedRole.startsWith('BRAND_')
+              ? [
+                  {
+                    role: 'OWNER',
+                    organization: {
+                      id: fallbackOrgId,
+                      name: meta.organizationName || `${resolvedName}'s Brand`,
+                      verificationStatus: 'PENDING',
+                    },
+                  },
+                ]
+              : [],
+          };
+        }
+      } catch {
+        // Ignore if Supabase env is absent (e.g. unit test environment) and fall through
+      }
+    }
+
+    // 3. Fallback to signed TIA session cookie (impersonation / legacy pre-seeded accounts)
+    if (!payload && token) {
+      payload = await verifySessionToken(token);
+    }
     if (!payload?.userId) return null;
 
     let user: any = null;
@@ -187,24 +293,24 @@ export async function getCurrentUser(): Promise<{
         organizationId: fallbackOrgId,
         creatorProfile: payload.role === 'CREATOR'
           ? {
-              id: fallbackCreatorId,
-              displayName: derivedName,
-              username: payload.email.split('@')[0],
-              verificationStatus: 'IDENTITY_VERIFIED',
-              bio: 'Verified Creator • India',
-            }
+            id: fallbackCreatorId,
+            displayName: derivedName,
+            username: payload.email.split('@')[0],
+            verificationStatus: 'IDENTITY_VERIFIED',
+            bio: 'Verified Creator • India',
+          }
           : null,
         orgMemberships: payload.role.startsWith('BRAND_')
           ? [
-              {
-                role: payload.orgRole || 'OWNER',
-                organization: {
-                  id: fallbackOrgId,
-                  name: `${derivedName}'s Brand`,
-                  verificationStatus: 'VERIFIED',
-                },
+            {
+              role: payload.orgRole || 'OWNER',
+              organization: {
+                id: fallbackOrgId,
+                name: `${derivedName}'s Brand`,
+                verificationStatus: 'VERIFIED',
               },
-            ]
+            },
+          ]
           : [],
       };
     }

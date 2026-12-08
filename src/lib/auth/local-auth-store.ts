@@ -23,52 +23,52 @@ const isProd = process.env.NODE_ENV === 'production';
 const DEFAULT_ACCOUNTS: StoredUser[] = isProd
   ? []
   : [
-      {
-        id: 'demo-brand-user-id',
-        email: 'brand@tia.agency',
-        passwordHash: bcrypt.hashSync('Password@123', 10),
-        name: 'Nexus Brand Manager',
-        role: 'BRAND_ADMIN',
-        country: 'India',
-        createdAt: new Date().toISOString(),
-      },
-      {
-        id: 'demo-creator-user-id',
-        email: 'creator@tia.agency',
-        passwordHash: bcrypt.hashSync('Password@123', 10),
-        name: 'Aarav Sharma',
-        role: 'CREATOR',
-        country: 'India',
-        createdAt: new Date().toISOString(),
-      },
-      {
-        id: 'admin-super-id-2026',
-        email: 'admin@theinfluencers.agency',
-        passwordHash: bcrypt.hashSync('Admin@TIA#2026!SecureKey', 10),
-        name: 'TIA Super Admin',
-        role: 'TIA_SUPER_ADMIN',
-        country: 'India',
-        createdAt: new Date().toISOString(),
-      },
-      {
-        id: 'demo-admin-user-id',
-        email: 'admin@tia.agency',
-        passwordHash: bcrypt.hashSync('Admin@TIA#2026!SecureKey', 10),
-        name: 'TIA Super Admin',
-        role: 'TIA_SUPER_ADMIN',
-        country: 'India',
-        createdAt: new Date().toISOString(),
-      },
-      {
-        id: 'user_creators_alliance',
-        email: 'creatorsalliance.media@gmail.com',
-        passwordHash: bcrypt.hashSync('Password@123', 10),
-        name: 'Creators Alliance',
-        role: 'CREATOR',
-        country: 'India',
-        createdAt: new Date().toISOString(),
-      },
-    ];
+    {
+      id: 'demo-brand-user-id',
+      email: 'brand@tia.agency',
+      passwordHash: bcrypt.hashSync('Password@123', 10),
+      name: 'Nexus Brand Manager',
+      role: 'BRAND_ADMIN',
+      country: 'India',
+      createdAt: new Date().toISOString(),
+    },
+    {
+      id: 'demo-creator-user-id',
+      email: 'creator@tia.agency',
+      passwordHash: bcrypt.hashSync('Password@123', 10),
+      name: 'Aarav Sharma',
+      role: 'CREATOR',
+      country: 'India',
+      createdAt: new Date().toISOString(),
+    },
+    {
+      id: 'admin-super-id-2026',
+      email: 'admin@theinfluencers.agency',
+      passwordHash: bcrypt.hashSync('Admin@TIA#2026!SecureKey', 10),
+      name: 'TIA Super Admin',
+      role: 'TIA_SUPER_ADMIN',
+      country: 'India',
+      createdAt: new Date().toISOString(),
+    },
+    {
+      id: 'demo-admin-user-id',
+      email: 'admin@tia.agency',
+      passwordHash: bcrypt.hashSync('Admin@TIA#2026!SecureKey', 10),
+      name: 'TIA Super Admin',
+      role: 'TIA_SUPER_ADMIN',
+      country: 'India',
+      createdAt: new Date().toISOString(),
+    },
+    {
+      id: 'user_creators_alliance',
+      email: 'creatorsalliance.media@gmail.com',
+      passwordHash: bcrypt.hashSync('Password@123', 10),
+      name: 'Creators Alliance',
+      role: 'CREATOR',
+      country: 'India',
+      createdAt: new Date().toISOString(),
+    },
+  ];
 
 // In-memory cache for serverless environments
 let memoryUsers: StoredUser[] = [...DEFAULT_ACCOUNTS];
@@ -121,7 +121,7 @@ export const getStoredUserByEmail = findStoredUserByEmail;
 
 export function saveStoredUser(user: StoredUser): void {
   const normalized = user.email.toLowerCase().trim();
-  
+
   // Update memory
   const existingIdx = memoryUsers.findIndex((u) => u.email.toLowerCase() === normalized);
   if (existingIdx >= 0) {
@@ -155,5 +155,5 @@ export function deleteStoredUser(idOrEmail: string): void {
     ensureFileExists();
     const users = getAllStoredUsers().filter((u) => u.id !== idOrEmail && u.email.toLowerCase() !== normalized);
     fs.writeFileSync(USERS_FILE, JSON.stringify(users, null, 2), 'utf-8');
-  } catch (err) {}
+  } catch (err) { }
 }

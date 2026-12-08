@@ -1,11 +1,12 @@
 // ============================================================================
 // TIA EDGE MIDDLEWARE
-// Covers: Authentication Route Guarding, Rate Limiting, Reverse Proxy Headers,
-// Distributed Tracing (x-request-id), CORS, and Security Headers
+// Covers: Supabase Auth Session Refresh, Route Guarding, Rate Limiting,
+// Reverse Proxy Headers, Distributed Tracing (x-request-id), CORS & Security Headers
 // ============================================================================
 
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { createServerClient } from '@supabase/ssr';
 import { jwtVerify } from 'jose';
 
 const JWT_SECRET = new TextEncoder().encode(
@@ -13,6 +14,7 @@ const JWT_SECRET = new TextEncoder().encode(
 );
 
 const SESSION_COOKIE_NAME = 'tia_session_token';
+const IMPERSONATOR_COOKIE_NAME = 'tia_admin_impersonator';
 
 // ----------------------------------------------------------------------------
 // In-Memory Token Bucket Rate Limiter (Edge Compatible)
@@ -58,68 +60,55 @@ const ALLOWED_ORIGINS = [
   'http://localhost:3001',
 ];
 
+function applySecurityHeaders(response: NextResponse, requestId: string, origin: string) {
+  response.headers.set('X-Content-Type-Options', 'nosniff');
+  response.headers.set('X-Frame-Options', 'SAMEORIGIN');
+  response.headers.set('X-XSS-Protection', '1; mode=block');
+  response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  response.headers.set(
+    'Permissions-Policy',
+    'camera=(self), microphone=(), geolocation=(), interest-cohort=()'
+  );
+
+  if (process.env.NODE_ENV === 'production') {
+    response.headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
+  }
+
+  response.headers.set('x-request-id', requestId);
+  if (ALLOWED_ORIGINS.includes(origin) || process.env.NODE_ENV !== 'production') {
+    if (origin) {
+      response.headers.set('Access-Control-Allow-Origin', origin);
+      response.headers.set('Access-Control-Allow-Credentials', 'true');
+    }
+  }
+}
+
 export async function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const { pathname, search } = request.nextUrl;
   const origin = request.headers.get('origin') || '';
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() || '127.0.0.1';
 
   // Generate unique trace ID
   const requestId = request.headers.get('x-request-id') || `req_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
 
-  // 1. Edge-Level Protected Route Guarding
-  const isProtectedDashboard =
-    pathname.startsWith('/admin') ||
-    pathname.startsWith('/brand') ||
-    pathname.startsWith('/creator') ||
-    pathname.startsWith('/workspace');
-
-  if (isProtectedDashboard) {
-    const sessionToken = request.cookies.get(SESSION_COOKIE_NAME)?.value;
-
-    if (!sessionToken) {
-      const loginUrl = new URL('/login', request.url);
-      loginUrl.searchParams.set('redirect', pathname);
-      return NextResponse.redirect(loginUrl);
-    }
-
-    try {
-      const { payload } = await jwtVerify(sessionToken, JWT_SECRET);
-
-      // Admin route RBAC check
-      if (pathname.startsWith('/admin')) {
-        const userRole = typeof payload.role === 'string' ? payload.role : '';
-        if (!userRole.startsWith('TIA_') && userRole !== 'TIA_SUPER_ADMIN') {
-          return NextResponse.redirect(new URL('/login?error=forbidden', request.url));
-        }
-      }
-    } catch {
-      // Invalid or expired token -> redirect to login
-      const loginUrl = new URL('/login', request.url);
-      loginUrl.searchParams.set('redirect', pathname);
-      const redirectResponse = NextResponse.redirect(loginUrl);
-      redirectResponse.cookies.delete(SESSION_COOKIE_NAME);
-      return redirectResponse;
-    }
-  }
-
-  // 2. Handle CORS Preflight
+  // 1. Handle CORS Preflight early
   if (request.method === 'OPTIONS') {
     const isAllowed = ALLOWED_ORIGINS.includes(origin) || process.env.NODE_ENV !== 'production';
-    const response = new NextResponse(null, { status: 204 });
+    const preflightRes = new NextResponse(null, { status: 204 });
     if (isAllowed && origin) {
-      response.headers.set('Access-Control-Allow-Origin', origin);
-      response.headers.set('Access-Control-Allow-Credentials', 'true');
-      response.headers.set('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
-      response.headers.set(
+      preflightRes.headers.set('Access-Control-Allow-Origin', origin);
+      preflightRes.headers.set('Access-Control-Allow-Credentials', 'true');
+      preflightRes.headers.set('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+      preflightRes.headers.set(
         'Access-Control-Allow-Headers',
         'Content-Type, Authorization, X-Requested-With, Idempotency-Key, x-request-id'
       );
-      response.headers.set('Access-Control-Max-Age', '86400');
+      preflightRes.headers.set('Access-Control-Max-Age', '86400');
     }
-    return response;
+    return preflightRes;
   }
 
-  // 3. Rate Limiting for API routes
+  // 2. Rate Limiting for API routes
   if (pathname.startsWith('/api/')) {
     const isStrictRoute = pathname.includes('/auth/') || pathname.includes('/payments/');
     const limitCapacity = isStrictRoute ? STRICT_AUTH_CAPACITY : RATE_LIMIT_CAPACITY;
@@ -148,31 +137,105 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  // Forward request with normalized security & tracing headers
-  const response = NextResponse.next();
+  // 3. Create mutable response & refresh Supabase Auth session via @supabase/ssr
+  let supabaseResponse = NextResponse.next({ request });
 
-  response.headers.set('X-Content-Type-Options', 'nosniff');
-  response.headers.set('X-Frame-Options', 'SAMEORIGIN');
-  response.headers.set('X-XSS-Protection', '1; mode=block');
-  response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
-  response.headers.set(
-    'Permissions-Policy',
-    'camera=(self), microphone=(), geolocation=(), interest-cohort=()'
-  );
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
+  const supabaseAnonKey =
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    '';
 
-  if (process.env.NODE_ENV === 'production') {
-    response.headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
-  }
+  let sbUser: any = null;
+  if (supabaseUrl && supabaseAnonKey) {
+    try {
+      const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
+        cookies: {
+          getAll() {
+            return request.cookies.getAll();
+          },
+          setAll(cookiesToSet) {
+            cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+            supabaseResponse = NextResponse.next({ request });
+            cookiesToSet.forEach(({ name, value, options }) =>
+              supabaseResponse.cookies.set(name, value, options)
+            );
+          },
+        },
+      });
 
-  response.headers.set('x-request-id', requestId);
-  if (ALLOWED_ORIGINS.includes(origin) || process.env.NODE_ENV !== 'production') {
-    if (origin) {
-      response.headers.set('Access-Control-Allow-Origin', origin);
-      response.headers.set('Access-Control-Allow-Credentials', 'true');
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      sbUser = user;
+    } catch {
+      // Fallback gracefully if Supabase edge auth check errors
     }
   }
 
-  return response;
+  // 4. Edge-Level Protected Route Guarding
+  const isProtectedRoute =
+    pathname.startsWith('/admin') ||
+    pathname.startsWith('/brand') ||
+    pathname.startsWith('/creator') ||
+    pathname.startsWith('/workspace') ||
+    pathname.startsWith('/oauth/consent');
+
+  if (isProtectedRoute) {
+    const sessionToken = request.cookies.get(SESSION_COOKIE_NAME)?.value;
+    const impersonatorToken = request.cookies.get(IMPERSONATOR_COOKIE_NAME)?.value;
+
+    let sessionPayload: any = null;
+    if (sessionToken) {
+      try {
+        const verified = await jwtVerify(sessionToken, JWT_SECRET);
+        sessionPayload = verified.payload;
+      } catch {
+        sessionPayload = null;
+      }
+    }
+
+    let isImpersonating = false;
+    if (impersonatorToken && sessionPayload) {
+      try {
+        await jwtVerify(impersonatorToken, JWT_SECRET);
+        isImpersonating = true;
+      } catch {
+        isImpersonating = false;
+      }
+    }
+
+    const isAuthenticated = Boolean(sbUser || sessionPayload);
+
+    if (!isAuthenticated) {
+      const loginUrl = new URL('/login', request.url);
+      loginUrl.searchParams.set('redirect', `${pathname}${search}`);
+      const redirectResponse = NextResponse.redirect(loginUrl);
+      if (sessionToken && !sessionPayload) {
+        redirectResponse.cookies.delete(SESSION_COOKIE_NAME);
+      }
+      return redirectResponse;
+    }
+
+    // Admin route RBAC check
+    if (pathname.startsWith('/admin')) {
+      const resolvedRole = isImpersonating
+        ? String(sessionPayload?.role || '')
+        : String(
+            sessionPayload?.role ||
+              sbUser?.app_metadata?.role ||
+              sbUser?.user_metadata?.role ||
+              ''
+          );
+
+      if (!resolvedRole.startsWith('TIA_') && resolvedRole !== 'TIA_SUPER_ADMIN') {
+        return NextResponse.redirect(new URL('/login?error=forbidden', request.url));
+      }
+    }
+  }
+
+  applySecurityHeaders(supabaseResponse, requestId, origin);
+  return supabaseResponse;
 }
 
 export const config = {
