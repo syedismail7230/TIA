@@ -1,5 +1,6 @@
 import React from 'react';
 import { CreatorSettingsProfile } from './types';
+import { ConnectedAccounts } from '@/components/social/ConnectedAccounts';
 
 interface SocialMediaTabProps {
   connectedAccounts: Record<string, boolean>;
@@ -18,6 +19,17 @@ export function SocialMediaTab({
 }: SocialMediaTabProps) {
   return (
     <div style={{ maxWidth: '960px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+      {/* Live Clerk OAuth Social Connections & Analytics Sync */}
+      <ConnectedAccounts
+        onStatusChange={(platformLabel, connected) => {
+          if (connected) {
+            onConnectAccount(platformLabel);
+          } else {
+            onDisconnectAccount(platformLabel);
+          }
+        }}
+      />
+
       {/* 1. Main Connected Channels Card */}
       <div
         style={{
