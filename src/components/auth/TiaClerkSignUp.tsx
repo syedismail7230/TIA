@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useSignUp, useAuth, useClerk } from '@clerk/nextjs';
+import { useSignUp, useAuth, useClerk, useUser } from '@clerk/nextjs';
 import { Eye, EyeOff, Mail, Phone } from 'lucide-react';
+import { SOCIAL_PROVIDER_CONFIG } from '@/lib/social/scopes';
 
 async function withClerkTimeout<T>(promise: Promise<T>, label: string, timeoutMs = 15000): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -28,18 +29,28 @@ function TiaClerkSignUpContent() {
   const searchParams = useSearchParams();
   const clerk = useClerk();
   const { isSignedIn } = useAuth();
+  const { user } = useUser();
   const { signUp, errors, fetchStatus } = useSignUp();
 
   const roleParam = searchParams.get('role');
+  const stepParam = searchParams.get('step');
   const initialRole = roleParam === 'CREATOR' ? 'CREATOR' : 'BRAND_ADMIN';
 
   const [role, setRole] = useState<'CREATOR' | 'BRAND_ADMIN'>(initialRole);
-  const [step, setStep] = useState<1 | 2 | 'VERIFY_EMAIL' | 'VERIFY_PHONE' | 3>(1);
+  const [step, setStep] = useState<1 | 2 | 'VERIFY_EMAIL' | 'VERIFY_PHONE' | 3>(
+    stepParam === '3' && initialRole === 'CREATOR' ? 3 : 1
+  );
 
   useEffect(() => {
     if (roleParam === 'CREATOR') setRole('CREATOR');
     else if (roleParam === 'BRAND_ADMIN') setRole('BRAND_ADMIN');
   }, [roleParam]);
+
+  useEffect(() => {
+    if (stepParam === '3' && role === 'CREATOR') {
+      setStep(3);
+    }
+  }, [stepParam, role]);
 
   const handleSelectRole = (nextRole: 'CREATOR' | 'BRAND_ADMIN') => {
     setRole(nextRole);
@@ -74,16 +85,31 @@ function TiaClerkSignUpContent() {
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  // Step 3: Creator Social Connect
-  const [connectedSocials, setConnectedSocials] = useState<{
-    [key: string]: { handle: string; verified: boolean; audience: string; engagement: string } | null;
-  }>({
-    instagram: null,
-    youtube: null,
-    tiktok: null,
-    twitter: null,
-  });
+  // Step 3: Real Clerk External Accounts
   const [connectingPlatform, setConnectingPlatform] = useState<string | null>(null);
+
+  const connectedSocials = useMemo(() => {
+    const accounts = user?.externalAccounts ?? [];
+    const findBy = (pred: (p: string) => boolean) => {
+      const match = accounts.find((a) => pred(String(a.provider).toLowerCase()));
+      if (!match) return null;
+      const handle =
+        match.username ||
+        match.emailAddress ||
+        `${match.provider} linked`;
+      return {
+        handle,
+        verified: true,
+        audience: 'Connected via Clerk',
+        engagement: '',
+      };
+    };
+    return {
+      instagram: findBy((p) => p.includes('instagram') || p.includes('facebook')),
+      youtube: findBy((p) => p.includes('google') || p.includes('youtube')),
+      twitter: findBy((p) => p === 'x' || p === 'oauth_x' || p.includes('twitter')),
+    };
+  }, [user?.externalAccounts]);
 
   const isBusy = submitting || (clerk.loaded && fetchStatus === 'fetching');
   const isValidEmail = (val: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.trim());
@@ -383,51 +409,52 @@ function TiaClerkSignUpContent() {
     }
   };
 
-  const handleDirectConnectPlatform = async (platform: string) => {
-    if (connectedSocials[platform]) {
-      setConnectedSocials((prev) => ({ ...prev, [platform]: null }));
+  const handleDirectConnectPlatform = async (platform: 'instagram' | 'youtube' | 'twitter') => {
+    if (!user) {
+      setError('Please finish signing in before linking social accounts.');
       return;
     }
 
+    const providerKey =
+      platform === 'youtube' ? 'youtube' : platform === 'instagram' ? 'instagram' : 'x';
+    const cfg = SOCIAL_PROVIDER_CONFIG[providerKey];
+
+    setError('');
     setConnectingPlatform(platform);
-    const targetPlatform = platform === 'twitter' ? 'x' : platform;
 
-    const handleAuthMessage = (event: MessageEvent) => {
-      if (event.data?.type === 'TIA_SOCIAL_CONNECTED') {
-        const { platform: retPlatform, profile } = event.data;
-        const key = retPlatform === 'x' ? 'twitter' : retPlatform;
-        const audienceCount = profile.audienceSize || 0;
-        const formattedAudience =
-          audienceCount >= 1000000
-            ? `${(audienceCount / 1000000).toFixed(1)}M ${key === 'youtube' ? 'Subscribers' : 'Followers'}`
-            : audienceCount >= 1000
-            ? `${(audienceCount / 1000).toFixed(0)}K ${key === 'youtube' ? 'Subscribers' : 'Followers'}`
-            : `${audienceCount} ${key === 'youtube' ? 'Subscribers' : 'Followers'}`;
+    try {
+      const redirectUrl =
+        typeof window !== 'undefined'
+          ? `${window.location.origin}/register?role=CREATOR&step=3`
+          : '/register?role=CREATOR&step=3';
 
-        setConnectedSocials((prev) => ({
-          ...prev,
-          [key]: {
-            handle: profile.username?.startsWith('@') ? profile.username : `@${profile.username}`,
-            verified: true,
-            audience: formattedAudience,
-            engagement: `${profile.engagementRate || 4.2}% ER`,
-          },
-        }));
-        setConnectingPlatform(null);
-        window.removeEventListener('message', handleAuthMessage);
+      const ext = await user.createExternalAccount({
+        strategy: cfg.strategy,
+        redirectUrl,
+        additionalScopes: [...cfg.requiredScopes],
+      });
+
+      const target = ext?.verification?.externalVerificationRedirectURL;
+      if (target) {
+        window.location.href = target.toString();
+        return;
       }
-    };
 
-    window.addEventListener('message', handleAuthMessage);
-    const authEndpoint = `/api/connectors/${targetPlatform}/auth?flow=onboarding&role=${role}`;
-    const popup = window.open(authEndpoint, `tia_verify_${targetPlatform}`, 'width=600,height=720');
-    if (!popup || popup.closed) {
+      await user.reload();
+    } catch (err: any) {
+      setError(
+        getClerkError(
+          err,
+          `Unable to link ${cfg.label}. Ensure ${cfg.label} OAuth is enabled in Clerk.`
+        )
+      );
+    } finally {
       setConnectingPlatform(null);
     }
   };
 
   const handleFinishCreator = () => {
-    router.push('/creator');
+    router.push('/creator?tab=social-media');
     router.refresh();
   };
 
@@ -967,7 +994,7 @@ function TiaClerkSignUpContent() {
                         </div>
                         <div>
                           <div className="auth-social-name">
-                            <span>Instagram</span>
+                            <span>Instagram &amp; Facebook</span>
                             {connectedSocials['instagram'] && (
                               <span className="auth-social-verified-tag">Verified ✓</span>
                             )}
@@ -975,17 +1002,21 @@ function TiaClerkSignUpContent() {
                           <div className="auth-social-subtitle">
                             {connectedSocials['instagram']
                               ? `${connectedSocials['instagram'].handle} • ${connectedSocials['instagram'].audience}`
-                              : 'Reels & Story Analytics'}
+                              : 'Meta Graph Insights & Reels Analytics'}
                           </div>
                         </div>
                       </div>
                       <button
                         type="button"
-                        disabled={connectingPlatform === 'instagram'}
+                        disabled={Boolean(connectedSocials['instagram']) || connectingPlatform !== null}
                         className={`auth-social-action-btn ${connectedSocials['instagram'] ? 'is-connected' : ''}`}
                         onClick={() => handleDirectConnectPlatform('instagram')}
                       >
-                        {connectedSocials['instagram'] ? 'Connected ✓' : 'Connect'}
+                        {connectedSocials['instagram']
+                          ? 'Connected ✓'
+                          : connectingPlatform === 'instagram'
+                            ? 'Connecting...'
+                            : 'Connect'}
                       </button>
                     </div>
 
@@ -1012,11 +1043,15 @@ function TiaClerkSignUpContent() {
                       </div>
                       <button
                         type="button"
-                        disabled={connectingPlatform === 'youtube'}
+                        disabled={Boolean(connectedSocials['youtube']) || connectingPlatform !== null}
                         className={`auth-social-action-btn ${connectedSocials['youtube'] ? 'is-connected' : ''}`}
                         onClick={() => handleDirectConnectPlatform('youtube')}
                       >
-                        {connectedSocials['youtube'] ? 'Connected ✓' : 'Connect'}
+                        {connectedSocials['youtube']
+                          ? 'Connected ✓'
+                          : connectingPlatform === 'youtube'
+                            ? 'Connecting...'
+                            : 'Connect'}
                       </button>
                     </div>
 
@@ -1043,11 +1078,15 @@ function TiaClerkSignUpContent() {
                       </div>
                       <button
                         type="button"
-                        disabled={connectingPlatform === 'twitter'}
+                        disabled={Boolean(connectedSocials['twitter']) || connectingPlatform !== null}
                         className={`auth-social-action-btn ${connectedSocials['twitter'] ? 'is-connected' : ''}`}
                         onClick={() => handleDirectConnectPlatform('twitter')}
                       >
-                        {connectedSocials['twitter'] ? 'Connected ✓' : 'Connect'}
+                        {connectedSocials['twitter']
+                          ? 'Connected ✓'
+                          : connectingPlatform === 'twitter'
+                            ? 'Connecting...'
+                            : 'Connect'}
                       </button>
                     </div>
                   </div>
