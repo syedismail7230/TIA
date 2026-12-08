@@ -6,6 +6,10 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useSignUp, useAuth, useClerk, useUser, useReverification } from '@clerk/nextjs';
 import { Eye, EyeOff, Mail, Phone } from 'lucide-react';
 import { SOCIAL_PROVIDER_CONFIG } from '@/lib/social/scopes';
+import {
+  linkExternalAccountWithFallback,
+  sanitizeSocialUiError,
+} from '@/lib/social/client-oauth';
 import { ActiveSessionNotice } from './ActiveSessionNotice';
 
 async function withClerkTimeout<T>(promise: Promise<T>, label: string, timeoutMs = 15000): Promise<T> {
@@ -37,7 +41,7 @@ function TiaClerkSignUpContent() {
     (params: {
       strategy: typeof SOCIAL_PROVIDER_CONFIG[keyof typeof SOCIAL_PROVIDER_CONFIG]['strategy'];
       redirectUrl: string;
-      additionalScopes: string[];
+      additionalScopes?: string[];
     }) => {
       if (!user) {
         throw new Error('Please finish signing in before linking social accounts.');
@@ -442,11 +446,14 @@ function TiaClerkSignUpContent() {
           ? `${window.location.origin}/register?role=CREATOR&step=3`
           : '/register?role=CREATOR&step=3';
 
-      const ext = await createExternalAccountWithReverify({
-        strategy: cfg.strategy,
-        redirectUrl,
-        additionalScopes: [...cfg.requiredScopes],
-      });
+      const ext = await linkExternalAccountWithFallback(
+        createExternalAccountWithReverify,
+        {
+          strategy: cfg.strategy,
+          redirectUrl,
+          additionalScopes: cfg.requiredScopes,
+        }
+      );
 
       const target = ext?.verification?.externalVerificationRedirectURL;
       if (target) {
@@ -461,7 +468,7 @@ function TiaClerkSignUpContent() {
         return;
       }
       setError(
-        getClerkError(
+        sanitizeSocialUiError(
           err,
           `${cfg.label} connection is currently unavailable. Please try again shortly.`
         )

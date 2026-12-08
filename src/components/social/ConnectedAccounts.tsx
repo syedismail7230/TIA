@@ -9,6 +9,10 @@ import {
   X_REQUIRED_SCOPES,
   YOUTUBE_REQUIRED_SCOPES,
 } from '@/lib/social/scopes';
+import {
+  linkExternalAccountWithFallback,
+  sanitizeSocialUiError,
+} from '@/lib/social/client-oauth';
 import type {
   ClerkStrategyName,
   MetaAnalyticsBundle,
@@ -158,7 +162,7 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
     (params: {
       strategy: ClerkStrategyName;
       redirectUrl: string;
-      additionalScopes: string[];
+      additionalScopes?: string[];
     }) => {
       if (!user) {
         throw new Error('Please sign in before linking social accounts.');
@@ -234,11 +238,14 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
     setBannerMessage(null);
 
     try {
-      const externalAccount = await createExternalAccountWithReverify({
-        strategy: cfg.strategy,
-        redirectUrl: getRedirectUrl(),
-        additionalScopes: [...cfg.requiredScopes],
-      });
+      const externalAccount = await linkExternalAccountWithFallback(
+        createExternalAccountWithReverify,
+        {
+          strategy: cfg.strategy,
+          redirectUrl: getRedirectUrl(),
+          additionalScopes: cfg.requiredScopes,
+        }
+      );
 
       const redirectTarget =
         externalAccount?.verification?.externalVerificationRedirectURL;
@@ -261,10 +268,10 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
         });
         return;
       }
-      const msg =
-        err instanceof Error
-          ? err.message
-          : `Unable to start ${cfg.label} OAuth connection.`;
+      const msg = sanitizeSocialUiError(
+        err,
+        `Unable to start ${cfg.label} OAuth connection.`
+      );
       setBannerMessage({
         type: 'error',
         text: `${cfg.label} connection failed: ${msg}`,
@@ -307,8 +314,7 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
         });
         return;
       }
-      const msg =
-        err instanceof Error ? err.message : 'Unable to reauthorize OAuth scopes.';
+      const msg = sanitizeSocialUiError(err, 'Unable to reauthorize OAuth scopes.');
       setBannerMessage({
         type: 'error',
         text: `Reauthorization failed: ${msg}`,
