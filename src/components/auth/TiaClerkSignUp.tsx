@@ -287,32 +287,52 @@ function TiaClerkSignUpContent() {
       const lastName = nameParts.slice(1).join(' ') || undefined;
       const cleanPhoneE164 = `${countryCode}${phoneNumber.replace(/\D/g, '')}`;
 
-      const { error: signUpErr } = await withClerkTimeout(
-        signUp.password({
-          emailAddress: email.toLowerCase().trim(),
-          username: username.trim(),
+      const baseSignUpPayload = {
+        emailAddress: email.toLowerCase().trim(),
+        username: username.trim(),
+        password,
+        firstName,
+        lastName,
+        unsafeMetadata: {
+          role,
+          country: 'India',
           phoneNumber: cleanPhoneE164,
-          password,
-          firstName,
-          lastName,
-          unsafeMetadata: {
-            role,
-            country: 'India',
-            ...(role === 'BRAND_ADMIN'
-              ? {
-                  organizationName: companyName.trim(),
-                  businessCategory,
-                  campaignBudget,
-                }
-              : {
-                  contentNiche,
-                  gender,
-                  age: parseInt(age, 10),
-                }),
-          },
+          ...(role === 'BRAND_ADMIN'
+            ? {
+                organizationName: companyName.trim(),
+                businessCategory,
+                campaignBudget,
+              }
+            : {
+                contentNiche,
+                gender,
+                age: parseInt(age, 10),
+              }),
+        },
+      };
+
+      let { error: signUpErr } = await withClerkTimeout(
+        signUp.password({
+          ...baseSignUpPayload,
+          phoneNumber: cleanPhoneE164,
         }),
         'Creating account'
       );
+
+      // Production Clerk instances without SMS enabled reject top-level phoneNumber;
+      // fall back cleanly while preserving phoneNumber in unsafeMetadata for Prisma sync.
+      if (
+        signUpErr &&
+        /phone_number|phone number.*(not valid|not enabled|unknown parameter)/i.test(
+          getClerkError(signUpErr, '')
+        )
+      ) {
+        const retryRes = await withClerkTimeout(
+          signUp.password(baseSignUpPayload),
+          'Creating account'
+        );
+        signUpErr = retryRes.error;
+      }
 
       if (signUpErr) {
         setError(getClerkError(signUpErr, 'Unable to create account. Please review your details.'));

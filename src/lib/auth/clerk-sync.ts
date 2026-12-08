@@ -38,7 +38,11 @@ export async function syncClerkUserToPrisma(clerkUser: ClerkUser) {
     normalizedEmail.split('@')[0] ||
     'TIA User';
 
-  const primaryPhone = clerkUser.primaryPhoneNumber?.phoneNumber || null;
+  const metadataPhone =
+    typeof clerkUser.unsafeMetadata?.phoneNumber === 'string'
+      ? clerkUser.unsafeMetadata.phoneNumber
+      : null;
+  const primaryPhone = clerkUser.primaryPhoneNumber?.phoneNumber || metadataPhone || null;
   const isVerified =
     clerkUser.primaryEmailAddress?.verification?.status === 'verified' ||
     clerkUser.primaryPhoneNumber?.verification?.status === 'verified';
