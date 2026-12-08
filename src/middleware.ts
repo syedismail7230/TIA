@@ -5,7 +5,7 @@
 // ============================================================================
 
 import { NextResponse } from 'next/server';
-import type { NextRequest } from 'next/server';
+import type { NextFetchEvent, NextRequest } from 'next/server';
 import { clerkMiddleware } from '@clerk/nextjs/server';
 import { jwtVerify } from 'jose';
 
@@ -83,7 +83,14 @@ function applySecurityHeaders(response: NextResponse, requestId: string, origin:
   }
 }
 
-export default clerkMiddleware(async (auth, request: NextRequest) => {
+async function handleMiddlewareRequest(
+  request: NextRequest,
+  resolveClerkAuth?: () => Promise<{
+    isAuthenticated: boolean;
+    userId: string | null;
+    sessionClaims: Record<string, unknown> | null;
+  }>
+): Promise<NextResponse> {
   const { pathname, search } = request.nextUrl;
   const origin = request.headers.get('origin') || '';
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() || '127.0.0.1';
@@ -148,13 +155,15 @@ export default clerkMiddleware(async (auth, request: NextRequest) => {
   if (isProtectedRoute) {
     let clerkAuthenticated = false;
     let clerkRole = '';
-    try {
-      const clerkAuth = await auth();
-      clerkAuthenticated = Boolean(clerkAuth.isAuthenticated && clerkAuth.userId);
-      const claims = clerkAuth.sessionClaims as Record<string, any> | null;
-      clerkRole = String(claims?.metadata?.role || claims?.publicMetadata?.role || '');
-    } catch {
-      clerkAuthenticated = false;
+    if (resolveClerkAuth) {
+      try {
+        const clerkAuth = await resolveClerkAuth();
+        clerkAuthenticated = Boolean(clerkAuth.isAuthenticated && clerkAuth.userId);
+        const claims = clerkAuth.sessionClaims as Record<string, any> | null;
+        clerkRole = String(claims?.metadata?.role || claims?.publicMetadata?.role || '');
+      } catch {
+        clerkAuthenticated = false;
+      }
     }
 
     // Admin Impersonation check (set only by TIA_SUPER_ADMIN from /admin)
@@ -187,10 +196,41 @@ export default clerkMiddleware(async (auth, request: NextRequest) => {
     }
   }
 
-  const response = NextResponse.next({ request });
+  const response = NextResponse.next();
   applySecurityHeaders(response, requestId, origin);
   return response;
+}
+
+const clerkProtectedMiddleware = clerkMiddleware(async (auth, request: NextRequest) => {
+  return handleMiddlewareRequest(request, async () => {
+    const clerkAuth = await auth();
+    return {
+      isAuthenticated: Boolean(clerkAuth.isAuthenticated && clerkAuth.userId),
+      userId: clerkAuth.userId ?? null,
+      sessionClaims: (clerkAuth.sessionClaims as Record<string, unknown> | null) ?? null,
+    };
+  });
 });
+
+export default async function middleware(request: NextRequest, event: NextFetchEvent) {
+  const hasClerkKeys = Boolean(
+    process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && process.env.CLERK_SECRET_KEY
+  );
+
+  if (!hasClerkKeys) {
+    console.error(
+      '[TIA Middleware] Missing NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY or CLERK_SECRET_KEY in environment variables.'
+    );
+    return handleMiddlewareRequest(request);
+  }
+
+  try {
+    return await clerkProtectedMiddleware(request, event);
+  } catch (error) {
+    console.error('[TIA Middleware] Clerk middleware invocation failed:', error);
+    return handleMiddlewareRequest(request);
+  }
+}
 
 export const config = {
   matcher: [
