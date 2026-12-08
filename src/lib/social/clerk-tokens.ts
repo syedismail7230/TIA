@@ -1,6 +1,10 @@
 import { auth, clerkClient } from '@clerk/nextjs/server';
 import type { OAuthProvider } from '@clerk/shared/types';
-import { getMissingScopes } from './scopes';
+import {
+  getMissingScopes,
+  isVerifiedExternalAccount,
+  matchesSocialPlatform,
+} from './scopes';
 import type { SupportedSocialProvider } from './types';
 
 export class SocialTokenError extends Error {
@@ -62,10 +66,52 @@ export async function getClerkOAuthToken(params: {
   requiredScopes?: readonly string[];
 }): Promise<ClerkOAuthTokenResult> {
   const client = await clerkClient();
-  const candidates: OAuthProvider[] = [
-    params.provider,
-    ...(params.fallbackProviders ?? []),
-  ];
+
+  let clerkUser;
+  try {
+    clerkUser = await client.users.getUser(params.userId);
+  } catch (err) {
+    const status = (err as { status?: number })?.status;
+    if (status === 404) {
+      throw new SocialTokenError({
+        message:
+          'Session user was not found in the active environment. Please sign out, verify deployment auth keys match, and sign in again.',
+        code: 'TOKEN_UNAVAILABLE',
+        status: 401,
+        provider: params.logicalPlatform,
+      });
+    }
+    throw new SocialTokenError({
+      message: 'Unable to load account profile for social sync.',
+      code: 'TOKEN_UNAVAILABLE',
+      status: status ?? 502,
+      provider: params.logicalPlatform,
+    });
+  }
+
+  const verifiedMatchingAccount = (clerkUser.externalAccounts ?? []).find(
+    (acc) =>
+      isVerifiedExternalAccount(acc) &&
+      matchesSocialPlatform(String(acc.provider), params.logicalPlatform)
+  );
+
+  if (!verifiedMatchingAccount) {
+    throw new SocialTokenError({
+      message: `No connected ${params.logicalPlatform} account found for this profile.`,
+      code: 'NOT_CONNECTED',
+      status: 404,
+      provider: params.logicalPlatform,
+    });
+  }
+
+  // Deduplicate canonical provider names without triggering oauth_ deprecation warnings
+  const candidates = Array.from(
+    new Set(
+      [params.provider, ...(params.fallbackProviders ?? [])].map((p) =>
+        String(p).replace(/^oauth_/, '') as OAuthProvider
+      )
+    )
+  );
 
   let lastNotFound = false;
 
@@ -141,9 +187,9 @@ export async function getClerkOAuthToken(params: {
 
   if (lastNotFound) {
     throw new SocialTokenError({
-      message: `No connected ${params.logicalPlatform} account found for this profile.`,
-      code: 'NOT_CONNECTED',
-      status: 404,
+      message: `Your ${params.logicalPlatform} account is linked, but an active analytics token is unavailable. Click "Reauthorize / Grant Analytics Access" to refresh permissions.`,
+      code: 'MISSING_SCOPES',
+      status: 403,
       provider: params.logicalPlatform,
     });
   }
@@ -164,9 +210,9 @@ export async function getLinkedSocialProvidersForUser(
 }> {
   const client = await clerkClient();
   const user = await client.users.getUser(userId);
-  const rawProviders = (user.externalAccounts ?? []).map((acc) =>
-    String(acc.provider).toLowerCase()
-  );
+  const rawProviders = (user.externalAccounts ?? [])
+    .filter((acc) => isVerifiedExternalAccount(acc))
+    .map((acc) => String(acc.provider).toLowerCase());
 
   const detected = new Set<SupportedSocialProvider>();
   for (const provider of rawProviders) {

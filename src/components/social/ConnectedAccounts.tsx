@@ -4,6 +4,8 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useReverification, useUser } from '@clerk/nextjs';
 import {
   hasAllRequiredScopes,
+  isVerifiedExternalAccount,
+  matchesSocialPlatform,
   META_REQUIRED_SCOPES,
   SOCIAL_PROVIDER_CONFIG,
   X_REQUIRED_SCOPES,
@@ -41,6 +43,7 @@ interface ExternalAccountLike {
     additionalScopes?: string[];
     redirectUrl?: string;
   }) => Promise<ExternalAccountLike>;
+  destroy?: () => Promise<void>;
 }
 
 const PLATFORM_CARDS: Array<{
@@ -114,14 +117,10 @@ function findExternalAccountForPlatform(
   accounts: ExternalAccountLike[],
   platform: PlatformKey
 ): ExternalAccountLike | undefined {
-  return accounts.find((acc) => {
-    const p = String(acc.provider).toLowerCase();
-    if (platform === 'youtube') return p.includes('google') || p.includes('youtube');
-    if (platform === 'facebook') return p.includes('facebook');
-    if (platform === 'instagram') return p.includes('instagram') || p.includes('facebook');
-    if (platform === 'x') return p === 'x' || p === 'oauth_x' || p.includes('twitter');
-    return false;
-  });
+  return accounts.find(
+    (acc) =>
+      isVerifiedExternalAccount(acc) && matchesSocialPlatform(acc.provider, platform)
+  );
 }
 
 function renderPlatformIcon(platform: PlatformKey) {
@@ -238,6 +237,16 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
     setBannerMessage(null);
 
     try {
+      // Remove any abandoned unverified attempt for this provider before starting fresh
+      const staleUnverified = externalAccounts.filter(
+        (acc) =>
+          !isVerifiedExternalAccount(acc) &&
+          matchesSocialPlatform(acc.provider, platform)
+      );
+      for (const stale of staleUnverified) {
+        await stale.destroy?.().catch(() => {});
+      }
+
       const externalAccount = await linkExternalAccountWithFallback(
         createExternalAccountWithReverify,
         {

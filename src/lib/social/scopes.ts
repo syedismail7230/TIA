@@ -79,3 +79,21 @@ export function getMissingScopes(
   const normalized = new Set(grantedScopes.map((s) => s.trim().toLowerCase()));
   return requiredScopes.filter((req) => !normalized.has(req.toLowerCase()));
 }
+
+export function isVerifiedExternalAccount(acc: {
+  verification?: { status?: string | null } | null;
+}): boolean {
+  return acc?.verification?.status === 'verified';
+}
+
+export function matchesSocialPlatform(
+  providerRaw: string | undefined | null,
+  platform: SupportedSocialProvider
+): boolean {
+  const p = String(providerRaw || '').toLowerCase();
+  if (platform === 'youtube') return p.includes('google') || p.includes('youtube');
+  if (platform === 'facebook') return p.includes('facebook');
+  if (platform === 'instagram') return p.includes('instagram') || p.includes('facebook');
+  if (platform === 'x') return p === 'x' || p === 'oauth_x' || p.includes('twitter');
+  return false;
+}

@@ -5,7 +5,10 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useSignUp, useAuth, useClerk, useUser, useReverification } from '@clerk/nextjs';
 import { Eye, EyeOff, Mail, Phone } from 'lucide-react';
-import { SOCIAL_PROVIDER_CONFIG } from '@/lib/social/scopes';
+import {
+  isVerifiedExternalAccount,
+  SOCIAL_PROVIDER_CONFIG,
+} from '@/lib/social/scopes';
 import {
   linkExternalAccountWithFallback,
   sanitizeSocialUiError,
@@ -109,7 +112,9 @@ function TiaClerkSignUpContent() {
   const connectedSocials = useMemo(() => {
     const accounts = user?.externalAccounts ?? [];
     const findBy = (pred: (p: string) => boolean) => {
-      const match = accounts.find((a) => pred(String(a.provider).toLowerCase()));
+      const match = accounts.find(
+        (a) => isVerifiedExternalAccount(a) && pred(String(a.provider).toLowerCase())
+      );
       if (!match) return null;
       const handle =
         match.username ||
