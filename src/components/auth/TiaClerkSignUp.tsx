@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useSignUp, useAuth, useClerk, useUser } from '@clerk/nextjs';
+import { useSignUp, useAuth, useClerk, useUser, useReverification } from '@clerk/nextjs';
 import { Eye, EyeOff, Mail, Phone } from 'lucide-react';
 import { SOCIAL_PROVIDER_CONFIG } from '@/lib/social/scopes';
 import { ActiveSessionNotice } from './ActiveSessionNotice';
@@ -32,6 +32,19 @@ function TiaClerkSignUpContent() {
   const { isSignedIn } = useAuth();
   const { user } = useUser();
   const { signUp, errors, fetchStatus } = useSignUp();
+
+  const createExternalAccountWithReverify = useReverification(
+    (params: {
+      strategy: typeof SOCIAL_PROVIDER_CONFIG[keyof typeof SOCIAL_PROVIDER_CONFIG]['strategy'];
+      redirectUrl: string;
+      additionalScopes: string[];
+    }) => {
+      if (!user) {
+        throw new Error('Please finish signing in before linking social accounts.');
+      }
+      return user.createExternalAccount(params);
+    }
+  );
 
   const roleParam = searchParams.get('role');
   const stepParam = searchParams.get('step');
@@ -429,7 +442,7 @@ function TiaClerkSignUpContent() {
           ? `${window.location.origin}/register?role=CREATOR&step=3`
           : '/register?role=CREATOR&step=3';
 
-      const ext = await user.createExternalAccount({
+      const ext = await createExternalAccountWithReverify({
         strategy: cfg.strategy,
         redirectUrl,
         additionalScopes: [...cfg.requiredScopes],
@@ -443,6 +456,10 @@ function TiaClerkSignUpContent() {
 
       await user.reload();
     } catch (err: any) {
+      if (err?.code === 'reverification_cancelled') {
+        setError(`${cfg.label} verification was cancelled.`);
+        return;
+      }
       setError(
         getClerkError(
           err,

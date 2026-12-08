@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { useUser } from '@clerk/nextjs';
+import { useReverification, useUser } from '@clerk/nextjs';
 import {
   hasAllRequiredScopes,
   META_REQUIRED_SCOPES,
@@ -153,6 +153,26 @@ function renderPlatformIcon(platform: PlatformKey) {
 
 export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
   const { user, isLoaded, isSignedIn } = useUser();
+
+  const createExternalAccountWithReverify = useReverification(
+    (params: {
+      strategy: ClerkStrategyName;
+      redirectUrl: string;
+      additionalScopes: string[];
+    }) => {
+      if (!user) {
+        throw new Error('Please sign in with Clerk before linking social accounts.');
+      }
+      return user.createExternalAccount(params);
+    }
+  );
+
+  const reauthorizeAccountWithReverify = useReverification(
+    (
+      account: ExternalAccountLike,
+      params: { additionalScopes: string[]; redirectUrl: string }
+    ) => account.reauthorize(params)
+  );
   const [snapshots, setSnapshots] = useState<
     Partial<Record<PlatformKey, NormalizedSocialAnalytics>>
   >({});
@@ -214,7 +234,7 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
     setBannerMessage(null);
 
     try {
-      const externalAccount = await user.createExternalAccount({
+      const externalAccount = await createExternalAccountWithReverify({
         strategy: cfg.strategy,
         redirectUrl: getRedirectUrl(),
         additionalScopes: [...cfg.requiredScopes],
@@ -234,6 +254,13 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
         text: `${cfg.label} account linked! Click "Sync Analytics Now" to fetch metrics.`,
       });
     } catch (err) {
+      if ((err as { code?: string })?.code === 'reverification_cancelled') {
+        setBannerMessage({
+          type: 'info',
+          text: `${cfg.label} verification was cancelled.`,
+        });
+        return;
+      }
       const msg =
         err instanceof Error
           ? err.message
@@ -256,7 +283,7 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
     setBannerMessage(null);
 
     try {
-      const updated = await account.reauthorize({
+      const updated = await reauthorizeAccountWithReverify(account, {
         additionalScopes: [...requiredScopes],
         redirectUrl: getRedirectUrl(),
       });
@@ -273,6 +300,13 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
         text: `${SOCIAL_PROVIDER_CONFIG[platform].label} permissions updated. You can sync analytics now.`,
       });
     } catch (err) {
+      if ((err as { code?: string })?.code === 'reverification_cancelled') {
+        setBannerMessage({
+          type: 'info',
+          text: 'Reauthorization verification was cancelled.',
+        });
+        return;
+      }
       const msg =
         err instanceof Error ? err.message : 'Unable to reauthorize OAuth scopes.';
       setBannerMessage({
