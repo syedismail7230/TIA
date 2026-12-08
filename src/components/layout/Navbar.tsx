@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { Show, UserButton, useClerk } from '@clerk/nextjs';
 import { Building2, Sparkles, ArrowRight } from 'lucide-react';
 import {
   GlobeIcon,
@@ -32,6 +33,7 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({ user }) => {
   const router = useRouter();
+  const { signOut } = useClerk();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<'product' | 'resources' | null>(null);
   const [getStartedOpen, setGetStartedOpen] = useState(false);
@@ -39,11 +41,14 @@ export const Navbar: React.FC<NavbarProps> = ({ user }) => {
   const navContainerRef = useRef<HTMLElement>(null);
 
   const handleLogout = async () => {
-    await fetch('/api/auth/logout', { method: 'POST' });
+    try {
+      await signOut().catch(() => {});
+      await fetch('/api/auth/logout', { method: 'POST' });
+    } catch {}
     setMobileMenuOpen(false);
     setActiveDropdown(null);
     setGetStartedOpen(false);
-    router.push('/login');
+    router.push('/');
     router.refresh();
   };
 
@@ -266,23 +271,21 @@ export const Navbar: React.FC<NavbarProps> = ({ user }) => {
               <span>INR</span>
             </div>
 
-            {user ? (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-                <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontSize: '12px', fontWeight: 700, color: '#0F172A' }}>{user.name}</div>
-                  <div style={{ fontSize: '10px', color: '#0052FF', fontWeight: 700, textTransform: 'uppercase' }}>
-                    {user.role.replace(/_/g, ' ')}
+            <Show when="signed-in">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                {user && (
+                  <div style={{ textAlign: 'right' }}>
+                    <div style={{ fontSize: '12px', fontWeight: 700, color: '#0F172A' }}>{user.name}</div>
+                    <div style={{ fontSize: '10px', color: '#0052FF', fontWeight: 700, textTransform: 'uppercase' }}>
+                      {user.role.replace(/_/g, ' ')}
+                    </div>
                   </div>
-                </div>
-                <button
-                  onClick={handleLogout}
-                  className="tia-btn-secondary"
-                  style={{ padding: '8px 14px', fontSize: '12px' }}
-                >
-                  Sign Out
-                </button>
+                )}
+                <UserButton />
               </div>
-            ) : (
+            </Show>
+
+            <Show when="signed-out">
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                 <Link
                   href="/login"
@@ -462,12 +465,15 @@ export const Navbar: React.FC<NavbarProps> = ({ user }) => {
                   )}
                 </div>
               </div>
-            )}
+            </Show>
           </div>
 
           {/* Mobile Hamburger */}
           <div className="mobile-nav-header-actions" style={{ display: 'none', alignItems: 'center', gap: '10px' }}>
-            {!user && (
+            <Show when="signed-in">
+              <UserButton />
+            </Show>
+            <Show when="signed-out">
               <Link
                 href="/login"
                 style={{
@@ -481,7 +487,7 @@ export const Navbar: React.FC<NavbarProps> = ({ user }) => {
               >
                 Login
               </Link>
-            )}
+            </Show>
 
             <button
               type="button"
@@ -1035,55 +1041,48 @@ export const Navbar: React.FC<NavbarProps> = ({ user }) => {
             flexDirection: 'column',
             gap: '16px',
           }}>
-            {user ? (
-              <>
-                <div style={{ paddingBottom: '12px', borderBottom: '1px solid #E2E8F0' }}>
-                  <div style={{ fontSize: '14px', fontWeight: 700 }}>{user.name}</div>
-                  <div style={{ fontSize: '11px', color: '#0052FF', fontWeight: 600 }}>{user.role.replace(/_/g, ' ')}</div>
-                  <div style={{ fontSize: '12px', color: '#64748B' }}>{user.email}</div>
-                </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', paddingBottom: '12px', borderBottom: '1px solid #E2E8F0' }}>
+              <Link href="/brand/creators" onClick={closeMenu} style={{ fontSize: '14px', fontWeight: 600 }}>Product: Creator Intelligence</Link>
+              <Link href="/brand" onClick={closeMenu} style={{ fontSize: '14px', fontWeight: 600 }}>Agency</Link>
+              <Link href="/pricing" onClick={closeMenu} style={{ fontSize: '14px', fontWeight: 600 }}>Pricing</Link>
+              <Link href="/legal" onClick={closeMenu} style={{ fontSize: '14px', fontWeight: 600 }}>Resources: Legal Hub</Link>
+              <Link href="/creator" onClick={closeMenu} style={{ fontSize: '14px', fontWeight: 600 }}>For Creators</Link>
+            </div>
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                  <Link href="/brand/creators" onClick={closeMenu} style={{ fontSize: '14px', fontWeight: 600, padding: '6px 0' }}>Product: Creator Intelligence</Link>
-                  <Link href="/brand" onClick={closeMenu} style={{ fontSize: '14px', fontWeight: 600, padding: '6px 0' }}>Agency</Link>
-                  <Link href="/pricing" onClick={closeMenu} style={{ fontSize: '14px', fontWeight: 600, padding: '6px 0' }}>Pricing</Link>
-                  <Link href="/legal" onClick={closeMenu} style={{ fontSize: '14px', fontWeight: 600, padding: '6px 0' }}>Resources: Legal Hub</Link>
-                  <Link href="/creator" onClick={closeMenu} style={{ fontSize: '14px', fontWeight: 600, padding: '6px 0' }}>For Creators</Link>
-                </div>
-
-                <button
-                  onClick={handleLogout}
-                  className="tia-btn-danger"
-                  style={{ marginTop: '8px', padding: '10px', width: '100%' }}
-                >
-                  Sign Out
-                </button>
-              </>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', paddingBottom: '12px', borderBottom: '1px solid #E2E8F0' }}>
-                  <Link href="/brand/creators" onClick={closeMenu} style={{ fontSize: '14px', fontWeight: 600 }}>Product</Link>
-                  <Link href="/brand" onClick={closeMenu} style={{ fontSize: '14px', fontWeight: 600 }}>Agency</Link>
-                  <Link href="/pricing" onClick={closeMenu} style={{ fontSize: '14px', fontWeight: 600 }}>Pricing</Link>
-                  <Link href="/legal" onClick={closeMenu} style={{ fontSize: '14px', fontWeight: 600 }}>Resources</Link>
-                  <Link href="/creator" onClick={closeMenu} style={{ fontSize: '14px', fontWeight: 600 }}>For Creators</Link>
-                </div>
-
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                  <Link href="/login" onClick={closeMenu} className="tia-btn-secondary" style={{ textAlign: 'center', padding: '12px' }}>
-                    Log In
-                  </Link>
-                  <Link href="/register?role=BRAND_ADMIN" onClick={closeMenu} className="tia-btn-primary" style={{ textAlign: 'center', padding: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
-                    <Building2 size={16} color="#FFFFFF" />
-                    <span>Join as Brand / Agency</span>
-                  </Link>
-                  <Link href="/register?role=CREATOR" onClick={closeMenu} className="tia-btn-secondary" style={{ textAlign: 'center', padding: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', color: '#0052FF', borderColor: '#BFDBFE', background: '#EFF6FF' }}>
-                    <Sparkles size={16} color="#0052FF" />
-                    <span>Join as Creator / Talent</span>
-                  </Link>
-                </div>
+            <Show when="signed-in">
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
+                {user && (
+                  <div>
+                    <div style={{ fontSize: '14px', fontWeight: 700 }}>{user.name}</div>
+                    <div style={{ fontSize: '11px', color: '#0052FF', fontWeight: 600 }}>{user.role.replace(/_/g, ' ')}</div>
+                  </div>
+                )}
+                <UserButton />
               </div>
-            )}
+              <button
+                onClick={handleLogout}
+                className="tia-btn-danger"
+                style={{ marginTop: '8px', padding: '10px', width: '100%' }}
+              >
+                Sign Out
+              </button>
+            </Show>
+
+            <Show when="signed-out">
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                <Link href="/login" onClick={closeMenu} className="tia-btn-secondary" style={{ textAlign: 'center', padding: '12px' }}>
+                  Log In
+                </Link>
+                <Link href="/register?role=BRAND_ADMIN" onClick={closeMenu} className="tia-btn-primary" style={{ textAlign: 'center', padding: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+                  <Building2 size={16} color="#FFFFFF" />
+                  <span>Join as Brand / Agency</span>
+                </Link>
+                <Link href="/register?role=CREATOR" onClick={closeMenu} className="tia-btn-secondary" style={{ textAlign: 'center', padding: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', color: '#0052FF', borderColor: '#BFDBFE', background: '#EFF6FF' }}>
+                  <Sparkles size={16} color="#0052FF" />
+                  <span>Join as Creator / Talent</span>
+                </Link>
+              </div>
+            </Show>
           </div>
         )}
       </header>

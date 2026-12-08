@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useClerk } from '@clerk/nextjs';
 import {
   Users,
   ShieldAlert,
@@ -43,6 +44,7 @@ interface AdminDashboardViewProps {
 
 export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
   const router = useRouter();
+  const { signOut } = useClerk();
 
   // Active Navigation Tab
   const [activeTab, setActiveTab] = useState<
@@ -212,6 +214,7 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
   // Logout Handler
   const handleLogout = async () => {
     try {
+      await signOut().catch(() => {});
       await fetch('/api/auth/logout', { method: 'POST' });
       router.push('/login');
       router.refresh();

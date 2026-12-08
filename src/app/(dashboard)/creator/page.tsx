@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { useClerk } from '@clerk/nextjs';
 import { BlueCheckBadge } from '@/components/ui/blue-check-badge';
 import { AIProfileStudioModal } from '@/components/creator-profile/ai-profile-studio-modal';
 import { INITIAL_CAMPAIGNS, CampaignItem } from '@/data/campaigns-data';
@@ -276,6 +277,7 @@ export interface PlatformNotification {
 
 function CreatorPortalContent() {
   const router = useRouter();
+  const { signOut } = useClerk();
   const searchParams = useSearchParams();
   const initialTab = (searchParams.get('tab') as TabType) || 'marketplace';
 
@@ -3551,6 +3553,7 @@ function CreatorPortalContent() {
                     type="button"
                     onClick={async () => {
                       setProfileDropdownOpen(false);
+                      await signOut().catch(() => {});
                       await fetch('/api/auth/logout', { method: 'POST' });
                       router.push('/login');
                     }}

@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { useClerk } from '@clerk/nextjs';
 import { BlueCheckBadge } from '@/components/ui/blue-check-badge';
 import { CampaignsTab } from '@/components/brand/CampaignsTab';
 import { DiscoveryTab } from '@/components/brand/DiscoveryTab';
@@ -139,6 +140,7 @@ const VideoCameraIcon: React.FC<{ size?: number; color?: string }> = ({ size = 1
 
 function BrandDashboardContent() {
   const router = useRouter();
+  const { signOut } = useClerk();
   const searchParams = useSearchParams();
   const initialTab = (searchParams.get('tab') as BrandTabType) || 'campaigns';
 
@@ -544,6 +546,7 @@ function BrandDashboardContent() {
 
   const handleLogout = async () => {
     try {
+      await signOut().catch(() => {});
       await fetch('/api/auth/logout', { method: 'POST' });
     } catch (e) {
       console.error('Logout error:', e);

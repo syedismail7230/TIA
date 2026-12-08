@@ -1,3 +1,4 @@
+import { ClerkProvider } from '@clerk/nextjs';
 import type { Metadata, Viewport } from 'next';
 import '@/styles/globals.css';
 import { getCurrentUser } from '@/lib/auth/session';
@@ -190,9 +191,25 @@ export default async function RootLayout({
         <JsonLd />
       </head>
       <body suppressHydrationWarning style={{ minHeight: '100vh', margin: 0, padding: 0 }}>
-        <AppShell user={user}>
+        <ClerkProvider
+          signInUrl="/login"
+          signUpUrl="/register"
+          signInFallbackRedirectUrl="/creator"
+          signUpFallbackRedirectUrl="/creator"
+          appearance={{
+            variables: {
+              colorPrimary: '#0052FF',
+              borderRadius: '0px',
+            },
+            options: {
+              logoImageUrl: '/logo-cropped.png',
+            },
+          }}
+        >
+          <AppShell user={user}>
           {children}
-        </AppShell>
+          </AppShell>
+        </ClerkProvider>
       </body>
     </html>
   );

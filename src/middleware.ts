@@ -1,12 +1,12 @@
 // ============================================================================
-// TIA EDGE MIDDLEWARE
-// Covers: Supabase Auth Session Refresh, Route Guarding, Rate Limiting,
-// Reverse Proxy Headers, Distributed Tracing (x-request-id), CORS & Security Headers
+// TIA EDGE MIDDLEWARE (CLERK AUTHENTICATION)
+// Covers: Clerk Middleware, Route Guarding, Rate Limiting,
+// Reverse Proxy Headers, Distributed Tracing (x-request-id), CORS
 // ============================================================================
 
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { createServerClient } from '@supabase/ssr';
+import { clerkMiddleware } from '@clerk/nextjs/server';
 import { jwtVerify } from 'jose';
 
 const JWT_SECRET = new TextEncoder().encode(
@@ -83,13 +83,13 @@ function applySecurityHeaders(response: NextResponse, requestId: string, origin:
   }
 }
 
-export async function middleware(request: NextRequest) {
+export default clerkMiddleware(async (auth, request: NextRequest) => {
   const { pathname, search } = request.nextUrl;
   const origin = request.headers.get('origin') || '';
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() || '127.0.0.1';
 
-  // Generate unique trace ID
-  const requestId = request.headers.get('x-request-id') || `req_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+  const requestId =
+    request.headers.get('x-request-id') || `req_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
 
   // 1. Handle CORS Preflight early
   if (request.method === 'OPTIONS') {
@@ -137,43 +137,7 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  // 3. Create mutable response & refresh Supabase Auth session via @supabase/ssr
-  let supabaseResponse = NextResponse.next({ request });
-
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-  const supabaseAnonKey =
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
-    '';
-
-  let sbUser: any = null;
-  if (supabaseUrl && supabaseAnonKey) {
-    try {
-      const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
-        cookies: {
-          getAll() {
-            return request.cookies.getAll();
-          },
-          setAll(cookiesToSet) {
-            cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-            supabaseResponse = NextResponse.next({ request });
-            cookiesToSet.forEach(({ name, value, options }) =>
-              supabaseResponse.cookies.set(name, value, options)
-            );
-          },
-        },
-      });
-
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      sbUser = user;
-    } catch {
-      // Fallback gracefully if Supabase edge auth check errors
-    }
-  }
-
-  // 4. Edge-Level Protected Route Guarding
+  // 3. Edge-Level Protected Route Guarding (Clerk Auth + Admin Impersonation)
   const isProtectedRoute =
     pathname.startsWith('/admin') ||
     pathname.startsWith('/brand') ||
@@ -182,67 +146,57 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith('/oauth/consent');
 
   if (isProtectedRoute) {
-    const sessionToken = request.cookies.get(SESSION_COOKIE_NAME)?.value;
-    const impersonatorToken = request.cookies.get(IMPERSONATOR_COOKIE_NAME)?.value;
-
-    let sessionPayload: any = null;
-    if (sessionToken) {
-      try {
-        const verified = await jwtVerify(sessionToken, JWT_SECRET);
-        sessionPayload = verified.payload;
-      } catch {
-        sessionPayload = null;
-      }
+    let clerkAuthenticated = false;
+    let clerkRole = '';
+    try {
+      const clerkAuth = await auth();
+      clerkAuthenticated = Boolean(clerkAuth.isAuthenticated && clerkAuth.userId);
+      const claims = clerkAuth.sessionClaims as Record<string, any> | null;
+      clerkRole = String(claims?.metadata?.role || claims?.publicMetadata?.role || '');
+    } catch {
+      clerkAuthenticated = false;
     }
 
+    // Admin Impersonation check (set only by TIA_SUPER_ADMIN from /admin)
     let isImpersonating = false;
-    if (impersonatorToken && sessionPayload) {
+    let impersonatedRole = '';
+    const sessionToken = request.cookies.get(SESSION_COOKIE_NAME)?.value;
+    const impersonatorToken = request.cookies.get(IMPERSONATOR_COOKIE_NAME)?.value;
+    if (impersonatorToken && sessionToken) {
       try {
         await jwtVerify(impersonatorToken, JWT_SECRET);
+        const verifiedTarget = await jwtVerify(sessionToken, JWT_SECRET);
         isImpersonating = true;
+        impersonatedRole = String(verifiedTarget.payload?.role || '');
       } catch {
         isImpersonating = false;
       }
     }
 
-    const isAuthenticated = Boolean(sbUser || sessionPayload);
-
-    if (!isAuthenticated) {
+    if (!clerkAuthenticated && !isImpersonating) {
       const loginUrl = new URL('/login', request.url);
-      loginUrl.searchParams.set('redirect', `${pathname}${search}`);
-      const redirectResponse = NextResponse.redirect(loginUrl);
-      if (sessionToken && !sessionPayload) {
-        redirectResponse.cookies.delete(SESSION_COOKIE_NAME);
-      }
-      return redirectResponse;
+      loginUrl.searchParams.set('redirect_url', `${pathname}${search}`);
+      return NextResponse.redirect(loginUrl);
     }
 
-    // Admin route RBAC check
     if (pathname.startsWith('/admin')) {
-      const resolvedRole = isImpersonating
-        ? String(sessionPayload?.role || '')
-        : String(
-            sessionPayload?.role ||
-              sbUser?.app_metadata?.role ||
-              sbUser?.user_metadata?.role ||
-              ''
-          );
-
-      if (!resolvedRole.startsWith('TIA_') && resolvedRole !== 'TIA_SUPER_ADMIN') {
+      const resolvedRole = isImpersonating ? impersonatedRole : clerkRole;
+      if (resolvedRole && !resolvedRole.startsWith('TIA_') && resolvedRole !== 'TIA_SUPER_ADMIN') {
         return NextResponse.redirect(new URL('/login?error=forbidden', request.url));
       }
     }
   }
 
-  applySecurityHeaders(supabaseResponse, requestId, origin);
-  return supabaseResponse;
-}
+  const response = NextResponse.next({ request });
+  applySecurityHeaders(response, requestId, origin);
+  return response;
+});
 
 export const config = {
   matcher: [
-    /*
-     * Match all request paths except static files, favicon, etc.
-     */
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    // Skip Next.js internals and all static files, unless found in search params
+    '/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)',
+    // Always run for API routes
+    '/(api|trpc)(.*)',
   ],
 };
