@@ -41,6 +41,13 @@ function TiaClerkSignUpContent() {
     else if (roleParam === 'BRAND_ADMIN') setRole('BRAND_ADMIN');
   }, [roleParam]);
 
+  const handleSelectRole = (nextRole: 'CREATOR' | 'BRAND_ADMIN') => {
+    setRole(nextRole);
+    const params = new URLSearchParams(searchParams.toString());
+    params.set('role', nextRole);
+    router.replace(`/register?${params.toString()}`, { scroll: false });
+  };
+
   // Step 1: Credentials
   const [email, setEmail] = useState('');
   const [username, setUsername] = useState('');
@@ -510,7 +517,7 @@ function TiaClerkSignUpContent() {
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '16px' }}>
                     <button
                       type="button"
-                      onClick={() => setRole('BRAND_ADMIN')}
+                      onClick={() => handleSelectRole('BRAND_ADMIN')}
                       style={{
                         padding: '9px 10px',
                         fontSize: '12px',
@@ -525,7 +532,7 @@ function TiaClerkSignUpContent() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => setRole('CREATOR')}
+                      onClick={() => handleSelectRole('CREATOR')}
                       style={{
                         padding: '9px 10px',
                         fontSize: '12px',
