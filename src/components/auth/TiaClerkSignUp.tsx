@@ -3,12 +3,30 @@
 import React, { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useSignUp, useAuth } from '@clerk/nextjs';
+import { useSignUp, useAuth, useClerk } from '@clerk/nextjs';
 import { Eye, EyeOff, Mail, Phone } from 'lucide-react';
+
+async function withClerkTimeout<T>(promise: Promise<T>, label: string, timeoutMs = 15000): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(
+          () => reject(new Error(`${label} timed out. Verify Clerk keys & network connectivity.`)),
+          timeoutMs
+        );
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
 
 function TiaClerkSignUpContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const clerk = useClerk();
   const { isSignedIn } = useAuth();
   const { signUp, errors, fetchStatus } = useSignUp();
 
@@ -60,7 +78,7 @@ function TiaClerkSignUpContent() {
   });
   const [connectingPlatform, setConnectingPlatform] = useState<string | null>(null);
 
-  const isBusy = submitting || fetchStatus === 'fetching';
+  const isBusy = submitting || (clerk.loaded && fetchStatus === 'fetching');
   const isValidEmail = (val: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.trim());
 
   const hasMinLength = password.length >= 8;
@@ -81,6 +99,8 @@ function TiaClerkSignUpContent() {
 
   const getClerkError = (err: any, fallback: string) => {
     return (
+      err?.errors?.[0]?.longMessage ||
+      err?.errors?.[0]?.message ||
       err?.longMessage ||
       err?.message ||
       errors?.fields?.emailAddress?.message ||
@@ -93,47 +113,84 @@ function TiaClerkSignUpContent() {
     );
   };
 
+  const ensureClerkReady = (): string | null => {
+    if (!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) {
+      return 'Authentication is not configured for this deployment (missing NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY).';
+    }
+    if (!clerk.loaded || !signUp) {
+      return 'Authentication service is still initializing. Please refresh the page and try again.';
+    }
+    return null;
+  };
+
   const advanceSignUpLifecycle = async () => {
-    if (signUp.status === 'complete') {
-      await signUp.finalize({
-        navigate: async ({ decorateUrl }) => {
-          if (role === 'CREATOR') {
-            setStep(3);
-            return;
-          }
-          const url = decorateUrl('/brand');
-          if (url.startsWith('http')) window.location.href = url;
-          else {
-            router.push(url);
-            router.refresh();
-          }
-        },
-      });
+    const liveSignUp = (clerk.client as any)?.signUp ?? signUp;
+    const status = liveSignUp?.status ?? signUp.status;
+
+    if (status === 'complete') {
+      await withClerkTimeout(
+        signUp.finalize({
+          navigate: async ({ decorateUrl }) => {
+            if (role === 'CREATOR') {
+              setStep(3);
+              return;
+            }
+            const url = decorateUrl('/brand');
+            if (url.startsWith('http')) window.location.href = url;
+            else {
+              router.push(url);
+              router.refresh();
+            }
+          },
+        }),
+        'Session activation'
+      );
       return;
     }
 
-    if (signUp.status === 'missing_requirements') {
-      const unverified = signUp.unverifiedFields || [];
+    if (status === 'missing_requirements') {
+      const unverified = liveSignUp?.unverifiedFields || signUp.unverifiedFields || [];
       if (unverified.includes('email_address')) {
         setVerificationCode('');
         setStatusMsg(`We sent a 6-digit verification code to ${email.trim()}.`);
-        await signUp.verifications.sendEmailCode();
+        const { error: sendEmailErr } = await withClerkTimeout(
+          signUp.verifications.sendEmailCode(),
+          'Sending email verification code'
+        );
+        if (sendEmailErr) {
+          setError(getClerkError(sendEmailErr, 'Unable to send email verification code.'));
+          return;
+        }
         setStep('VERIFY_EMAIL');
         return;
       }
       if (unverified.includes('phone_number')) {
         setVerificationCode('');
         setStatusMsg(`We sent a 6-digit SMS verification code to ${countryCode}${phoneNumber.replace(/\D/g, '')}.`);
-        await signUp.verifications.sendPhoneCode();
+        const { error: sendPhoneErr } = await withClerkTimeout(
+          signUp.verifications.sendPhoneCode(),
+          'Sending SMS verification code'
+        );
+        if (sendPhoneErr) {
+          setError(getClerkError(sendPhoneErr, 'Unable to send SMS verification code.'));
+          return;
+        }
         setStep('VERIFY_PHONE');
         return;
       }
 
-      const missing = signUp.missingFields || [];
+      const missing = liveSignUp?.missingFields || signUp.missingFields || [];
       if (missing.length > 0) {
         setError(`Additional required fields needed: ${missing.join(', ')}`);
+        return;
       }
     }
+
+    setError(
+      status
+        ? `Sign-up stopped in unexpected state "${status}". Please review your details and try again.`
+        : 'Unable to advance registration. Please verify Clerk environment settings.'
+    );
   };
 
   const handleGoogleSignUp = async () => {
@@ -209,6 +266,12 @@ function TiaClerkSignUpContent() {
       }
     }
 
+    const notReadyMsg = ensureClerkReady();
+    if (notReadyMsg) {
+      setError(notReadyMsg);
+      return;
+    }
+
     setSubmitting(true);
     try {
       const displayName = role === 'BRAND_ADMIN' ? contactName.trim() : creatorName.trim();
@@ -217,30 +280,32 @@ function TiaClerkSignUpContent() {
       const lastName = nameParts.slice(1).join(' ') || undefined;
       const cleanPhoneE164 = `${countryCode}${phoneNumber.replace(/\D/g, '')}`;
 
-      const { error: signUpErr } = await signUp.password({
-        emailAddress: email.toLowerCase().trim(),
-        username: username.trim(),
-        phoneNumber: cleanPhoneE164,
-        password,
-        firstName,
-        lastName,
-        legalAccepted: true,
-        unsafeMetadata: {
-          role,
-          country: 'India',
-          ...(role === 'BRAND_ADMIN'
-            ? {
-                organizationName: companyName.trim(),
-                businessCategory,
-                campaignBudget,
-              }
-            : {
-                contentNiche,
-                gender,
-                age: parseInt(age, 10),
-              }),
-        },
-      });
+      const { error: signUpErr } = await withClerkTimeout(
+        signUp.password({
+          emailAddress: email.toLowerCase().trim(),
+          username: username.trim(),
+          phoneNumber: cleanPhoneE164,
+          password,
+          firstName,
+          lastName,
+          unsafeMetadata: {
+            role,
+            country: 'India',
+            ...(role === 'BRAND_ADMIN'
+              ? {
+                  organizationName: companyName.trim(),
+                  businessCategory,
+                  campaignBudget,
+                }
+              : {
+                  contentNiche,
+                  gender,
+                  age: parseInt(age, 10),
+                }),
+          },
+        }),
+        'Creating account'
+      );
 
       if (signUpErr) {
         setError(getClerkError(signUpErr, 'Unable to create account. Please review your details.'));

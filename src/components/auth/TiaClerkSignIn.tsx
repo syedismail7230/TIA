@@ -3,11 +3,12 @@
 import React, { useState, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useSignIn, useAuth } from '@clerk/nextjs';
+import { useSignIn, useAuth, useClerk } from '@clerk/nextjs';
 
 function TiaClerkSignInContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const clerk = useClerk();
   const { isSignedIn } = useAuth();
   const { signIn, errors, fetchStatus } = useSignIn();
 
@@ -33,10 +34,12 @@ function TiaClerkSignInContent() {
   const [successMsg, setSuccessMsg] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  const isBusy = submitting || fetchStatus === 'fetching';
+  const isBusy = submitting || (clerk.loaded && fetchStatus === 'fetching');
 
   const getClerkErrorMsg = (err: any, fallback: string) => {
     return (
+      err?.errors?.[0]?.longMessage ||
+      err?.errors?.[0]?.message ||
       err?.longMessage ||
       err?.message ||
       errors?.fields?.identifier?.message ||
@@ -85,26 +88,44 @@ function TiaClerkSignInContent() {
     e.preventDefault();
     setError('');
     setSuccessMsg('');
+
+    if (!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) {
+      setError('Authentication is not configured for this deployment (missing NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY).');
+      return;
+    }
+    if (!clerk.loaded || !signIn) {
+      setError('Authentication service is still initializing. Please refresh the page and try again.');
+      return;
+    }
+
     setSubmitting(true);
 
     try {
-      const { error: pwdErr } = await signIn.password({
-        identifier: identifier.trim(),
-        password,
-      });
+      const { error: pwdErr } = await Promise.race([
+        signIn.password({
+          identifier: identifier.trim(),
+          password,
+        }),
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error('Sign-in timed out. Verify Clerk keys & network.')), 15000)
+        ),
+      ]);
 
       if (pwdErr) {
         setError(getClerkErrorMsg(pwdErr, 'Invalid email or password.'));
         return;
       }
 
-      if (signIn.status === 'complete') {
+      const liveSignIn = (clerk.client as any)?.signIn ?? signIn;
+      const status = liveSignIn?.status ?? signIn.status;
+
+      if (status === 'complete') {
         await finalizeAndRedirect();
         return;
       }
 
-      if (signIn.status === 'needs_second_factor' || signIn.status === 'needs_client_trust') {
-        const factors = (signIn.supportedSecondFactors || []) as Array<{ strategy: string }>;
+      if (status === 'needs_second_factor' || status === 'needs_client_trust') {
+        const factors = (liveSignIn?.supportedSecondFactors || signIn.supportedSecondFactors || []) as Array<{ strategy: string }>;
         const hasEmail = factors.some((f) => f.strategy === 'email_code');
         const hasPhone = factors.some((f) => f.strategy === 'phone_code');
 
