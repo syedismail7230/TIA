@@ -276,14 +276,6 @@ function TiaClerkSignInContent() {
 
           {/* Body Content */}
           <div className="auth-body">
-            <div className="auth-avatar-icon">
-              <img
-                src="/logo-cropped.png"
-                alt="The Influencer's Agency"
-                className="auth-avatar-logo-img"
-              />
-            </div>
-
             <h1 className="auth-title">
               {mode === 'SIGN_IN' && 'Welcome back to TIA'}
               {mode === 'MFA_VERIFY' && 'Verify your identity'}
