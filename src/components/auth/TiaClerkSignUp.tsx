@@ -153,20 +153,35 @@ function TiaClerkSignUpContent() {
 
   const strengthMeta = getPasswordStrengthMeta();
 
+  const getLiveSignUpSnapshot = () => {
+    const signalSnapshot = (clerk as any)?.__internal_state?.signUpSignal?.();
+    const liveSignUp =
+      signalSnapshot?.signUp ?? (clerk.client as any)?.signUp ?? signUp;
+    const liveErrors = signalSnapshot?.errors ?? errors;
+    return { liveSignUp, liveErrors };
+  };
+
   const getClerkError = (err: any, fallback: string) => {
-    return (
+    const { liveErrors } = getLiveSignUpSnapshot();
+    const msg =
       err?.errors?.[0]?.longMessage ||
       err?.errors?.[0]?.message ||
       err?.longMessage ||
       err?.message ||
+      liveErrors?.fields?.emailAddress?.message ||
+      liveErrors?.fields?.username?.message ||
+      liveErrors?.fields?.phoneNumber?.message ||
+      liveErrors?.fields?.password?.message ||
+      liveErrors?.fields?.code?.message ||
+      liveErrors?.global?.[0]?.message ||
       errors?.fields?.emailAddress?.message ||
       errors?.fields?.username?.message ||
       errors?.fields?.phoneNumber?.message ||
       errors?.fields?.password?.message ||
       errors?.fields?.code?.message ||
       errors?.global?.[0]?.message ||
-      fallback
-    );
+      fallback;
+    return typeof msg === 'string' ? msg.replace(/\bclerk(?:'s)?\b/gi, 'TIA') : fallback;
   };
 
   const ensureClerkReady = (): string | null => {
@@ -180,13 +195,14 @@ function TiaClerkSignUpContent() {
   };
 
   const advanceSignUpLifecycle = async () => {
-    const liveSignUp = (clerk.client as any)?.signUp ?? signUp;
-    const status = liveSignUp?.status ?? signUp.status;
+    const { liveSignUp } = getLiveSignUpSnapshot();
+    const activeSignUp = liveSignUp ?? signUp;
+    const status = activeSignUp?.status;
 
     if (status === 'complete') {
       await withClerkTimeout(
-        signUp.finalize({
-          navigate: async ({ decorateUrl }) => {
+        activeSignUp.finalize({
+          navigate: async ({ decorateUrl }: { decorateUrl: (path: string) => string }) => {
             if (role === 'CREATOR') {
               setStep(3);
               return;
@@ -205,12 +221,12 @@ function TiaClerkSignUpContent() {
     }
 
     if (status === 'missing_requirements') {
-      const unverified = liveSignUp?.unverifiedFields || signUp.unverifiedFields || [];
+      const unverified = activeSignUp?.unverifiedFields || [];
       if (unverified.includes('email_address')) {
         setVerificationCode('');
         setStatusMsg(`We sent a 6-digit verification code to ${email.trim()}.`);
-        const { error: sendEmailErr } = await withClerkTimeout(
-          signUp.verifications.sendEmailCode(),
+        const { error: sendEmailErr } = await withClerkTimeout<{ error: any }>(
+          activeSignUp.verifications.sendEmailCode(),
           'Sending email verification code'
         );
         if (sendEmailErr) {
@@ -223,8 +239,8 @@ function TiaClerkSignUpContent() {
       if (unverified.includes('phone_number')) {
         setVerificationCode('');
         setStatusMsg(`We sent a 6-digit SMS verification code to ${countryCode}${phoneNumber.replace(/\D/g, '')}.`);
-        const { error: sendPhoneErr } = await withClerkTimeout(
-          signUp.verifications.sendPhoneCode(),
+        const { error: sendPhoneErr } = await withClerkTimeout<{ error: any }>(
+          activeSignUp.verifications.sendPhoneCode(),
           'Sending SMS verification code'
         );
         if (sendPhoneErr) {
@@ -235,7 +251,7 @@ function TiaClerkSignUpContent() {
         return;
       }
 
-      const missing = liveSignUp?.missingFields || signUp.missingFields || [];
+      const missing = activeSignUp?.missingFields || [];
       if (missing.length > 0) {
         setError(`Additional required fields needed: ${missing.join(', ')}`);
         return;
@@ -285,8 +301,10 @@ function TiaClerkSignUpContent() {
       setError('Please enter a valid mobile number for verification.');
       return;
     }
-    if (!password || password.length < 8) {
-      setError('Password must be at least 8 characters long.');
+    const minPasswordLen =
+      Number((clerk as any)?.__internal_environment?.userSettings?.passwordSettings?.minLength) || 8;
+    if (!password || password.length < minPasswordLen) {
+      setError(`Password must be at least ${minPasswordLen} characters long.`);
       return;
     }
     if (!agreedTerms) {
@@ -360,27 +378,28 @@ function TiaClerkSignUpContent() {
         },
       };
 
+      const phoneAttrEnabled =
+        (clerk as any)?.__internal_environment?.userSettings?.attributes?.phone_number?.enabled !== false;
+
       let { error: signUpErr } = await withClerkTimeout(
-        signUp.password({
-          ...baseSignUpPayload,
-          phoneNumber: cleanPhoneE164,
-        }),
+        signUp.password(
+          phoneAttrEnabled
+            ? { ...baseSignUpPayload, phoneNumber: cleanPhoneE164 }
+            : baseSignUpPayload
+        ),
         'Creating account'
       );
 
-      // Production Clerk instances without SMS enabled reject top-level phoneNumber;
-      // fall back cleanly while preserving phoneNumber in unsafeMetadata for Prisma sync.
-      if (
-        signUpErr &&
-        /phone_number|phone number.*(not valid|not enabled|unknown parameter)/i.test(
-          getClerkError(signUpErr, '')
-        )
-      ) {
-        const retryRes = await withClerkTimeout(
-          signUp.password(baseSignUpPayload),
-          'Creating account'
-        );
-        signUpErr = retryRes.error;
+      // Fallback if instance disables top-level phone_number dynamically
+      if (signUpErr && phoneAttrEnabled) {
+        const errText = getClerkError(signUpErr, '');
+        if (/phone|unknown parameter|not a valid parameter/i.test(errText)) {
+          const retryRes = await withClerkTimeout(
+            signUp.password(baseSignUpPayload),
+            'Creating account'
+          );
+          signUpErr = retryRes.error;
+        }
       }
 
       if (signUpErr) {
@@ -401,7 +420,11 @@ function TiaClerkSignUpContent() {
     setError('');
     setSubmitting(true);
     try {
-      const res = await signUp.verifications.verifyEmailCode({ code: verificationCode.trim() });
+      const activeSignUp = getLiveSignUpSnapshot().liveSignUp ?? signUp;
+      const res = await withClerkTimeout<{ error: any }>(
+        activeSignUp.verifications.verifyEmailCode({ code: verificationCode.trim() }),
+        'Verifying email code'
+      );
       if (res.error) {
         setError(getClerkError(res.error, 'Invalid email verification code.'));
         return;
@@ -419,7 +442,11 @@ function TiaClerkSignUpContent() {
     setError('');
     setSubmitting(true);
     try {
-      const res = await signUp.verifications.verifyPhoneCode({ code: verificationCode.trim() });
+      const activeSignUp = getLiveSignUpSnapshot().liveSignUp ?? signUp;
+      const res = await withClerkTimeout<{ error: any }>(
+        activeSignUp.verifications.verifyPhoneCode({ code: verificationCode.trim() }),
+        'Verifying phone code'
+      );
       if (res.error) {
         setError(getClerkError(res.error, 'Invalid SMS verification code.'));
         return;

@@ -37,22 +37,37 @@ function TiaClerkSignInContent() {
 
   const isBusy = submitting || (clerk.loaded && fetchStatus === 'fetching');
 
+  const getLiveSignInSnapshot = () => {
+    const signalSnapshot = (clerk as any)?.__internal_state?.signInSignal?.();
+    const liveSignIn =
+      signalSnapshot?.signIn ?? (clerk.client as any)?.signIn ?? signIn;
+    const liveErrors = signalSnapshot?.errors ?? errors;
+    return { liveSignIn, liveErrors };
+  };
+
   const getClerkErrorMsg = (err: any, fallback: string) => {
-    return (
+    const { liveErrors } = getLiveSignInSnapshot();
+    const msg =
       err?.errors?.[0]?.longMessage ||
       err?.errors?.[0]?.message ||
       err?.longMessage ||
       err?.message ||
+      liveErrors?.fields?.identifier?.message ||
+      liveErrors?.fields?.password?.message ||
+      liveErrors?.fields?.code?.message ||
+      liveErrors?.global?.[0]?.message ||
       errors?.fields?.identifier?.message ||
       errors?.fields?.password?.message ||
       errors?.fields?.code?.message ||
       errors?.global?.[0]?.message ||
-      fallback
-    );
+      fallback;
+    return typeof msg === 'string' ? msg.replace(/\bclerk(?:'s)?\b/gi, 'TIA') : fallback;
   };
 
   const finalizeAndRedirect = async () => {
-    await signIn.finalize({
+    const { liveSignIn } = getLiveSignInSnapshot();
+    const activeSignIn = (liveSignIn ?? signIn) as typeof signIn;
+    await activeSignIn.finalize({
       navigate: async ({ session, decorateUrl }) => {
         if (session?.currentTask) {
           const taskUrl = decorateUrl(`/sign-in/tasks/${session.currentTask.key}`);
@@ -117,7 +132,7 @@ function TiaClerkSignInContent() {
         return;
       }
 
-      const liveSignIn = (clerk.client as any)?.signIn ?? signIn;
+      const { liveSignIn } = getLiveSignInSnapshot();
       const status = liveSignIn?.status ?? signIn.status;
 
       if (status === 'complete') {
@@ -129,14 +144,15 @@ function TiaClerkSignInContent() {
         const factors = (liveSignIn?.supportedSecondFactors || signIn.supportedSecondFactors || []) as Array<{ strategy: string }>;
         const hasEmail = factors.some((f) => f.strategy === 'email_code');
         const hasPhone = factors.some((f) => f.strategy === 'phone_code');
+        const activeSignIn = liveSignIn ?? signIn;
 
         if (hasEmail || !hasPhone) {
           setMfaChannel('email_code');
-          await signIn.mfa.sendEmailCode();
+          await activeSignIn.mfa.sendEmailCode();
           setSuccessMsg('We sent a 6-digit security verification code to your email.');
         } else {
           setMfaChannel('phone_code');
-          await signIn.mfa.sendPhoneCode();
+          await activeSignIn.mfa.sendPhoneCode();
           setSuccessMsg('We sent a 6-digit security verification code to your phone.');
         }
         setMode('MFA_VERIFY');
@@ -167,7 +183,8 @@ function TiaClerkSignInContent() {
         return;
       }
 
-      if (signIn.status === 'complete') {
+      const { liveSignIn } = getLiveSignInSnapshot();
+      if ((liveSignIn?.status ?? signIn.status) === 'complete') {
         await finalizeAndRedirect();
       }
     } catch (err: any) {
@@ -251,7 +268,8 @@ function TiaClerkSignInContent() {
         setError(getClerkErrorMsg(res.error, 'Unable to update password.'));
         return;
       }
-      if (signIn.status === 'complete') {
+      const { liveSignIn } = getLiveSignInSnapshot();
+      if ((liveSignIn?.status ?? signIn.status) === 'complete') {
         await finalizeAndRedirect();
       }
     } catch (err: any) {
