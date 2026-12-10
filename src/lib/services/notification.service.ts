@@ -21,38 +21,7 @@ export interface AppNotificationRecord {
 const DATA_DIR = path.join(process.cwd(), '.data');
 const NOTIFICATIONS_FILE = path.join(DATA_DIR, 'notifications.json');
 
-const INITIAL_NOTIFICATIONS: AppNotificationRecord[] = [
-  {
-    id: 'notif-1',
-    userId: 'demo-brand-user-id',
-    title: 'New Creator Proposal Received',
-    message: 'Aarav Sharma submitted a proposal for Summer 2026 Running Series with 98.4% verified reach.',
-    tab: 'applications',
-    read: false,
-    timeAgo: '10m ago',
-    createdAt: new Date(Date.now() - 10 * 60 * 1000).toISOString(),
-  },
-  {
-    id: 'notif-2',
-    userId: 'demo-brand-user-id',
-    title: 'Draft Video Cut Ready for Review',
-    message: 'Aarav Sharma uploaded 4K draft video for boAt ANC Earbuds campaign. 72h SLA review timer active.',
-    tab: 'workspace',
-    read: false,
-    timeAgo: '2h ago',
-    createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
-  },
-  {
-    id: 'notif-3',
-    userId: 'demo-brand-user-id',
-    title: 'Payment Protection Disbursement Verified',
-    message: '₹42,300 net bank payout disbursed to Aarav Sharma after 5% TIA fee & 1% TDS deduction.',
-    tab: 'financials',
-    read: true,
-    timeAgo: '1d ago',
-    createdAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
-  },
-];
+const INITIAL_NOTIFICATIONS: AppNotificationRecord[] = [];
 
 let memoryNotifications: AppNotificationRecord[] = [...INITIAL_NOTIFICATIONS];
 

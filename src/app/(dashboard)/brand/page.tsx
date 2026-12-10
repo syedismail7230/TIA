@@ -13,6 +13,11 @@ import { FinancialsTab } from '@/components/brand/FinancialsTab';
 import { BrandSettingsTab } from '@/components/brand/BrandSettingsTab';
 import { CreateCampaignModal, AddFundsModal, CreatorProfileDrawer } from '@/components/brand/BrandModals';
 import { BrandTabType, BrandCampaign, CreatorApplicant, BrandCollabMessage, BrandCollabThread, BrandNotification, BrandOrgProfile, BrandTransaction } from '@/components/brand/types';
+import {
+  fetchUserNotifications,
+  formatNotificationTimeAgo,
+  sendNotificationAction,
+} from '@/lib/notifications/client';
 
 // ============================================================================
 // THEMED SVG ICONS (NO RAW EMOJIS - STRICT BRAND SYSTEM)
@@ -193,34 +198,46 @@ function BrandDashboardContent() {
     loadBrandSession();
   }, []);
 
-  // Notifications State
+  // Notifications State (persisted via /api/notifications)
   const [notificationsDropdownOpen, setNotificationsDropdownOpen] = useState(false);
-  const [notifications, setNotifications] = useState([
-    {
-      id: 'notif-1',
-      title: 'New Creator Bid Received',
-      message: 'Sarah Jenkins (@creator.official) submitted a proposal of ₹65,000 for Summer 2026 Running Series.',
-      timeAgo: '5m ago',
-      read: false,
-      tab: 'applications' as BrandTabType,
-    },
-    {
-      id: 'notif-2',
-      title: 'Draft Video Deliverable Submitted',
-      message: 'Aarav Sharma submitted 4K video draft for review on boAt Airdopes Pro Campaign.',
-      timeAgo: '1h ago',
-      read: false,
-      tab: 'workspace' as BrandTabType,
-    },
-    {
-      id: 'notif-3',
-      title: 'Payment Protection Milestone Settled',
-      message: 'Milestone 1 (₹45,000) disbursed to Priya Kapoor upon approved live YouTube upload.',
-      timeAgo: '4h ago',
-      read: true,
-      tab: 'financials' as BrandTabType,
-    },
-  ]);
+  const [notifications, setNotifications] = useState<
+    Array<{
+      id: string;
+      title: string;
+      message: string;
+      timeAgo: string;
+      read: boolean;
+      tab: BrandTabType;
+    }>
+  >([]);
+
+  useEffect(() => {
+    let active = true;
+    const loadBrandNotifications = async () => {
+      const apiRows = await fetchUserNotifications();
+      if (!active) return;
+      const validTabs: BrandTabType[] = ['campaigns', 'discovery', 'applications', 'workspace', 'financials', 'settings'];
+      setNotifications(
+        apiRows.map((n) => ({
+          id: n.id,
+          title: n.title,
+          message: n.message,
+          timeAgo: formatNotificationTimeAgo(n.timestamp),
+          read: Boolean(n.read),
+          tab: validTabs.includes(n.tab as BrandTabType) ? (n.tab as BrandTabType) : 'campaigns',
+        }))
+      );
+    };
+    void loadBrandNotifications();
+    const onFocus = () => {
+      void loadBrandNotifications();
+    };
+    window.addEventListener('focus', onFocus);
+    return () => {
+      active = false;
+      window.removeEventListener('focus', onFocus);
+    };
+  }, []);
 
   // Campaign State
   const [campaigns, setCampaigns] = useState<BrandCampaign[]>([
@@ -1055,43 +1072,58 @@ function BrandDashboardContent() {
                   }}
                 >
                   <div style={{ padding: '12px 16px', borderBottom: '1px solid #F1F5F9', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontSize: '13px', fontWeight: 800, color: '#0F172A' }}>Enterprise Notifications</span>
-                    <button
-                      type="button"
-                      onClick={() => setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))}
-                      style={{ background: 'transparent', border: 'none', fontSize: '11px', color: '#0052FF', fontWeight: 700, cursor: 'pointer' }}
-                    >
-                      Mark all as read
-                    </button>
+                    <span style={{ fontSize: '13px', fontWeight: 800, color: '#0F172A' }}>Notifications</span>
+                    {notifications.some((n) => !n.read) && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+                          void sendNotificationAction({ action: 'MARK_ALL_READ' });
+                        }}
+                        style={{ background: 'transparent', border: 'none', fontSize: '11px', color: '#0052FF', fontWeight: 700, cursor: 'pointer' }}
+                      >
+                        Mark all as read
+                      </button>
+                    )}
                   </div>
 
                   <div style={{ maxHeight: '300px', overflowY: 'auto' }}>
-                    {notifications.map((notif) => (
-                      <div
-                        key={notif.id}
-                        onClick={() => {
-                          handleTabChange(notif.tab);
-                          setNotificationsDropdownOpen(false);
-                        }}
-                        style={{
-                          padding: '12px 16px',
-                          borderBottom: '1px solid #F8FAFC',
-                          backgroundColor: notif.read ? '#FFFFFF' : '#EFF6FF',
-                          cursor: 'pointer',
-                          transition: 'background 0.15s ease',
-                        }}
-                      >
-                        <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#0F172A', marginBottom: '2px' }}>
-                          {notif.title}
-                        </div>
-                        <div style={{ fontSize: '11.5px', color: '#475569', lineHeight: 1.4 }}>
-                          {notif.message}
-                        </div>
-                        <div style={{ fontSize: '10px', color: '#94A3B8', marginTop: '4px' }}>
-                          {notif.timeAgo}
-                        </div>
+                    {notifications.length === 0 ? (
+                      <div style={{ padding: '24px 16px', textAlign: 'center', color: '#64748B', fontSize: '12px' }}>
+                        No notifications yet. Activity from creators and campaigns will appear here.
                       </div>
-                    ))}
+                    ) : (
+                      notifications.map((notif) => (
+                        <div
+                          key={notif.id}
+                          onClick={() => {
+                            setNotifications((prev) =>
+                              prev.map((item) => (item.id === notif.id ? { ...item, read: true } : item))
+                            );
+                            void sendNotificationAction({ action: 'MARK_READ', notificationId: notif.id });
+                            handleTabChange(notif.tab);
+                            setNotificationsDropdownOpen(false);
+                          }}
+                          style={{
+                            padding: '12px 16px',
+                            borderBottom: '1px solid #F8FAFC',
+                            backgroundColor: notif.read ? '#FFFFFF' : '#EFF6FF',
+                            cursor: 'pointer',
+                            transition: 'background 0.15s ease',
+                          }}
+                        >
+                          <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#0F172A', marginBottom: '2px' }}>
+                            {notif.title}
+                          </div>
+                          <div style={{ fontSize: '11.5px', color: '#475569', lineHeight: 1.4 }}>
+                            {notif.message}
+                          </div>
+                          <div style={{ fontSize: '10px', color: '#94A3B8', marginTop: '4px' }}>
+                            {notif.timeAgo}
+                          </div>
+                        </div>
+                      ))
+                    )}
                   </div>
                 </div>
               )}

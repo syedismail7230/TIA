@@ -12,6 +12,12 @@ import { CreatorSettingsTab } from '@/components/creator/CreatorSettingsTab';
 import { CollabsTab } from '@/components/creator/CollabsTab';
 import { PaymentsTab } from '@/components/creator/PaymentsTab';
 import { MarketplaceTab } from '@/components/creator/MarketplaceTab';
+import {
+  fetchUserNotifications,
+  formatNotificationTimeAgo,
+  sendNotificationAction,
+  type ApiNotificationRecord,
+} from '@/lib/notifications/client';
 
 // ============================================================================
 // VECTOR SVG BRAND & NAVIGATION ICONS
@@ -275,6 +281,67 @@ export interface PlatformNotification {
   badgeColor?: string;
 }
 
+function mapApiToPlatformNotification(n: ApiNotificationRecord): PlatformNotification {
+  const upperType = String(n.type || 'SYSTEM').toUpperCase();
+  const mappedType: PlatformNotification['type'] =
+    upperType === 'ESCROW' || upperType === 'PAYMENT_HELD'
+      ? 'ESCROW'
+      : upperType === 'MATCH' || upperType === 'CAMPAIGN_INVITE'
+        ? 'MATCH'
+        : upperType === 'MESSAGE' || upperType === 'APPLICATION_RECEIVED'
+          ? 'MESSAGE'
+          : upperType === 'APPROVAL' || upperType === 'BID_ACCEPTED' || upperType === 'APPROVED'
+            ? 'APPROVAL'
+            : upperType === 'PAYMENT' || upperType === 'COMPLETED'
+              ? 'PAYMENT'
+              : upperType === 'PROPOSAL'
+                ? 'PROPOSAL'
+                : upperType === 'CREDIT'
+                  ? 'CREDIT'
+                  : 'SYSTEM';
+
+  const category: PlatformNotification['category'] =
+    mappedType === 'ESCROW' || mappedType === 'PAYMENT' || mappedType === 'CREDIT'
+      ? 'PAYMENTS'
+      : mappedType === 'SYSTEM'
+        ? 'SYSTEM'
+        : 'COLLABS';
+
+  const rawTab = (n.tab || '') as TabType;
+  const actionTab: TabType =
+    rawTab === 'marketplace' ||
+    rawTab === 'collabs' ||
+    rawTab === 'payments' ||
+    rawTab === 'social-media' ||
+    rawTab === 'settings'
+      ? rawTab
+      : category === 'PAYMENTS'
+        ? 'payments'
+        : category === 'SYSTEM'
+          ? 'social-media'
+          : 'collabs';
+
+  return {
+    id: n.id,
+    type: mappedType,
+    category,
+    title: n.title,
+    message: n.message,
+    timeAgo: formatNotificationTimeAgo(n.timestamp),
+    timestamp: new Date(n.timestamp).getTime() || Date.now(),
+    read: Boolean(n.read),
+    actionTab,
+    actionLabel:
+      actionTab === 'payments'
+        ? 'View Payments →'
+        : actionTab === 'social-media'
+          ? 'View Socials →'
+          : actionTab === 'marketplace'
+            ? 'View Marketplace →'
+            : 'Open →',
+  };
+}
+
 function CreatorPortalContent() {
   const router = useRouter();
   const { signOut } = useClerk();
@@ -392,106 +459,11 @@ function CreatorPortalContent() {
   const [showCreditsStoreView, setShowCreditsStoreView] = useState<boolean>(false);
   const [storeSliderCredits, setStoreSliderCredits] = useState<number>(35);
 
-  // Realtime Notifications State & Engine
+  // Notifications State & Backend Sync
   const [notificationsDropdownOpen, setNotificationsDropdownOpen] = useState(false);
   const [notificationFilter, setNotificationFilter] = useState<'ALL' | 'UNREAD' | 'COLLABS' | 'PAYMENTS' | 'SYSTEM'>('ALL');
   const [liveToast, setLiveToast] = useState<PlatformNotification | null>(null);
-
-  const [notifications, setNotifications] = useState<PlatformNotification[]>([
-    {
-      id: 'notif-1',
-      type: 'ESCROW',
-      category: 'PAYMENTS',
-      title: '₹45,000 Milestone Payment Secured',
-      message: 'Verified Enterprise Client funded 100% upfront milestone payment for "Next-Gen Smartphone Showcase". Safe to begin drafting.',
-      timeAgo: '2m ago',
-      timestamp: Date.now() - 1000 * 60 * 2,
-      read: false,
-      actionTab: 'collabs',
-      actionCollabId: 'collab-1',
-      actionLabel: 'View Collab →',
-      badgeText: 'Payment Secured',
-      badgeBg: '#ECFDF5',
-      badgeColor: '#059669',
-    },
-    {
-      id: 'notif-2',
-      type: 'MATCH',
-      category: 'COLLABS',
-      title: '98% Match: ₹75,000 Brand Collaboration',
-      message: 'New high-match collaboration: "Active ANC Wireless Earbuds Sound Test". Top recommendation for your tech audience.',
-      timeAgo: '14m ago',
-      timestamp: Date.now() - 1000 * 60 * 14,
-      read: false,
-      actionTab: 'marketplace',
-      actionLabel: 'View Collaboration →',
-      badgeText: 'Top Match',
-      badgeBg: '#EFF6FF',
-      badgeColor: '#0052FF',
-    },
-    {
-      id: 'notif-3',
-      type: 'MESSAGE',
-      category: 'COLLABS',
-      title: 'Client Sent a Message',
-      message: '"Hi! We reviewed your preliminary creative outline and love the concept. Let us know when the storyboard is ready."',
-      timeAgo: '45m ago',
-      timestamp: Date.now() - 1000 * 60 * 45,
-      read: false,
-      actionTab: 'collabs',
-      actionCollabId: 'collab-1',
-      actionLabel: 'Open Inbox →',
-      badgeText: 'New Message',
-      badgeBg: '#F5F3FF',
-      badgeColor: '#7C3AED',
-    },
-    {
-      id: 'notif-4',
-      type: 'APPROVAL',
-      category: 'COLLABS',
-      title: 'Draft Script Approved',
-      message: 'Enterprise Client approved your video script with zero revision requests. Ready for final filming and upload.',
-      timeAgo: '3h ago',
-      timestamp: Date.now() - 1000 * 60 * 180,
-      read: true,
-      actionTab: 'collabs',
-      actionCollabId: 'collab-2',
-      actionLabel: 'View Milestone →',
-      badgeText: 'Approved',
-      badgeBg: '#ECFDF5',
-      badgeColor: '#059669',
-    },
-    {
-      id: 'notif-5',
-      type: 'PAYMENT',
-      category: 'PAYMENTS',
-      title: '₹32,800 Transferred to Bank Account',
-      message: 'Disbursement complete for "Beach Collection Summer" via IMPS to HDFC Bank (A/C ending in **4921). Reference: TIA-TXN-88492.',
-      timeAgo: 'Yesterday',
-      timestamp: Date.now() - 1000 * 60 * 60 * 24,
-      read: true,
-      actionTab: 'payments',
-      actionLabel: 'View Statement →',
-      badgeText: 'Paid',
-      badgeBg: '#ECFDF5',
-      badgeColor: '#16A34A',
-    },
-    {
-      id: 'notif-6',
-      type: 'SYSTEM',
-      category: 'SYSTEM',
-      title: 'Social Media Sync & Verified Badge Active',
-      message: 'Your Instagram & YouTube account statistics have been automatically refreshed. Overall audience reach updated to 505k+ verified followers.',
-      timeAgo: '2d ago',
-      timestamp: Date.now() - 1000 * 60 * 60 * 48,
-      read: true,
-      actionTab: 'social-media',
-      actionLabel: 'Check Metrics →',
-      badgeText: 'Verified',
-      badgeBg: '#EFF6FF',
-      badgeColor: '#0052FF',
-    },
-  ]);
+  const [notifications, setNotifications] = useState<PlatformNotification[]>([]);
 
   const unreadNotificationsCount = notifications.filter((n) => !n.read).length;
 
@@ -499,15 +471,23 @@ function CreatorPortalContent() {
     setNotifications((prev) =>
       prev.map((n) => (n.id === id ? { ...n, read: true } : n))
     );
+    void sendNotificationAction({ action: 'MARK_READ', notificationId: id });
   };
 
   const markAllNotificationsAsRead = () => {
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+    void sendNotificationAction({ action: 'MARK_ALL_READ' });
   };
 
   const deleteNotification = (id: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
     setNotifications((prev) => prev.filter((n) => n.id !== id));
+    void sendNotificationAction({ action: 'DELETE', notificationId: id });
+  };
+
+  const clearAllNotifications = () => {
+    setNotifications([]);
+    void sendNotificationAction({ action: 'CLEAR_ALL' });
   };
 
   const handleNotificationClick = (notif: PlatformNotification) => {
@@ -545,14 +525,31 @@ function CreatorPortalContent() {
         ? currentTab === 'collabs' && currentCollab === notif.actionCollabId
         : notif.actionTab ? currentTab === notif.actionTab : false);
 
+    const tempId = `notif-${Date.now()}`;
     const newNotif: PlatformNotification = {
       ...notif,
-      id: `notif-${Date.now()}`,
+      id: tempId,
       timestamp: Date.now(),
       timeAgo: 'Just now',
       read: isAlreadyOnPage,
     };
     setNotifications((prev) => [newNotif, ...prev]);
+
+    void sendNotificationAction({
+      action: 'CREATE',
+      title: notif.title,
+      message: notif.message,
+      type: notif.type,
+      tab: notif.actionTab,
+    }).then((saved) => {
+      if (!saved) return;
+      setNotifications((prev) =>
+        prev.map((item) => (item.id === tempId ? { ...item, id: saved.id } : item))
+      );
+      if (isAlreadyOnPage) {
+        void sendNotificationAction({ action: 'MARK_READ', notificationId: saved.id });
+      }
+    });
 
     // ONLY show the floating live toast popup if the user is NOT already on that page/thread
     if (!isAlreadyOnPage) {
@@ -563,52 +560,26 @@ function CreatorPortalContent() {
     }
   };
 
-  // Realtime Platform Heartbeat Simulation (Receives live matching brief / client inquiry notifications)
+  // Fetch persisted notifications from backend
   useEffect(() => {
-    const realtimeEvents: Array<Omit<PlatformNotification, 'id' | 'timestamp' | 'timeAgo' | 'read'>> = [
-      {
-        type: 'MATCH',
-        category: 'COLLABS',
-        title: 'Brand Posted for Collaboration',
-        message: 'A verified D2C Wellness brand just posted a ₹60,000 collaboration opportunity matching your creator profile.',
-        actionTab: 'marketplace',
-        actionLabel: 'View Collaboration →',
-        badgeText: 'New Opportunity',
-        badgeBg: '#EFF6FF',
-        badgeColor: '#0052FF',
-      },
-      {
-        type: 'SYSTEM',
-        category: 'SYSTEM',
-        title: 'Brand Viewed Your Media Kit',
-        message: 'A verified Enterprise Client reviewed your engagement analytics and media kit from your TIA profile.',
-        actionTab: 'social-media',
-        actionLabel: 'View Analytics →',
-        badgeText: 'Profile View',
-        badgeBg: '#F5F3FF',
-        badgeColor: '#7C3AED',
-      },
-      {
-        type: 'ESCROW',
-        category: 'PAYMENTS',
-        title: 'Payment Protection Update',
-        message: 'TIA Payment Protection system completed automated verification. 100% payout protection is active on all ongoing deals.',
-        actionTab: 'payments',
-        actionLabel: 'Check Security Policy →',
-        badgeText: 'Payment Protected',
-        badgeBg: '#ECFDF5',
-        badgeColor: '#059669',
-      },
-    ];
+    let active = true;
 
-    let eventIndex = 0;
-    const timer = setInterval(() => {
-      const nextEvent = realtimeEvents[eventIndex % realtimeEvents.length];
-      eventIndex++;
-      triggerRealtimeNotification(nextEvent);
-    }, 45000);
+    const loadNotifications = async () => {
+      const apiRows = await fetchUserNotifications();
+      if (!active) return;
+      setNotifications(apiRows.map(mapApiToPlatformNotification));
+    };
 
-    return () => clearInterval(timer);
+    void loadNotifications();
+    const onFocus = () => {
+      void loadNotifications();
+    };
+    window.addEventListener('focus', onFocus);
+
+    return () => {
+      active = false;
+      window.removeEventListener('focus', onFocus);
+    };
   }, []);
 
   useEffect(() => {
@@ -813,7 +784,7 @@ function CreatorPortalContent() {
         type: 'SYSTEM',
         category: 'SYSTEM',
         title: 'Social Analytics Synchronized',
-        message: 'Live metrics verified across Instagram, YouTube and X/Twitter APIs.',
+        message: 'Live social metrics synchronized with your creator profile.',
         badgeText: 'Synced',
         badgeBg: '#EFF6FF',
         badgeColor: '#0052FF',
@@ -3351,6 +3322,19 @@ function CreatorPortalContent() {
                               )}
                             </div>
 
+                            {notif.message && (
+                              <div
+                                style={{
+                                  fontSize: '11px',
+                                  color: '#475569',
+                                  lineHeight: 1.4,
+                                  marginBottom: '6px',
+                                }}
+                              >
+                                {notif.message}
+                              </div>
+                            )}
+
                             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                                 {notif.badgeText && (
@@ -3436,13 +3420,13 @@ function CreatorPortalContent() {
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: '#059669', fontWeight: 600 }}>
                       <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#10B981', display: 'inline-block', boxShadow: '0 0 6px rgba(16, 185, 129, 0.6)' }} />
-                      <span>Realtime Activity Stream</span>
+                      <span>Account Notifications</span>
                     </div>
 
                     {notifications.length > 0 && (
                       <button
                         type="button"
-                        onClick={() => setNotifications([])}
+                        onClick={clearAllNotifications}
                         style={{
                           background: 'none',
                           border: 'none',
