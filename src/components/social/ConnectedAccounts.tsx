@@ -8,7 +8,6 @@ import {
   matchesSocialPlatform,
   META_REQUIRED_SCOPES,
   SOCIAL_PROVIDER_CONFIG,
-  X_REQUIRED_SCOPES,
   YOUTUBE_REQUIRED_SCOPES,
 } from '@/lib/social/scopes';
 import {
@@ -87,16 +86,6 @@ const PLATFORM_CARDS: Array<{
     requiredScopes: META_REQUIRED_SCOPES,
     accentBg: '#EFF6FF',
     accentColor: '#1D4ED8',
-  },
-  {
-    key: 'x',
-    title: 'X (Twitter)',
-    subtitle: 'Connected via X OAuth 2.0 (Profile & Post Metrics)',
-    legacyToastKey: 'X',
-    strategy: 'oauth_x',
-    requiredScopes: X_REQUIRED_SCOPES,
-    accentBg: '#F1F5F9',
-    accentColor: '#0F172A',
   },
 ];
 
@@ -428,7 +417,7 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
       } else if ((data.linkedProviders ?? []).length === 0) {
         setBannerMessage({
           type: 'info',
-          text: 'No social OAuth accounts linked yet. Connect YouTube, Meta, or X below.',
+          text: 'No social OAuth accounts linked yet. Connect Instagram Business or Facebook below.',
         });
       } else {
         setBannerMessage({
@@ -482,7 +471,7 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
             Connected Social Accounts
           </h2>
           <p style={{ fontSize: '12px', color: '#64748B', margin: '3px 0 0 0' }}>
-            Link YouTube, Instagram Business, Facebook Pages, and X to sync verified live metrics
+            Link Instagram Business and Facebook Pages to sync verified live metrics (YouTube coming soon)
           </p>
         </div>
 

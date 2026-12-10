@@ -1111,41 +1111,6 @@ function TiaClerkSignUpContent() {
                         Coming Soon
                       </button>
                     </div>
-
-                    <div className={`auth-social-row ${connectedSocials['twitter'] ? 'connected' : ''}`}>
-                      <div className="auth-social-info">
-                        <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: '#0F172A', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#FFF', flexShrink: 0 }}>
-                          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                          </svg>
-                        </div>
-                        <div>
-                          <div className="auth-social-name">
-                            <span>X (Twitter)</span>
-                            {connectedSocials['twitter'] && (
-                              <span className="auth-social-verified-tag">Verified ✓</span>
-                            )}
-                          </div>
-                          <div className="auth-social-subtitle">
-                            {connectedSocials['twitter']
-                              ? `${connectedSocials['twitter'].handle} • ${connectedSocials['twitter'].audience}`
-                              : 'Audience & Engagement'}
-                          </div>
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        disabled={Boolean(connectedSocials['twitter']) || connectingPlatform !== null}
-                        className={`auth-social-action-btn ${connectedSocials['twitter'] ? 'is-connected' : ''}`}
-                        onClick={() => handleDirectConnectPlatform('twitter')}
-                      >
-                        {connectedSocials['twitter']
-                          ? 'Connected ✓'
-                          : connectingPlatform === 'twitter'
-                            ? 'Connecting...'
-                            : 'Connect'}
-                      </button>
-                    </div>
                   </div>
 
                   <button type="button" onClick={handleFinishCreator} className="auth-submit-btn" style={{ marginTop: '20px' }}>
