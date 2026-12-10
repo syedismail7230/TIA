@@ -55,16 +55,18 @@ const PLATFORM_CARDS: Array<{
   requiredScopes: readonly string[];
   accentBg: string;
   accentColor: string;
+  comingSoon?: boolean;
 }> = [
   {
     key: 'youtube',
     title: 'YouTube',
-    subtitle: 'Connected via Google OAuth (YouTube Data & Analytics)',
+    subtitle: 'YouTube Data & Analytics integration',
     legacyToastKey: 'YouTube',
     strategy: 'oauth_google',
     requiredScopes: YOUTUBE_REQUIRED_SCOPES,
     accentBg: '#FEF2F2',
     accentColor: '#DC2626',
+    comingSoon: true,
   },
   {
     key: 'instagram',
@@ -570,16 +572,19 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
             const isNotLinkedPageOrIg = snapshot?.status === 'not_linked';
             const isConnected = Boolean(linkedAccount) && !needsReauth && !isNotLinkedPageOrIg;
 
-            const statusBadge = !linkedAccount
-              ? { label: 'Not Connected', bg: '#F1F5F9', color: '#475569' }
-              : isNotLinkedPageOrIg
-                ? { label: 'Setup Required', bg: '#FFFBEB', color: '#B45309' }
-                : needsReauth
-                  ? { label: 'Needs Reauthorization', bg: '#FFFBEB', color: '#B45309' }
-                  : { label: 'Connected', bg: '#ECFDF5', color: '#047857' };
+            const statusBadge = card.comingSoon
+              ? { label: 'Coming Soon', bg: '#F1F5F9', color: '#475569' }
+              : !linkedAccount
+                ? { label: 'Not Connected', bg: '#F1F5F9', color: '#475569' }
+                : isNotLinkedPageOrIg
+                  ? { label: 'Setup Required', bg: '#FFFBEB', color: '#B45309' }
+                  : needsReauth
+                    ? { label: 'Needs Reauthorization', bg: '#FFFBEB', color: '#B45309' }
+                    : { label: 'Connected', bg: '#ECFDF5', color: '#047857' };
 
-            const accountIdentity =
-              snapshot?.handle && snapshot.handle !== 'Not connected'
+            const accountIdentity = card.comingSoon
+              ? 'Available once verification is approved'
+              : snapshot?.handle && snapshot.handle !== 'Not connected'
                 ? snapshot.handle
                 : linkedAccount?.username || linkedAccount?.emailAddress || 'Not linked';
 
@@ -641,7 +646,9 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
 
                       <div style={{ fontSize: '12px', color: '#475569', marginTop: '2px', fontWeight: 600 }}>
                         {accountIdentity}
-                        {linkedAccount?.emailAddress && accountIdentity !== linkedAccount.emailAddress
+                        {!card.comingSoon &&
+                        linkedAccount?.emailAddress &&
+                        accountIdentity !== linkedAccount.emailAddress
                           ? ` (${linkedAccount.emailAddress})`
                           : ''}
                       </div>
@@ -650,7 +657,7 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
                       </div>
 
                       {/* Approved Scopes */}
-                      {linkedAccount && (
+                      {!card.comingSoon && linkedAccount && (
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', marginTop: '6px' }}>
                           {(approvedScopes.length > 0
                             ? approvedScopes
@@ -677,7 +684,24 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
 
                   {/* Right: Action Buttons */}
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                    {!linkedAccount ? (
+                    {card.comingSoon ? (
+                      <button
+                        type="button"
+                        disabled
+                        style={{
+                          padding: '7px 14px',
+                          backgroundColor: '#F1F5F9',
+                          color: '#64748B',
+                          border: '1px solid #E2E8F0',
+                          borderRadius: '8px',
+                          fontSize: '12px',
+                          fontWeight: 700,
+                          cursor: 'not-allowed',
+                        }}
+                      >
+                        Coming Soon
+                      </button>
+                    ) : !linkedAccount ? (
                       <button
                         type="button"
                         onClick={() => handleConnect(card.key)}

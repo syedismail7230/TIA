@@ -1081,7 +1081,7 @@ function TiaClerkSignUpContent() {
                       </button>
                     </div>
 
-                    <div className={`auth-social-row ${connectedSocials['youtube'] ? 'connected' : ''}`}>
+                    <div className="auth-social-row">
                       <div className="auth-social-info">
                         <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: '#FF0000', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#FFF', flexShrink: 0 }}>
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
@@ -1091,28 +1091,24 @@ function TiaClerkSignUpContent() {
                         <div>
                           <div className="auth-social-name">
                             <span>YouTube</span>
-                            {connectedSocials['youtube'] && (
-                              <span className="auth-social-verified-tag">Verified ✓</span>
-                            )}
                           </div>
                           <div className="auth-social-subtitle">
-                            {connectedSocials['youtube']
-                              ? `${connectedSocials['youtube'].handle} • ${connectedSocials['youtube'].audience}`
-                              : 'Subscribers & Video Views'}
+                            Subscribers & Video Views • Coming Soon
                           </div>
                         </div>
                       </div>
                       <button
                         type="button"
-                        disabled={Boolean(connectedSocials['youtube']) || connectingPlatform !== null}
-                        className={`auth-social-action-btn ${connectedSocials['youtube'] ? 'is-connected' : ''}`}
-                        onClick={() => handleDirectConnectPlatform('youtube')}
+                        disabled
+                        className="auth-social-action-btn"
+                        style={{
+                          backgroundColor: '#F1F5F9',
+                          color: '#64748B',
+                          borderColor: '#E2E8F0',
+                          cursor: 'not-allowed',
+                        }}
                       >
-                        {connectedSocials['youtube']
-                          ? 'Connected ✓'
-                          : connectingPlatform === 'youtube'
-                            ? 'Connecting...'
-                            : 'Connect'}
+                        Coming Soon
                       </button>
                     </div>
 
