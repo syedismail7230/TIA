@@ -19,7 +19,12 @@ export default function SSOCallbackPage() {
         Completing secure sign-in...
       </p>
       <Suspense>
-        <AuthenticateWithRedirectCallback />
+        <AuthenticateWithRedirectCallback
+          signInUrl="/login"
+          signUpUrl="/register"
+          signInFallbackRedirectUrl="/creator"
+          signUpFallbackRedirectUrl="/creator"
+        />
       </Suspense>
     </div>
   );

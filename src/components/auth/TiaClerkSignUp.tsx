@@ -274,6 +274,9 @@ function TiaClerkSignUpContent() {
         strategy: 'oauth_google',
         redirectUrl: target,
         redirectCallbackUrl: '/sso-callback',
+        unsafeMetadata: {
+          role,
+        },
       });
       if (ssoErr) {
         setError(getClerkError(ssoErr, 'Google sign-up could not be initiated.'));
