@@ -544,7 +544,7 @@ export function CreatorSettingsTab({
                           A/C: •••••••••••• {bankAccount?.accountNumber?.slice(-4) || '0482'} • IFSC: {bankAccount?.ifscCode || 'HDFC0000128'}
                         </div>
                         <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '2px' }}>
-                          Beneficiary: {bankAccount?.accountHolderName || 'Sarah Jenkins'}
+                          Beneficiary: {bankAccount?.accountHolderName || settingsProfile.displayName || 'Creator'}
                         </div>
                         <button
                           type="button"

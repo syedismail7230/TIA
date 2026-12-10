@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useClerk } from '@clerk/nextjs';
+import { useClerk, useUser } from '@clerk/nextjs';
 import { BlueCheckBadge } from '@/components/ui/blue-check-badge';
 import { AIProfileStudioModal } from '@/components/creator-profile/ai-profile-studio-modal';
 import { INITIAL_CAMPAIGNS, CampaignItem } from '@/data/campaigns-data';
@@ -278,6 +278,7 @@ export interface PlatformNotification {
 function CreatorPortalContent() {
   const router = useRouter();
   const { signOut } = useClerk();
+  const { user: clerkUser } = useUser();
   const searchParams = useSearchParams();
   const initialTab = (searchParams.get('tab') as TabType) || 'marketplace';
 
@@ -942,7 +943,7 @@ function CreatorPortalContent() {
       doc.setTextColor(15, 23, 42);
       doc.setFontSize(16);
       doc.setFont('helvetica', 'bold');
-      doc.text('Sarah Jenkins (@creator.official)', 14, 62);
+      doc.text(`${resolvedCreatorName} (@${resolvedCreatorHandle})`, 14, 62);
       
       doc.setFontSize(10);
       doc.setFont('helvetica', 'normal');
@@ -1786,7 +1787,7 @@ function CreatorPortalContent() {
   useEffect(() => {
     async function loadUser() {
       try {
-        const res = await fetch('/api/auth/me');
+        const res = await fetch('/api/auth/me', { cache: 'no-store' });
         if (res.ok) {
           const data = await res.json();
           if (data?.user) {
@@ -1863,7 +1864,7 @@ function CreatorPortalContent() {
       }
     }
     loadUser();
-  }, []);
+  }, [clerkUser?.id]);
 
   // Listen for real OAuth messages
   useEffect(() => {
@@ -2061,6 +2062,37 @@ function CreatorPortalContent() {
     }
   };
 
+  // Keep profile display & bank placeholder synced cleanly with Clerk user immediately
+  const resolvedCreatorName =
+    currentUser?.name ||
+    currentUser?.creatorProfile?.displayName ||
+    clerkUser?.fullName ||
+    [clerkUser?.firstName, clerkUser?.lastName].filter(Boolean).join(' ').trim() ||
+    clerkUser?.username ||
+    'Creator';
+  const resolvedCreatorEmail =
+    currentUser?.email ||
+    clerkUser?.primaryEmailAddress?.emailAddress ||
+    '';
+  const resolvedCreatorHandle =
+    currentUser?.creatorProfile?.username ||
+    clerkUser?.username ||
+    (resolvedCreatorEmail ? resolvedCreatorEmail.split('@')[0] : 'creator');
+
+  useEffect(() => {
+    if (!clerkUser || currentUser) return;
+    setSettingsProfile((prev) => ({
+      ...prev,
+      displayName: prev.displayName === 'Creator' ? resolvedCreatorName : prev.displayName,
+      handle: prev.handle === '@creator' ? `@${resolvedCreatorHandle}` : prev.handle,
+      contactEmail: prev.contactEmail || resolvedCreatorEmail,
+      tagline:
+        prev.tagline === 'Verified TIA Content Creator'
+          ? `${resolvedCreatorName} • Verified Creator`
+          : prev.tagline,
+    }));
+  }, [clerkUser, currentUser, resolvedCreatorName, resolvedCreatorHandle, resolvedCreatorEmail]);
+
   const handleDownloadDisbursalSlip = async (tx: any) => {
     if (!tx || isGeneratingPdf) return;
     setIsGeneratingPdf(true);
@@ -2070,8 +2102,8 @@ function CreatorPortalContent() {
     const billedTo = tx.billedTo || tx.mediaName || 'Brand Partner Pvt Ltd';
     const campaign = tx.campaign || 'Campaign Collaboration';
     const deliverable = tx.deliverableDesc || campaign;
-    const creator = currentUser?.name || 'Sarah Jenkins';
-    const creatorEmail = currentUser?.email || 'sarah.jenkins@gmail.com';
+    const creator = resolvedCreatorName;
+    const creatorEmail = resolvedCreatorEmail || 'creator@theinfluencers.agency';
     const bankName = bankAccount?.bankName || 'HDFC Bank Ltd.';
     const bankAcc = `•••• •••• ${bankAccount?.accountNumber ? bankAccount.accountNumber.slice(-4) : '0482'}`;
     const ifsc = bankAccount?.ifscCode || 'HDFC0000128';
@@ -3465,7 +3497,7 @@ function CreatorPortalContent() {
                 </svg>
 
                 <span style={{ fontSize: '12.5px', color: '#1E293B', fontWeight: 700, maxWidth: '140px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  {currentUser?.name || currentUser?.creatorProfile?.displayName || 'Sarah Jenkins'}
+                  {resolvedCreatorName}
                 </span>
                 
                 <BlueCheckBadge size={13} title="Verified Creator" />
@@ -3509,10 +3541,10 @@ function CreatorPortalContent() {
                   {/* User info Header */}
                   <div style={{ padding: '8px 10px', borderBottom: '1px solid #F1F5F9', marginBottom: '4px' }}>
                     <div style={{ fontSize: '13px', fontWeight: 800, color: '#0F172A', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {currentUser?.name || currentUser?.creatorProfile?.displayName || 'Sarah Jenkins'}
+                      {resolvedCreatorName}
                     </div>
                     <div style={{ fontSize: '11.5px', color: '#0052FF', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginTop: '1px' }}>
-                      @{currentUser?.creatorProfile?.username || (currentUser?.email ? currentUser.email.split('@')[0] : 'creator.official')}
+                      @{resolvedCreatorHandle}
                     </div>
                     <div style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', marginTop: '5px', backgroundColor: '#EFF6FF', padding: '2px 6px', borderRadius: '4px', fontSize: '10px', fontWeight: 700, color: '#0052FF' }}>
                       <span>✓</span> Verified Creator
@@ -4687,7 +4719,7 @@ function CreatorPortalContent() {
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Sarah Jenkins"
+                  placeholder={`e.g. ${resolvedCreatorName}`}
                   value={bankForm.accountHolderName}
                   onChange={(e) => setBankForm({ ...bankForm, accountHolderName: e.target.value })}
                   style={{
@@ -5040,7 +5072,7 @@ function CreatorPortalContent() {
               <div>
                 <div style={{ color: '#64748B', fontSize: '11px', fontWeight: 600 }}>Disbursed To</div>
                 <div style={{ fontWeight: 800, color: '#0F172A', marginTop: '2px' }}>
-                  {bankAccount?.accountHolderName || 'Sarah Jenkins'}
+                  {bankAccount?.accountHolderName || resolvedCreatorName}
                 </div>
                 <div style={{ color: '#475569', fontSize: '11px' }}>
                   {bankAccount?.bankName || 'HDFC Bank'} (•••• {bankAccount?.accountNumber ? bankAccount.accountNumber.slice(-4) : '4829'})
@@ -5298,7 +5330,7 @@ function CreatorPortalContent() {
               <div style={{ borderTop: '1px solid #E2E8F0', paddingTop: '8px', marginTop: '2px', display: 'flex', justifyContent: 'space-between' }}>
                 <span style={{ fontWeight: 600, color: '#475569' }}>Credited Beneficiary:</span>
                 <span style={{ fontWeight: 800, color: '#0F172A' }}>
-                  {bankAccount?.accountHolderName || 'Sarah Jenkins'} ({bankAccount?.bankName || 'HDFC Bank'} •••• {bankAccount?.accountNumber ? bankAccount.accountNumber.slice(-4) : '0482'})
+                  {bankAccount?.accountHolderName || resolvedCreatorName} ({bankAccount?.bankName || 'HDFC Bank'} •••• {bankAccount?.accountNumber ? bankAccount.accountNumber.slice(-4) : '0482'})
                 </span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -5597,7 +5629,7 @@ function CreatorPortalContent() {
           setCustomAvatarUrl(newAvatar);
         }}
         currentAvatar={customAvatarUrl}
-        creatorName={currentUser?.name || 'Sarah Jenkins'}
+        creatorName={resolvedCreatorName}
       />
     </div>
   );
