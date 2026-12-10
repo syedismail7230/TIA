@@ -237,24 +237,23 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
     setBannerMessage(null);
 
     try {
-      // Remove any abandoned unverified attempt for this provider before starting fresh
-      const staleUnverified = externalAccounts.filter(
-        (acc) =>
-          !isVerifiedExternalAccount(acc) &&
-          matchesSocialPlatform(acc.provider, platform)
+      const existingMatching = externalAccounts.find((acc) =>
+        matchesSocialPlatform(acc.provider, platform)
       );
-      for (const stale of staleUnverified) {
-        await stale.destroy?.().catch(() => {});
-      }
 
-      const externalAccount = await linkExternalAccountWithFallback(
-        createExternalAccountWithReverify,
-        {
-          strategy: cfg.strategy,
-          redirectUrl: getRedirectUrl(),
-          additionalScopes: cfg.requiredScopes,
-        }
-      );
+      const externalAccount = existingMatching
+        ? await reauthorizeAccountWithReverify(existingMatching, {
+            additionalScopes: [...cfg.requiredScopes],
+            redirectUrl: getRedirectUrl(),
+          })
+        : await linkExternalAccountWithFallback(
+            createExternalAccountWithReverify,
+            {
+              strategy: cfg.strategy,
+              redirectUrl: getRedirectUrl(),
+              additionalScopes: cfg.requiredScopes,
+            }
+          );
 
       const redirectTarget =
         externalAccount?.verification?.externalVerificationRedirectURL;
