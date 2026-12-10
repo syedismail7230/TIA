@@ -67,43 +67,6 @@ export async function getClerkOAuthToken(params: {
 }): Promise<ClerkOAuthTokenResult> {
   const client = await clerkClient();
 
-  let clerkUser;
-  try {
-    clerkUser = await client.users.getUser(params.userId);
-  } catch (err) {
-    const status = (err as { status?: number })?.status;
-    if (status === 404) {
-      throw new SocialTokenError({
-        message:
-          'Session user was not found in the active environment. Please sign out, verify deployment auth keys match, and sign in again.',
-        code: 'TOKEN_UNAVAILABLE',
-        status: 401,
-        provider: params.logicalPlatform,
-      });
-    }
-    throw new SocialTokenError({
-      message: 'Unable to load account profile for social sync.',
-      code: 'TOKEN_UNAVAILABLE',
-      status: status ?? 502,
-      provider: params.logicalPlatform,
-    });
-  }
-
-  const verifiedMatchingAccount = (clerkUser.externalAccounts ?? []).find(
-    (acc) =>
-      isVerifiedExternalAccount(acc) &&
-      matchesSocialPlatform(String(acc.provider), params.logicalPlatform)
-  );
-
-  if (!verifiedMatchingAccount) {
-    throw new SocialTokenError({
-      message: `No connected ${params.logicalPlatform} account found for this profile.`,
-      code: 'NOT_CONNECTED',
-      status: 404,
-      provider: params.logicalPlatform,
-    });
-  }
-
   // Deduplicate canonical provider names without triggering oauth_ deprecation warnings
   const candidates = Array.from(
     new Set(
@@ -186,6 +149,43 @@ export async function getClerkOAuthToken(params: {
   }
 
   if (lastNotFound) {
+    let clerkUser;
+    try {
+      clerkUser = await client.users.getUser(params.userId);
+    } catch (err) {
+      const status = (err as { status?: number })?.status;
+      if (status === 404) {
+        throw new SocialTokenError({
+          message:
+            'Session user was not found in the active environment. Please sign out, verify deployment auth keys match, and sign in again.',
+          code: 'TOKEN_UNAVAILABLE',
+          status: 401,
+          provider: params.logicalPlatform,
+        });
+      }
+      throw new SocialTokenError({
+        message: 'Unable to load account profile for social sync.',
+        code: 'TOKEN_UNAVAILABLE',
+        status: status ?? 502,
+        provider: params.logicalPlatform,
+      });
+    }
+
+    const matchingAccount = (clerkUser.externalAccounts ?? []).find(
+      (acc) =>
+        isVerifiedExternalAccount(acc) &&
+        matchesSocialPlatform(String(acc.provider), params.logicalPlatform)
+    );
+
+    if (!matchingAccount) {
+      throw new SocialTokenError({
+        message: `No connected ${params.logicalPlatform} account found for this profile.`,
+        code: 'NOT_CONNECTED',
+        status: 404,
+        provider: params.logicalPlatform,
+      });
+    }
+
     throw new SocialTokenError({
       message: `Your ${params.logicalPlatform} account is linked, but an active analytics token is unavailable. Click "Reauthorize / Grant Analytics Access" to refresh permissions.`,
       code: 'MISSING_SCOPES',

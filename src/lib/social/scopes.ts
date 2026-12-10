@@ -86,13 +86,19 @@ export function isVerifiedExternalAccount(acc: {
   username?: string | null;
   verification?: { status?: string | null } | null;
 }): boolean {
+  const hasIdentityOrScopes = Boolean(
+    acc?.approvedScopes?.trim() || acc?.emailAddress?.trim() || acc?.username?.trim()
+  );
   const status = acc?.verification?.status;
   if (status === 'verified') return true;
+  if (hasIdentityOrScopes && status !== 'failed') {
+    return true;
+  }
   if (status === 'unverified' || status === 'failed' || status === 'expired') {
     return false;
   }
   // Some Clerk SSO-created external accounts expose approvedScopes/email without a nested verification status
-  return Boolean(acc?.approvedScopes || acc?.emailAddress || acc?.username);
+  return hasIdentityOrScopes;
 }
 
 export function matchesSocialPlatform(
