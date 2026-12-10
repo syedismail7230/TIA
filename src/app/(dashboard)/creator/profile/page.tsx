@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { CreatorProfileView } from '@/components/creator-profile/creator-profile-view';
+import { Preloader } from '@/components/ui/Preloader';
 
 export default function CreatorProfilePage() {
   const [username, setUsername] = useState<string | null>(null);
@@ -29,11 +30,7 @@ export default function CreatorProfilePage() {
   }, []);
 
   if (!username) {
-    return (
-      <div style={{ minHeight: '80vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#F8FAFC', color: '#64748B' }}>
-        Loading creator profile...
-      </div>
-    );
+    return <Preloader fullScreen label="Loading creator profile..." />;
   }
 
   return <CreatorProfileView username={username} />;

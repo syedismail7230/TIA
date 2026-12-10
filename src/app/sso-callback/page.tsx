@@ -1,5 +1,6 @@
 import { AuthenticateWithRedirectCallback } from '@clerk/nextjs';
 import { Suspense } from 'react';
+import { Preloader } from '@/components/ui/Preloader';
 
 export default function SSOCallbackPage() {
   return (
@@ -10,14 +11,10 @@ export default function SSOCallbackPage() {
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        background: '#F8FAFC',
-        gap: '16px',
+        backgroundColor: '#FFFFFF',
       }}
     >
-      <img src="/logo-cropped.png" alt="The Influencer's Agency" style={{ height: '32px', width: 'auto' }} />
-      <p style={{ fontSize: '13.5px', color: '#64748B', fontWeight: 500 }}>
-        Completing secure sign-in...
-      </p>
+      <Preloader fullScreen={false} label="Completing secure sign-in..." />
       <Suspense>
         <AuthenticateWithRedirectCallback
           signInUrl="/login"

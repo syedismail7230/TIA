@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useSignIn, useAuth, useClerk } from '@clerk/nextjs';
 import { ActiveSessionNotice } from './ActiveSessionNotice';
+import { Preloader } from '@/components/ui/Preloader';
 
 function TiaClerkSignInContent() {
   const router = useRouter();
@@ -587,13 +588,7 @@ function TiaClerkSignInContent() {
 
 export function TiaClerkSignIn() {
   return (
-    <Suspense
-      fallback={
-        <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#F8FAFC', color: '#64748B' }}>
-          Loading...
-        </div>
-      }
-    >
+    <Suspense fallback={<Preloader fullScreen />}>
       <TiaClerkSignInContent />
     </Suspense>
   );

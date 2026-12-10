@@ -7,6 +7,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { Preloader } from '@/components/ui/Preloader';
 
 export type KanbanColumnId =
   | 'DISCOVERED'
@@ -88,9 +89,11 @@ export function CreatorKanbanCRM() {
 
   if (loading) {
     return (
-      <div style={{ padding: '40px', textAlign: 'center', color: '#64748B', fontSize: '14px' }}>
-        Loading TIA Enterprise Creator CRM Pipeline...
-      </div>
+      <Preloader
+        fullScreen={false}
+        label="Loading TIA Enterprise Creator CRM Pipeline..."
+        size={130}
+      />
     );
   }
 

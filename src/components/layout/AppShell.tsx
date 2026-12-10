@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import { ImpersonationBanner } from '@/components/admin/ImpersonationBanner';
+import { SitePreloaderOverlay } from '@/components/ui/Preloader';
 
 interface AppShellProps {
   user: any;
@@ -26,6 +27,7 @@ export function AppShell({ user, children }: AppShellProps) {
   if (isDashboardOrPortal) {
     return (
       <main style={{ minHeight: '100vh', width: '100%' }}>
+        <SitePreloaderOverlay />
         <ImpersonationBanner />
         {children}
       </main>
@@ -34,6 +36,7 @@ export function AppShell({ user, children }: AppShellProps) {
 
   return (
     <>
+      <SitePreloaderOverlay />
       <ImpersonationBanner />
       <Navbar user={user} />
       <main style={{ flex: 1 }}>{children}</main>

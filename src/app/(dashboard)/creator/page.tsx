@@ -12,6 +12,7 @@ import { CreatorSettingsTab } from '@/components/creator/CreatorSettingsTab';
 import { CollabsTab } from '@/components/creator/CollabsTab';
 import { PaymentsTab } from '@/components/creator/PaymentsTab';
 import { MarketplaceTab } from '@/components/creator/MarketplaceTab';
+import { Preloader } from '@/components/ui/Preloader';
 import {
   fetchUserNotifications,
   formatNotificationTimeAgo,
@@ -5621,7 +5622,7 @@ function CreatorPortalContent() {
 
 export default function CreatorPortalPage() {
   return (
-    <Suspense fallback={<div style={{ padding: '40px', textAlign: 'center', color: '#64748B' }}>Loading Creator Portal...</div>}>
+    <Suspense fallback={<Preloader fullScreen label="Loading Creator Portal..." />}>
       <CreatorPortalContent />
     </Suspense>
   );

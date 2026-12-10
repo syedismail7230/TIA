@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useSignUp, useAuth, useClerk, useUser, useReverification } from '@clerk/nextjs';
 import { Eye, EyeOff, Mail, Phone } from 'lucide-react';
+import { Preloader } from '@/components/ui/Preloader';
 import {
   isVerifiedExternalAccount,
   SOCIAL_PROVIDER_CONFIG,
@@ -1178,13 +1179,7 @@ function TiaClerkSignUpContent() {
 
 export function TiaClerkSignUp() {
   return (
-    <Suspense
-      fallback={
-        <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#F8FAFC', color: '#64748B' }}>
-          Loading...
-        </div>
-      }
-    >
+    <Suspense fallback={<Preloader fullScreen />}>
       <TiaClerkSignUpContent />
     </Suspense>
   );

@@ -11,6 +11,7 @@ import { ApplicationsTab } from '@/components/brand/ApplicationsTab';
 import { WorkspaceTab } from '@/components/brand/WorkspaceTab';
 import { FinancialsTab } from '@/components/brand/FinancialsTab';
 import { BrandSettingsTab } from '@/components/brand/BrandSettingsTab';
+import { Preloader } from '@/components/ui/Preloader';
 import { CreateCampaignModal, AddFundsModal, CreatorProfileDrawer } from '@/components/brand/BrandModals';
 import { BrandTabType, BrandCampaign, CreatorApplicant, BrandCollabMessage, BrandCollabThread, BrandNotification, BrandOrgProfile, BrandTransaction } from '@/components/brand/types';
 import {
@@ -1482,7 +1483,7 @@ function BrandDashboardContent() {
 
 export default function BrandDashboardPage() {
   return (
-    <Suspense fallback={<div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#F8FAFC', color: '#64748B', fontFamily: 'sans-serif', fontSize: '14px' }}>Loading Brand Dashboard...</div>}>
+    <Suspense fallback={<Preloader fullScreen label="Loading Brand Dashboard..." />}>
       <BrandDashboardContent />
     </Suspense>
   );
