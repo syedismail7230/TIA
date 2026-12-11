@@ -14,6 +14,7 @@ import {
   PercentBadgeIcon,
   SparklesIcon,
   InfoCircleIcon,
+  HashIcon,
 } from './CreatorIcons';
 
 const renderThemeSocialIcon = (platform: string) => {
@@ -2016,9 +2017,7 @@ export function MarketplaceTab({
                         color: '#0052FF',
                       }}
                     >
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
-                      </svg>
+                      <HashIcon size={13} color="#0052FF" />
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center' }}>
                       <span style={{ fontSize: '12.5px', fontWeight: 800, color: applyCredits === 0 ? '#DC2626' : '#1E40AF' }}>

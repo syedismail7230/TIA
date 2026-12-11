@@ -1,5 +1,6 @@
 import React from 'react';
 import { CreatorPayment, CreatorBankAccount } from './types';
+import { HashIcon } from './CreatorIcons';
 
 interface PaymentsTabProps {
   showCreditsStoreView: boolean;
@@ -211,7 +212,7 @@ export function PaymentsTab({
                           transition: 'left 0.05s ease',
                         }}
                       >
-                        <span style={{ fontSize: '11px', color: '#0052FF' }}>⚡</span>
+                        <HashIcon size={12} color="#0052FF" />
                         <span style={{ fontSize: '13px', fontWeight: 900, color: '#0F172A' }}>{storeSliderCredits}</span>
                       </div>
                     </div>
@@ -305,7 +306,7 @@ export function PaymentsTab({
                     >
                       <div>
                         <div style={{ backgroundColor: '#EFF6FF', color: '#0052FF', border: '1px solid #BFDBFE', borderRadius: '20px', padding: '3px 8px', fontSize: '11px', fontWeight: 800, display: 'inline-flex', alignItems: 'center', gap: '4px', marginBottom: '12px' }}>
-                          <span>⚡</span>
+                          <HashIcon size={11} color="#0052FF" />
                           <span>5</span>
                         </div>
                         <div style={{ display: 'flex', alignItems: 'baseline', gap: '5px', marginBottom: '3px' }}>
@@ -358,7 +359,7 @@ export function PaymentsTab({
                     >
                       <div>
                         <div style={{ backgroundColor: '#EFF6FF', color: '#0052FF', border: '1px solid #BFDBFE', borderRadius: '20px', padding: '3px 8px', fontSize: '11px', fontWeight: 800, display: 'inline-flex', alignItems: 'center', gap: '4px', marginBottom: '12px' }}>
-                          <span>⚡</span>
+                          <HashIcon size={11} color="#0052FF" />
                           <span>15</span>
                         </div>
                         <div style={{ display: 'flex', alignItems: 'baseline', gap: '5px', marginBottom: '3px' }}>
@@ -432,7 +433,7 @@ export function PaymentsTab({
 
                       <div>
                         <div style={{ backgroundColor: '#EFF6FF', color: '#0052FF', border: '1px solid #BFDBFE', borderRadius: '20px', padding: '3px 8px', fontSize: '11px', fontWeight: 800, display: 'inline-flex', alignItems: 'center', gap: '4px', marginBottom: '12px' }}>
-                          <span>⚡</span>
+                          <HashIcon size={11} color="#0052FF" />
                           <span>35</span>
                         </div>
                         <div style={{ display: 'flex', alignItems: 'baseline', gap: '5px', marginBottom: '3px' }}>
@@ -485,7 +486,7 @@ export function PaymentsTab({
                     >
                       <div>
                         <div style={{ backgroundColor: '#EFF6FF', color: '#0052FF', border: '1px solid #BFDBFE', borderRadius: '20px', padding: '3px 8px', fontSize: '11px', fontWeight: 800, display: 'inline-flex', alignItems: 'center', gap: '4px', marginBottom: '12px' }}>
-                          <span>⚡</span>
+                          <HashIcon size={11} color="#0052FF" />
                           <span>75</span>
                         </div>
                         <div style={{ display: 'flex', alignItems: 'baseline', gap: '5px', marginBottom: '3px' }}>
@@ -586,7 +587,7 @@ export function PaymentsTab({
                     onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#0040D6')}
                     onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#0052FF')}
                   >
-                    <span>⚡</span>
+                    <HashIcon size={13} color="#FFFFFF" />
                     <span>Buy now • ₹{activePricing.finalAmount.toLocaleString('en-IN')}</span>
                   </button>
                 </div>
@@ -821,9 +822,7 @@ export function PaymentsTab({
                           flexShrink: 0,
                         }}
                       >
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
-                        </svg>
+                        <HashIcon size={14} color="#0052FF" />
                       </div>
                       <span className="payments-stat-label" style={{ fontSize: '13px', color: '#1E40AF', fontWeight: 700 }}>Hashes Wallet</span>
                     </div>
@@ -855,9 +854,7 @@ export function PaymentsTab({
                       }}
                     >
                       <span>Top Up</span>
-                      <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
-                      </svg>
+                      <HashIcon size={11} color="#FFFFFF" />
                     </button>
                   </div>
                 </div>
@@ -1182,7 +1179,7 @@ export function PaymentsTab({
                                 flexShrink: 0,
                               }}
                             >
-                              {isCredit ? '⚡' : (invoice.initials || 'PH')}
+                              {isCredit ? <HashIcon size={16} color="#FFFFFF" /> : (invoice.initials || 'PH')}
                             </div>
                             <div style={{ minWidth: 0, flex: 1, overflow: 'hidden' }}>
                               <div style={{ fontSize: '13px', fontWeight: 800, color: '#0F172A', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -1294,7 +1291,7 @@ export function PaymentsTab({
                                   flexShrink: 0,
                                 }}
                               >
-                                {isCreditPurchase ? '⚡' : (selectedInvoice.initials || 'PH')}
+                                {isCreditPurchase ? <HashIcon size={15} color="#FFFFFF" /> : (selectedInvoice.initials || 'PH')}
                               </div>
                               <div style={{ minWidth: 0, overflow: 'hidden' }}>
                                 <div style={{ fontSize: '12px', fontWeight: 700, color: '#0F172A', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>

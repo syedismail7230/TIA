@@ -12,6 +12,7 @@ import { CreatorSettingsTab } from '@/components/creator/CreatorSettingsTab';
 import { CollabsTab } from '@/components/creator/CollabsTab';
 import { PaymentsTab } from '@/components/creator/PaymentsTab';
 import { MarketplaceTab } from '@/components/creator/MarketplaceTab';
+import { HashIcon } from '@/components/creator/CreatorIcons';
 import { Preloader } from '@/components/ui/Preloader';
 import { NotificationListSkeleton } from '@/components/ui/Skeleton';
 import {
@@ -1952,7 +1953,7 @@ function CreatorPortalContent() {
               id: `tx-cred-${Date.now()}`,
               invoiceCode: txnCode,
               mediaName: 'TIA Application Hashes Top-up',
-              initials: '⚡',
+              initials: '#',
               logoBg: '#0052FF',
               email: 'billing@theinfluencersagency.com',
               campaign: `${count} Application Hashes Pack (₹99/hash)`,
@@ -3253,7 +3254,7 @@ function CreatorPortalContent() {
                             {notif.type === 'MESSAGE' && '💬'}
                             {notif.type === 'APPROVAL' && '✓'}
                             {notif.type === 'PAYMENT' && '💰'}
-                            {notif.type === 'CREDIT' && '⚡'}
+                            {notif.type === 'CREDIT' && <HashIcon size={15} color="#0052FF" />}
                             {notif.type === 'PROPOSAL' && '📝'}
                             {notif.type === 'SYSTEM' && '✨'}
                           </div>
@@ -3451,8 +3452,9 @@ function CreatorPortalContent() {
                     </span>
                     <BlueCheckBadge size={14} title="Verified Creator" />
                   </div>
-                  <span style={{ fontSize: '11px', color: applyCredits === 0 ? '#DC2626' : '#64748B', fontWeight: 600, whiteSpace: 'nowrap', marginTop: '2px' }}>
-                    ⚡ {applyCredits} {applyCredits === 1 ? 'Hash' : 'Hashes'} available
+                  <span style={{ fontSize: '11px', color: applyCredits === 0 ? '#DC2626' : '#64748B', fontWeight: 600, whiteSpace: 'nowrap', marginTop: '2px', display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                    <HashIcon size={11} color={applyCredits === 0 ? '#DC2626' : '#0052FF'} />
+                    <span>{applyCredits} {applyCredits === 1 ? 'Hash' : 'Hashes'} available</span>
                   </span>
                 </div>
 
@@ -3531,7 +3533,10 @@ function CreatorPortalContent() {
                       textAlign: 'left',
                     }}
                   >
-                    <span>⚡ {applyCredits} {applyCredits === 1 ? 'Hash' : 'Hashes'} available</span>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                      <HashIcon size={12} color={applyCredits === 0 ? '#DC2626' : '#0052FF'} />
+                      <span>{applyCredits} {applyCredits === 1 ? 'Hash' : 'Hashes'} available</span>
+                    </span>
                     <span style={{ color: '#0052FF', fontWeight: 700 }}>Top up →</span>
                   </button>
 
@@ -3891,7 +3896,10 @@ function CreatorPortalContent() {
           <div style={{ backgroundColor: '#FFFFFF', width: '100%', maxWidth: '440px', borderRadius: '20px', padding: '24px', boxShadow: '0 20px 40px rgba(0,0,0,0.25)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
               <div>
-                <h3 style={{ fontSize: '17px', fontWeight: 800, color: '#0F172A', margin: 0 }}>⚡ Get Application Hashes</h3>
+                <h3 style={{ fontSize: '17px', fontWeight: 800, color: '#0F172A', margin: 0, display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                  <HashIcon size={16} color="#0052FF" />
+                  <span>Get Application Hashes</span>
+                </h3>
                 <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>₹99 per Application Hash</div>
               </div>
               <button type="button" onClick={() => setShowBuyCreditsModal(false)} style={{ backgroundColor: '#F1F5F9', border: 'none', borderRadius: '50%', width: '28px', height: '28px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px', cursor: 'pointer', color: '#64748B' }}>✕</button>
@@ -4141,9 +4149,7 @@ function CreatorPortalContent() {
                         Place Your Bid &amp; Submit Proposal
                       </h2>
                       <span style={{ fontSize: '11px', fontWeight: 700, color: '#0052FF', backgroundColor: '#EFF6FF', padding: '2px 8px', borderRadius: '6px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                        <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
-                          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-                        </svg>
+                        <HashIcon size={11} color="#0052FF" />
                         <span>1 Hash Required</span>
                       </span>
                     </div>
@@ -5573,7 +5579,7 @@ function CreatorPortalContent() {
               fontSize: '15px',
             }}
           >
-            {liveToast.type === 'ESCROW' ? '🛡️' : liveToast.type === 'MATCH' ? '⭐' : liveToast.type === 'CREDIT' ? '⚡' : liveToast.type === 'PROPOSAL' ? '📝' : '🔔'}
+            {liveToast.type === 'ESCROW' ? '🛡️' : liveToast.type === 'MATCH' ? '⭐' : liveToast.type === 'CREDIT' ? <HashIcon size={15} color="#0052FF" /> : liveToast.type === 'PROPOSAL' ? '📝' : '🔔'}
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontSize: '12.5px', fontWeight: 800, color: '#0F172A', marginBottom: liveToast.actionLabel ? '3px' : '0' }}>
