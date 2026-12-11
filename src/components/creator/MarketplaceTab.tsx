@@ -2250,31 +2250,33 @@ export function MarketplaceTab({
                         />
                       </div>
 
-                      {/* Payment Verified Pill Badge */}
+                      {/* Verified Pill Badge */}
                       <div
+                        title={camp.commercialLabel || 'Payment verified by client'}
                         style={{
                           position: 'absolute',
                           top: '12px',
                           left: '12px',
-                          backgroundColor: '#FFFFFF',
-                          color: '#059669',
-                          padding: '4px 10px',
-                          borderRadius: '6px',
-                          fontSize: '11px',
-                          fontWeight: 800,
-                          letterSpacing: '0.01em',
-                          boxShadow: '0 2px 6px rgba(0, 0, 0, 0.08)',
+                          backgroundColor: 'rgba(220, 252, 231, 0.88)',
+                          backdropFilter: 'blur(8px)',
+                          WebkitBackdropFilter: 'blur(8px)',
+                          color: '#166534',
+                          padding: '5px 11px',
+                          borderRadius: '10px',
+                          fontSize: '12px',
+                          fontWeight: 600,
+                          letterSpacing: '-0.01em',
+                          boxShadow: '0 2px 8px rgba(15, 23, 42, 0.06)',
                           zIndex: 2,
                           display: 'inline-flex',
                           alignItems: 'center',
                           gap: '5px',
                         }}
                       >
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#059669" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                          <polyline points="9 12 11 14 15 10" />
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#166534" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                          <polyline points="20 6 9 17 4 12" />
                         </svg>
-                        <span>{camp.commercialLabel}</span>
+                        <span>Verified</span>
                       </div>
 
                       {/* Best Match Pill Badge on Top Right for the First Card */}
@@ -2284,21 +2286,23 @@ export function MarketplaceTab({
                             position: 'absolute',
                             top: '12px',
                             right: '12px',
-                            backgroundColor: '#0052FF',
-                            color: '#FFFFFF',
-                            padding: '4px 10px',
-                            borderRadius: '6px',
-                            fontSize: '11px',
-                            fontWeight: 800,
-                            letterSpacing: '0.02em',
-                            boxShadow: '0 2px 8px rgba(0, 82, 255, 0.35)',
+                            backgroundColor: 'rgba(224, 231, 255, 0.88)',
+                            backdropFilter: 'blur(8px)',
+                            WebkitBackdropFilter: 'blur(8px)',
+                            color: '#3730A3',
+                            padding: '5px 11px',
+                            borderRadius: '10px',
+                            fontSize: '12px',
+                            fontWeight: 600,
+                            letterSpacing: '-0.01em',
+                            boxShadow: '0 2px 8px rgba(15, 23, 42, 0.06)',
                             zIndex: 2,
                             display: 'inline-flex',
                             alignItems: 'center',
-                            gap: '4px',
+                            gap: '5px',
                           }}
                         >
-                          <svg width="11" height="11" viewBox="0 0 24 24" fill="#FFFFFF" stroke="#FFFFFF" strokeWidth="1">
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="#4338CA" stroke="#4338CA" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                             <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
                           </svg>
                           <span>Best Match</span>
