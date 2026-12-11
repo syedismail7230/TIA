@@ -577,25 +577,25 @@ export function MarketplaceTab({
                     </div>
                   </div>
 
-                  {/* Unified Segmented KPI Strip (Inspired by Minimal Segmented Pill Bar) */}
+                  {/* Clean Borderless Segmented KPI Strip */}
                   <div className="cd-intel-grid">
-                    <div style={{ backgroundColor: '#FFFFFF', padding: '10px 12px', borderRadius: '12px', textAlign: 'center' }}>
-                      <div style={{ fontSize: '16px', fontWeight: 700, color: '#0052FF', lineHeight: 1.2 }}>{selectedCampaign.eligibilityRate}%</div>
-                      <div style={{ fontSize: '10.5px', color: '#64748B', fontWeight: 500, marginTop: '2px' }}>Success Rate</div>
+                    <div style={{ backgroundColor: '#FFFFFF', padding: '12px 10px', borderRadius: '14px', textAlign: 'center', border: '1px solid rgba(241, 245, 249, 0.9)', boxShadow: '0 2px 8px rgba(15, 23, 42, 0.02)' }}>
+                      <div style={{ fontSize: '16px', fontWeight: 500, color: '#0052FF', lineHeight: 1.25 }}>{selectedCampaign.eligibilityRate}%</div>
+                      <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 400, marginTop: '4px' }}>Success Rate</div>
                     </div>
-                    <div style={{ backgroundColor: '#FFFFFF', padding: '10px 12px', borderRadius: '12px', textAlign: 'center' }}>
-                      <div style={{ fontSize: '16px', fontWeight: 700, color: '#0F172A', lineHeight: 1.2 }}>{selectedCampaign.creatorsApplied}</div>
-                      <div style={{ fontSize: '10.5px', color: '#64748B', fontWeight: 500, marginTop: '2px' }}>Applicants</div>
+                    <div style={{ backgroundColor: '#FFFFFF', padding: '12px 10px', borderRadius: '14px', textAlign: 'center', border: '1px solid rgba(241, 245, 249, 0.9)', boxShadow: '0 2px 8px rgba(15, 23, 42, 0.02)' }}>
+                      <div style={{ fontSize: '16px', fontWeight: 500, color: '#0F172A', lineHeight: 1.25 }}>{selectedCampaign.creatorsApplied}</div>
+                      <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 400, marginTop: '4px' }}>Applicants</div>
                     </div>
-                    <div style={{ backgroundColor: '#FFFFFF', padding: '10px 12px', borderRadius: '12px', textAlign: 'center' }}>
-                      <div style={{ fontSize: '13px', fontWeight: 700, color: '#0F172A', lineHeight: 1.4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                        {String(selectedCampaign.projectTimeline || 'Dec 26 – Jan 11').replace(/,\s*\d{4}$/, '')}
+                    <div style={{ backgroundColor: '#FFFFFF', padding: '12px 10px', borderRadius: '14px', textAlign: 'center', border: '1px solid rgba(241, 245, 249, 0.9)', boxShadow: '0 2px 8px rgba(15, 23, 42, 0.02)' }}>
+                      <div style={{ fontSize: '13.5px', fontWeight: 500, color: '#0F172A', lineHeight: 1.4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {String(selectedCampaign.projectTimeline || 'Dec 26 - Jan 11').replace(/,\s*\d{4}$/, '').replace('–', '-')}
                       </div>
-                      <div style={{ fontSize: '10.5px', color: '#64748B', fontWeight: 500, marginTop: '2px' }}>Timeline</div>
+                      <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 400, marginTop: '4px' }}>Timeline</div>
                     </div>
-                    <div style={{ backgroundColor: '#FFFFFF', padding: '10px 12px', borderRadius: '12px', textAlign: 'center' }}>
-                      <div style={{ fontSize: '13px', fontWeight: 700, color: '#059669', lineHeight: 1.4 }}>100% Safe</div>
-                      <div style={{ fontSize: '10.5px', color: '#64748B', fontWeight: 500, marginTop: '2px' }}>Escrow Vault</div>
+                    <div style={{ backgroundColor: '#FFFFFF', padding: '12px 10px', borderRadius: '14px', textAlign: 'center', border: '1px solid rgba(241, 245, 249, 0.9)', boxShadow: '0 2px 8px rgba(15, 23, 42, 0.02)' }}>
+                      <div style={{ fontSize: '13.5px', fontWeight: 600, color: '#059669', lineHeight: 1.4 }}>100% Safe</div>
+                      <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 400, marginTop: '4px' }}>Escrow Vault</div>
                     </div>
                   </div>
                 </div>

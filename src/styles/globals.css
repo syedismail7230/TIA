@@ -2133,10 +2133,9 @@ table {
 .cd-intel-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  background-color: #F1F5F9;
-  border-radius: 16px;
-  padding: 4px;
-  gap: 2px;
+  background-color: transparent;
+  padding: 0;
+  gap: 6px;
   margin-top: 16px;
 }
 
@@ -2162,7 +2161,7 @@ table {
 
   .cd-intel-grid {
     grid-template-columns: repeat(2, 1fr) !important;
-    gap: 2px !important;
+    gap: 6px !important;
   }
 
   .cd-directions-grid {
