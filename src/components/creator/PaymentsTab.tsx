@@ -146,10 +146,10 @@ export function PaymentsTab({
                 {/* Left Column */}
                 <div style={{ minWidth: 0 }}>
                   <h2 style={{ fontSize: '28px', fontWeight: 800, color: '#0F172A', margin: '0 0 4px 0', letterSpacing: '-0.02em' }}>
-                    Buy Credits
+                    Buy Hashes
                   </h2>
                   <p style={{ fontSize: '13px', color: '#64748B', margin: '0 0 28px 0' }}>
-                    Select the amount of credits you want to buy for pitching and campaign applications
+                    Select the amount of hashes you want to buy for pitching and campaign applications
                   </p>
 
                   {/* Big Dynamic Price */}
@@ -252,7 +252,7 @@ export function PaymentsTab({
                       }}
                     >
                       <span style={{ cursor: 'pointer', whiteSpace: 'nowrap' }} onClick={() => setStoreSliderCredits(1)}>
-                        1 Credit
+                        1 Hash
                       </span>
                       {activePricing.discountPct > 0 ? (
                         <span
@@ -275,7 +275,7 @@ export function PaymentsTab({
                         </span>
                       )}
                       <span style={{ cursor: 'pointer', whiteSpace: 'nowrap' }} onClick={() => setStoreSliderCredits(100)}>
-                        100 Credits
+                        100 Hashes
                       </span>
                     </div>
                   </div>
@@ -531,7 +531,7 @@ export function PaymentsTab({
 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '13px' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #F1F5F9', paddingBottom: '10px' }}>
-                        <span style={{ color: '#475569', fontWeight: 600 }}>{storeSliderCredits} Application Credits</span>
+                        <span style={{ color: '#475569', fontWeight: 600 }}>{storeSliderCredits} Application Hashes</span>
                         <span style={{ fontWeight: 700, color: '#0F172A' }}>₹{activePricing.baseTotal.toLocaleString('en-IN')}</span>
                       </div>
 
@@ -825,11 +825,11 @@ export function PaymentsTab({
                           <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
                         </svg>
                       </div>
-                      <span className="payments-stat-label" style={{ fontSize: '13px', color: '#1E40AF', fontWeight: 700 }}>Credits Wallet</span>
+                      <span className="payments-stat-label" style={{ fontSize: '13px', color: '#1E40AF', fontWeight: 700 }}>Hashes Wallet</span>
                     </div>
                   </div>
                   <div className="payments-stat-value" style={{ fontSize: '26px', fontWeight: 900, color: '#0052FF', margin: '12px 0 8px 0', letterSpacing: '-0.02em' }}>
-                    {applyCredits} {applyCredits === 1 ? 'Credit' : 'Credits'}
+                    {applyCredits} {applyCredits === 1 ? 'Hash' : 'Hashes'}
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <span className="payments-stat-subtext" style={{ fontSize: '11.5px', color: '#64748B' }}>Available Balance</span>

@@ -2022,7 +2022,7 @@ export function MarketplaceTab({
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center' }}>
                       <span style={{ fontSize: '12.5px', fontWeight: 800, color: applyCredits === 0 ? '#DC2626' : '#1E40AF' }}>
-                        {applyCredits === 0 ? '0 Credits Left' : '1 Credit Remaining'}
+                        {applyCredits === 0 ? '0 Hashes Left' : '1 Hash Remaining'}
                       </span>
                     </div>
                   </div>
@@ -2060,7 +2060,7 @@ export function MarketplaceTab({
                       e.currentTarget.style.transform = 'none';
                     }}
                   >
-                    <span>+ Buy Credit</span>
+                    <span>+ Buy Hash</span>
                   </button>
                 </div>
               )}

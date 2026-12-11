@@ -1925,7 +1925,7 @@ function CreatorPortalContent() {
         amount: data.order.amount,
         currency: data.order.currency || 'INR',
         name: "The Influencer's Agency",
-        description: `${count} Application Credits Pack (₹99/credit)`,
+        description: `${count} Application Hashes Pack (₹99/hash)`,
         image: '/main-logo-cropped.png',
         order_id: data.order.id,
         handler: async function (response: any) {
@@ -1951,11 +1951,11 @@ function CreatorPortalContent() {
             {
               id: `tx-cred-${Date.now()}`,
               invoiceCode: txnCode,
-              mediaName: 'TIA Application Credits Top-up',
+              mediaName: 'TIA Application Hashes Top-up',
               initials: '⚡',
               logoBg: '#0052FF',
               email: 'billing@theinfluencersagency.com',
-              campaign: `${count} Application Credits Pack (₹99/credit)`,
+              campaign: `${count} Application Hashes Pack (₹99/hash)`,
               deliverableDesc: `${count}x Creator Campaign Pitch & Deal Applications`,
               amount: `₹${costInr.toLocaleString('en-IN')}.00`,
               priceFormatted: `₹${costInr.toLocaleString('en-IN')}.00`,
@@ -1971,14 +1971,14 @@ function CreatorPortalContent() {
               invoiceNumber: `INV-${txnCode}-2026`,
               billedTo: currentUser?.name || 'Creator',
               currency: 'INR (₹ Indian Rupee)',
-              fromName: 'TIA Credit Engine',
+              fromName: 'TIA Hash Engine',
               fromEmail: 'billing@theinfluencersagency.com',
               disbursedAt: 'Just now',
             },
             ...prev,
           ]);
 
-          setCreditPurchaseSuccess(`✓ Payment of ₹${costInr.toLocaleString('en-IN')} Successful! Added ${count} Application Credits.`);
+          setCreditPurchaseSuccess(`✓ Payment of ₹${costInr.toLocaleString('en-IN')} Successful! Added ${count} Application Hashes.`);
           setShowBuyCreditsModal(false);
           setShowCreditsStoreView(false);
           setTimeout(() => setCreditPurchaseSuccess(null), 5000);
@@ -1986,8 +1986,8 @@ function CreatorPortalContent() {
           triggerRealtimeNotification({
             type: 'CREDIT',
             category: 'PAYMENTS',
-            title: `${count} Application Credits Added`,
-            message: `Payment verified via Razorpay (${response.razorpay_payment_id}). Added ${count} credits.`,
+            title: `${count} Application Hashes Added`,
+            message: `Payment verified via Razorpay (${response.razorpay_payment_id}). Added ${count} hashes.`,
             actionTab: 'payments',
             actionLabel: 'View Receipt →',
             badgeText: 'Payment Verified',
@@ -3452,7 +3452,7 @@ function CreatorPortalContent() {
                     <BlueCheckBadge size={14} title="Verified Creator" />
                   </div>
                   <span style={{ fontSize: '11px', color: applyCredits === 0 ? '#DC2626' : '#64748B', fontWeight: 600, whiteSpace: 'nowrap', marginTop: '2px' }}>
-                    ⚡ {applyCredits} {applyCredits === 1 ? 'Credit' : 'Credits'} available
+                    ⚡ {applyCredits} {applyCredits === 1 ? 'Hash' : 'Hashes'} available
                   </span>
                 </div>
 
@@ -3531,7 +3531,7 @@ function CreatorPortalContent() {
                       textAlign: 'left',
                     }}
                   >
-                    <span>⚡ {applyCredits} {applyCredits === 1 ? 'Credit' : 'Credits'} available</span>
+                    <span>⚡ {applyCredits} {applyCredits === 1 ? 'Hash' : 'Hashes'} available</span>
                     <span style={{ color: '#0052FF', fontWeight: 700 }}>Top up →</span>
                   </button>
 
@@ -3891,14 +3891,14 @@ function CreatorPortalContent() {
           <div style={{ backgroundColor: '#FFFFFF', width: '100%', maxWidth: '440px', borderRadius: '20px', padding: '24px', boxShadow: '0 20px 40px rgba(0,0,0,0.25)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
               <div>
-                <h3 style={{ fontSize: '17px', fontWeight: 800, color: '#0F172A', margin: 0 }}>⚡ Get Application Credits</h3>
-                <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>₹99 per Application Credit</div>
+                <h3 style={{ fontSize: '17px', fontWeight: 800, color: '#0F172A', margin: 0 }}>⚡ Get Application Hashes</h3>
+                <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>₹99 per Application Hash</div>
               </div>
               <button type="button" onClick={() => setShowBuyCreditsModal(false)} style={{ backgroundColor: '#F1F5F9', border: 'none', borderRadius: '50%', width: '28px', height: '28px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px', cursor: 'pointer', color: '#64748B' }}>✕</button>
             </div>
 
             <p style={{ fontSize: '12.5px', color: '#475569', lineHeight: 1.45, marginBottom: '16px' }}>
-              You need credits to apply for high-paying brand campaigns. Choose a pack below:
+              You need hashes to apply for high-paying brand campaigns. Choose a pack below:
             </p>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '18px' }}>
@@ -3918,8 +3918,8 @@ function CreatorPortalContent() {
                 }}
               >
                 <div>
-                  <div style={{ fontSize: '13.5px', fontWeight: 800, color: '#0052FF' }}>2 Application Credits ⭐</div>
-                  <div style={{ fontSize: '11px', color: '#64748B' }}>₹99 per credit • Most Popular</div>
+                  <div style={{ fontSize: '13.5px', fontWeight: 800, color: '#0052FF' }}>2 Application Hashes ⭐</div>
+                  <div style={{ fontSize: '11px', color: '#64748B' }}>₹99 per hash • Most Popular</div>
                 </div>
                 <div style={{ fontSize: '18px', fontWeight: 900, color: '#0F172A' }}>₹198</div>
               </button>
@@ -3940,8 +3940,8 @@ function CreatorPortalContent() {
                 }}
               >
                 <div>
-                  <div style={{ fontSize: '13.5px', fontWeight: 800, color: '#0F172A' }}>5 Application Credits</div>
-                  <div style={{ fontSize: '11px', color: '#64748B' }}>₹99 per credit</div>
+                  <div style={{ fontSize: '13.5px', fontWeight: 800, color: '#0F172A' }}>5 Application Hashes</div>
+                  <div style={{ fontSize: '11px', color: '#64748B' }}>₹99 per hash</div>
                 </div>
                 <div style={{ fontSize: '18px', fontWeight: 900, color: '#0F172A' }}>₹495</div>
               </button>
@@ -3962,8 +3962,8 @@ function CreatorPortalContent() {
                 }}
               >
                 <div>
-                  <div style={{ fontSize: '13.5px', fontWeight: 800, color: '#0F172A' }}>10 Application Credits</div>
-                  <div style={{ fontSize: '11px', color: '#64748B' }}>₹99 per credit • Best Value</div>
+                  <div style={{ fontSize: '13.5px', fontWeight: 800, color: '#0F172A' }}>10 Application Hashes</div>
+                  <div style={{ fontSize: '11px', color: '#64748B' }}>₹99 per hash • Best Value</div>
                 </div>
                 <div style={{ fontSize: '18px', fontWeight: 900, color: '#0F172A' }}>₹990</div>
               </button>
@@ -4040,7 +4040,7 @@ function CreatorPortalContent() {
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#059669" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
-                  <span>1 Application Credit Deducted</span>
+                  <span>1 Application Hash Deducted</span>
                 </div>
 
                 {/* Flat Clean Key-Value List (No Card Container) */}
@@ -4071,7 +4071,7 @@ function CreatorPortalContent() {
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', fontSize: '13px' }}>
                     <span style={{ color: '#64748B' }}>Remaining Balance</span>
-                    <span style={{ color: applyCredits > 0 ? '#059669' : '#D97706', fontWeight: 800 }}>{applyCredits} Available Credit{applyCredits === 1 ? '' : 's'}</span>
+                    <span style={{ color: applyCredits > 0 ? '#059669' : '#D97706', fontWeight: 800 }}>{applyCredits} Available Hash{applyCredits === 1 ? '' : 'es'}</span>
                   </div>
                 </div>
 
@@ -4144,7 +4144,7 @@ function CreatorPortalContent() {
                         <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
                           <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
                         </svg>
-                        <span>1 Credit Required</span>
+                        <span>1 Hash Required</span>
                       </span>
                     </div>
                     <div style={{ fontSize: '12px', color: '#64748B' }}>
@@ -4298,7 +4298,7 @@ function CreatorPortalContent() {
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#059669" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
                         <polyline points="20 6 9 17 4 12" />
                       </svg>
-                      <span>{applyCredits} Available Credit{applyCredits === 1 ? '' : 's'}</span>
+                      <span>{applyCredits} Available Hash{applyCredits === 1 ? '' : 'es'}</span>
                     </div>
                     <button
                       type="button"
@@ -4320,7 +4320,7 @@ function CreatorPortalContent() {
                         gap: '8px',
                       }}
                     >
-                      <span>Bid on this Project (Uses 1 Credit)</span>
+                      <span>Bid on this Project (Uses 1 Hash)</span>
                       <span>→</span>
                     </button>
                   </div>
@@ -4333,10 +4333,10 @@ function CreatorPortalContent() {
                           <line x1="12" y1="8" x2="12" y2="12" />
                           <line x1="12" y1="16" x2="12.01" y2="16" />
                         </svg>
-                        <span>0 Application Credits Remaining</span>
+                        <span>0 Application Hashes Remaining</span>
                       </div>
                       <div style={{ fontSize: '12px', color: '#7F1D1D', lineHeight: 1.45 }}>
-                        You have used all available application credits. Redirect to the Payments page to purchase credits and submit your bid.
+                        You have used all available application hashes. Redirect to the Payments page to purchase hashes and submit your bid.
                       </div>
                     </div>
 
@@ -4364,7 +4364,7 @@ function CreatorPortalContent() {
                         gap: '8px',
                       }}
                     >
-                      <span>Go to Payments to Buy Credits</span>
+                      <span>Go to Payments to Buy Hashes</span>
                       <span>→</span>
                     </button>
                   </div>
