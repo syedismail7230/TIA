@@ -48,6 +48,9 @@ export interface CreatorMessage {
 
 export interface CreatorCollab {
   id: string;
+  campaignId?: string;
+  creatorName?: string;
+  creatorHandle?: string;
   campaignTitle: string;
   subject: string;
   brandName: string;
@@ -56,6 +59,10 @@ export interface CreatorCollab {
   brandAvatarBg: string;
   brandAvatarColor: string;
   status: 'AWAITING' | 'ACCEPTED' | 'REJECTED';
+  adminBidAllowed?: boolean;
+  creatorAcceptedBid?: boolean;
+  workApprovedByAdmin?: boolean;
+  paymentProtected?: boolean;
   milestoneStage: number;
   milestoneName: string;
   appliedAt: string;
@@ -65,6 +72,7 @@ export interface CreatorCollab {
   deliveryTimeline: string;
   deliverables: string;
   unreadCount: number;
+  unreadByAdmin?: number;
   messages: CreatorMessage[];
 }
 

@@ -817,3 +817,50 @@ model KanbanCard {
   @@index([campaignId])
   @@index([stage])
 }
+
+model CreatorCollabThread {
+  id                  String                 @id @default(uuid())
+  userId              String
+  creatorName         String
+  creatorHandle       String
+  campaignId          String
+  campaignTitle       String
+  brandName           String
+  brandInitials       String
+  proposedRate        String
+  deliveryDays        Int                    @default(14)
+  deliverablesSummary String?
+  status              String                 @default("AWAITING") // AWAITING, ACCEPTED, REJECTED
+  adminBidAllowed     Boolean                @default(false)
+  creatorAcceptedBid  Boolean                @default(false)
+  workApprovedByAdmin Boolean                @default(false)
+  paymentProtected    Boolean                @default(false)
+  milestoneStage      Int                    @default(1) // 1=Awaiting Brand, 2=Active/Accepted, 3=Submitted/Awaiting Admin, 4=Approved & Payment Protected
+  unreadByCreator     Int                    @default(0)
+  unreadByAdmin       Int                    @default(1)
+  createdAt           DateTime               @default(now())
+  updatedAt           DateTime               @updatedAt
+
+  messages            CreatorCollabMessage[]
+
+  @@unique([userId, campaignId])
+  @@index([userId])
+  @@index([status])
+  @@index([updatedAt])
+}
+
+model CreatorCollabMessage {
+  id         String              @id @default(uuid())
+  threadId   String
+  senderRole String              // CREATOR, ADMIN, SYSTEM
+  senderName String
+  type       String              @default("TEXT") // TEXT, DELIVERABLE, ESCROW, SYSTEM
+  text       String
+  metaJson   String?
+  createdAt  DateTime            @default(now())
+
+  thread     CreatorCollabThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  @@index([threadId])
+  @@index([createdAt])
+}

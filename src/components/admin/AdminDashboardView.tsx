@@ -31,7 +31,9 @@ import {
   Activity,
   Check,
   ChevronRight,
-  Filter
+  Filter,
+  MessageSquare,
+  Send
 } from 'lucide-react';
 
 interface AdminDashboardViewProps {
@@ -49,7 +51,7 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
 
   // Active Navigation Tab
   const [activeTab, setActiveTab] = useState<
-    'OVERVIEW' | 'USERS' | 'CREATORS' | 'ORGS' | 'CAMPAIGNS' | 'FINANCIALS' | 'DISPUTES' | 'MODERATION' | 'AUDIT'
+    'OVERVIEW' | 'USERS' | 'CREATORS' | 'ORGS' | 'CAMPAIGNS' | 'COLLABS' | 'FINANCIALS' | 'DISPUTES' | 'MODERATION' | 'AUDIT'
   >('OVERVIEW');
 
   // Loading & Global States
@@ -62,6 +64,10 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
   const [creators, setCreators] = useState<any[]>([]);
   const [orgs, setOrgs] = useState<any[]>([]);
   const [campaigns, setCampaigns] = useState<any[]>([]);
+  const [collabThreads, setCollabThreads] = useState<any[]>([]);
+  const [selectedCollabId, setSelectedCollabId] = useState<string>('');
+  const [adminReplyText, setAdminReplyText] = useState<string>('');
+  const [collabActionLoading, setCollabActionLoading] = useState<boolean>(false);
   const [transactions, setTransactions] = useState<any[]>([]);
   const [disputes, setDisputes] = useState<any[]>([]);
   const [moderation, setModeration] = useState<any[]>([]);
@@ -186,6 +192,60 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
     }
   }, []);
 
+  const fetchCollabThreads = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetch(`/api/admin/collabs?search=${encodeURIComponent(searchTerm)}`, {
+        cache: 'no-store',
+      });
+      const data = await res.json();
+      if (data.success) {
+        const list = data.threads || [];
+        setCollabThreads(list);
+        setSelectedCollabId((curr) => curr || list[0]?.id || '');
+      }
+    } catch (e: any) {
+      showToast(e.message, 'error');
+    } finally {
+      setLoading(false);
+    }
+  }, [searchTerm]);
+
+  const handleAdminCollabAction = async (
+    action: 'SEND_ADMIN_MESSAGE' | 'ALLOW_BID_ACCEPTANCE' | 'APPROVE_WORK' | 'REQUEST_REVISION',
+    threadId: string,
+    text?: string
+  ) => {
+    if (!threadId) return;
+    setCollabActionLoading(true);
+    try {
+      const res = await fetch('/api/admin/collabs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, threadId, text }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Action failed');
+      if (data.thread) {
+        setCollabThreads((prev) => prev.map((t) => (t.id === data.thread.id ? data.thread : t)));
+      }
+      if (action === 'SEND_ADMIN_MESSAGE') setAdminReplyText('');
+      showToast(
+        action === 'ALLOW_BID_ACCEPTANCE'
+          ? 'Creator can now accept this bid!'
+          : action === 'APPROVE_WORK'
+          ? 'Work approved & payment protection activated!'
+          : action === 'REQUEST_REVISION'
+          ? 'Revision feedback sent to creator'
+          : 'Message sent to creator'
+      );
+    } catch (err: any) {
+      showToast(err.message, 'error');
+    } finally {
+      setCollabActionLoading(false);
+    }
+  };
+
   const fetchAuditLogs = useCallback(async () => {
     setLoading(true);
     try {
@@ -206,11 +266,12 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
     if (activeTab === 'CREATORS') fetchCreators();
     if (activeTab === 'ORGS') fetchOrgs();
     if (activeTab === 'CAMPAIGNS') fetchCampaigns();
+    if (activeTab === 'COLLABS') fetchCollabThreads();
     if (activeTab === 'FINANCIALS') fetchTransactions();
     if (activeTab === 'DISPUTES') fetchDisputes();
     if (activeTab === 'MODERATION') fetchModeration();
     if (activeTab === 'AUDIT') fetchAuditLogs();
-  }, [activeTab, fetchOverview, fetchUsers, fetchCreators, fetchOrgs, fetchCampaigns, fetchTransactions, fetchDisputes, fetchModeration, fetchAuditLogs]);
+  }, [activeTab, fetchOverview, fetchUsers, fetchCreators, fetchOrgs, fetchCampaigns, fetchCollabThreads, fetchTransactions, fetchDisputes, fetchModeration, fetchAuditLogs]);
 
   // Logout Handler
   const handleLogout = async () => {
@@ -599,6 +660,7 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
             { id: 'CREATORS', label: 'Verified Creators', icon: Sparkles, count: overview?.stats?.creatorCount },
             { id: 'ORGS', label: 'Brands & Orgs', icon: Building2, count: overview?.stats?.orgCount },
             { id: 'CAMPAIGNS', label: 'Campaigns', icon: Briefcase, count: overview?.stats?.campaignCount },
+            { id: 'COLLABS', label: 'Messages & Approvals', icon: MessageSquare, count: collabThreads.filter((t) => (t.unreadByAdmin || 0) > 0 || !t.adminBidAllowed || (t.milestoneStage === 3 && !t.workApprovedByAdmin)).length },
             { id: 'FINANCIALS', label: 'Escrow & Financials', icon: CreditCard },
             { id: 'DISPUTES', label: 'Disputes & Governance', icon: Scale, count: overview?.stats?.disputeCount, badgeColor: '#EF4444' },
             { id: 'MODERATION', label: 'Moderation Queue', icon: ShieldAlert, count: overview?.stats?.flaggedCount, badgeColor: '#F59E0B' },
@@ -1721,6 +1783,285 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
                 </tbody>
               </table>
             </div>
+          </div>
+        )}
+
+        {/* =========================================================
+            TAB: CREATOR BIDS, MESSAGES & DELIVERABLE APPROVALS
+           ========================================================= */}
+        {activeTab === 'COLLABS' && (
+          <div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px', gap: '12px', flexWrap: 'wrap' }}>
+              <div>
+                <h1 style={{ fontSize: '22px', fontWeight: 800, margin: 0 }}>Creator Bids, Messages &amp; Approvals</h1>
+                <p style={{ fontSize: '13px', color: '#64748B', margin: '4px 0 0 0' }}>
+                  Reply to creators, allow bid acceptance, and approve submitted deliverables to unlock payment protection.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => fetchCollabThreads()}
+                style={{
+                  background: '#FFFFFF',
+                  border: '1px solid #E2E8F0',
+                  borderRadius: '10px',
+                  padding: '8px 14px',
+                  fontSize: '12.5px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                }}
+              >
+                <RefreshCw size={14} />
+                <span>Refresh</span>
+              </button>
+            </div>
+
+            {collabThreads.length === 0 ? (
+              <div style={{ background: '#FFFFFF', borderRadius: '16px', padding: '48px 24px', textAlign: 'center', border: '1px solid #E2E8F0', color: '#64748B' }}>
+                No creator campaign bids or messages yet. Once a creator applies to a campaign, it appears here for admin review and replies.
+              </div>
+            ) : (
+              <div style={{ display: 'grid', gridTemplateColumns: 'minmax(280px, 340px) minmax(0, 1fr)', gap: '16px', alignItems: 'stretch', minHeight: '560px' }}>
+                {/* Left Thread List */}
+                <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '16px', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+                  <div style={{ padding: '12px', borderBottom: '1px solid #F1F5F9' }}>
+                    <input
+                      type="text"
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                      placeholder="Search creator or campaign..."
+                      style={{ width: '100%', padding: '8px 12px', borderRadius: '10px', border: '1px solid #E2E8F0', fontSize: '13px', outline: 'none', boxSizing: 'border-box' }}
+                    />
+                  </div>
+                  <div style={{ flex: 1, overflowY: 'auto', padding: '6px' }}>
+                    {collabThreads.map((th) => {
+                      const active = (selectedCollabId || collabThreads[0]?.id) === th.id;
+                      const badge = th.paymentProtected
+                        ? { text: 'Payment Protected', color: '#059669', bg: '#ECFDF5' }
+                        : th.milestoneStage >= 3
+                        ? { text: 'Work Review Pending', color: '#D97706', bg: '#FFFBEB' }
+                        : th.creatorAcceptedBid
+                        ? { text: 'Bid Accepted', color: '#0052FF', bg: '#EFF6FF' }
+                        : th.adminBidAllowed
+                        ? { text: 'Bid Allowed', color: '#059669', bg: '#ECFDF5' }
+                        : { text: 'Awaiting Brand Approval', color: '#D97706', bg: '#FFFBEB' };
+                      return (
+                        <button
+                          key={th.id}
+                          type="button"
+                          onClick={() => setSelectedCollabId(th.id)}
+                          style={{
+                            width: '100%',
+                            textAlign: 'left',
+                            padding: '12px',
+                            borderRadius: '12px',
+                            border: 'none',
+                            background: active ? '#EFF6FF' : 'transparent',
+                            cursor: 'pointer',
+                            marginBottom: '4px',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '4px',
+                          }}
+                        >
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px' }}>
+                            <span style={{ fontSize: '13px', fontWeight: 700, color: '#0F172A', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                              {th.creatorName || 'Creator'} ({th.creatorHandle || '@creator'})
+                            </span>
+                            {(th.unreadByAdmin || 0) > 0 && (
+                              <span style={{ background: '#0052FF', color: '#FFFFFF', borderRadius: '9999px', fontSize: '10px', fontWeight: 700, padding: '1px 6px' }}>
+                                {th.unreadByAdmin}
+                              </span>
+                            )}
+                          </div>
+                          <div style={{ fontSize: '12px', fontWeight: 600, color: '#334155', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {th.campaignTitle}
+                          </div>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px' }}>
+                            <span style={{ fontSize: '10.5px', fontWeight: 700, color: badge.color, background: badge.bg, padding: '2px 7px', borderRadius: '9999px' }}>
+                              {badge.text}
+                            </span>
+                            <span style={{ fontSize: '11px', fontWeight: 700, color: '#0052FF' }}>{th.proposedRate}</span>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Right Admin Review & Reply Studio */}
+                {(() => {
+                  const activeThread = collabThreads.find((t) => t.id === selectedCollabId) || collabThreads[0];
+                  if (!activeThread) return null;
+                  const hasDeliverable = activeThread.messages?.some((m: any) => m.type === 'DELIVERABLE');
+                  return (
+                    <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '16px', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+                      <div style={{ padding: '14px 18px', borderBottom: '1px solid #E2E8F0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+                        <div>
+                          <div style={{ fontSize: '15px', fontWeight: 800, color: '#0F172A' }}>{activeThread.campaignTitle}</div>
+                          <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>
+                            Creator: <strong>{activeThread.creatorName}</strong> ({activeThread.creatorHandle}) • Rate: <strong>{activeThread.proposedRate}</strong>
+                          </div>
+                        </div>
+
+                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                          {!activeThread.adminBidAllowed && (
+                            <button
+                              type="button"
+                              disabled={collabActionLoading}
+                              onClick={() => handleAdminCollabAction('ALLOW_BID_ACCEPTANCE', activeThread.id)}
+                              style={{
+                                background: '#059669',
+                                color: '#FFFFFF',
+                                border: 'none',
+                                borderRadius: '10px',
+                                padding: '8px 14px',
+                                fontSize: '12px',
+                                fontWeight: 700,
+                                cursor: 'pointer',
+                              }}
+                            >
+                              Allow Creator to Accept Bid
+                            </button>
+                          )}
+
+                          {activeThread.creatorAcceptedBid && hasDeliverable && !activeThread.workApprovedByAdmin && (
+                            <>
+                              <button
+                                type="button"
+                                disabled={collabActionLoading}
+                                onClick={() => handleAdminCollabAction('APPROVE_WORK', activeThread.id)}
+                                style={{
+                                  background: '#0052FF',
+                                  color: '#FFFFFF',
+                                  border: 'none',
+                                  borderRadius: '10px',
+                                  padding: '8px 14px',
+                                  fontSize: '12px',
+                                  fontWeight: 700,
+                                  cursor: 'pointer',
+                                }}
+                              >
+                                Approve Work &amp; Unlock Payment Protection
+                              </button>
+                              <button
+                                type="button"
+                                disabled={collabActionLoading}
+                                onClick={() => {
+                                  const feedback = window.prompt('Revision feedback for creator:');
+                                  if (feedback) {
+                                    void handleAdminCollabAction('REQUEST_REVISION', activeThread.id, feedback);
+                                  }
+                                }}
+                                style={{
+                                  background: '#FEF2F2',
+                                  color: '#DC2626',
+                                  border: '1px solid #FECACA',
+                                  borderRadius: '10px',
+                                  padding: '8px 12px',
+                                  fontSize: '12px',
+                                  fontWeight: 700,
+                                  cursor: 'pointer',
+                                }}
+                              >
+                                Request Revision
+                              </button>
+                            </>
+                          )}
+
+                          {activeThread.workApprovedByAdmin && activeThread.paymentProtected && (
+                            <span style={{ background: '#ECFDF5', color: '#059669', border: '1px solid #A7F3D0', borderRadius: '9999px', padding: '6px 12px', fontSize: '12px', fontWeight: 700 }}>
+                              Work Approved · Payment Protected
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <div style={{ flex: 1, overflowY: 'auto', padding: '16px', display: 'flex', flexDirection: 'column', gap: '10px', background: '#F8FAFC', maxHeight: '420px' }}>
+                        {(activeThread.messages || []).map((msg: any) => {
+                          const isAdminMsg = msg.sender === 'BRAND';
+                          return (
+                            <div
+                              key={msg.id}
+                              style={{
+                                alignSelf: isAdminMsg ? 'flex-end' : msg.type === 'SYSTEM' || msg.type === 'APPROVAL' || msg.type === 'ESCROW' ? 'center' : 'flex-start',
+                                maxWidth: '80%',
+                                background: isAdminMsg ? '#0052FF' : msg.type === 'DELIVERABLE' ? '#FFFBEB' : '#FFFFFF',
+                                color: isAdminMsg ? '#FFFFFF' : '#0F172A',
+                                border: isAdminMsg ? 'none' : '1px solid #E2E8F0',
+                                borderRadius: '14px',
+                                padding: '10px 14px',
+                                fontSize: '13px',
+                              }}
+                            >
+                              <div style={{ fontSize: '10.5px', fontWeight: 700, opacity: 0.75, marginBottom: '4px' }}>
+                                {msg.senderName} • {msg.date}
+                              </div>
+                              <div>{msg.text}</div>
+                              {msg.deliverableMeta?.url && (
+                                <div style={{ marginTop: '8px', display: 'flex', gap: '8px', alignItems: 'center' }}>
+                                  <a
+                                    href={msg.deliverableMeta.url}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    style={{ fontSize: '12px', fontWeight: 700, color: '#0052FF' }}
+                                  >
+                                    Inspect Submitted Asset ↗
+                                  </a>
+                                  <span style={{ fontSize: '11px', fontWeight: 700, color: '#64748B' }}>
+                                    ({msg.deliverableMeta.status})
+                                  </span>
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          if (!adminReplyText.trim()) return;
+                          void handleAdminCollabAction('SEND_ADMIN_MESSAGE', activeThread.id, adminReplyText);
+                        }}
+                        style={{ padding: '12px 16px', borderTop: '1px solid #E2E8F0', display: 'flex', gap: '8px', alignItems: 'center' }}
+                      >
+                        <input
+                          type="text"
+                          value={adminReplyText}
+                          onChange={(e) => setAdminReplyText(e.target.value)}
+                          placeholder="Send message to creator as Admin / Brand Operations..."
+                          style={{ flex: 1, padding: '10px 14px', borderRadius: '10px', border: '1px solid #CBD5E1', fontSize: '13px', outline: 'none' }}
+                        />
+                        <button
+                          type="submit"
+                          disabled={collabActionLoading || !adminReplyText.trim()}
+                          style={{
+                            background: '#0052FF',
+                            color: '#FFFFFF',
+                            border: 'none',
+                            borderRadius: '10px',
+                            padding: '10px 16px',
+                            fontSize: '13px',
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '6px',
+                          }}
+                        >
+                          <Send size={14} />
+                          <span>Send</span>
+                        </button>
+                      </form>
+                    </div>
+                  );
+                })()}
+              </div>
+            )}
           </div>
         )}
 

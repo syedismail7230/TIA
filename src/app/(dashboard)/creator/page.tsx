@@ -1857,8 +1857,33 @@ function CreatorPortalContent() {
                 'X (Twitter)': true,
               });
             } else {
-              setCollabs([]);
               setPayments([]);
+              try {
+                const collabsRes = await fetch('/api/collabs', { cache: 'no-store' });
+                if (collabsRes.ok) {
+                  const collabsData = await collabsRes.json();
+                  const realThreads = Array.isArray(collabsData?.threads) ? collabsData.threads : [];
+                  setCollabs(realThreads);
+                  const nextApplied: Record<string, { appliedAt: string; proposedRate: string; deliveryDays?: string; collabId?: string }> = {};
+                  for (const th of realThreads) {
+                    if (th.campaignId) {
+                      nextApplied[th.campaignId] = {
+                        appliedAt: th.appliedAt || 'Earlier',
+                        proposedRate: th.proposedRate || '',
+                        deliveryDays: String(th.deliveryTimeline || '14').replace(/\D/g, '') || '14',
+                        collabId: th.id,
+                      };
+                    }
+                  }
+                  if (Object.keys(nextApplied).length > 0) {
+                    setAppliedCampaigns((prev) => ({ ...prev, ...nextApplied }));
+                  }
+                } else {
+                  setCollabs([]);
+                }
+              } catch {
+                setCollabs([]);
+              }
               setCustomAvatarUrl(user.avatarUrl || '');
               setBankAccount(null);
               setBankForm({
@@ -2503,7 +2528,7 @@ function CreatorPortalContent() {
     }
   };
 
-  const submitApplication = () => {
+  const submitApplication = async () => {
     if (!selectedCampaign) return;
     if (getExistingApplication(selectedCampaign)) {
       setBidSubmittedSuccess(false);
@@ -2520,18 +2545,53 @@ function CreatorPortalContent() {
       return;
     }
 
+    const currSym = selectedCampaign.currencySymbol || '$';
+    const currCode = selectedCampaign.currencyCode || 'USD';
+    const currAmount = bidAmount || selectedCampaign.payoutAmount?.replace(/[^0-9]/g, '') || '45000';
+    const proposedRateText = `${currSym}${currAmount} ${currCode}`;
+    let persistedThread: any = null;
+
+    if (!isDemoUser) {
+      try {
+        const res = await fetch('/api/collabs', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            campaignId: selectedCampaign.id,
+            campaignTitle: selectedCampaign.title,
+            brandName: selectedCampaign.brandName,
+            proposedRate: proposedRateText,
+            deliveryDays: Number(bidDays) || 14,
+            deliverablesSummary: selectedCampaign.deliverablesSummary || selectedCampaign.description,
+            pitch: proposalPitch,
+          }),
+        });
+        const data = await res.json();
+        if (res.status === 409 && data?.alreadyApplied) {
+          if (data?.thread) {
+            setCollabs((prev) => [data.thread, ...prev.filter((c) => c.id !== data.thread.id)]);
+          }
+          setBidSubmittedSuccess(false);
+          setShowApplyModal(true);
+          return;
+        }
+        if (res.ok && data?.thread) {
+          persistedThread = data.thread;
+        }
+      } catch (err) {
+        console.warn('Persist collab bid note:', err);
+      }
+    }
+
     // Deduct 1 credit & increment total applies
     setApplyCredits((prev) => Math.max(0, prev - 1));
     setTotalAppliesCount((prev) => prev + 1);
 
-    const currSym = selectedCampaign.currencySymbol || '$';
-    const currCode = selectedCampaign.currencyCode || 'USD';
-    const currAmount = bidAmount || selectedCampaign.payoutAmount?.replace(/[^0-9]/g, '') || '45000';
-    const newCollabId = `collab-${Date.now()}`;
+    const newCollabId = persistedThread?.id || `collab-${Date.now()}`;
 
     const applicationRecord = {
-      appliedAt: 'Just now',
-      proposedRate: `${currSym}${currAmount} ${currCode}`,
+      appliedAt: persistedThread?.appliedAt || 'Just now',
+      proposedRate: proposedRateText,
       deliveryDays: bidDays || '14',
       collabId: newCollabId,
     };
@@ -2548,44 +2608,42 @@ function CreatorPortalContent() {
       return next;
     });
 
-    setCollabs((prev) => [
-      {
-        id: newCollabId,
-        campaignId: selectedCampaign.id,
-        campaignTitle: selectedCampaign.title,
-        subject: selectedCampaign.title,
-        brandName: selectedCampaign.brandName,
-        brandInitials: selectedCampaign.brandName.substring(0, 2).toUpperCase(),
-        status: 'AWAITING',
-        appliedAt: 'Just now',
-        proposedRate: `${currSym}${currAmount} ${currCode}`,
-        deliverables: selectedCampaign.deliverablesSummary || selectedCampaign.description,
-        unreadCount: 1,
-        messages: [
-          {
-            id: `msg-${Date.now()}`,
-            sender: 'BRAND',
-            senderName: `${selectedCampaign.brandName} (Brand Lead)`,
-            badge: 'Proposal Received',
-            badgeColor: '#059669',
-            badgeBg: '#ECFDF5',
-            date: 'Just now',
-            text: `Hi! We received your verified bid of ${currSym}${currAmount} ${currCode} (${bidDays || '14'} days delivery) for ${selectedCampaign.title}. Your profile matches our audience criteria. We will review your pitch and confirm the milestone deposit shortly.`,
-          },
-          {
-            id: `msg-${Date.now() + 1}`,
-            sender: 'CREATOR',
-            senderName: 'You',
-            badge: 'Application Form',
-            badgeColor: '#0052FF',
-            badgeBg: '#EFF6FF',
-            date: 'Just now',
-            text: proposalPitch || `Submitted proposal for ${selectedCampaign.title} at ${currSym}${currAmount} ${currCode}. Ready to deliver ${selectedCampaign.deliverablesSummary || selectedCampaign.description}.`,
-          },
-        ],
-      },
-      ...prev,
-    ]);
+    const newCollabEntry = persistedThread || {
+      id: newCollabId,
+      campaignId: selectedCampaign.id,
+      campaignTitle: selectedCampaign.title,
+      subject: selectedCampaign.title,
+      brandName: selectedCampaign.brandName,
+      brandInitials: selectedCampaign.brandName.substring(0, 2).toUpperCase(),
+      brandAvatarBg: '#EFF6FF',
+      brandAvatarColor: '#0052FF',
+      status: 'AWAITING',
+      adminBidAllowed: false,
+      creatorAcceptedBid: false,
+      workApprovedByAdmin: false,
+      paymentProtected: false,
+      milestoneStage: 1,
+      milestoneName: 'Awaiting Brand Approval',
+      appliedAt: 'Just now',
+      proposedRate: proposedRateText,
+      escrowFunded: false,
+      deliverables: selectedCampaign.deliverablesSummary || selectedCampaign.description,
+      unreadCount: 0,
+      messages: [
+        {
+          id: `msg-${Date.now() + 1}`,
+          sender: 'CREATOR',
+          senderName: 'You',
+          date: 'Just now',
+          type: 'TEXT',
+          text:
+            proposalPitch ||
+            `Submitted proposal for ${selectedCampaign.title} at ${proposedRateText}. Ready to deliver ${selectedCampaign.deliverablesSummary || selectedCampaign.description}.`,
+        },
+      ],
+    };
+
+    setCollabs((prev) => [newCollabEntry, ...prev.filter((c) => c.id !== newCollabEntry.id)]);
 
     // Show bid placement confirmation screen in modal
     setBidSubmittedSuccess(true);
@@ -2593,12 +2651,12 @@ function CreatorPortalContent() {
     triggerRealtimeNotification({
       type: 'PROPOSAL',
       category: 'COLLABS',
-      title: 'Proposal Dispatched to Client',
-      message: `Your verified proposal of ${currSym}${currAmount} for "${selectedCampaign.title}" was delivered to the client.`,
+      title: 'Bid Submitted — Awaiting Brand Approval',
+      message: `Your proposal of ${proposedRateText} for "${selectedCampaign.title}" was submitted and is awaiting brand & admin review.`,
       actionTab: 'collabs',
       actionCollabId: newCollabId,
-      actionLabel: 'View Collab →',
-      badgeText: 'Bid Submitted',
+      actionLabel: 'View Status →',
+      badgeText: 'Awaiting Approval',
       badgeBg: '#EFF6FF',
       badgeColor: '#0052FF',
     });
@@ -2698,15 +2756,16 @@ function CreatorPortalContent() {
     }, 1100);
   };
 
-  const handleSendMessage = (customText?: string) => {
+  const handleSendMessage = async (customText?: string) => {
     const textToSend = (customText || replyMessage).trim();
     if (!textToSend) return;
 
     const currentCollab = collabs.find((c) => c.id === selectedCollabId) || collabs[0];
     if (!currentCollab) return;
 
+    const tempMsgId = `msg-${Date.now()}`;
     const creatorMsg = {
-      id: `msg-${Date.now()}`,
+      id: tempMsgId,
       sender: 'CREATOR',
       senderName: 'You',
       date: 'Just now',
@@ -2726,71 +2785,50 @@ function CreatorPortalContent() {
     );
     setReplyMessage('');
 
-    // Trigger realistic 2-way Brand Response simulation
-    setIsBrandTyping(true);
-
-    setTimeout(() => {
-      setIsBrandTyping(false);
-
-      let brandReplyText = '';
-      const lower = textToSend.toLowerCase();
-
-      if (lower.includes('draft') || lower.includes('video') || lower.includes('link') || lower.includes('uploaded')) {
-        brandReplyText = `Thanks for sending the update! Our creative team is reviewing the draft footage and pacing. We will confirm milestone feedback shortly.`;
-      } else if (lower.includes('script') || lower.includes('outline') || lower.includes('hook')) {
-        brandReplyText = `We went over your script notes—the messaging alignment is spot on! Feel free to move ahead into full filming.`;
-      } else if (lower.includes('payout') || lower.includes('payment') || lower.includes('escrow') || lower.includes('money')) {
-        brandReplyText = `Your ${currentCollab.proposedRate} milestone is 100% secured with payment guarantee. Once the final live post link is submitted, the payout is released directly to your balance.`;
-      } else if (lower.includes('eta') || lower.includes('tomorrow') || lower.includes('time') || lower.includes('schedule') || lower.includes('friday') || lower.includes('monday')) {
-        brandReplyText = `Appreciate the timeline confirmation! That fits our marketing launch schedule perfectly.`;
-      } else {
-        brandReplyText = `Got it! We have shared this with our campaign operations manager and will keep you posted. Thanks for the quick communication!`;
+    if (!isDemoUser) {
+      try {
+        const res = await fetch('/api/collabs', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'SEND_MESSAGE',
+            threadId: currentCollab.id,
+            text: textToSend,
+          }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.thread) {
+            setCollabs((prev) =>
+              prev.map((c) => (c.id === data.thread.id ? data.thread : c))
+            );
+          }
+        }
+      } catch (err) {
+        console.warn('Send message error:', err);
       }
-
-      const brandReplyMsg = {
-        id: `msg-${Date.now() + 1}`,
-        sender: 'BRAND',
-        senderName: currentCollab.brandName,
-        badge: 'Campaign Team',
-        badgeColor: '#0052FF',
-        badgeBg: '#EFF6FF',
-        date: 'Just now',
-        text: brandReplyText,
-        type: 'TEXT',
-      };
-
-      setCollabs((prev) =>
-        prev.map((c) =>
-          c.id === currentCollab.id
-            ? {
-              ...c,
-              messages: [...c.messages, brandReplyMsg],
-            }
-            : c
-        )
-      );
-
-      triggerRealtimeNotification({
-        type: 'MESSAGE',
-        category: 'COLLABS',
-        title: `${currentCollab.brandName} Replied`,
-        message: brandReplyText,
-        actionTab: 'collabs',
-        actionCollabId: currentCollab.id,
-        actionLabel: 'View Thread →',
-        badgeText: 'New Message',
-        badgeBg: '#F5F3FF',
-        badgeColor: '#7C3AED',
-      });
-    }, 2200);
+    }
   };
 
-  const handleSubmitDeliverable = (e: React.FormEvent) => {
+  const handleSubmitDeliverable = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!deliverableUrl.trim()) return;
 
     const currentCollab = collabs.find((c) => c.id === selectedCollabId) || collabs[0];
     if (!currentCollab) return;
+
+    // Enforce workflow: creator must have accepted an admin-approved bid first
+    if (!isDemoUser && (!currentCollab.creatorAcceptedBid || currentCollab.status !== 'ACCEPTED')) {
+      return;
+    }
+
+    const resolvedTitle =
+      deliverableTitle ||
+      (deliverableType === 'DRAFT_VIDEO'
+        ? 'Draft Video Review'
+        : deliverableType === 'SCRIPT'
+        ? 'Script & Storyboard'
+        : 'Live Post URL');
 
     const deliverableMsg = {
       id: `msg-deliv-${Date.now()}`,
@@ -2798,9 +2836,9 @@ function CreatorPortalContent() {
       senderName: 'You',
       date: 'Just now',
       type: 'DELIVERABLE',
-      text: deliverableNotes || `Submitted deliverable: ${deliverableTitle || (deliverableType === 'DRAFT_VIDEO' ? 'Draft Video Review' : deliverableType === 'SCRIPT' ? 'Script & Storyboard' : 'Live Post URL')}`,
+      text: deliverableNotes || `Submitted deliverable: ${resolvedTitle}`,
       deliverableMeta: {
-        title: deliverableTitle || (deliverableType === 'DRAFT_VIDEO' ? 'Draft Video Review' : deliverableType === 'SCRIPT' ? 'Script & Storyboard' : 'Live Post URL'),
+        title: resolvedTitle,
         url: deliverableUrl,
         notes: deliverableNotes,
         type: deliverableType,
@@ -2813,12 +2851,41 @@ function CreatorPortalContent() {
         c.id === currentCollab.id
           ? {
             ...c,
-            milestoneStage: Math.min(4, (c.milestoneStage || 2) + 1),
+            milestoneStage: 3,
+            milestoneName: 'Work Submitted · Awaiting Admin Approval',
+            workApprovedByAdmin: false,
             messages: [...c.messages, deliverableMsg],
           }
           : c
       )
     );
+
+    if (!isDemoUser) {
+      try {
+        const res = await fetch('/api/collabs', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'SUBMIT_WORK',
+            threadId: currentCollab.id,
+            title: resolvedTitle,
+            url: deliverableUrl,
+            notes: deliverableNotes,
+            deliverableType,
+          }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.thread) {
+            setCollabs((prev) =>
+              prev.map((c) => (c.id === data.thread.id ? data.thread : c))
+            );
+          }
+        }
+      } catch (err) {
+        console.warn('Submit deliverable error:', err);
+      }
+    }
 
     setDeliverableSubmitSuccess(true);
     setTimeout(() => {
@@ -2829,88 +2896,58 @@ function CreatorPortalContent() {
       setDeliverableTitle('');
     }, 1200);
 
-    // Brand acknowledges deliverable
-    setIsBrandTyping(true);
-    setTimeout(() => {
-      setIsBrandTyping(false);
-      const brandAckMsg = {
-        id: `msg-${Date.now() + 2}`,
-        sender: 'BRAND',
-        senderName: currentCollab.brandName,
-        badge: 'Deliverable Received',
-        badgeColor: '#059669',
-        badgeBg: '#ECFDF5',
-        date: 'Just now',
-        text: `Deliverable link received! Our marketing and QA teams are reviewing the footage against the campaign requirements. Milestone confirmation will follow.`,
-        type: 'TEXT',
-      };
-
-      setCollabs((prev) =>
-        prev.map((c) =>
-          c.id === currentCollab.id
-            ? {
-              ...c,
-              messages: [...c.messages, brandAckMsg],
-            }
-            : c
-        )
-      );
-
-      triggerRealtimeNotification({
-        type: 'APPROVAL',
-        category: 'COLLABS',
-        title: 'Deliverable Under Review',
-        message: `${currentCollab.brandName} has received your deliverable submission.`,
-        actionTab: 'collabs',
-        actionCollabId: currentCollab.id,
-        actionLabel: 'View Milestone →',
-        badgeText: 'Under Review',
-        badgeBg: '#ECFDF5',
-        badgeColor: '#059669',
-      });
-    }, 2500);
+    triggerRealtimeNotification({
+      type: 'APPROVAL',
+      category: 'COLLABS',
+      title: 'Deliverable Submitted — Awaiting Admin Approval',
+      message: `Your deliverable for "${currentCollab.campaignTitle}" is queued for admin approval. Payment protection activates after approval.`,
+      actionTab: 'collabs',
+      actionCollabId: currentCollab.id,
+      actionLabel: 'View Status →',
+      badgeText: 'Admin Review',
+      badgeBg: '#EFF6FF',
+      badgeColor: '#0052FF',
+    });
   };
 
-  const handleToggleArchiveCollab = (collabId: string) => {
+  const handleToggleArchiveCollab = async (collabId: string) => {
     setCollabs((prev) => {
       const target = prev.find((c) => c.id === collabId);
       if (!target) return prev;
       const isArchived = target.status === 'REJECTED';
-      const newStatus = isArchived ? 'ACCEPTED' : 'REJECTED';
+      const newStatus = isArchived ? (target.creatorAcceptedBid ? 'ACCEPTED' : 'AWAITING') : 'REJECTED';
       return prev.map((c) => (c.id === collabId ? { ...c, status: newStatus } : c));
     });
+
+    if (!isDemoUser) {
+      fetch('/api/collabs', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'ARCHIVE_TOGGLE', threadId: collabId }),
+      }).catch(() => {});
+    }
 
     setTimeout(() => {
       setCollabs((currentCollabs) => {
         const remaining = currentCollabs.filter((c) => c.status.toLowerCase() === collabFilter && c.id !== collabId);
         if (remaining.length > 0) {
           setSelectedCollabId(remaining[0].id);
+        } else {
+          setMobileChatViewActive(false);
         }
         return currentCollabs;
       });
     }, 50);
   };
 
-  const handleAcceptDeal = (collabId: string) => {
+  const handleAcceptDeal = async (collabId: string) => {
     const target = collabs.find((c) => c.id === collabId);
     if (!target) return;
 
-    const acceptSystemMsg = {
-      id: `msg-accept-${Date.now()}`,
-      sender: 'SYSTEM',
-      senderName: 'TIA Platform System',
-      badge: 'Deal Accepted',
-      badgeColor: '#059669',
-      badgeBg: '#ECFDF5',
-      date: 'Just now',
-      type: 'ESCROW',
-      text: `Brand has formally accepted the partnership agreement for ${target.proposedRate}. 100% milestone payment has been secured. You can now begin drafting and submit deliverables.`,
-      escrowMeta: {
-        amount: target.proposedRate,
-        milestone: 'Milestone 1 & 2',
-        status: 'LOCKED',
-      },
-    };
+    // Creator can ONLY accept a bid after Admin allows them
+    if (!target.adminBidAllowed) {
+      return;
+    }
 
     setCollabs((prev) =>
       prev.map((c) =>
@@ -2918,26 +2955,76 @@ function CreatorPortalContent() {
           ? {
             ...c,
             status: 'ACCEPTED',
-            milestoneStage: 2,
-            milestoneName: 'Milestone 1: Script & Storyboard',
-            escrowFunded: true,
+            creatorAcceptedBid: true,
+            milestoneStage: Math.max(c.milestoneStage || 1, 2),
+            milestoneName: 'Bid Accepted · Ready to Submit Work',
+            escrowFunded: Boolean(c.paymentProtected),
             unreadCount: 0,
-            messages: [...c.messages, acceptSystemMsg],
+            messages: [
+              ...c.messages,
+              {
+                id: `msg-accept-${Date.now()}`,
+                sender: 'SYSTEM',
+                senderName: 'TIA Platform',
+                date: 'Just now',
+                type: 'SYSTEM',
+                text: `You accepted the approved bid (${target.proposedRate}). Submit deliverables for admin review to activate payment protection.`,
+              },
+            ],
           }
           : c
       )
     );
 
+    if (!isDemoUser) {
+      try {
+        const res = await fetch('/api/collabs', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'ACCEPT_BID', threadId: collabId }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.thread) {
+            setCollabs((prev) =>
+              prev.map((c) => (c.id === data.thread.id ? data.thread : c))
+            );
+          }
+        }
+      } catch (err) {
+        console.warn('Accept bid error:', err);
+      }
+    }
+
     setCollabFilter('accepted');
     setSelectedCollabId(collabId);
   };
 
-  // Auto-scroll to bottom of chat when new message arrives or thread changes
+  // Sync live Admin messages, bid approvals, and deliverable approvals while viewing Collabs
   useEffect(() => {
-    if (activeTab === 'collabs') {
-      chatMessagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }
-  }, [activeTab, selectedCollabId, isBrandTyping, collabs]);
+    if (activeTab !== 'collabs' || isDemoUser) return;
+    let active = true;
+
+    const syncCollabs = async () => {
+      try {
+        const res = await fetch('/api/collabs', { cache: 'no-store' });
+        if (!res.ok || !active) return;
+        const data = await res.json();
+        if (active && Array.isArray(data?.threads)) {
+          setCollabs(data.threads);
+        }
+      } catch {}
+    };
+
+    void syncCollabs();
+    const timer = setInterval(syncCollabs, 12000);
+    window.addEventListener('focus', syncCollabs);
+    return () => {
+      active = false;
+      clearInterval(timer);
+      window.removeEventListener('focus', syncCollabs);
+    };
+  }, [activeTab, isDemoUser]);
 
   const selectedCollab = collabs.find((c) => c.id === selectedCollabId) || collabs[0];
   const displayName =
@@ -4819,8 +4906,9 @@ function CreatorPortalContent() {
           style={{
             position: 'fixed',
             inset: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.65)',
-            backdropFilter: 'blur(4px)',
+            backgroundColor: 'rgba(15, 23, 42, 0.55)',
+            backdropFilter: 'blur(8px)',
+            WebkitBackdropFilter: 'blur(8px)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -4835,80 +4923,120 @@ function CreatorPortalContent() {
             style={{
               backgroundColor: '#FFFFFF',
               width: '100%',
-              maxWidth: '520px',
-              borderRadius: '20px',
-              padding: '24px',
-              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
-              border: '1px solid #E2E8F0',
+              maxWidth: '460px',
+              maxHeight: '90dvh',
+              overflowY: 'auto',
+              borderRadius: '24px',
+              padding: '26px 24px 24px',
+              boxShadow: '0 24px 48px -12px rgba(15, 23, 42, 0.18)',
+              border: '1px solid #F1F5F9',
               position: 'relative',
             }}
           >
             {deliverableSubmitSuccess ? (
-              <div style={{ textAlign: 'center', padding: '16px 8px' }}>
+              <div style={{ textAlign: 'center', padding: '12px 6px' }}>
                 <div
                   style={{
-                    width: '56px',
-                    height: '56px',
+                    width: '60px',
+                    height: '60px',
                     borderRadius: '50%',
-                    backgroundColor: '#ECFDF5',
+                    background: 'radial-gradient(circle, rgba(16, 185, 129, 0.12) 0%, rgba(16, 185, 129, 0.04) 68%, transparent 100%)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    margin: '0 auto 12px auto',
+                    margin: '0 auto 14px auto',
                   }}
                 >
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#059669" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#059669" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
                 </div>
-                <h3 style={{ fontSize: '18px', fontWeight: 900, color: '#0F172A', margin: '0 0 6px 0' }}>
-                  Deliverable Submitted to Brand!
+                <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#0F172A', letterSpacing: '-0.02em', margin: '0 0 6px 0' }}>
+                  Deliverable Submitted!
                 </h3>
-                <p style={{ fontSize: '13px', color: '#64748B', margin: 0 }}>
-                  Posted into the collaboration stream. The brand team has been notified for milestone review.
+                <p style={{ fontSize: '13px', color: '#64748B', lineHeight: 1.5, margin: 0 }}>
+                  Shared in your messages thread. The brand team has been notified for review.
                 </p>
               </div>
             ) : (
               <form onSubmit={handleSubmitDeliverable}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px' }}>
-                  <div>
-                    <h3 style={{ fontSize: '18px', fontWeight: 900, color: '#0F172A', margin: '0 0 4px 0' }}>
-                      Submit Campaign Deliverable
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', marginBottom: '20px' }}>
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#0F172A', letterSpacing: '-0.02em', margin: '0 0 4px 0' }}>
+                      Submit Deliverable
                     </h3>
-                    <div style={{ fontSize: '12px', color: '#64748B' }}>
-                      To: <strong>{selectedCollab.brandName}</strong> ({selectedCollab.campaignTitle})
+                    <div style={{ fontSize: '12.5px', color: '#64748B', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {String(selectedCollab.brandName || '').replace(/\s*\(Verified\)\s*/gi, '')} · {selectedCollab.campaignTitle}
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => setShowDeliverableModal(false)}
+                    aria-label="Close"
                     style={{
-                      background: '#F1F5F9',
+                      backgroundColor: '#F4F6F9',
                       border: 'none',
                       borderRadius: '50%',
-                      width: '28px',
-                      height: '28px',
+                      width: '32px',
+                      height: '32px',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       color: '#64748B',
                       cursor: 'pointer',
+                      flexShrink: 0,
                     }}
                   >
-                    ✕
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                      <line x1="18" y1="6" x2="6" y2="18" />
+                      <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
                   </button>
                 </div>
 
-                {/* Deliverable Type Select */}
-                <div style={{ marginBottom: '14px' }}>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
-                    Deliverable Stage / Asset Type
-                  </label>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px' }}>
+                {/* Minimal Segmented Pill Type Selector (No Emojis) */}
+                <div style={{ marginBottom: '18px' }}>
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(3, 1fr)',
+                      gap: '4px',
+                      backgroundColor: '#F4F6F9',
+                      padding: '4px',
+                      borderRadius: '9999px',
+                    }}
+                  >
                     {[
-                      { id: 'DRAFT_VIDEO', label: '🎬 Video Draft', desc: 'YouTube Unlisted / Drive' },
-                      { id: 'SCRIPT', label: '📝 Script & Concept', desc: 'Google Docs / PDF' },
-                      { id: 'LIVE_POST', label: '🚀 Live Post URL', desc: 'Public Instagram / YT' },
+                      {
+                        id: 'DRAFT_VIDEO',
+                        label: 'Video Draft',
+                        icon: (
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                            <polygon points="23 7 16 12 23 17 23 7" />
+                            <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+                          </svg>
+                        ),
+                      },
+                      {
+                        id: 'SCRIPT',
+                        label: 'Script',
+                        icon: (
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                            <polyline points="14 2 14 8 20 8" />
+                          </svg>
+                        ),
+                      },
+                      {
+                        id: 'LIVE_POST',
+                        label: 'Live Post',
+                        icon: (
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                          </svg>
+                        ),
+                      },
                     ].map((t) => {
                       const isSel = deliverableType === t.id;
                       return (
@@ -4917,93 +5045,116 @@ function CreatorPortalContent() {
                           type="button"
                           onClick={() => setDeliverableType(t.id as any)}
                           style={{
-                            padding: '10px 8px',
-                            borderRadius: '10px',
-                            border: isSel ? '2px solid #0052FF' : '1px solid #CBD5E1',
-                            backgroundColor: isSel ? '#EFF6FF' : '#FFFFFF',
-                            textAlign: 'center',
+                            padding: '8px 6px',
+                            borderRadius: '9999px',
+                            border: 'none',
+                            backgroundColor: isSel ? '#FFFFFF' : 'transparent',
+                            color: isSel ? '#0052FF' : '#64748B',
+                            fontSize: '12px',
+                            fontWeight: isSel ? 700 : 500,
                             cursor: 'pointer',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: '5px',
+                            boxShadow: isSel ? '0 2px 6px rgba(15, 23, 42, 0.06)' : 'none',
+                            transition: 'all 0.15s ease',
+                            whiteSpace: 'nowrap',
                           }}
                         >
-                          <div style={{ fontSize: '12px', fontWeight: 700, color: isSel ? '#0052FF' : '#0F172A' }}>
-                            {t.label}
-                          </div>
-                          <div style={{ fontSize: '10px', color: isSel ? '#0052FF' : '#94A3B8', marginTop: '2px' }}>
-                            {t.desc}
-                          </div>
+                          {t.icon}
+                          <span>{t.label}</span>
                         </button>
                       );
                     })}
                   </div>
+                  <div style={{ fontSize: '11.5px', color: '#94A3B8', marginTop: '8px', textAlign: 'center' }}>
+                    {deliverableType === 'DRAFT_VIDEO'
+                      ? 'Unlisted YouTube or Google Drive preview link'
+                      : deliverableType === 'SCRIPT'
+                        ? 'Google Docs or PDF script link'
+                        : 'Published Instagram or YouTube post URL'}
+                  </div>
                 </div>
 
-                {/* Asset Title */}
-                <div style={{ marginBottom: '14px' }}>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '4px' }}>
-                    Asset / Video Title
-                  </label>
-                  <input
-                    type="text"
-                    value={deliverableTitle}
-                    onChange={(e) => setDeliverableTitle(e.target.value)}
-                    placeholder="e.g. 4K Camera Showcase & Low-Light Review Cut v1"
-                    style={{
-                      width: '100%',
-                      padding: '9px 12px',
-                      borderRadius: '8px',
-                      border: '1px solid #CBD5E1',
-                      fontSize: '12.5px',
-                      outline: 'none',
-                    }}
-                  />
+                {/* Clean Minimal Inputs */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '22px' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#475569', marginBottom: '6px' }}>
+                      Title
+                    </label>
+                    <input
+                      type="text"
+                      value={deliverableTitle}
+                      onChange={(e) => setDeliverableTitle(e.target.value)}
+                      placeholder="e.g. Reel Showcase Cut v1"
+                      style={{
+                        width: '100%',
+                        padding: '11px 14px',
+                        borderRadius: '14px',
+                        border: '1px solid #E2E8F0',
+                        backgroundColor: '#F8FAFC',
+                        fontSize: '13.5px',
+                        color: '#0F172A',
+                        outline: 'none',
+                        boxSizing: 'border-box',
+                      }}
+                    />
+                  </div>
+
+                  <div>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#475569', marginBottom: '6px' }}>
+                      Asset URL <span style={{ color: '#0052FF' }}>*</span>
+                    </label>
+                    <input
+                      type="url"
+                      required
+                      value={deliverableUrl}
+                      onChange={(e) => setDeliverableUrl(e.target.value)}
+                      placeholder="https://drive.google.com/..."
+                      style={{
+                        width: '100%',
+                        padding: '11px 14px',
+                        borderRadius: '14px',
+                        border: '1px solid #E2E8F0',
+                        backgroundColor: '#F8FAFC',
+                        fontSize: '13.5px',
+                        color: '#0F172A',
+                        outline: 'none',
+                        boxSizing: 'border-box',
+                      }}
+                    />
+                  </div>
+
+                  <div>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#475569', marginBottom: '6px' }}>
+                      Notes <span style={{ color: '#94A3B8', fontWeight: 400 }}>(Optional)</span>
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={deliverableNotes}
+                      onChange={(e) => setDeliverableNotes(e.target.value)}
+                      placeholder="Any context or timestamps for review..."
+                      style={{
+                        width: '100%',
+                        padding: '11px 14px',
+                        borderRadius: '14px',
+                        border: '1px solid #E2E8F0',
+                        backgroundColor: '#F8FAFC',
+                        fontSize: '13.5px',
+                        color: '#0F172A',
+                        outline: 'none',
+                        resize: 'none',
+                        lineHeight: 1.45,
+                        fontFamily: 'inherit',
+                        boxSizing: 'border-box',
+                      }}
+                    />
+                  </div>
                 </div>
 
-                {/* Public / Preview Link URL */}
-                <div style={{ marginBottom: '14px' }}>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '4px' }}>
-                    Asset Link / Video URL (Required) *
-                  </label>
-                  <input
-                    type="url"
-                    required
-                    value={deliverableUrl}
-                    onChange={(e) => setDeliverableUrl(e.target.value)}
-                    placeholder="https://youtube.com/watch?v=... or https://drive.google.com/..."
-                    style={{
-                      width: '100%',
-                      padding: '9px 12px',
-                      borderRadius: '8px',
-                      border: '1px solid #CBD5E1',
-                      fontSize: '12.5px',
-                      outline: 'none',
-                    }}
-                  />
-                </div>
-
-                {/* Notes for Brand Team */}
-                <div style={{ marginBottom: '18px' }}>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '4px' }}>
-                    Production Notes / Comments for Brand Review
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={deliverableNotes}
-                    onChange={(e) => setDeliverableNotes(e.target.value)}
-                    placeholder="e.g. Rough cut with color grading complete. Audio benchmark starts at 01:45. Let me know if any cuts need tweaking."
-                    style={{
-                      width: '100%',
-                      padding: '9px 12px',
-                      borderRadius: '8px',
-                      border: '1px solid #CBD5E1',
-                      fontSize: '12px',
-                      outline: 'none',
-                      resize: 'none',
-                    }}
-                  />
-                </div>
-
-                {/* Submit Buttons */}
-                <div style={{ display: 'flex', gap: '10px' }}>
+                {/* Pill Action Buttons */}
+                <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
                   <button
                     type="submit"
                     style={{
@@ -5011,28 +5162,35 @@ function CreatorPortalContent() {
                       backgroundColor: '#0052FF',
                       color: '#FFFFFF',
                       border: 'none',
-                      borderRadius: '10px',
-                      padding: '12px',
-                      fontSize: '13px',
-                      fontWeight: 800,
+                      borderRadius: '14px',
+                      padding: '13px 18px',
+                      fontSize: '13.5px',
+                      fontWeight: 700,
                       cursor: 'pointer',
-                      boxShadow: '0 4px 12px rgba(0, 82, 255, 0.25)',
+                      boxShadow: '0 6px 18px rgba(0, 82, 255, 0.24)',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '6px',
+                      whiteSpace: 'nowrap',
                     }}
                   >
-                    Submit Deliverable to Brand →
+                    <span>Submit Deliverable</span>
+                    <span aria-hidden="true">→</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setShowDeliverableModal(false)}
                     style={{
-                      backgroundColor: '#F1F5F9',
-                      color: '#334155',
+                      backgroundColor: '#F4F6F9',
+                      color: '#0F172A',
                       border: 'none',
-                      borderRadius: '10px',
-                      padding: '12px 18px',
-                      fontSize: '13px',
+                      borderRadius: '14px',
+                      padding: '13px 20px',
+                      fontSize: '13.5px',
                       fontWeight: 700,
                       cursor: 'pointer',
+                      flexShrink: 0,
                     }}
                   >
                     Cancel

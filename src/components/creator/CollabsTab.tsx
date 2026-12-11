@@ -107,6 +107,16 @@ export function CollabsTab({
     };
   }, [mobileChatViewActive, scrollChatToBottom]);
 
+  const statusFilteredCount = collabs.filter(
+    (c) => c.status.toLowerCase() === collabFilter
+  ).length;
+
+  React.useEffect(() => {
+    if (statusFilteredCount === 0 && mobileChatViewActive) {
+      setMobileChatViewActive(false);
+    }
+  }, [statusFilteredCount, mobileChatViewActive, setMobileChatViewActive]);
+
   const filteredThreads = collabs
     .filter((c) => c.status.toLowerCase() === collabFilter)
     .filter((c) => {
@@ -143,14 +153,25 @@ export function CollabsTab({
     },
   ];
 
-  const statusMeta = (status: string) => {
-    if (status === 'ACCEPTED') {
-      return { label: 'Active Deal', color: '#059669', bg: '#ECFDF5' };
+  const statusMeta = (collab: CreatorCollab) => {
+    if (collab.status === 'REJECTED') {
+      return { label: 'Archived', color: '#64748B', bg: '#F1F5F9' };
     }
-    if (status === 'AWAITING') {
-      return { label: 'Awaiting Review', color: '#0052FF', bg: '#EFF6FF' };
+    if (collab.paymentProtected && collab.workApprovedByAdmin) {
+      return { label: 'Approved · Payment Protected', color: '#059669', bg: '#ECFDF5' };
     }
-    return { label: 'Archived', color: '#64748B', bg: '#F1F5F9' };
+    if (collab.status === 'ACCEPTED' || collab.creatorAcceptedBid) {
+      const hasPendingWork = collab.messages?.some(
+        (m) => m.type === 'DELIVERABLE' && m.deliverableMeta?.status === 'UNDER_REVIEW'
+      );
+      return hasPendingWork
+        ? { label: 'Work Submitted · Awaiting Admin Approval', color: '#D97706', bg: '#FFFBEB' }
+        : { label: 'Bid Accepted · Submit Deliverable', color: '#0052FF', bg: '#EFF6FF' };
+    }
+    if (collab.adminBidAllowed) {
+      return { label: 'Bid Approved · Ready to Accept', color: '#059669', bg: '#ECFDF5' };
+    }
+    return { label: 'Awaiting Brand Approval', color: '#D97706', bg: '#FFFBEB' };
   };
 
   return (
@@ -250,59 +271,167 @@ export function CollabsTab({
         </div>
       </div>
 
-      {/* Empty Filter State */}
-      {collabs.filter((c) => c.status.toLowerCase() === collabFilter).length === 0 ? (
+      {/* Empty Filter State (Full-Height Balanced Layout, Zero Blank Void) */}
+      {statusFilteredCount === 0 ? (
         <div
           style={{
-            textAlign: 'center',
-            padding: '64px 20px',
-            backgroundColor: 'rgba(255, 255, 255, 0.85)',
-            backdropFilter: 'blur(16px)',
-            WebkitBackdropFilter: 'blur(16px)',
-            borderRadius: '24px',
+            flex: 1,
+            minHeight: 0,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '28px 20px',
+            backgroundColor: '#FFFFFF',
+            borderRadius: '22px',
+            border: '1px solid rgba(241, 245, 249, 0.9)',
             boxShadow: '0 6px 24px rgba(15, 23, 42, 0.04)',
+            overflowY: 'auto',
           }}
         >
-          <div
-            style={{
-              width: '56px',
-              height: '56px',
-              borderRadius: '50%',
-              background: 'radial-gradient(circle, rgba(0, 82, 255, 0.10) 0%, rgba(0, 82, 255, 0.03) 70%, transparent 100%)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              margin: '0 auto 14px auto',
-              color: '#0052FF',
-            }}
-          >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-            </svg>
+          <div style={{ width: '100%', maxWidth: '400px', textAlign: 'center' }}>
+            <div
+              style={{
+                width: '56px',
+                height: '56px',
+                borderRadius: '50%',
+                background: 'radial-gradient(circle, rgba(0, 82, 255, 0.11) 0%, rgba(0, 82, 255, 0.03) 70%, transparent 100%)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                margin: '0 auto 14px auto',
+                color: '#0052FF',
+              }}
+            >
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              </svg>
+            </div>
+            <h3 style={{ fontSize: '17px', fontWeight: 700, color: '#0F172A', margin: '0 0 6px 0' }}>
+              {collabFilter === 'awaiting'
+                ? 'No awaiting proposals'
+                : collabFilter === 'accepted'
+                ? 'No active deals yet'
+                : 'No archived conversations'}
+            </h3>
+            <p style={{ fontSize: '13px', color: '#64748B', margin: '0 auto 18px auto', lineHeight: 1.5 }}>
+              Apply to verified campaigns in the marketplace to message brand managers directly via SMS.
+            </p>
+
+            {/* Quick Workflow Preview Rows */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '20px', textAlign: 'left' }}>
+              {[
+                {
+                  title: 'Apply to matched campaigns',
+                  desc: 'Submit your rate & timeline using an Application Hash',
+                  color: '#0052FF',
+                  bg: '#EFF6FF',
+                  icon: (
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                    </svg>
+                  ),
+                },
+                {
+                  title: 'Chat with brand leads',
+                  desc: 'Discuss creative direction & deliverables in real time',
+                  color: '#059669',
+                  bg: '#ECFDF5',
+                  icon: (
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                    </svg>
+                  ),
+                },
+                {
+                  title: 'Submit drafts & unlock payouts',
+                  desc: 'All milestone payments are 100% protected until release',
+                  color: '#7C3AED',
+                  bg: '#F5F3FF',
+                  icon: (
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                      <polyline points="9 12 11 14 15 10" />
+                    </svg>
+                  ),
+                },
+              ].map((step) => (
+                <div
+                  key={step.title}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '10px',
+                    padding: '10px 12px',
+                    borderRadius: '14px',
+                    backgroundColor: '#F8FAFC',
+                  }}
+                >
+                  <div
+                    style={{
+                      width: '30px',
+                      height: '30px',
+                      borderRadius: '50%',
+                      backgroundColor: step.bg,
+                      color: step.color,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                    }}
+                  >
+                    {step.icon}
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#0F172A' }}>{step.title}</div>
+                    <div style={{ fontSize: '11px', color: '#64748B', marginTop: '1px' }}>{step.desc}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={() => handleTabChange('marketplace')}
+                style={{
+                  backgroundColor: '#0052FF',
+                  color: '#FFFFFF',
+                  border: 'none',
+                  borderRadius: '9999px',
+                  padding: '11px 22px',
+                  fontSize: '13px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  boxShadow: '0 4px 14px rgba(0, 82, 255, 0.25)',
+                }}
+              >
+                Explore Campaigns
+              </button>
+
+              {filterPills
+                .filter((p) => p.id !== collabFilter && p.count > 0)
+                .map((other) => (
+                  <button
+                    key={other.id}
+                    type="button"
+                    onClick={() => setCollabFilter(other.id)}
+                    style={{
+                      backgroundColor: '#F4F6F9',
+                      color: '#0F172A',
+                      border: 'none',
+                      borderRadius: '9999px',
+                      padding: '11px 16px',
+                      fontSize: '12.5px',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    View {other.label} ({other.count})
+                  </button>
+                ))}
+            </div>
           </div>
-          <h3 style={{ fontSize: '16px', fontWeight: 700, color: '#0F172A', margin: '0 0 6px 0' }}>
-            No messages here yet
-          </h3>
-          <p style={{ fontSize: '13px', color: '#64748B', maxWidth: '340px', margin: '0 auto 20px auto', lineHeight: 1.5 }}>
-            Apply to campaigns in the marketplace to message brand managers directly.
-          </p>
-          <button
-            type="button"
-            onClick={() => handleTabChange('marketplace')}
-            style={{
-              backgroundColor: '#0052FF',
-              color: '#FFFFFF',
-              border: 'none',
-              borderRadius: '9999px',
-              padding: '11px 22px',
-              fontSize: '13px',
-              fontWeight: 700,
-              cursor: 'pointer',
-              boxShadow: '0 4px 14px rgba(0, 82, 255, 0.25)',
-            }}
-          >
-            Explore Campaigns
-          </button>
         </div>
       ) : (
         <div
@@ -398,9 +527,16 @@ export function CollabsTab({
                       onClick={() => {
                         setSelectedCollabId(thread.id);
                         setMobileChatViewActive(true);
-                        setCollabs((prev) =>
-                          prev.map((c) => (c.id === thread.id ? { ...c, unreadCount: 0 } : c))
-                        );
+                        if (thread.unreadCount > 0) {
+                          setCollabs((prev) =>
+                            prev.map((c) => (c.id === thread.id ? { ...c, unreadCount: 0 } : c))
+                          );
+                          fetch('/api/collabs', {
+                            method: 'PATCH',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ action: 'MARK_READ', threadId: thread.id }),
+                          }).catch(() => {});
+                        }
                       }}
                       style={{
                         padding: '12px 10px 12px 6px',
@@ -632,8 +768,8 @@ export function CollabsTab({
                     </div>
 
                     <div style={{ fontSize: '11.5px', color: '#64748B', display: 'flex', alignItems: 'center', gap: '6px', overflow: 'hidden', whiteSpace: 'nowrap', marginTop: '1px' }}>
-                      <span style={{ color: statusMeta(selectedCollab.status).color, fontWeight: 600 }}>
-                        {statusMeta(selectedCollab.status).label}
+                      <span style={{ color: statusMeta(selectedCollab).color, fontWeight: 600 }}>
+                        {statusMeta(selectedCollab).label}
                       </span>
                       <span style={{ color: '#CBD5E1' }}>·</span>
                       <span style={{ fontWeight: 600, color: '#0052FF' }}>{selectedCollab.proposedRate}</span>
@@ -641,9 +777,26 @@ export function CollabsTab({
                   </div>
                 </div>
 
-                {/* Compact Thread Actions */}
+                {/* Compact Thread Actions (Admin-Gated Bid & Work Workflow) */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
-                  {selectedCollab.status === 'AWAITING' && (
+                  {selectedCollab.status === 'AWAITING' && !selectedCollab.adminBidAllowed && (
+                    <span
+                      style={{
+                        backgroundColor: '#FFFBEB',
+                        color: '#B45309',
+                        border: '1px solid #FDE68A',
+                        borderRadius: '9999px',
+                        padding: '6px 12px',
+                        fontSize: '11.5px',
+                        fontWeight: 700,
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      Awaiting Brand Approval
+                    </span>
+                  )}
+
+                  {selectedCollab.status === 'AWAITING' && selectedCollab.adminBidAllowed && (
                     <button
                       type="button"
                       onClick={() => handleAcceptDeal(selectedCollab.id)}
@@ -665,11 +818,11 @@ export function CollabsTab({
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
                         <polyline points="20 6 9 17 4 12" />
                       </svg>
-                      <span>Accept Deal</span>
+                      <span>Accept Bid</span>
                     </button>
                   )}
 
-                  {selectedCollab.status === 'ACCEPTED' && (
+                  {selectedCollab.status === 'ACCEPTED' && selectedCollab.creatorAcceptedBid && !selectedCollab.workApprovedByAdmin && (
                     <button
                       type="button"
                       onClick={() => setShowDeliverableModal(true)}
@@ -693,6 +846,23 @@ export function CollabsTab({
                       </svg>
                       <span>Submit Work</span>
                     </button>
+                  )}
+
+                  {selectedCollab.workApprovedByAdmin && selectedCollab.paymentProtected && (
+                    <span
+                      style={{
+                        backgroundColor: '#ECFDF5',
+                        color: '#059669',
+                        border: '1px solid #A7F3D0',
+                        borderRadius: '9999px',
+                        padding: '6px 12px',
+                        fontSize: '11.5px',
+                        fontWeight: 700,
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      Payment Protected
+                    </span>
                   )}
 
                   <button
@@ -740,16 +910,69 @@ export function CollabsTab({
                   backgroundColor: '#FFFFFF',
                 }}
               >
-                {/* Clean Borderless SMS Timestamp Header */}
+                {/* Clean Borderless SMS Timestamp Header & Live Stage Banner */}
                 <div style={{ textAlign: 'center', margin: '2px 0 6px 0' }}>
                   <span style={{ fontSize: '11px', fontWeight: 500, color: '#94A3B8' }}>
                     {selectedCollab.brandName.replace(/\s*\(Verified\)\s*/gi, '')} · {selectedCollab.appliedAt}
                   </span>
                 </div>
 
+                {/* Honest Admin Approval & Payment Protection Status Notice */}
+                <div
+                  style={{
+                    padding: '10px 14px',
+                    borderRadius: '14px',
+                    backgroundColor: selectedCollab.paymentProtected
+                      ? '#ECFDF5'
+                      : selectedCollab.adminBidAllowed
+                      ? '#EFF6FF'
+                      : '#F8FAFC',
+                    fontSize: '12px',
+                    color: selectedCollab.paymentProtected
+                      ? '#065F46'
+                      : selectedCollab.adminBidAllowed
+                      ? '#1E40AF'
+                      : '#475569',
+                    textAlign: 'center',
+                    lineHeight: 1.45,
+                  }}
+                >
+                  {selectedCollab.paymentProtected && selectedCollab.workApprovedByAdmin
+                    ? `Work approved by admin. Payment protection for ${selectedCollab.proposedRate} is now active.`
+                    : selectedCollab.status === 'ACCEPTED' && selectedCollab.creatorAcceptedBid
+                    ? selectedCollab.messages?.some((m) => m.type === 'DELIVERABLE' && m.deliverableMeta?.status === 'UNDER_REVIEW')
+                      ? 'Deliverable submitted. Awaiting admin approval before payment protection goes ahead.'
+                      : 'Bid accepted. Submit your deliverable work so admin can verify and activate payment protection.'
+                    : selectedCollab.adminBidAllowed
+                    ? 'Admin approved your bid! Tap Accept Bid above to start work.'
+                    : 'Bid submitted and awaiting brand & admin approval before work can begin.'}
+                </div>
+
                 {selectedCollab.messages.map((msg: any, mIdx: number) => {
                   const isCreator = msg.sender === 'CREATOR';
                   const isLastMessage = mIdx === selectedCollab.messages.length - 1;
+
+                  if (msg.type === 'SYSTEM' || msg.type === 'APPROVAL') {
+                    return (
+                      <div key={msg.id} style={{ textAlign: 'center', margin: '4px 0' }}>
+                        <div
+                          style={{
+                            display: 'inline-block',
+                            padding: '8px 14px',
+                            borderRadius: '14px',
+                            backgroundColor: msg.type === 'APPROVAL' ? '#EFF6FF' : '#F4F6F9',
+                            color: msg.type === 'APPROVAL' ? '#1E40AF' : '#475569',
+                            fontSize: '12px',
+                            fontWeight: 500,
+                            lineHeight: 1.4,
+                            maxWidth: '88%',
+                          }}
+                        >
+                          {msg.text}
+                        </div>
+                      </div>
+                    );
+                  }
 
                   if (msg.type === 'ESCROW') {
                     return (
@@ -854,13 +1077,23 @@ export function CollabsTab({
                             style={{
                               fontSize: '10.5px',
                               fontWeight: 700,
-                              color: isCreator ? '#FFFFFF' : msg.deliverableMeta?.status === 'APPROVED' ? '#059669' : '#0052FF',
+                              color: isCreator
+                                ? '#FFFFFF'
+                                : msg.deliverableMeta?.status === 'APPROVED'
+                                ? '#059669'
+                                : msg.deliverableMeta?.status === 'REVISION_REQUESTED'
+                                ? '#DC2626'
+                                : '#0052FF',
                               backgroundColor: isCreator ? 'rgba(255, 255, 255, 0.22)' : '#FFFFFF',
                               padding: '3px 9px',
                               borderRadius: '9999px',
                             }}
                           >
-                            {msg.deliverableMeta?.status === 'APPROVED' ? 'Approved' : 'In Review'}
+                            {msg.deliverableMeta?.status === 'APPROVED'
+                              ? 'Approved by Admin'
+                              : msg.deliverableMeta?.status === 'REVISION_REQUESTED'
+                              ? 'Revision Requested'
+                              : 'Awaiting Admin Approval'}
                           </span>
                         </div>
                       </div>
@@ -926,52 +1159,12 @@ export function CollabsTab({
                 )}
               </div>
 
-              {/* Clean Pill Quick Replies (No Emojis) */}
-              <div
-                style={{
-                  padding: '6px 14px',
-                  backgroundColor: '#FFFFFF',
-                  borderTop: '1px solid #F8FAFC',
-                  display: 'flex',
-                  gap: '6px',
-                  overflowX: 'auto',
-                  scrollbarWidth: 'none',
-                  flexShrink: 0,
-                }}
-              >
-                {[
-                  'Draft is ready for review',
-                  'ETA tomorrow 5 PM',
-                  'Uploaded video to Drive',
-                  'Confirming milestone',
-                ].map((qr) => (
-                  <button
-                    key={qr}
-                    type="button"
-                    onClick={() => handleSendMessage(qr)}
-                    style={{
-                      padding: '5px 12px',
-                      fontSize: '11.5px',
-                      fontWeight: 500,
-                      color: '#334155',
-                      backgroundColor: '#F4F6F9',
-                      border: 'none',
-                      borderRadius: '9999px',
-                      cursor: 'pointer',
-                      whiteSpace: 'nowrap',
-                      flexShrink: 0,
-                    }}
-                  >
-                    {qr}
-                  </button>
-                ))}
-              </div>
-
               {/* Native SMS Pill Composer */}
               <div
                 style={{
                   padding: '8px 12px max(12px, env(safe-area-inset-bottom, 0px))',
                   backgroundColor: '#FFFFFF',
+                  borderTop: '1px solid #F1F5F9',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '8px',
@@ -980,20 +1173,29 @@ export function CollabsTab({
               >
                 <button
                   type="button"
-                  onClick={() => setShowDeliverableModal(true)}
-                  title="Attach deliverable link"
-                  aria-label="Attach deliverable link"
+                  disabled={!selectedCollab.creatorAcceptedBid || selectedCollab.status !== 'ACCEPTED'}
+                  onClick={() => {
+                    if (selectedCollab.creatorAcceptedBid && selectedCollab.status === 'ACCEPTED') {
+                      setShowDeliverableModal(true);
+                    }
+                  }}
+                  title={
+                    selectedCollab.creatorAcceptedBid && selectedCollab.status === 'ACCEPTED'
+                      ? 'Submit work deliverable'
+                      : 'Available after brand approves your bid and you accept it'
+                  }
+                  aria-label="Submit work deliverable"
                   style={{
                     width: '36px',
                     height: '36px',
                     borderRadius: '50%',
                     border: 'none',
                     backgroundColor: '#F4F6F9',
-                    color: '#475569',
+                    color: selectedCollab.creatorAcceptedBid && selectedCollab.status === 'ACCEPTED' ? '#0052FF' : '#CBD5E1',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    cursor: 'pointer',
+                    cursor: selectedCollab.creatorAcceptedBid && selectedCollab.status === 'ACCEPTED' ? 'pointer' : 'not-allowed',
                     flexShrink: 0,
                   }}
                 >
