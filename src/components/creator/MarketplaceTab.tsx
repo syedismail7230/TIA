@@ -8,40 +8,19 @@ import {
   SlidersIcon,
   InstagramIcon,
   YouTubeIcon,
-  TikTokIcon,
-  XIcon,
-  PinterestIcon,
   PercentBadgeIcon,
   SparklesIcon,
   InfoCircleIcon,
   HashIcon,
-  TwitchIcon,
   GlobeIcon,
 } from './CreatorIcons';
 
-const renderFilterPlatformIcon = (platformId: string, isSelected: boolean) => {
-  switch (platformId) {
-    case 'INSTAGRAM':
-      return <InstagramIcon size={14} />;
-    case 'YOUTUBE':
-      return <YouTubeIcon size={14} />;
-    case 'TWITCH':
-      return <TwitchIcon size={14} />;
-    case 'PINTEREST':
-      return <PinterestIcon size={14} />;
-    case 'X':
-      return <XIcon size={14} />;
-    default:
-      return <GlobeIcon size={14} color={isSelected ? '#0052FF' : '#475569'} />;
-  }
-};
-
-const renderThemeSocialIcon = (platform: string) => {
+const renderThemeSocialIcon = (platform: string, size = 17, color = '#0F172A') => {
   switch (platform) {
     case 'INSTAGRAM':
       return (
-        <span key={platform} title="Instagram" style={{ display: 'inline-flex', alignItems: 'center', color: '#0F172A', transition: 'color 0.15s' }}>
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <span key={platform} title="Instagram" style={{ display: 'inline-flex', alignItems: 'center', color, transition: 'color 0.15s' }}>
+          <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
             <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
             <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
@@ -50,33 +29,46 @@ const renderThemeSocialIcon = (platform: string) => {
       );
     case 'YOUTUBE':
       return (
-        <span key={platform} title="YouTube" style={{ display: 'inline-flex', alignItems: 'center', color: '#0F172A', transition: 'color 0.15s' }}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <span key={platform} title="YouTube" style={{ display: 'inline-flex', alignItems: 'center', color, transition: 'color 0.15s' }}>
+          <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z" />
             <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02" fill="currentColor" stroke="none" />
           </svg>
         </span>
       );
+    case 'TWITCH':
+      return (
+        <span key={platform} title="Twitch" style={{ display: 'inline-flex', alignItems: 'center', color, transition: 'color 0.15s' }}>
+          <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M21 2H3v16h5v4l4-4h5l4-4V2zm-10 9V7m5 4V7" />
+          </svg>
+        </span>
+      );
     case 'X':
       return (
-        <span key={platform} title="X (Twitter)" style={{ display: 'inline-flex', alignItems: 'center', color: '#0F172A', transition: 'color 0.15s' }}>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+        <span key={platform} title="X (Twitter)" style={{ display: 'inline-flex', alignItems: 'center', color, transition: 'color 0.15s' }}>
+          <svg width={Math.max(12, size - 2)} height={Math.max(12, size - 2)} viewBox="0 0 24 24" fill="currentColor">
             <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
           </svg>
         </span>
       );
     case 'PINTEREST':
       return (
-        <span key={platform} title="Pinterest" style={{ display: 'inline-flex', alignItems: 'center', color: '#0F172A', transition: 'color 0.15s' }}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+        <span key={platform} title="Pinterest" style={{ display: 'inline-flex', alignItems: 'center', color, transition: 'color 0.15s' }}>
+          <svg width={Math.max(13, size - 1)} height={Math.max(13, size - 1)} viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 0a12 12 0 0 0-4.37 23.18c-.07-.98-.13-2.48.03-3.55.14-.97.94-3.98.94-3.98s-.24-.48-.24-1.2c0-1.12.65-1.96 1.46-1.96.69 0 1.02.52 1.02 1.14 0 .7-.44 1.74-.67 2.7-.19.81.4 1.47 1.2 1.47 1.44 0 2.54-1.52 2.54-3.71 0-1.94-1.39-3.3-3.38-3.3-2.3 0-3.66 1.73-3.66 3.51 0 .7.27 1.44.6 1.84a.3.3 0 0 1 .07.29c-.08.32-.25 1.02-.28 1.16-.05.18-.15.22-.35.13-1.33-.62-2.16-2.56-2.16-4.12 0-3.36 2.44-6.44 7.04-6.44 3.7 0 6.57 2.63 6.57 6.15 0 3.67-2.31 6.63-5.52 6.63-1.08 0-2.09-.56-2.44-1.22l-.66 2.53c-.24.93-.89 2.09-1.33 2.79A12 12 0 1 0 12 0z"/>
           </svg>
         </span>
       );
+    case 'ALL':
+      return <GlobeIcon size={size} color={color} />;
     default:
       return null;
   }
 };
+
+const renderFilterPlatformIcon = (platformId: string, isSelected: boolean) =>
+  renderThemeSocialIcon(platformId, 14, isSelected ? '#0052FF' : '#475569');
 
 interface MarketplaceTabProps {
   selectedCampaign: any | null;
