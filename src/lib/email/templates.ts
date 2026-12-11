@@ -273,12 +273,12 @@ export function renderPlatformEmail(opts: BaseEmailOptions): string {
 
           <!-- Footer Bar -->
           <tr>
-            <td class="mobile-footer-padding" style="padding: 24px 32px; background-color: #F8FAFC; border-top: 1px solid #E2E8F0; text-align: center;">
-              <p style="margin: 0 0 6px 0; font-size: 11.5px; color: #64748B; line-height: 1.5; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
-                &copy; 2026 The Influencer's Agency (TIA). All payments held under TIA Payment Protection.
+            <td class="mobile-footer-padding" style="padding: 20px 28px; background-color: #F8FAFC; border-top: 1px solid #F1F5F9; text-align: center;">
+              <p style="margin: 0 0 4px 0; font-size: 11.5px; color: #64748B; line-height: 1.5; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+                &copy; 2026 The Influencer's Agency. All rights reserved.
               </p>
               <p style="margin: 0; font-size: 11px; color: #94A3B8; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
-                Bengaluru &bull; Mumbai &bull; Singapore &bull; London
+                <a href="https://www.theinfluencers.agency" style="color: #0052FF; text-decoration: none;">theinfluencers.agency</a> &bull; <a href="mailto:support@theinfluencers.agency" style="color: #64748B; text-decoration: none;">support@theinfluencers.agency</a>
               </p>
             </td>
           </tr>

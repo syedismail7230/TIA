@@ -88,7 +88,7 @@ export async function sendLiveEmail(params: SendEmailParams) {
     try {
       const resend = new Resend(resendKey);
       const resendResponse = await resend.emails.send({
-        from: `The Influencer's Agency (TIA) <onboarding@resend.dev>`,
+        from: fromAddress,
         to: Array.isArray(targetRecipient) ? targetRecipient : [targetRecipient],
         subject: params.subject,
         html: params.html,

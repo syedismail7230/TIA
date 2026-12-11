@@ -313,10 +313,10 @@ function mapApiToPlatformNotification(n: ApiNotificationRecord): PlatformNotific
   const rawTab = (n.tab || '') as TabType;
   const actionTab: TabType =
     rawTab === 'marketplace' ||
-    rawTab === 'collabs' ||
-    rawTab === 'payments' ||
-    rawTab === 'social-media' ||
-    rawTab === 'settings'
+      rawTab === 'collabs' ||
+      rawTab === 'payments' ||
+      rawTab === 'social-media' ||
+      rawTab === 'settings'
       ? rawTab
       : category === 'PAYMENTS'
         ? 'payments'
@@ -902,89 +902,89 @@ function CreatorPortalContent() {
     try {
       const { jsPDF } = await import('jspdf');
       const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-      
+
       // Header Ribbon
       doc.setFillColor(15, 23, 42);
       doc.rect(0, 0, 210, 48, 'F');
-      
+
       doc.setTextColor(255, 255, 255);
       doc.setFontSize(22);
       doc.setFont('helvetica', 'bold');
       doc.text('THE INFLUENCERS AGENCY (TIA)', 14, 18);
-      
+
       doc.setFontSize(10.5);
       doc.setFont('helvetica', 'normal');
       doc.setTextColor(147, 197, 253);
       doc.text('OFFICIAL VERIFIED CREATOR MEDIA KIT & CREDIBILITY DOSSIER', 14, 27);
       doc.text(`Card ID: TIA-CR-98420-IN  |  Date: ${new Date().toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' })}  |  Tier 1 Elite Partner`, 14, 36);
-      
+
       // Creator Headline
       doc.setTextColor(15, 23, 42);
       doc.setFontSize(16);
       doc.setFont('helvetica', 'bold');
       doc.text(`${resolvedCreatorName} (@${resolvedCreatorHandle})`, 14, 62);
-      
+
       doc.setFontSize(10);
       doc.setFont('helvetica', 'normal');
       doc.setTextColor(100, 116, 139);
       doc.text('Primary Focus: Health, Tech & Lifestyle • Languages: English, Hindi • Verified Reach: 550,000+', 14, 70);
-      
+
       // Summary Metrics Banner
       doc.setFillColor(248, 250, 252);
       doc.setDrawColor(226, 232, 240);
       doc.roundedRect(14, 78, 182, 34, 3, 3, 'FD');
-      
+
       doc.setFontSize(8.5);
       doc.setFont('helvetica', 'bold');
       doc.setTextColor(100, 116, 139);
       doc.text('TOTAL COMBINED REACH', 20, 88);
       doc.text('AVG ENGAGEMENT RATE', 78, 88);
       doc.text('TIA CREDIBILITY SCORE', 136, 88);
-      
+
       doc.setFontSize(15);
       doc.setTextColor(0, 82, 255);
       doc.text('550,000+', 20, 100);
       doc.text('4.85% (2.4x avg)', 78, 100);
       doc.setTextColor(5, 150, 105);
       doc.text('98 / 100 (Grade A+)', 136, 100);
-      
+
       // Channel Breakdown
       doc.setTextColor(15, 23, 42);
       doc.setFontSize(12);
       doc.setFont('helvetica', 'bold');
       doc.text('Connected Verified Channels', 14, 126);
-      
+
       let y = 134;
       const connectedChannels = socialAccounts.filter((a) => a.connected);
       connectedChannels.forEach((acc) => {
         doc.setFillColor(255, 255, 255);
         doc.setDrawColor(226, 232, 240);
         doc.roundedRect(14, y, 182, 20, 2, 2, 'FD');
-        
+
         doc.setFontSize(10.5);
         doc.setFont('helvetica', 'bold');
         doc.setTextColor(15, 23, 42);
         doc.text(`${acc.name || acc.platform} (@${acc.username})`, 20, y + 8);
-        
+
         doc.setFontSize(9);
         doc.setFont('helvetica', 'normal');
         doc.setTextColor(100, 116, 139);
         doc.text(`Followers/Subscribers: ${(acc.audienceSize).toLocaleString('en-IN')}  •  Engagement: ${acc.engagementRate}%  •  API: Live Verified`, 20, y + 15);
-        
+
         doc.setTextColor(5, 150, 105);
         doc.setFont('helvetica', 'bold');
         doc.text('● VERIFIED ACTIVE', 142, y + 12);
-        
+
         y += 24;
       });
-      
+
       // Trust Matrix
       y += 6;
       doc.setFontSize(12);
       doc.setFont('helvetica', 'bold');
       doc.setTextColor(15, 23, 42);
       doc.text('TIA Trust & Credibility Verification Standards', 14, y);
-      
+
       y += 8;
       doc.setFontSize(9);
       doc.setFont('helvetica', 'normal');
@@ -993,14 +993,14 @@ function CreatorPortalContent() {
       doc.text('• Milestone Delivery: 100% On-Time Completion (18 of 18 deliverables delivered on schedule)', 16, y + 6);
       doc.text('• Brand Satisfaction: 4.9 / 5.0 Average rating across 14 enterprise sponsor partnerships', 16, y + 12);
       doc.text('• Payment Protection Record: 100% Verified Disbursals by TIA Financial Gateway', 16, y + 18);
-      
+
       // Footer
       doc.setDrawColor(226, 232, 240);
       doc.line(14, 270, 196, 270);
       doc.setFontSize(8);
       doc.setTextColor(148, 163, 184);
       doc.text('Cryptographically verified by The Influencers Agency (TIA). Verify at theinfluencersagency.com', 14, 276);
-      
+
       doc.save('Sarah_Jenkins_TIA_Verified_MediaKit.pdf');
     } catch (err) {
       console.error('Error generating Media Kit:', err);
@@ -1854,12 +1854,12 @@ function CreatorPortalContent() {
           prev.map((acc) =>
             acc.platform === platform
               ? {
-                  ...acc,
-                  username: profile.username || acc.username,
-                  audienceSize: profile.audienceSize || acc.audienceSize,
-                  engagementRate: profile.engagementRate || acc.engagementRate,
-                  connected: true,
-                }
+                ...acc,
+                username: profile.username || acc.username,
+                audienceSize: profile.audienceSize || acc.audienceSize,
+                engagementRate: profile.engagementRate || acc.engagementRate,
+                connected: true,
+              }
               : acc
           )
         );
@@ -2541,9 +2541,9 @@ function CreatorPortalContent() {
       prev.map((c) =>
         c.id === currentCollab.id
           ? {
-              ...c,
-              messages: [...c.messages, creatorMsg],
-            }
+            ...c,
+            messages: [...c.messages, creatorMsg],
+          }
           : c
       )
     );
@@ -2586,9 +2586,9 @@ function CreatorPortalContent() {
         prev.map((c) =>
           c.id === currentCollab.id
             ? {
-                ...c,
-                messages: [...c.messages, brandReplyMsg],
-              }
+              ...c,
+              messages: [...c.messages, brandReplyMsg],
+            }
             : c
         )
       );
@@ -2635,10 +2635,10 @@ function CreatorPortalContent() {
       prev.map((c) =>
         c.id === currentCollab.id
           ? {
-              ...c,
-              milestoneStage: Math.min(4, (c.milestoneStage || 2) + 1),
-              messages: [...c.messages, deliverableMsg],
-            }
+            ...c,
+            milestoneStage: Math.min(4, (c.milestoneStage || 2) + 1),
+            messages: [...c.messages, deliverableMsg],
+          }
           : c
       )
     );
@@ -2672,9 +2672,9 @@ function CreatorPortalContent() {
         prev.map((c) =>
           c.id === currentCollab.id
             ? {
-                ...c,
-                messages: [...c.messages, brandAckMsg],
-              }
+              ...c,
+              messages: [...c.messages, brandAckMsg],
+            }
             : c
         )
       );
@@ -2739,14 +2739,14 @@ function CreatorPortalContent() {
       prev.map((c) =>
         c.id === collabId
           ? {
-              ...c,
-              status: 'ACCEPTED',
-              milestoneStage: 2,
-              milestoneName: 'Milestone 1: Script & Storyboard',
-              escrowFunded: true,
-              unreadCount: 0,
-              messages: [...c.messages, acceptSystemMsg],
-            }
+            ...c,
+            status: 'ACCEPTED',
+            milestoneStage: 2,
+            milestoneName: 'Milestone 1: Script & Storyboard',
+            escrowFunded: true,
+            unreadCount: 0,
+            messages: [...c.messages, acceptSystemMsg],
+          }
           : c
       )
     );
@@ -2778,7 +2778,8 @@ function CreatorPortalContent() {
   return (
     <div className="creator-portal-shell" style={{ backgroundColor: '#F8FAFC', minHeight: '100vh', fontFamily: 'inherit', width: '100%', paddingBottom: '76px' }}>
       {/* Design System Global Styles */}
-      <style dangerouslySetInnerHTML={{ __html: `
+      <style dangerouslySetInnerHTML={{
+        __html: `
         * {
           box-sizing: border-box;
         }
@@ -2853,6 +2854,7 @@ function CreatorPortalContent() {
           }
           .portal-header-wrapper {
             padding: 0 16px !important;
+            height: 58px !important;
             height: 62px !important;
           }
           .creator-portal-header img {
@@ -3207,228 +3209,228 @@ function CreatorPortalContent() {
                       {notificationsLoading ? (
                         <NotificationListSkeleton count={3} />
                       ) : (
-                      <>
-                      {notifications
-                        .filter((n) => {
-                          if (notificationFilter === 'UNREAD') return !n.read;
-                          if (notificationFilter === 'COLLABS') return n.category === 'COLLABS';
-                          if (notificationFilter === 'PAYMENTS') return n.category === 'PAYMENTS';
-                          if (notificationFilter === 'SYSTEM') return n.category === 'SYSTEM';
-                          return true;
-                        })
-                        .map((notif) => (
-                          <div
-                            key={notif.id}
-                            onClick={() => handleNotificationClick(notif)}
-                            style={{
-                              display: 'flex',
-                              gap: '12px',
-                              padding: '14px 18px',
-                              borderBottom: '1px solid #F1F5F9',
-                              backgroundColor: notif.read ? '#FFFFFF' : '#F8FAFF',
-                              cursor: 'pointer',
-                              transition: 'background-color 0.12s ease',
-                              position: 'relative',
-                            }}
-                            onMouseEnter={(e) => {
-                              e.currentTarget.style.backgroundColor = notif.read ? '#F8FAFC' : '#EFF6FF';
-                            }}
-                            onMouseLeave={(e) => {
-                              e.currentTarget.style.backgroundColor = notif.read ? '#FFFFFF' : '#F8FAFF';
-                            }}
-                          >
-                            {/* Contextual Theme SVG Icon Avatar */}
-                            <div
-                              style={{
-                                width: '36px',
-                                height: '36px',
-                                borderRadius: '10px',
-                                backgroundColor:
-                                  notif.type === 'ESCROW' || notif.type === 'APPROVAL' || notif.type === 'PAYMENT'
-                                    ? '#ECFDF5'
-                                    : notif.type === 'MESSAGE'
-                                    ? '#F5F3FF'
-                                    : notif.type === 'PROPOSAL'
-                                    ? '#FFFBEB'
-                                    : '#EFF6FF',
-                                color:
-                                  notif.type === 'ESCROW' || notif.type === 'APPROVAL' || notif.type === 'PAYMENT'
-                                    ? '#059669'
-                                    : notif.type === 'MESSAGE'
-                                    ? '#7C3AED'
-                                    : notif.type === 'PROPOSAL'
-                                    ? '#D97706'
-                                    : '#0052FF',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                flexShrink: 0,
-                              }}
-                            >
-                              {notif.type === 'ESCROW' && (
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-                                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                                </svg>
-                              )}
-                              {notif.type === 'MATCH' && (
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-                                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                                </svg>
-                              )}
-                              {notif.type === 'MESSAGE' && (
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-                                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                                </svg>
-                              )}
-                              {notif.type === 'APPROVAL' && (
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
-                                  <polyline points="20 6 9 17 4 12" />
-                                </svg>
-                              )}
-                              {notif.type === 'PAYMENT' && (
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-                                  <rect x="2" y="5" width="20" height="14" rx="2" />
-                                  <line x1="2" y1="10" x2="22" y2="10" />
-                                </svg>
-                              )}
-                              {notif.type === 'CREDIT' && <HashIcon size={15} color="#0052FF" />}
-                              {notif.type === 'PROPOSAL' && (
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-                                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                                  <polyline points="14 2 14 8 20 8" />
-                                </svg>
-                              )}
-                              {notif.type === 'SYSTEM' && (
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-                                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-                                  <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-                                </svg>
-                              )}
-                            </div>
-
-                            {/* Text & Meta */}
-                            <div style={{ flex: 1, minWidth: 0, paddingRight: '20px' }}>
-                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', marginBottom: '4px' }}>
-                                <span
-                                  style={{
-                                    fontSize: '12.5px',
-                                    fontWeight: notif.read ? 600 : 700,
-                                    color: notif.read ? '#334155' : '#0F172A',
-                                    lineHeight: 1.3,
-                                  }}
-                                >
-                                  {notif.title}
-                                </span>
-                                {!notif.read && (
-                                  <span
-                                    style={{
-                                      width: '6px',
-                                      height: '6px',
-                                      borderRadius: '50%',
-                                      backgroundColor: '#0052FF',
-                                      flexShrink: 0,
-                                    }}
-                                  />
-                                )}
-                              </div>
-
-                              {notif.message && (
+                        <>
+                          {notifications
+                            .filter((n) => {
+                              if (notificationFilter === 'UNREAD') return !n.read;
+                              if (notificationFilter === 'COLLABS') return n.category === 'COLLABS';
+                              if (notificationFilter === 'PAYMENTS') return n.category === 'PAYMENTS';
+                              if (notificationFilter === 'SYSTEM') return n.category === 'SYSTEM';
+                              return true;
+                            })
+                            .map((notif) => (
+                              <div
+                                key={notif.id}
+                                onClick={() => handleNotificationClick(notif)}
+                                style={{
+                                  display: 'flex',
+                                  gap: '12px',
+                                  padding: '14px 18px',
+                                  borderBottom: '1px solid #F1F5F9',
+                                  backgroundColor: notif.read ? '#FFFFFF' : '#F8FAFF',
+                                  cursor: 'pointer',
+                                  transition: 'background-color 0.12s ease',
+                                  position: 'relative',
+                                }}
+                                onMouseEnter={(e) => {
+                                  e.currentTarget.style.backgroundColor = notif.read ? '#F8FAFC' : '#EFF6FF';
+                                }}
+                                onMouseLeave={(e) => {
+                                  e.currentTarget.style.backgroundColor = notif.read ? '#FFFFFF' : '#F8FAFF';
+                                }}
+                              >
+                                {/* Contextual Theme SVG Icon Avatar */}
                                 <div
                                   style={{
-                                    fontSize: '11.5px',
-                                    color: '#475569',
-                                    lineHeight: 1.45,
-                                    marginBottom: '6px',
+                                    width: '36px',
+                                    height: '36px',
+                                    borderRadius: '10px',
+                                    backgroundColor:
+                                      notif.type === 'ESCROW' || notif.type === 'APPROVAL' || notif.type === 'PAYMENT'
+                                        ? '#ECFDF5'
+                                        : notif.type === 'MESSAGE'
+                                          ? '#F5F3FF'
+                                          : notif.type === 'PROPOSAL'
+                                            ? '#FFFBEB'
+                                            : '#EFF6FF',
+                                    color:
+                                      notif.type === 'ESCROW' || notif.type === 'APPROVAL' || notif.type === 'PAYMENT'
+                                        ? '#059669'
+                                        : notif.type === 'MESSAGE'
+                                          ? '#7C3AED'
+                                          : notif.type === 'PROPOSAL'
+                                            ? '#D97706'
+                                            : '#0052FF',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    flexShrink: 0,
                                   }}
                                 >
-                                  {notif.message}
+                                  {notif.type === 'ESCROW' && (
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                                    </svg>
+                                  )}
+                                  {notif.type === 'MATCH' && (
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                                    </svg>
+                                  )}
+                                  {notif.type === 'MESSAGE' && (
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                                      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                                    </svg>
+                                  )}
+                                  {notif.type === 'APPROVAL' && (
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                                      <polyline points="20 6 9 17 4 12" />
+                                    </svg>
+                                  )}
+                                  {notif.type === 'PAYMENT' && (
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                                      <rect x="2" y="5" width="20" height="14" rx="2" />
+                                      <line x1="2" y1="10" x2="22" y2="10" />
+                                    </svg>
+                                  )}
+                                  {notif.type === 'CREDIT' && <HashIcon size={15} color="#0052FF" />}
+                                  {notif.type === 'PROPOSAL' && (
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                      <polyline points="14 2 14 8 20 8" />
+                                    </svg>
+                                  )}
+                                  {notif.type === 'SYSTEM' && (
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                                      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                                      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                                    </svg>
+                                  )}
                                 </div>
-                              )}
 
-                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                  {notif.badgeText && (
+                                {/* Text & Meta */}
+                                <div style={{ flex: 1, minWidth: 0, paddingRight: '20px' }}>
+                                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', marginBottom: '4px' }}>
                                     <span
                                       style={{
-                                        fontSize: '10px',
-                                        fontWeight: 700,
-                                        padding: '2px 6px',
-                                        borderRadius: '6px',
-                                        backgroundColor: notif.badgeBg || '#F1F5F9',
-                                        color: notif.badgeColor || '#475569',
+                                        fontSize: '12.5px',
+                                        fontWeight: notif.read ? 600 : 700,
+                                        color: notif.read ? '#334155' : '#0F172A',
+                                        lineHeight: 1.3,
                                       }}
                                     >
-                                      {notif.badgeText}
+                                      {notif.title}
                                     </span>
+                                    {!notif.read && (
+                                      <span
+                                        style={{
+                                          width: '6px',
+                                          height: '6px',
+                                          borderRadius: '50%',
+                                          backgroundColor: '#0052FF',
+                                          flexShrink: 0,
+                                        }}
+                                      />
+                                    )}
+                                  </div>
+
+                                  {notif.message && (
+                                    <div
+                                      style={{
+                                        fontSize: '11.5px',
+                                        color: '#475569',
+                                        lineHeight: 1.45,
+                                        marginBottom: '6px',
+                                      }}
+                                    >
+                                      {notif.message}
+                                    </div>
                                   )}
-                                  <span style={{ fontSize: '10.5px', color: '#94A3B8' }}>{notif.timeAgo}</span>
+
+                                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                      {notif.badgeText && (
+                                        <span
+                                          style={{
+                                            fontSize: '10px',
+                                            fontWeight: 700,
+                                            padding: '2px 6px',
+                                            borderRadius: '6px',
+                                            backgroundColor: notif.badgeBg || '#F1F5F9',
+                                            color: notif.badgeColor || '#475569',
+                                          }}
+                                        >
+                                          {notif.badgeText}
+                                        </span>
+                                      )}
+                                      <span style={{ fontSize: '10.5px', color: '#94A3B8' }}>{notif.timeAgo}</span>
+                                    </div>
+
+                                    {notif.actionLabel && (
+                                      <span
+                                        style={{
+                                          fontSize: '11.5px',
+                                          fontWeight: 700,
+                                          color: '#0052FF',
+                                        }}
+                                      >
+                                        {notif.actionLabel}
+                                      </span>
+                                    )}
+                                  </div>
                                 </div>
 
-                                {notif.actionLabel && (
-                                  <span
-                                    style={{
-                                      fontSize: '11.5px',
-                                      fontWeight: 700,
-                                      color: '#0052FF',
-                                    }}
-                                  >
-                                    {notif.actionLabel}
-                                  </span>
-                                )}
+                                {/* Dismiss button */}
+                                <button
+                                  type="button"
+                                  onClick={(e) => deleteNotification(notif.id, e)}
+                                  title="Dismiss"
+                                  aria-label="Dismiss notification"
+                                  style={{
+                                    position: 'absolute',
+                                    top: '12px',
+                                    right: '12px',
+                                    background: 'none',
+                                    border: 'none',
+                                    color: '#94A3B8',
+                                    cursor: 'pointer',
+                                    padding: '4px',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                  }}
+                                  onMouseEnter={(e) => (e.currentTarget.style.color = '#EF4444')}
+                                  onMouseLeave={(e) => (e.currentTarget.style.color = '#94A3B8')}
+                                >
+                                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                                    <line x1="18" y1="6" x2="6" y2="18" />
+                                    <line x1="6" y1="6" x2="18" y2="18" />
+                                  </svg>
+                                </button>
                               </div>
-                            </div>
+                            ))}
 
-                            {/* Dismiss button */}
-                            <button
-                              type="button"
-                              onClick={(e) => deleteNotification(notif.id, e)}
-                              title="Dismiss"
-                              aria-label="Dismiss notification"
-                              style={{
-                                position: 'absolute',
-                                top: '12px',
-                                right: '12px',
-                                background: 'none',
-                                border: 'none',
-                                color: '#94A3B8',
-                                cursor: 'pointer',
-                                padding: '4px',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                              }}
-                              onMouseEnter={(e) => (e.currentTarget.style.color = '#EF4444')}
-                              onMouseLeave={(e) => (e.currentTarget.style.color = '#94A3B8')}
-                            >
-                              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                                <line x1="18" y1="6" x2="6" y2="18" />
-                                <line x1="6" y1="6" x2="18" y2="18" />
-                              </svg>
-                            </button>
-                          </div>
-                        ))}
-
-                      {notifications.filter((n) => {
-                        if (notificationFilter === 'UNREAD') return !n.read;
-                        if (notificationFilter === 'COLLABS') return n.category === 'COLLABS';
-                        if (notificationFilter === 'PAYMENTS') return n.category === 'PAYMENTS';
-                        if (notificationFilter === 'SYSTEM') return n.category === 'SYSTEM';
-                        return true;
-                      }).length === 0 && (
-                        <div className="tia-notif-empty">
-                          <div className="tia-notif-empty-icon">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-                              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-                            </svg>
-                          </div>
-                          <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#0F172A' }}>No notifications in this tab</div>
-                          <div style={{ fontSize: '12px', color: '#64748B', marginTop: '4px', lineHeight: 1.45 }}>
-                            You will receive real-time alerts when brands take action
-                          </div>
-                        </div>
-                      )}
-                      </>
+                          {notifications.filter((n) => {
+                            if (notificationFilter === 'UNREAD') return !n.read;
+                            if (notificationFilter === 'COLLABS') return n.category === 'COLLABS';
+                            if (notificationFilter === 'PAYMENTS') return n.category === 'PAYMENTS';
+                            if (notificationFilter === 'SYSTEM') return n.category === 'SYSTEM';
+                            return true;
+                          }).length === 0 && (
+                              <div className="tia-notif-empty">
+                                <div className="tia-notif-empty-icon">
+                                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                                    <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                                  </svg>
+                                </div>
+                                <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#0F172A' }}>No notifications in this tab</div>
+                                <div style={{ fontSize: '12px', color: '#64748B', marginTop: '4px', lineHeight: 1.45 }}>
+                                  You will receive real-time alerts when brands take action
+                                </div>
+                              </div>
+                            )}
+                        </>
                       )}
                     </div>
 
@@ -3643,7 +3645,7 @@ function CreatorPortalContent() {
                     type="button"
                     onClick={async () => {
                       setProfileDropdownOpen(false);
-                      await signOut().catch(() => {});
+                      await signOut().catch(() => { });
                       await fetch('/api/auth/logout', { method: 'POST' });
                       router.push('/login');
                     }}
@@ -3753,7 +3755,7 @@ function CreatorPortalContent() {
           </nav>
         </div>
 
-          {/* ==================================================================== */}
+        {/* ==================================================================== */}
         {/* TAB 1: MARKETPLACE (MODULAR COMPONENT)                                */}
         {/* ==================================================================== */}
         {activeTab === 'marketplace' && (
@@ -3942,7 +3944,7 @@ function CreatorPortalContent() {
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             onLogout={async () => {
-              await signOut().catch(() => {});
+              await signOut().catch(() => { });
               await fetch('/api/auth/logout', { method: 'POST' });
               router.push('/login');
             }}

@@ -925,12 +925,15 @@ export function MarketplaceTab({
                 }
                 .tia-search-input {
                   border-radius: 9999px !important;
-                  background-color: rgba(255, 255, 255, 0.58) !important;
-                  border: 1px solid rgba(255, 255, 255, 0.72) !important;
-                  backdrop-filter: blur(12px) !important;
-                  -webkit-backdrop-filter: blur(12px) !important;
-                  padding: 10px 32px 10px 36px !important;
-                  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04) !important;
+                  background: linear-gradient(135deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.28) 100%) !important;
+                  border: 1px solid rgba(255, 255, 255, 0.78) !important;
+                  backdrop-filter: blur(18px) saturate(160%) !important;
+                  -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
+                  padding: 11px 34px 11px 38px !important;
+                  box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.85), 0 4px 16px rgba(15, 23, 42, 0.06) !important;
+                }
+                .tia-search-input::placeholder {
+                  color: #475569 !important;
                 }
               }
               @media (min-width: 769px) {
@@ -1075,16 +1078,17 @@ export function MarketplaceTab({
                     height="15"
                     viewBox="0 0 24 24"
                     fill="none"
-                    stroke="#94A3B8"
+                    stroke="#64748B"
                     strokeWidth="2.2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     style={{
                       position: 'absolute',
-                      left: '12px',
+                      left: '14px',
                       top: '50%',
                       transform: 'translateY(-50%)',
                       pointerEvents: 'none',
+                      zIndex: 2,
                     }}
                   >
                     <circle cx="11" cy="11" r="8" />

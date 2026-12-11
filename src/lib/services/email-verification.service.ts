@@ -111,7 +111,7 @@ export class EmailVerificationService {
     const html = renderPlatformEmail({
       badgeText: 'ACCOUNT ACTIVATION',
       badgeColor: 'blue',
-      title: 'Verify Your Email Address ✉️',
+      title: 'Verify Your Email Address',
       subtitle: `Welcome to The Influencer's Agency (TIA), ${name}!`,
       contentHtml: `
         <p>Thank you for registering as a <strong>${roleLabel}</strong> on TIA. To activate your workspace, access campaign opportunities, and secure 100% upfront milestone protection, please verify your email address.</p>
