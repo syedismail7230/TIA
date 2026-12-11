@@ -34,9 +34,7 @@ export const registerSchema = z.object({
     .trim(),
   password: z
     .string({ required_error: 'Password is required' })
-    .min(8, 'Password must be at least 8 characters long')
-    .regex(/[A-Z]/, 'Password must contain at least one uppercase letter')
-    .regex(/[0-9]/, 'Password must contain at least one number'),
+    .min(6, 'Password must be at least 6 characters long'),
   role: z.enum(['CREATOR', 'BRAND_USER', 'BRAND_ADMIN'], {
     required_error: 'Account role is required (CREATOR, BRAND_USER, or BRAND_ADMIN)',
   }),

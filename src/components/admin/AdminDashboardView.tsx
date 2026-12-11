@@ -2252,7 +2252,7 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
                 <input
                   type="password"
                   required={!modalData.id}
-                  placeholder={modalData.id ? '••••••••' : 'Minimum 8 characters'}
+                  placeholder={modalData.id ? '••••••••' : 'Minimum 6 characters'}
                   value={modalData.password || ''}
                   onChange={(e) => setModalData({ ...modalData, password: e.target.value })}
                   style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', boxSizing: 'border-box' }}

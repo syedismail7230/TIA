@@ -44,8 +44,8 @@ export class AuthService {
       throw new Error('An account with this email address already exists.');
     }
 
-    if (input.password.length < 8) {
-      throw new Error('Password must be at least 8 characters long.');
+    if (input.password.length < 6) {
+      throw new Error('Password must be at least 6 characters long.');
     }
 
     const passwordHash = bcrypt.hashSync(input.password, 10);

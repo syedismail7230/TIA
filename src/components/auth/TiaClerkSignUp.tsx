@@ -203,7 +203,7 @@ function TiaClerkSignUpContent() {
   const isBusy = submitting || (clerk.loaded && fetchStatus === 'fetching');
   const isValidEmail = (val: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.trim());
 
-  const hasMinLength = password.length >= 8;
+  const hasMinLength = password.length >= 6;
   const hasUpperLower = /[a-z]/.test(password) && /[A-Z]/.test(password);
   const hasNumber = /[0-9]/.test(password);
   const hasSpecial = /[^a-zA-Z0-9]/.test(password);
@@ -373,8 +373,8 @@ function TiaClerkSignUpContent() {
       setError('Please enter a valid mobile number for verification.');
       return;
     }
-    const minPasswordLen =
-      Number((clerk as any)?.__internal_environment?.userSettings?.passwordSettings?.minLength) || 8;
+    const clerkMinLen = Number((clerk as any)?.__internal_environment?.userSettings?.passwordSettings?.minLength);
+    const minPasswordLen = clerkMinLen && clerkMinLen >= 6 ? Math.min(clerkMinLen, 6) : 6;
     if (!password || password.length < minPasswordLen) {
       setError(`Password must be at least ${minPasswordLen} characters long.`);
       return;
@@ -781,7 +781,7 @@ function TiaClerkSignUpContent() {
                         <input
                           type={showPassword ? 'text' : 'password'}
                           required
-                          placeholder="At least 15 characters recommended"
+                          placeholder="Minimum 6 characters"
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
                           className="auth-input"
