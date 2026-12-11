@@ -8,6 +8,7 @@ import { BrandLogos } from '@/components/home/BrandLogos';
 import { CreatorSpotlightSection } from '@/components/home/CreatorSpotlightSection';
 import { BusinessBentoSection } from '@/components/home/BusinessBentoSection';
 import { HomeFaqSection } from '@/components/home/HomeFaqSection';
+import { HomeHeroCta, HomeMobileStickyCta } from '@/components/home/HomeHeroCta';
 
 export default function HomePage() {
   return (
@@ -66,42 +67,7 @@ export default function HomePage() {
             </div>
 
             {/* Action Buttons */}
-            <div className="hero-cta-group" style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
-              <Link
-                href="/register?role=BRAND_ADMIN"
-                className="tia-btn-primary hero-btn"
-                style={{
-                  padding: '16px 32px',
-                  fontSize: '15px',
-                  fontWeight: 700,
-                  backgroundColor: '#0052FF',
-                  borderColor: '#0052FF',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '8px',
-                }}
-              >
-                <span>Sign Up Now</span>
-                <ArrowRightIcon size={16} color="#FFFFFF" />
-              </Link>
-              <Link
-                href="/brand/creators"
-                className="tia-btn-secondary hero-btn"
-                style={{
-                  padding: '16px 28px',
-                  fontSize: '15px',
-                  fontWeight: 600,
-                  color: '#0052FF',
-                  borderColor: '#BFDBFE',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                Explore Creators
-              </Link>
-            </div>
+            <HomeHeroCta />
           </div>
 
           {/* Right Column: Hero Visual Artwork */}
@@ -156,39 +122,8 @@ export default function HomePage() {
       {/* SEO & Frequently Asked Questions Authority Section */}
       <HomeFaqSection />
 
-      {/* Razorpay-Style Sticky Mobile Bottom Bar */}
-      <div className="mobile-sticky-bottom-bar" style={{
-        display: 'none',
-        position: 'fixed',
-        bottom: 0,
-        left: 0,
-        right: 0,
-        backgroundColor: '#FFFFFF',
-        borderTop: '1px solid #E2E8F0',
-        padding: '10px 16px',
-        zIndex: 99,
-        boxShadow: '0 -4px 16px rgba(0, 0, 0, 0.08)',
-      }}>
-        <Link
-          href="/register?role=BRAND_ADMIN"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '8px',
-            backgroundColor: '#0052FF',
-            color: '#FFFFFF',
-            padding: '14px',
-            fontSize: '14px',
-            fontWeight: 700,
-            width: '100%',
-            textAlign: 'center',
-          }}
-        >
-          <span>Get Started Now</span>
-          <ArrowRightIcon size={16} color="#FFFFFF" />
-        </Link>
-      </div>
+      {/* Sticky Mobile Bottom Bar */}
+      <HomeMobileStickyCta />
     </div>
   );
 }

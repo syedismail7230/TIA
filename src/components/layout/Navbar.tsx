@@ -3,8 +3,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Show, UserButton, useClerk } from '@clerk/nextjs';
+import { Show, useClerk, useUser } from '@clerk/nextjs';
 import { Building2, Sparkles, ArrowRight } from 'lucide-react';
+import { resolveAccountHref } from '@/components/home/HomeHeroCta';
 import {
   GlobeIcon,
   ArrowRightIcon,
@@ -34,11 +35,57 @@ interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({ user }) => {
   const router = useRouter();
   const { signOut } = useClerk();
+  const { user: clerkUser, isSignedIn } = useUser();
+  const [resolvedDbUser, setResolvedDbUser] = useState<{ name?: string; email?: string; role?: string } | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<'product' | 'resources' | null>(null);
   const [getStartedOpen, setGetStartedOpen] = useState(false);
 
   const navContainerRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!isSignedIn || user?.role) return;
+    let cancelled = false;
+    fetch('/api/auth/me', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data?.user) {
+          setResolvedDbUser({
+            name: data.user.name,
+            email: data.user.email,
+            role: data.user.role,
+          });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [isSignedIn, user?.role]);
+
+  const effectiveRole =
+    user?.role ||
+    resolvedDbUser?.role ||
+    (clerkUser?.publicMetadata?.role as string | undefined) ||
+    (clerkUser?.unsafeMetadata?.role as string | undefined) ||
+    'CREATOR';
+
+  const effectiveName =
+    user?.name ||
+    resolvedDbUser?.name ||
+    clerkUser?.fullName ||
+    clerkUser?.firstName ||
+    clerkUser?.primaryEmailAddress?.emailAddress?.split('@')[0] ||
+    'Account';
+
+  const effectiveAvatar = clerkUser?.hasImage ? clerkUser.imageUrl : null;
+  const effectiveInitials = effectiveName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() || '')
+    .join('') || 'U';
+  const accountHref = resolveAccountHref(effectiveRole);
 
   const handleLogout = async () => {
     try {
@@ -273,15 +320,48 @@ export const Navbar: React.FC<NavbarProps> = ({ user }) => {
 
             <Show when="signed-in">
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                {user && (
+                <Link
+                  href={accountHref}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '10px',
+                    textDecoration: 'none',
+                    padding: '4px 6px 4px 10px',
+                    borderRadius: '999px',
+                    backgroundColor: '#F8FAFC',
+                    border: '1px solid #E2E8F0',
+                  }}
+                >
                   <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontSize: '12px', fontWeight: 700, color: '#0F172A' }}>{user.name}</div>
-                    <div style={{ fontSize: '10px', color: '#0052FF', fontWeight: 700, textTransform: 'uppercase' }}>
-                      {user.role.replace(/_/g, ' ')}
+                    <div style={{ fontSize: '12px', fontWeight: 700, color: '#0F172A', lineHeight: 1.2 }}>{effectiveName}</div>
+                    <div style={{ fontSize: '10px', color: '#0052FF', fontWeight: 700, textTransform: 'uppercase', lineHeight: 1.2 }}>
+                      {effectiveRole.replace(/_/g, ' ')}
                     </div>
                   </div>
-                )}
-                <UserButton />
+                  <div
+                    style={{
+                      width: '32px',
+                      height: '32px',
+                      borderRadius: '999px',
+                      backgroundColor: '#0052FF',
+                      color: '#FFFFFF',
+                      fontSize: '12px',
+                      fontWeight: 800,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      overflow: 'hidden',
+                      flexShrink: 0,
+                    }}
+                  >
+                    {effectiveAvatar ? (
+                      <img src={effectiveAvatar} alt={effectiveName} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    ) : (
+                      effectiveInitials
+                    )}
+                  </div>
+                </Link>
               </div>
             </Show>
 
@@ -471,7 +551,32 @@ export const Navbar: React.FC<NavbarProps> = ({ user }) => {
           {/* Mobile Hamburger */}
           <div className="mobile-nav-header-actions" style={{ display: 'none', alignItems: 'center', gap: '10px' }}>
             <Show when="signed-in">
-              <UserButton />
+              <Link
+                href={accountHref}
+                aria-label="Open my TIA account"
+                title={`Open ${effectiveName}'s account`}
+                style={{
+                  width: '34px',
+                  height: '34px',
+                  borderRadius: '999px',
+                  backgroundColor: '#0052FF',
+                  color: '#FFFFFF',
+                  fontSize: '12.5px',
+                  fontWeight: 800,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  textDecoration: 'none',
+                  overflow: 'hidden',
+                  boxShadow: '0 2px 8px rgba(0, 82, 255, 0.25)',
+                }}
+              >
+                {effectiveAvatar ? (
+                  <img src={effectiveAvatar} alt={effectiveName} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                ) : (
+                  effectiveInitials
+                )}
+              </Link>
             </Show>
             <Show when="signed-out">
               <Link
@@ -1050,15 +1155,51 @@ export const Navbar: React.FC<NavbarProps> = ({ user }) => {
             </div>
 
             <Show when="signed-in">
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
-                {user && (
-                  <div>
-                    <div style={{ fontSize: '14px', fontWeight: 700 }}>{user.name}</div>
-                    <div style={{ fontSize: '11px', color: '#0052FF', fontWeight: 600 }}>{user.role.replace(/_/g, ' ')}</div>
+              <Link
+                href={accountHref}
+                onClick={closeMenu}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '12px',
+                  padding: '12px',
+                  borderRadius: '14px',
+                  backgroundColor: '#F8FAFC',
+                  border: '1px solid #E2E8F0',
+                  textDecoration: 'none',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <div
+                    style={{
+                      width: '36px',
+                      height: '36px',
+                      borderRadius: '999px',
+                      backgroundColor: '#0052FF',
+                      color: '#FFFFFF',
+                      fontSize: '13px',
+                      fontWeight: 800,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      overflow: 'hidden',
+                      flexShrink: 0,
+                    }}
+                  >
+                    {effectiveAvatar ? (
+                      <img src={effectiveAvatar} alt={effectiveName} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    ) : (
+                      effectiveInitials
+                    )}
                   </div>
-                )}
-                <UserButton />
-              </div>
+                  <div>
+                    <div style={{ fontSize: '14px', fontWeight: 700, color: '#0F172A' }}>{effectiveName}</div>
+                    <div style={{ fontSize: '11px', color: '#0052FF', fontWeight: 700 }}>{effectiveRole.replace(/_/g, ' ')}</div>
+                  </div>
+                </div>
+                <span style={{ fontSize: '12px', fontWeight: 700, color: '#0052FF' }}>Open Account →</span>
+              </Link>
               <button
                 onClick={handleLogout}
                 className="tia-btn-danger"
