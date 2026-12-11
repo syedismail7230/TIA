@@ -74,13 +74,6 @@ function TiaClerkSignUpContent() {
     }
   }, [stepParam, role]);
 
-  const handleSelectRole = (nextRole: 'CREATOR' | 'BRAND_ADMIN') => {
-    setRole(nextRole);
-    const params = new URLSearchParams(searchParams.toString());
-    params.set('role', nextRole);
-    router.replace(`/register?${params.toString()}`, { scroll: false });
-  };
-
   // Step 1: Credentials
   const [email, setEmail] = useState('');
   const [username, setUsername] = useState('');
@@ -587,46 +580,6 @@ function TiaClerkSignUpContent() {
                       ? 'Access 50,000+ audited creators with 100% upfront milestone payment protection.'
                       : 'Connect your channels, showcase audited analytics & get direct brand deals with 0% cuts.'}
                   </p>
-
-                  {/* Role Toggle */}
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', padding: '4px', backgroundColor: '#F1F5F9', borderRadius: '12px', marginBottom: '16px' }}>
-                    <button
-                      type="button"
-                      onClick={() => handleSelectRole('BRAND_ADMIN')}
-                      style={{
-                        padding: '8px 10px',
-                        fontSize: '12px',
-                        fontWeight: 700,
-                        border: 'none',
-                        borderRadius: '9px',
-                        background: role === 'BRAND_ADMIN' ? '#FFFFFF' : 'transparent',
-                        color: role === 'BRAND_ADMIN' ? '#0052FF' : '#64748B',
-                        boxShadow: role === 'BRAND_ADMIN' ? '0 1px 4px rgba(15, 23, 42, 0.08)' : 'none',
-                        cursor: 'pointer',
-                        transition: 'all 0.15s ease',
-                      }}
-                    >
-                      Brand / Agency
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleSelectRole('CREATOR')}
-                      style={{
-                        padding: '8px 10px',
-                        fontSize: '12px',
-                        fontWeight: 700,
-                        border: 'none',
-                        borderRadius: '9px',
-                        background: role === 'CREATOR' ? '#FFFFFF' : 'transparent',
-                        color: role === 'CREATOR' ? '#0052FF' : '#64748B',
-                        boxShadow: role === 'CREATOR' ? '0 1px 4px rgba(15, 23, 42, 0.08)' : 'none',
-                        cursor: 'pointer',
-                        transition: 'all 0.15s ease',
-                      }}
-                    >
-                      Creator / Talent
-                    </button>
-                  </div>
 
                   {/* Google OAuth */}
                   <div className="auth-social-stack" style={{ marginBottom: '12px' }}>
