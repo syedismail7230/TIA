@@ -2273,6 +2273,8 @@ export function MarketplaceTab({
                           width: '100%',
                           height: '100%',
                           objectFit: 'cover',
+                          filter: 'blur(16px) saturate(1.2)',
+                          transform: 'scale(1.2)',
                           display: 'block',
                         }}
                       />
@@ -2397,6 +2399,7 @@ export function MarketplaceTab({
                               width: '100%',
                               height: '100%',
                               objectFit: 'contain',
+                              filter: 'blur(2.5px)',
                               display: 'block',
                             }}
                           />
