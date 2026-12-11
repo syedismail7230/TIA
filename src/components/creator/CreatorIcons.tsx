@@ -151,6 +151,30 @@ export function PinterestIcon({ size = 15 }: { size?: number }) {
   );
 }
 
+export function TwitchIcon({ size = 15 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <rect width="24" height="24" rx="6" fill="#9146FF" />
+      <path
+        d="M7.2 5.5L5.5 8.5V17.5H9.5V19.5L11.5 17.5H14.5L18.5 13.5V5.5H7.2ZM16.8 12.7L14.5 15H11.5L9.5 17V15H7.3V7.2H16.8V12.7Z"
+        fill="#FFFFFF"
+      />
+      <rect x="13.2" y="8.8" width="1.5" height="3.8" fill="#FFFFFF" />
+      <rect x="10.2" y="8.8" width="1.5" height="3.8" fill="#FFFFFF" />
+    </svg>
+  );
+}
+
+export function GlobeIcon({ size = 14, color = 'currentColor' }: { size?: number; color?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+      <circle cx="12" cy="12" r="10" />
+      <line x1="2" y1="12" x2="22" y2="12" />
+      <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+    </svg>
+  );
+}
+
 export function PercentBadgeIcon({ size = 12, color = '#7C3AED' }: { size?: number; color?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">

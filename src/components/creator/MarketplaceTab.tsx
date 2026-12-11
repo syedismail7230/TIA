@@ -15,7 +15,26 @@ import {
   SparklesIcon,
   InfoCircleIcon,
   HashIcon,
+  TwitchIcon,
+  GlobeIcon,
 } from './CreatorIcons';
+
+const renderFilterPlatformIcon = (platformId: string, isSelected: boolean) => {
+  switch (platformId) {
+    case 'INSTAGRAM':
+      return <InstagramIcon size={14} />;
+    case 'YOUTUBE':
+      return <YouTubeIcon size={14} />;
+    case 'TWITCH':
+      return <TwitchIcon size={14} />;
+    case 'PINTEREST':
+      return <PinterestIcon size={14} />;
+    case 'X':
+      return <XIcon size={14} />;
+    default:
+      return <GlobeIcon size={14} color={isSelected ? '#0052FF' : '#475569'} />;
+  }
+};
 
 const renderThemeSocialIcon = (platform: string) => {
   switch (platform) {
@@ -1345,13 +1364,14 @@ export function MarketplaceTab({
                 <div
                   style={{
                     backgroundColor: '#F8FAFC',
-                    border: '1px solid #E2E8F0',
+                    border: 'none',
                     borderRadius: '12px',
                     padding: '16px 18px',
                     display: 'flex',
                     flexDirection: 'column',
                     gap: '14px',
                     marginTop: '2px',
+                    boxShadow: '0 2px 8px rgba(15, 23, 42, 0.04)',
                     animation: 'fadeIn 0.2s ease',
                   }}
                 >
@@ -1372,19 +1392,21 @@ export function MarketplaceTab({
                               style={{
                                 display: 'inline-flex',
                                 alignItems: 'center',
-                                gap: '5px',
+                                gap: '6px',
                                 padding: '6px 11px',
                                 fontSize: '11.5px',
                                 fontWeight: isSelected ? 700 : 500,
                                 color: isSelected ? '#0052FF' : '#334155',
                                 backgroundColor: isSelected ? '#EFF6FF' : '#FFFFFF',
-                                border: isSelected ? '1px solid #0052FF' : '1px solid #CBD5E1',
+                                border: 'none',
+                                outline: 'none',
                                 borderRadius: '8px',
                                 cursor: 'pointer',
+                                boxShadow: '0 1px 2px rgba(15, 23, 42, 0.04)',
                                 transition: 'all 0.12s ease',
                               }}
                             >
-                              <span>{p.icon}</span>
+                              {renderFilterPlatformIcon(p.id, isSelected)}
                               <span>{p.label}</span>
                             </button>
                           );
@@ -1411,9 +1433,11 @@ export function MarketplaceTab({
                                 fontWeight: isSelected ? 700 : 500,
                                 color: isSelected ? '#0052FF' : '#334155',
                                 backgroundColor: isSelected ? '#EFF6FF' : '#FFFFFF',
-                                border: isSelected ? '1px solid #0052FF' : '1px solid #CBD5E1',
+                                border: 'none',
+                                outline: 'none',
                                 borderRadius: '8px',
                                 cursor: 'pointer',
+                                boxShadow: '0 1px 2px rgba(15, 23, 42, 0.04)',
                                 transition: 'all 0.12s ease',
                               }}
                             >
@@ -1443,9 +1467,11 @@ export function MarketplaceTab({
                                 fontWeight: isSelected ? 700 : 500,
                                 color: isSelected ? '#0052FF' : '#334155',
                                 backgroundColor: isSelected ? '#EFF6FF' : '#FFFFFF',
-                                border: isSelected ? '1px solid #0052FF' : '1px solid #CBD5E1',
+                                border: 'none',
+                                outline: 'none',
                                 borderRadius: '8px',
                                 cursor: 'pointer',
+                                boxShadow: '0 1px 2px rgba(15, 23, 42, 0.04)',
                                 transition: 'all 0.12s ease',
                               }}
                             >
@@ -1717,13 +1743,13 @@ export function MarketplaceTab({
                   className="tia-filter-mobile-panel"
                   style={{
                     backgroundColor: '#FFFFFF',
-                    border: '1px solid #CBD5E1',
-                    borderRadius: '12px',
-                    padding: '14px',
+                    border: 'none',
+                    borderRadius: '14px',
+                    padding: '16px',
                     display: 'flex',
                     flexDirection: 'column',
-                    gap: '12px',
-                    boxShadow: '0 4px 16px rgba(0, 0, 0, 0.06)',
+                    gap: '14px',
+                    boxShadow: '0 6px 20px rgba(15, 23, 42, 0.08)',
                   }}
                 >
                   {/* Header */}
@@ -1789,12 +1815,12 @@ export function MarketplaceTab({
                         onChange={(e) => setSelectedCommercialType(e.target.value)}
                         style={{
                           width: '100%',
-                          padding: '8px 10px',
+                          padding: '9px 10px',
                           fontSize: '12px',
                           fontWeight: 600,
                           color: '#334155',
-                          backgroundColor: '#F8FAFC',
-                          border: '1px solid #CBD5E1',
+                          backgroundColor: '#F1F5F9',
+                          border: 'none',
                           borderRadius: '8px',
                           outline: 'none',
                         }}
@@ -1815,12 +1841,12 @@ export function MarketplaceTab({
                         onChange={(e: any) => setSortBy(e.target.value)}
                         style={{
                           width: '100%',
-                          padding: '8px 10px',
+                          padding: '9px 10px',
                           fontSize: '12px',
                           fontWeight: 600,
                           color: '#334155',
-                          backgroundColor: '#F8FAFC',
-                          border: '1px solid #CBD5E1',
+                          backgroundColor: '#F1F5F9',
+                          border: 'none',
                           borderRadius: '8px',
                           outline: 'none',
                         }}
@@ -1835,10 +1861,10 @@ export function MarketplaceTab({
 
                   {/* Social Platform Filter */}
                   <div>
-                    <label style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: '#64748B', marginBottom: '4px' }}>
+                    <label style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: '#64748B', marginBottom: '6px' }}>
                       Social Platform
                     </label>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px' }}>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                       {filterPlatforms.map((p) => {
                         const isSelected = selectedPlatform === p.id;
                         return (
@@ -1847,17 +1873,22 @@ export function MarketplaceTab({
                             type="button"
                             onClick={() => setSelectedPlatform(p.id)}
                             style={{
-                              padding: '5px 9px',
-                              fontSize: '11px',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '6px',
+                              padding: '6px 10px',
+                              fontSize: '11.5px',
                               fontWeight: isSelected ? 700 : 500,
                               color: isSelected ? '#0052FF' : '#334155',
-                              backgroundColor: isSelected ? '#EFF6FF' : '#F8FAFC',
-                              border: isSelected ? '1px solid #0052FF' : '1px solid #CBD5E1',
-                              borderRadius: '6px',
+                              backgroundColor: isSelected ? '#EFF6FF' : '#F1F5F9',
+                              border: 'none',
+                              outline: 'none',
+                              borderRadius: '8px',
                               cursor: 'pointer',
                             }}
                           >
-                            {p.icon} {p.label}
+                            {renderFilterPlatformIcon(p.id, isSelected)}
+                            <span>{p.label}</span>
                           </button>
                         );
                       })}
@@ -1866,10 +1897,10 @@ export function MarketplaceTab({
 
                   {/* Payout Range Filter */}
                   <div>
-                    <label style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: '#64748B', marginBottom: '4px' }}>
+                    <label style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: '#64748B', marginBottom: '6px' }}>
                       Budget / Payout
                     </label>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px' }}>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                       {filterBudgetTiers.map((b) => {
                         const isSelected = selectedBudgetTier === b.id;
                         return (
@@ -1878,13 +1909,14 @@ export function MarketplaceTab({
                             type="button"
                             onClick={() => setSelectedBudgetTier(b.id)}
                             style={{
-                              padding: '5px 9px',
-                              fontSize: '11px',
+                              padding: '6px 10px',
+                              fontSize: '11.5px',
                               fontWeight: isSelected ? 700 : 500,
                               color: isSelected ? '#0052FF' : '#334155',
-                              backgroundColor: isSelected ? '#EFF6FF' : '#F8FAFC',
-                              border: isSelected ? '1px solid #0052FF' : '1px solid #CBD5E1',
-                              borderRadius: '6px',
+                              backgroundColor: isSelected ? '#EFF6FF' : '#F1F5F9',
+                              border: 'none',
+                              outline: 'none',
+                              borderRadius: '8px',
                               cursor: 'pointer',
                             }}
                           >
@@ -1905,12 +1937,12 @@ export function MarketplaceTab({
                       onChange={(e) => setSelectedCountry(e.target.value)}
                       style={{
                         width: '100%',
-                        padding: '8px 10px',
+                        padding: '9px 10px',
                         fontSize: '12px',
                         fontWeight: 600,
                         color: '#334155',
-                        backgroundColor: '#F8FAFC',
-                        border: '1px solid #CBD5E1',
+                        backgroundColor: '#F1F5F9',
+                        border: 'none',
                         borderRadius: '8px',
                         outline: 'none',
                       }}

@@ -1031,12 +1031,12 @@ function CreatorPortalContent() {
   ];
 
   const filterPlatforms = [
-    { id: 'ALL', label: 'All Platforms', icon: '🌐' },
-    { id: 'INSTAGRAM', label: 'Instagram', icon: '📸' },
-    { id: 'YOUTUBE', label: 'YouTube', icon: '▶️' },
-    { id: 'TWITCH', label: 'Twitch', icon: '👾' },
-    { id: 'PINTEREST', label: 'Pinterest', icon: '📌' },
-    { id: 'X', label: 'X (Twitter)', icon: '𝕏' },
+    { id: 'ALL', label: 'All Platforms' },
+    { id: 'INSTAGRAM', label: 'Instagram' },
+    { id: 'YOUTUBE', label: 'YouTube' },
+    { id: 'TWITCH', label: 'Twitch' },
+    { id: 'PINTEREST', label: 'Pinterest' },
+    { id: 'X', label: 'X (Twitter)' },
   ];
 
   const filterBudgetTiers = [
