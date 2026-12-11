@@ -120,6 +120,99 @@ export function CreatorSettingsTab({
     .join('')
     .toUpperCase();
 
+  const creatorNicheOptions = [
+    'Technology',
+    'Fashion',
+    'Beauty',
+    'Food',
+    'Fitness',
+    'Lifestyle',
+    'Travel',
+    'Gaming',
+    'Finance',
+    'Health',
+    'Music',
+    'Sustainability',
+  ];
+
+  const handleSaveSettingsProfile = async () => {
+    try {
+      if (settingsProfile.contactPhone) {
+        localStorage.setItem('tia_user_phone', settingsProfile.contactPhone);
+      }
+      await fetch('/api/creators/profile', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          displayName: settingsProfile.displayName,
+          bio: settingsProfile.bio,
+          phone: settingsProfile.contactPhone,
+          country: settingsProfile.location,
+          categories: settingsProfile.primaryNiches,
+          languages: settingsProfile.languages,
+        }),
+      });
+      setCurrentUser((prev: any) => ({
+        ...prev,
+        name: settingsProfile.displayName,
+        phone: settingsProfile.contactPhone,
+      }));
+    } catch {}
+    setSettingsSavedSuccess(true);
+    setLiveToast({
+      id: `toast-${Date.now()}`,
+      type: 'SYSTEM',
+      category: 'SYSTEM',
+      title: 'Settings Saved Successfully',
+      message: 'Your profile, niches, and preferences have been updated.',
+      timeAgo: 'Just now',
+      timestamp: Date.now(),
+      read: false,
+    });
+    setTimeout(() => setSettingsSavedSuccess(false), 3500);
+  };
+
+  const renderNicheSelector = (compact = false) => (
+    <div>
+      <label style={{ fontSize: '12px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: compact ? '6px' : '8px' }}>
+        {compact ? 'Content Niches (Used for Campaign Eligibility)' : 'Content Niches (Used for Per-Project Campaign Matching & Eligibility)'}
+      </label>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: compact ? '6px' : '8px' }}>
+        {creatorNicheOptions.map((niche) => {
+          const selected = (settingsProfile.primaryNiches || []).some(
+            (n) => n.toLowerCase() === niche.toLowerCase()
+          );
+          return (
+            <button
+              key={niche}
+              type="button"
+              onClick={() => {
+                const curr = settingsProfile.primaryNiches || [];
+                const next = selected
+                  ? curr.filter((n) => n.toLowerCase() !== niche.toLowerCase())
+                  : [...curr, niche];
+                setSettingsProfile({ ...settingsProfile, primaryNiches: next });
+              }}
+              style={{
+                padding: compact ? '5px 11px' : '6px 13px',
+                borderRadius: '9999px',
+                fontSize: compact ? '11.5px' : '12px',
+                fontWeight: 600,
+                cursor: 'pointer',
+                border: selected ? '1px solid #0052FF' : '1px solid #E2E8F0',
+                backgroundColor: selected ? '#EFF6FF' : '#FFFFFF',
+                color: selected ? '#0052FF' : '#475569',
+                transition: 'all 0.15s ease',
+              }}
+            >
+              {niche}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+
   return (
     <>
 
@@ -613,6 +706,8 @@ export function CreatorSettingsTab({
                           style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', color: '#0F172A', outline: 'none', boxSizing: 'border-box' }}
                         />
                       </div>
+
+                      {renderNicheSelector(true)}
                     </div>
                   )}
 
@@ -774,18 +869,7 @@ export function CreatorSettingsTab({
                     <button
                       type="button"
                       onClick={() => {
-                        setSettingsSavedSuccess(true);
-                        setLiveToast({
-                          id: `toast-${Date.now()}`,
-                          type: 'SYSTEM',
-                          category: 'SYSTEM',
-                          title: 'Settings Saved',
-                          message: 'Your settings have been successfully updated.',
-                          timeAgo: 'Just now',
-                          timestamp: Date.now(),
-                          read: false,
-                        });
-                        setTimeout(() => setSettingsSavedSuccess(false), 3500);
+                        void handleSaveSettingsProfile();
                       }}
                       style={{
                         width: '100%',
@@ -865,41 +949,8 @@ export function CreatorSettingsTab({
 
                   <button
                     type="button"
-                    onClick={async () => {
-                      try {
-                        if (settingsProfile.contactPhone) {
-                          localStorage.setItem('tia_user_phone', settingsProfile.contactPhone);
-                        }
-                        await fetch('/api/creators/profile', {
-                          method: 'PUT',
-                          headers: { 'Content-Type': 'application/json' },
-                          body: JSON.stringify({
-                            displayName: settingsProfile.displayName,
-                            bio: settingsProfile.bio,
-                            phone: settingsProfile.contactPhone,
-                            country: settingsProfile.location,
-                          }),
-                        });
-                        setCurrentUser((prev: any) => ({
-                          ...prev,
-                          name: settingsProfile.displayName,
-                          phone: settingsProfile.contactPhone,
-                        }));
-                      } catch {}
-                      setSettingsSavedSuccess(true);
-                      setLiveToast({
-                        id: `toast-${Date.now()}`,
-                        type: 'SYSTEM',
-                        category: 'SYSTEM',
-                        title: 'Settings Saved Successfully',
-                        message: 'Your profile, phone number, and preferences have been updated.',
-                        timeAgo: 'Just now',
-                        timestamp: Date.now(),
-                        read: false,
-                      });
-                      setTimeout(() => {
-                        setSettingsSavedSuccess(false);
-                      }, 3500);
+                    onClick={() => {
+                      void handleSaveSettingsProfile();
                     }}
                     style={{
                       padding: '7px 16px',
@@ -1231,6 +1282,8 @@ export function CreatorSettingsTab({
                       </div>
                     </div>
                   </div>
+
+                  {renderNicheSelector(false)}
                 </div>
               )}
 

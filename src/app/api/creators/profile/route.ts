@@ -60,6 +60,7 @@ export async function PUT(request: Request) {
       country,
       city,
       categories,
+      languages,
       startingPrice,
       currency = 'INR',
       deliverablePricing,
@@ -75,6 +76,17 @@ export async function PUT(request: Request) {
 
     // Update creator details
     const cleanPhone = phone ? phone.trim() : undefined;
+    const normalizedLanguages =
+      Array.isArray(languages)
+        ? JSON.stringify(languages.filter(Boolean))
+        : typeof languages === 'string' && languages.trim().length > 0
+        ? JSON.stringify(
+            languages
+              .split(',')
+              .map((l: string) => l.trim())
+              .filter(Boolean)
+          )
+        : creator.languages;
     const updated = await prisma.creator.update({
       where: { id: creator.id },
       data: {
@@ -84,6 +96,7 @@ export async function PUT(request: Request) {
         country: country || creator.country,
         city: city || creator.city,
         categories: categories ? JSON.stringify(categories) : creator.categories,
+        languages: normalizedLanguages,
       },
     });
 

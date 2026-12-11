@@ -12,6 +12,11 @@ import { CreatorSettingsTab } from '@/components/creator/CreatorSettingsTab';
 import { CollabsTab } from '@/components/creator/CollabsTab';
 import { PaymentsTab } from '@/components/creator/PaymentsTab';
 import { MarketplaceTab } from '@/components/creator/MarketplaceTab';
+import {
+  evaluateCampaignMatch,
+  type CreatorMatchContext,
+  type CreatorSocialAccountInput,
+} from '@/lib/marketplace/match';
 import { HashIcon, ProfileIcon } from '@/components/creator/CreatorIcons';
 import { Preloader } from '@/components/ui/Preloader';
 import { NotificationListSkeleton } from '@/components/ui/Skeleton';
@@ -1127,6 +1132,20 @@ function CreatorPortalContent() {
     { code: 'VN', label: 'Vietnam' },
   ];
 
+  const creatorMatchContext: CreatorMatchContext = {
+    socialAccounts: socialAccounts as CreatorSocialAccountInput[],
+    primaryNiches: settingsProfile.primaryNiches || [],
+    country: settingsProfile.location || currentUser?.creatorProfile?.country || currentUser?.country || '',
+    languages: settingsProfile.languages || '',
+    reputationScore: currentUser?.creatorProfile?.reputationScore ?? (isDemoUser ? 100 : 0),
+    hasVerifiedAccount: Boolean(
+      currentUser?.emailVerified ||
+        currentUser?.creatorProfile?.verifiedPartner ||
+        socialAccounts.some((a) => a.connected)
+    ),
+    bio: settingsProfile.bio || '',
+  };
+
   // Compute Filtered & Sorted Campaigns
   const filteredCampaigns = campaigns
     .filter((camp) => {
@@ -1196,7 +1215,8 @@ function CreatorPortalContent() {
 
       // 7. Success / Match Filter
       if (selectedSuccessFilter === 'HIGH_MATCH') {
-        if ((camp.acceptanceChance || 0) < 90 && (camp.eligibilityRate || 0) < 90) return false;
+        const match = evaluateCampaignMatch(camp, creatorMatchContext);
+        if (!match.isEligible || match.matchPct < 75) return false;
       } else if (selectedSuccessFilter === 'LOW_COMPETITION') {
         if ((camp.creatorsApplied || 0) >= 35) return false;
       }
@@ -1205,7 +1225,12 @@ function CreatorPortalContent() {
     })
     .sort((a, b) => {
       if (sortBy === 'success_rate') {
-        return b.eligibilityRate - a.eligibilityRate;
+        const matchA = evaluateCampaignMatch(a, creatorMatchContext);
+        const matchB = evaluateCampaignMatch(b, creatorMatchContext);
+        if (matchA.isEligible !== matchB.isEligible) {
+          return matchB.isEligible ? 1 : -1;
+        }
+        return matchB.matchPct - matchA.matchPct;
       }
       if (sortBy === 'payout_high') {
         const numA = parseInt(a.payoutAmount.replace(/[^0-9]/g, ''), 10) || 0;
@@ -1816,12 +1841,86 @@ function CreatorPortalContent() {
                 upiId: '',
                 panNumber: '',
               });
+              // Build real connected social accounts for non-demo users
+              const realSocialMap = new Map<string, any>();
+              const dbSocials = Array.isArray(cProfile?.socialAccounts) ? cProfile.socialAccounts : [];
+              for (const acc of dbSocials) {
+                const platKey = String(acc.platform || '').toUpperCase();
+                if (!platKey) continue;
+                realSocialMap.set(platKey, {
+                  platform: platKey,
+                  name: `${platKey.charAt(0)}${platKey.slice(1).toLowerCase()} Account`,
+                  username: acc.username || username,
+                  audienceSize: Number(acc.audienceSize) || 0,
+                  engagementRate: Number(acc.engagementRate) || 0,
+                  monthlyReach: (Number(acc.averageViews) || 0) * 10,
+                  connected: String(acc.connectionStatus || 'CONNECTED').toUpperCase() === 'CONNECTED',
+                  connectionStatus: acc.connectionStatus || 'CONNECTED',
+                  lastSynced: acc.lastSyncedAt ? 'Synced' : 'Connected',
+                });
+              }
+
+              try {
+                const syncRes = await fetch('/api/social/sync-all', { cache: 'no-store' });
+                if (syncRes.ok) {
+                  const syncData = await syncRes.json();
+                  const results = syncData?.results || {};
+                  for (const [rawKey, snap] of Object.entries<any>(results)) {
+                    if (!snap || snap.status !== 'connected') continue;
+                    const platKey = rawKey.toUpperCase();
+                    const prev = realSocialMap.get(platKey) || {};
+                    realSocialMap.set(platKey, {
+                      ...prev,
+                      platform: platKey,
+                      name: snap.displayName || prev.name || `${platKey} Account`,
+                      username: snap.handle || prev.username || username,
+                      audienceSize: Number(snap.followers) || prev.audienceSize || 0,
+                      engagementRate: Number(snap.engagementMetrics?.engagementRate) || prev.engagementRate || 0,
+                      monthlyReach: Number(snap.engagementMetrics?.reach30d) || Number(snap.totalViews) || prev.monthlyReach || 0,
+                      connected: true,
+                      connectionStatus: 'CONNECTED',
+                      lastSynced: snap.syncedAt || 'Synced',
+                    });
+                  }
+                }
+              } catch {
+                // Keep DB social accounts if sync endpoint is unavailable
+              }
+
+              const hydratedSocials = Array.from(realSocialMap.values());
+              setSocialAccounts(hydratedSocials);
+              const activePlatSet = new Set(hydratedSocials.filter((s) => s.connected).map((s) => s.platform));
               setConnectedAccounts({
-                YouTube: false,
-                Instagram: false,
-                LinkedIn: false,
-                'X (Twitter)': false,
+                YouTube: activePlatSet.has('YOUTUBE'),
+                Instagram: activePlatSet.has('INSTAGRAM'),
+                Facebook: activePlatSet.has('FACEBOOK'),
+                LinkedIn: activePlatSet.has('LINKEDIN'),
+                'X (Twitter)': activePlatSet.has('X') || activePlatSet.has('X_TWITTER'),
               });
+            }
+
+            let parsedNiches: string[] | null = null;
+            if (Array.isArray(cProfile?.categories)) {
+              parsedNiches = cProfile.categories.filter(Boolean);
+            } else if (typeof cProfile?.categories === 'string' && cProfile.categories.trim().startsWith('[')) {
+              try {
+                const parsed = JSON.parse(cProfile.categories);
+                if (Array.isArray(parsed)) parsedNiches = parsed.filter(Boolean);
+              } catch {}
+            } else if (typeof cProfile?.category === 'string' && cProfile.category && cProfile.category !== 'All') {
+              parsedNiches = [cProfile.category];
+            }
+
+            let parsedLanguages = '';
+            if (Array.isArray(cProfile?.languages)) {
+              parsedLanguages = cProfile.languages.join(', ');
+            } else if (typeof cProfile?.languages === 'string' && cProfile.languages.trim().startsWith('[')) {
+              try {
+                const langs = JSON.parse(cProfile.languages);
+                if (Array.isArray(langs)) parsedLanguages = langs.join(', ');
+              } catch {}
+            } else if (typeof cProfile?.languages === 'string') {
+              parsedLanguages = cProfile.languages;
             }
 
             const storedPhone = (typeof window !== 'undefined' ? localStorage.getItem('tia_user_phone') : null) || '';
@@ -1832,7 +1931,9 @@ function CreatorPortalContent() {
               handle: finalHandle,
               contactEmail: user.email,
               contactPhone: finalPhone,
-              location: user.country || 'India',
+              location: cProfile?.country || user.country || (isDemo ? prev.location : ''),
+              languages: parsedLanguages || (isDemo ? prev.languages : 'English'),
+              primaryNiches: parsedNiches !== null ? parsedNiches : isDemo ? prev.primaryNiches : [],
               bio: cProfile?.bio || (isDemo ? prev.bio : 'Verified Creator on The Influencer’s Agency.'),
               tagline: `${finalName} • Verified Creator`,
             }));
@@ -3807,9 +3908,11 @@ function CreatorPortalContent() {
             dynamicGreeting={dynamicGreeting}
             router={router}
             socialAccounts={socialAccounts}
+            creatorMatchContext={creatorMatchContext}
             handleTabChange={handleTabChange}
             setShowApplyModal={setShowApplyModal}
             displayName={settingsProfile.displayName}
+            creatorHandle={settingsProfile.handle}
           />
         )}
 
@@ -3884,6 +3987,27 @@ function CreatorPortalContent() {
             connectedAccounts={connectedAccounts}
             onConnectAccount={(name) => {
               setConnectedAccounts((prev) => ({ ...prev, [name]: true }));
+              fetch('/api/social/sync-all', { cache: 'no-store' })
+                .then((r) => (r.ok ? r.json() : null))
+                .then((syncData) => {
+                  const results = syncData?.results || {};
+                  const nextList: any[] = [];
+                  for (const [rawKey, snap] of Object.entries<any>(results)) {
+                    if (!snap || snap.status !== 'connected') continue;
+                    nextList.push({
+                      platform: rawKey.toUpperCase(),
+                      name: snap.displayName || `${rawKey.toUpperCase()} Account`,
+                      username: snap.handle || settingsProfile.handle.replace(/^@/, ''),
+                      audienceSize: Number(snap.followers) || 0,
+                      engagementRate: Number(snap.engagementMetrics?.engagementRate) || 0,
+                      monthlyReach: Number(snap.engagementMetrics?.reach30d) || Number(snap.totalViews) || 0,
+                      connected: true,
+                      connectionStatus: 'CONNECTED',
+                    });
+                  }
+                  if (nextList.length > 0) setSocialAccounts(nextList);
+                })
+                .catch(() => {});
               setLiveToast({
                 id: `toast-${Date.now()}`,
                 type: 'SYSTEM',

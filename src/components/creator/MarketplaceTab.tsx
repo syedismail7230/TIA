@@ -2,6 +2,11 @@ import React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { BlueCheckBadge } from '@/components/ui/blue-check-badge';
+import {
+  buildCampaignTimelinePhases,
+  evaluateCampaignMatch,
+  type CreatorMatchContext,
+} from '@/lib/marketplace/match';
 import { TabType } from './types';
 import {
   CountryFlag,
@@ -118,9 +123,11 @@ interface MarketplaceTabProps {
   dynamicGreeting: { title: string; subtitle: string };
   router: any;
   socialAccounts?: any[];
+  creatorMatchContext?: CreatorMatchContext;
   handleTabChange?: (tab: TabType) => void;
   setShowApplyModal?: (b: boolean) => void;
   displayName?: string;
+  creatorHandle?: string;
 }
 
 export function MarketplaceTab({
@@ -171,9 +178,11 @@ export function MarketplaceTab({
   dynamicGreeting,
   router,
   socialAccounts = [],
+  creatorMatchContext,
   handleTabChange = () => {},
   setShowApplyModal = () => {},
   displayName = 'Creator',
+  creatorHandle = '',
 }: MarketplaceTabProps) {
   const [savedCampaignIds, setSavedCampaignIds] = React.useState<Record<string, boolean>>({});
   const [detailInsightsTab, setDetailInsightsTab] = React.useState<'INSIGHTS' | 'TIMELINE'>('INSIGHTS');
@@ -182,40 +191,51 @@ export function MarketplaceTab({
     setSavedCampaignIds((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
+  const resolvedMatchContext: CreatorMatchContext = React.useMemo(
+    () =>
+      creatorMatchContext || {
+        socialAccounts: socialAccounts || [],
+        primaryNiches: [],
+        country: '',
+        languages: '',
+      },
+    [creatorMatchContext, socialAccounts]
+  );
+
+  const cleanHandle = (creatorHandle || displayName || 'creator').replace(/^@+/, '');
+
   const renderProfileRanksAndApplyWidget = () => {
     if (!selectedCampaign) return null;
-    const matchPct = Math.min(99, Math.max(70, Number(selectedCampaign.eligibilityRate || 98)));
-    const topPct = Math.max(2, 100 - matchPct);
+    const match = evaluateCampaignMatch(selectedCampaign, resolvedMatchContext);
+    const matchPct = match.matchPct;
+    const topPct = match.topPct;
 
-    // Segmented arc math for 3-slice pill-capped ring (circumference for r=36 is ~226.19)
+    // Segmented arc math proportional to real Eng / Niche / Geo scores (max ~88% of circle so pill caps separate cleanly)
     const ringRadius = 36;
     const ringCirc = 2 * Math.PI * ringRadius;
-    const seg1Len = ringCirc * 0.34;
-    const seg2Len = ringCirc * 0.30;
-    const seg3Len = ringCirc * 0.24;
+    const totalComponents = Math.max(match.engScore + match.nicheScore + match.geoScore, 1);
+    const filledScale = match.matchPct > 0 ? Math.min(0.88, Math.max(0.24, (match.matchPct / 100) * 0.88)) : 0;
+    const seg1Len = ringCirc * filledScale * (match.engScore / totalComponents);
+    const seg2Len = ringCirc * filledScale * (match.nicheScore / totalComponents);
+    const seg3Len = ringCirc * filledScale * (match.geoScore / totalComponents);
 
     const capsuleBars = [
-      { label: 'Eng.', you: 87, avg: 42, color: '#0052FF' },
-      { label: 'Niche', you: 96, avg: 68, color: '#60A5FA' },
-      { label: 'Geo', you: 84, avg: 51, color: '#38BDF8' },
-      { label: 'SLA', you: 98, avg: 76, color: '#10B981' },
+      { label: 'Eng.', you: match.engScore, color: match.isEligible ? '#0052FF' : '#94A3B8' },
+      { label: 'Niche', you: match.nicheScore, color: match.nicheScore >= 55 ? '#60A5FA' : '#CBD5E1' },
+      { label: 'Geo', you: match.geoScore, color: match.geoScore >= 55 ? '#38BDF8' : '#CBD5E1' },
+      { label: 'SLA', you: match.slaScore, color: match.slaScore >= 70 ? '#10B981' : '#94A3B8' },
     ];
 
-    const phaseTracks = [
-      { label: 'Concept & Hook', sub: 'Day 1–3', startPct: 0, widthPct: 30, pill: 'Phase 1', bg: '#BFDBFE', fg: '#1E3A8A' },
-      { label: 'Draft Review', sub: 'Day 4–6', startPct: 26, widthPct: 28, pill: 'Phase 2', bg: '#93C5FD', fg: '#1E3A8A' },
-      { label: 'Go-Live & Tag', sub: 'Day 7–10', startPct: 50, widthPct: 30, pill: 'Phase 3', bg: '#A7F3D0', fg: '#065F46' },
-      { label: 'Escrow Payout', sub: '24h Release', startPct: 76, widthPct: 24, pill: 'Verified', bg: '#0052FF', fg: '#FFFFFF' },
-    ];
+    const phaseTracks = buildCampaignTimelinePhases(selectedCampaign);
 
     return (
       <>
-        {/* Analytics & Profile Ranking Card (Inspired by Minimal Light Cards & Segmented Ring/Bar Charts) */}
+        {/* Analytics & Profile Ranking Card (Real Per-Project Match & Eligibility) */}
         <div className="cd-card">
           {/* Header Row */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', marginBottom: '14px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
-              <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: 'linear-gradient(135deg, #0052FF 0%, #3B82F6 100%)', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '14px', flexShrink: 0 }}>
+              <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: match.isEligible ? 'linear-gradient(135deg, #0052FF 0%, #3B82F6 100%)' : 'linear-gradient(135deg, #64748B 0%, #94A3B8 100%)', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '14px', flexShrink: 0 }}>
                 {displayName ? displayName.charAt(0).toUpperCase() : 'C'}
               </div>
               <div style={{ minWidth: 0 }}>
@@ -223,12 +243,18 @@ export function MarketplaceTab({
                   <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#0F172A', margin: 0, letterSpacing: '-0.01em' }}>
                     Profile Match Analytics
                   </h3>
-                  <span style={{ fontSize: '10.5px', fontWeight: 700, color: '#166534', backgroundColor: '#DCFCE7', padding: '2px 8px', borderRadius: '9999px' }}>
-                    Top {topPct}%
-                  </span>
+                  {match.isEligible ? (
+                    <span style={{ fontSize: '10.5px', fontWeight: 700, color: '#166534', backgroundColor: '#DCFCE7', padding: '2px 8px', borderRadius: '9999px' }}>
+                      {matchPct >= 75 ? `Top ${topPct}%` : 'Eligible'}
+                    </span>
+                  ) : (
+                    <span style={{ fontSize: '10.5px', fontWeight: 700, color: '#DC2626', backgroundColor: '#FEF2F2', padding: '2px 8px', borderRadius: '9999px' }}>
+                      Not Eligible
+                    </span>
+                  )}
                 </div>
                 <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '1px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  @{displayName} vs {selectedCampaign.creatorsApplied} applicants
+                  @{cleanHandle} vs {selectedCampaign.creatorsApplied} applicants
                 </div>
               </div>
             </div>
@@ -279,7 +305,7 @@ export function MarketplaceTab({
                 {/* Left: Capsule Bar Comparison Chart */}
                 <div>
                   <div style={{ fontSize: '11px', fontWeight: 700, color: '#0F172A', marginBottom: '2px' }}>Benchmark Fit</div>
-                  <div style={{ fontSize: '10px', color: '#64748B', marginBottom: '10px' }}>You vs applicant avg</div>
+                  <div style={{ fontSize: '10px', color: '#64748B', marginBottom: '10px' }}>Your stats vs brief</div>
                   <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', height: '86px', gap: '6px', padding: '0 2px', borderBottom: '1px solid #E2E8F0', paddingBottom: '6px' }}>
                     {capsuleBars.map((b) => (
                       <div key={b.label} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', height: '100%', justifyContent: 'flex-end', gap: '4px' }}>
@@ -301,83 +327,94 @@ export function MarketplaceTab({
                   <div style={{ position: 'relative', width: '92px', height: '92px' }}>
                     <svg viewBox="0 0 96 96" style={{ width: '100%', height: '100%', transform: 'rotate(-90deg)' }}>
                       <circle cx="48" cy="48" r={ringRadius} fill="none" stroke="#E2E8F0" strokeWidth="9" />
-                      {/* Segment 1: Engagement */}
-                      <circle
-                        cx="48"
-                        cy="48"
-                        r={ringRadius}
-                        fill="none"
-                        stroke="#0052FF"
-                        strokeWidth="9"
-                        strokeLinecap="round"
-                        strokeDasharray={`${seg1Len} ${ringCirc}`}
-                        strokeDashoffset="0"
-                      />
-                      {/* Segment 2: Niche */}
-                      <circle
-                        cx="48"
-                        cy="48"
-                        r={ringRadius}
-                        fill="none"
-                        stroke="#10B981"
-                        strokeWidth="9"
-                        strokeLinecap="round"
-                        strokeDasharray={`${seg2Len} ${ringCirc}`}
-                        strokeDashoffset={`${-(seg1Len + ringCirc * 0.04)}`}
-                      />
-                      {/* Segment 3: Audience */}
-                      <circle
-                        cx="48"
-                        cy="48"
-                        r={ringRadius}
-                        fill="none"
-                        stroke="#60A5FA"
-                        strokeWidth="9"
-                        strokeLinecap="round"
-                        strokeDasharray={`${seg3Len} ${ringCirc}`}
-                        strokeDashoffset={`${-(seg1Len + seg2Len + ringCirc * 0.08)}`}
-                      />
+                      {seg1Len > 1 && (
+                        <circle
+                          cx="48"
+                          cy="48"
+                          r={ringRadius}
+                          fill="none"
+                          stroke={match.isEligible ? '#0052FF' : '#94A3B8'}
+                          strokeWidth="9"
+                          strokeLinecap="round"
+                          strokeDasharray={`${seg1Len} ${ringCirc}`}
+                          strokeDashoffset="0"
+                        />
+                      )}
+                      {seg2Len > 1 && (
+                        <circle
+                          cx="48"
+                          cy="48"
+                          r={ringRadius}
+                          fill="none"
+                          stroke={match.nicheScore >= 55 ? '#10B981' : '#CBD5E1'}
+                          strokeWidth="9"
+                          strokeLinecap="round"
+                          strokeDasharray={`${seg2Len} ${ringCirc}`}
+                          strokeDashoffset={`${-(seg1Len + ringCirc * 0.04)}`}
+                        />
+                      )}
+                      {seg3Len > 1 && (
+                        <circle
+                          cx="48"
+                          cy="48"
+                          r={ringRadius}
+                          fill="none"
+                          stroke={match.geoScore >= 55 ? '#60A5FA' : '#E2E8F0'}
+                          strokeWidth="9"
+                          strokeLinecap="round"
+                          strokeDasharray={`${seg3Len} ${ringCirc}`}
+                          strokeDashoffset={`${-(seg1Len + seg2Len + ringCirc * 0.08)}`}
+                        />
+                      )}
                     </svg>
                     <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-                      <span style={{ fontSize: '18px', fontWeight: 800, color: '#0F172A', lineHeight: 1 }}>{matchPct}%</span>
-                      <span style={{ fontSize: '9px', fontWeight: 700, color: '#64748B', marginTop: '2px' }}>MATCH</span>
+                      <span style={{ fontSize: '18px', fontWeight: 800, color: match.isEligible ? '#0F172A' : '#DC2626', lineHeight: 1 }}>{matchPct}%</span>
+                      <span style={{ fontSize: '8.5px', fontWeight: 700, color: match.isEligible ? '#64748B' : '#DC2626', marginTop: '2px' }}>
+                        {match.isEligible ? 'MATCH' : 'UNFIT'}
+                      </span>
                     </div>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', flexWrap: 'wrap', marginTop: '8px' }}>
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '9.5px', color: '#475569', fontWeight: 600 }}>
-                      <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#0052FF' }} />Eng
+                      <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: match.isEligible ? '#0052FF' : '#94A3B8' }} />Eng
                     </span>
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '9.5px', color: '#475569', fontWeight: 600 }}>
-                      <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#10B981' }} />Niche
+                      <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: match.nicheScore >= 55 ? '#10B981' : '#CBD5E1' }} />Niche
                     </span>
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '9.5px', color: '#475569', fontWeight: 600 }}>
-                      <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#60A5FA' }} />Geo
+                      <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: match.geoScore >= 55 ? '#60A5FA' : '#CBD5E1' }} />Geo
                     </span>
                   </div>
                 </div>
               </div>
 
-              {/* 2x2 Minimalist Insight Tiles (Clean Light Cards) */}
+              {/* 2x2 Minimalist Insight Tiles (Real Connected Stats + Project Fit) */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px', marginBottom: '12px' }}>
                 <div style={{ backgroundColor: '#F8FAFC', borderRadius: '14px', padding: '12px 14px', border: '1px solid #F1F5F9' }}>
                   <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 500 }}>Match Score</div>
-                  <div style={{ fontSize: '20px', fontWeight: 700, color: '#0F172A', marginTop: '2px', lineHeight: 1.1 }}>{matchPct}%</div>
-                  <div style={{ fontSize: '10.5px', color: '#059669', fontWeight: 600, marginTop: '3px' }}>Top {topPct}% pool standing</div>
+                  <div style={{ fontSize: '20px', fontWeight: 700, color: match.isEligible ? '#0F172A' : '#DC2626', marginTop: '2px', lineHeight: 1.1 }}>{matchPct}%</div>
+                  <div style={{ fontSize: '10.5px', color: match.isEligible ? '#059669' : '#DC2626', fontWeight: 600, marginTop: '3px' }}>{match.standingNote}</div>
                 </div>
                 <div style={{ backgroundColor: '#F8FAFC', borderRadius: '14px', padding: '12px 14px', border: '1px solid #F1F5F9' }}>
                   <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 500 }}>Engagement</div>
-                  <div style={{ fontSize: '20px', fontWeight: 700, color: '#0F172A', marginTop: '2px', lineHeight: 1.1 }}>8.7%</div>
-                  <div style={{ fontSize: '10.5px', color: '#059669', fontWeight: 600, marginTop: '3px' }}>+107% vs avg (4.2%)</div>
+                  <div style={{ fontSize: '20px', fontWeight: 700, color: '#0F172A', marginTop: '2px', lineHeight: 1.1 }}>
+                    {match.hasConnectedMetrics ? `${match.realEngagementRate}%` : '0.0%'}
+                  </div>
+                  <div style={{ fontSize: '10.5px', color: match.hasConnectedMetrics ? (match.erDeltaPct >= 0 ? '#059669' : '#D97706') : '#64748B', fontWeight: 600, marginTop: '3px' }}>
+                    {match.hasConnectedMetrics
+                      ? `${match.erDeltaPct >= 0 ? '+' : ''}${match.erDeltaPct}% vs avg (${match.avgApplicantEr}%)`
+                      : `Applicant avg (${match.avgApplicantEr}%)`}
+                  </div>
                 </div>
                 <div style={{ backgroundColor: '#F8FAFC', borderRadius: '14px', padding: '12px 14px', border: '1px solid #F1F5F9' }}>
                   <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 500 }}>Niche Relevance</div>
-                  <div style={{ fontSize: '20px', fontWeight: 700, color: '#0F172A', marginTop: '2px', lineHeight: 1.1 }}>96%</div>
-                  <div style={{ fontSize: '10.5px', color: '#0052FF', fontWeight: 600, marginTop: '3px' }}>Primary niche match</div>
+                  <div style={{ fontSize: '20px', fontWeight: 700, color: '#0F172A', marginTop: '2px', lineHeight: 1.1 }}>{match.nicheScore}%</div>
+                  <div style={{ fontSize: '10.5px', color: match.nicheScore >= 55 ? '#0052FF' : '#64748B', fontWeight: 600, marginTop: '3px' }}>{match.nicheNote}</div>
                 </div>
                 <div style={{ backgroundColor: '#F8FAFC', borderRadius: '14px', padding: '12px 14px', border: '1px solid #F1F5F9' }}>
                   <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 500 }}>Audience Fit</div>
-                  <div style={{ fontSize: '20px', fontWeight: 700, color: '#0F172A', marginTop: '2px', lineHeight: 1.1 }}>84%</div>
-                  <div style={{ fontSize: '10.5px', color: '#0052FF', fontWeight: 600, marginTop: '3px' }}>{selectedCampaign.country} aligned</div>
+                  <div style={{ fontSize: '20px', fontWeight: 700, color: '#0F172A', marginTop: '2px', lineHeight: 1.1 }}>{match.geoScore}%</div>
+                  <div style={{ fontSize: '10.5px', color: match.geoScore >= 55 ? '#0052FF' : '#64748B', fontWeight: 600, marginTop: '3px' }}>{match.geoNote}</div>
                 </div>
               </div>
             </>
@@ -390,9 +427,9 @@ export function MarketplaceTab({
               </div>
               {phaseTracks.map((tr) => (
                 <div key={tr.label} style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px' }}>
-                    <span style={{ fontWeight: 600, color: '#334155' }}>{tr.label}</span>
-                    <span style={{ color: '#64748B', fontSize: '10.5px' }}>{tr.sub}</span>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', gap: '8px' }}>
+                    <span style={{ fontWeight: 600, color: '#334155', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{tr.label}</span>
+                    <span style={{ color: '#64748B', fontSize: '10.5px', flexShrink: 0 }}>{tr.sub}</span>
                   </div>
                   <div style={{ height: '18px', backgroundColor: '#EFF6FF', borderRadius: '9999px', position: 'relative', overflow: 'hidden' }}>
                     <div
@@ -422,43 +459,76 @@ export function MarketplaceTab({
           )}
 
           {/* Footnote */}
-          <div style={{ paddingTop: '10px', borderTop: '1px solid #F1F5F9', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: '#059669', fontWeight: 600 }}>
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#059669" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
-              <polyline points="20 6 9 17 4 12" />
-            </svg>
-            <span>High client visibility based on connected stats</span>
+          <div style={{ paddingTop: '10px', borderTop: '1px solid #F1F5F9', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: match.isEligible ? '#059669' : '#DC2626', fontWeight: 600 }}>
+            {match.isEligible ? (
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#059669" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            ) : (
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#DC2626" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+              </svg>
+            )}
+            <span>{match.isEligible ? 'High client visibility based on connected stats' : `Not Eligible — ${match.ineligibleReason}`}</span>
           </div>
         </div>
 
-        {/* Action Card (Apply to Project) */}
+        {/* Action Card (Apply to Project or Requirements Action) */}
         <div className="cd-card">
-          <button
-            type="button"
-            onClick={() => setShowApplyModal(true)}
-            style={{
-              width: '100%',
-              padding: '13px 18px',
-              backgroundColor: '#0052FF',
-              color: '#FFFFFF',
-              border: 'none',
-              borderRadius: '14px',
-              fontSize: '14px',
-              fontWeight: 700,
-              cursor: 'pointer',
-              boxShadow: '0 4px 14px rgba(0, 82, 255, 0.25)',
-              marginBottom: '10px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '8px',
-            }}
-          >
-            <span>Apply to this Campaign</span>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-              <line x1="5" y1="12" x2="19" y2="12" />
-              <polyline points="12 5 19 12 12 19" />
-            </svg>
-          </button>
+          {match.isEligible ? (
+            <button
+              type="button"
+              onClick={() => setShowApplyModal(true)}
+              style={{
+                width: '100%',
+                padding: '13px 18px',
+                backgroundColor: '#0052FF',
+                color: '#FFFFFF',
+                border: 'none',
+                borderRadius: '14px',
+                fontSize: '14px',
+                fontWeight: 700,
+                cursor: 'pointer',
+                boxShadow: '0 4px 14px rgba(0, 82, 255, 0.25)',
+                marginBottom: '10px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '8px',
+              }}
+            >
+              <span>Apply to this Campaign</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="12 5 19 12 12 19" />
+              </svg>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => handleTabChange(match.hasConnectedMetrics ? 'settings' : 'social-media')}
+              style={{
+                width: '100%',
+                padding: '13px 18px',
+                backgroundColor: '#FEF2F2',
+                color: '#DC2626',
+                border: '1px solid #FECACA',
+                borderRadius: '14px',
+                fontSize: '13.5px',
+                fontWeight: 700,
+                cursor: 'pointer',
+                marginBottom: '10px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '8px',
+              }}
+            >
+              <span>Not Eligible — {match.hasConnectedMetrics ? 'Update Profile & Niches' : 'Connect Social Account'}</span>
+            </button>
+          )}
           <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '11.5px', color: '#059669', fontWeight: 600, justifyContent: 'center' }}>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#059669" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
@@ -578,10 +648,17 @@ export function MarketplaceTab({
                   </div>
 
                   {/* Clean Borderless Segmented KPI Strip */}
+                  {(() => {
+                    const heroMatch = evaluateCampaignMatch(selectedCampaign, resolvedMatchContext);
+                    return (
                   <div className="cd-intel-grid">
                     <div style={{ backgroundColor: '#FFFFFF', padding: '12px 10px', borderRadius: '14px', textAlign: 'center', border: '1px solid rgba(241, 245, 249, 0.9)', boxShadow: '0 2px 8px rgba(15, 23, 42, 0.02)' }}>
-                      <div style={{ fontSize: '16px', fontWeight: 500, color: '#0052FF', lineHeight: 1.25 }}>{selectedCampaign.eligibilityRate}%</div>
-                      <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 400, marginTop: '4px' }}>Success Rate</div>
+                      <div style={{ fontSize: '16px', fontWeight: 500, color: heroMatch.isEligible ? '#0052FF' : '#DC2626', lineHeight: 1.25 }}>
+                        {heroMatch.isEligible ? `${heroMatch.matchPct}%` : 'Not Eligible'}
+                      </div>
+                      <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 400, marginTop: '4px' }}>
+                        {heroMatch.isEligible ? 'Match Rate' : 'Eligibility'}
+                      </div>
                     </div>
                     <div style={{ backgroundColor: '#FFFFFF', padding: '12px 10px', borderRadius: '14px', textAlign: 'center', border: '1px solid rgba(241, 245, 249, 0.9)', boxShadow: '0 2px 8px rgba(15, 23, 42, 0.02)' }}>
                       <div style={{ fontSize: '16px', fontWeight: 500, color: '#0F172A', lineHeight: 1.25 }}>{selectedCampaign.creatorsApplied}</div>
@@ -598,6 +675,8 @@ export function MarketplaceTab({
                       <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 400, marginTop: '4px' }}>Escrow Vault</div>
                     </div>
                   </div>
+                    );
+                  })()}
                 </div>
 
                 {/* Mobile-Only: Section 2 - How Your Profile Ranks & Apply Action */}
@@ -2340,6 +2419,7 @@ export function MarketplaceTab({
                     .split('•')
                     .map((s) => s.trim())
                     .filter(Boolean);
+                  const cardMatch = evaluateCampaignMatch(camp, resolvedMatchContext);
 
                   return (
                   <div
@@ -2416,7 +2496,7 @@ export function MarketplaceTab({
                           <span>Verified</span>
                         </div>
 
-                        {cIndex === 0 && (
+                        {cIndex === 0 && cardMatch.isEligible && (
                           <div
                             style={{
                               backgroundColor: 'rgba(224, 231, 255, 0.90)',
@@ -2581,16 +2661,24 @@ export function MarketplaceTab({
                             display: 'inline-flex',
                             alignItems: 'center',
                             gap: '4px',
-                            color: '#16A34A',
+                            color: cardMatch.isEligible ? '#16A34A' : '#DC2626',
                             fontSize: '12px',
                             fontWeight: 600,
                             whiteSpace: 'nowrap',
                           }}
                         >
-                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#16A34A" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                            <polyline points="20 6 9 17 4 12" />
-                          </svg>
-                          <span>Eligible</span>
+                          {cardMatch.isEligible ? (
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#16A34A" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                              <polyline points="20 6 9 17 4 12" />
+                            </svg>
+                          ) : (
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#DC2626" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                              <circle cx="12" cy="12" r="10" />
+                              <line x1="15" y1="9" x2="9" y2="15" />
+                              <line x1="9" y1="9" x2="15" y2="15" />
+                            </svg>
+                          )}
+                          <span>{cardMatch.isEligible ? 'Eligible' : 'Not Eligible'}</span>
                         </div>
                       </div>
 
@@ -2612,8 +2700,8 @@ export function MarketplaceTab({
                             {camp.country} · {shortLang}
                           </span>
                           <span style={{ color: '#CBD5E1' }}>•</span>
-                          <span style={{ fontWeight: 500, color: '#334155' }}>
-                            {camp.eligibilityRate}% success rate
+                          <span style={{ fontWeight: 500, color: cardMatch.isEligible ? '#334155' : '#DC2626' }}>
+                            {cardMatch.isEligible ? `${cardMatch.matchPct}% match rate` : `${cardMatch.matchPct}% fit`}
                           </span>
                         </div>
 
