@@ -12,8 +12,19 @@ const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
 };
 
+const cachedPrisma = globalForPrisma.prisma;
+const hasLatestDelegates = Boolean(
+  cachedPrisma &&
+    (cachedPrisma as any).creatorBankAccount &&
+    (cachedPrisma as any).creatorCollabThread,
+);
+
+if (cachedPrisma && !hasLatestDelegates) {
+  cachedPrisma.$disconnect().catch(() => {});
+}
+
 export const prisma =
-  globalForPrisma.prisma ??
+  (hasLatestDelegates ? cachedPrisma : undefined) ??
   new PrismaClient({
     datasources: {
       db: {

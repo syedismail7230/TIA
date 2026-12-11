@@ -11,6 +11,7 @@ import { SocialMediaTab } from '@/components/creator/SocialMediaTab';
 import { CreatorSettingsTab } from '@/components/creator/CreatorSettingsTab';
 import { CollabsTab } from '@/components/creator/CollabsTab';
 import { PaymentsTab } from '@/components/creator/PaymentsTab';
+import { BankAccountPage } from '@/components/creator/BankAccountPage';
 import { MarketplaceTab } from '@/components/creator/MarketplaceTab';
 import {
   evaluateCampaignBatch,
@@ -2062,6 +2063,7 @@ function CreatorPortalContent() {
   }, []);
 
   const handleTabChange = (tab: TabType) => {
+    setShowBankModal(false);
     setActiveTab(tab);
     if (tab === 'settings') {
       setMobileSettingsSubPage(null);
@@ -2744,6 +2746,12 @@ function CreatorPortalContent() {
       clearTimeout(timer);
     };
   }, [bankForm.ifscCode]);
+
+  useEffect(() => {
+    if (showBankModal && typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, [showBankModal]);
 
   const handleUnlinkBankAccount = async () => {
     setIsVerifyingBank(true);
@@ -4334,9 +4342,30 @@ function CreatorPortalContent() {
 
       {/* Main Content Container */}
       <main
-        className={`portal-main-wrapper ${activeTab === 'collabs' ? 'portal-main-collabs' : ''}`}
+        className={`portal-main-wrapper ${activeTab === 'collabs' && !showBankModal ? 'portal-main-collabs' : ''}`}
         style={{ maxWidth: '1400px', width: '100%', margin: '0 auto', padding: '16px 20px' }}
       >
+        {showBankModal ? (
+          <BankAccountPage
+            bankAccount={bankAccount}
+            bankForm={bankForm}
+            setBankForm={setBankForm}
+            resolvedCreatorName={resolvedCreatorName}
+            isVerifyingBank={isVerifyingBank}
+            bankVerificationSuccess={bankVerificationSuccess}
+            bankVerificationError={bankVerificationError}
+            ifscLookup={ifscLookup}
+            ifscLoading={ifscLoading}
+            ifscError={ifscError}
+            onBack={() => {
+              setBankVerificationError(null);
+              setShowBankModal(false);
+            }}
+            onSubmitVerify={handleVerifyBankAccount}
+            onUnlinkBank={handleUnlinkBankAccount}
+          />
+        ) : (
+        <>
         {/* Nav Tabs (Responsive & Scrollable) */}
         <div className={`portal-nav-segmented-container creator-nav-tabs-wrapper ${mobileChatViewActive && activeTab === 'collabs' ? 'hide-on-mobile-chat' : ''}`} style={{ marginBottom: '16px', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
           <nav
@@ -4618,6 +4647,8 @@ function CreatorPortalContent() {
               router.push('/login');
             }}
           />
+        )}
+        </>
         )}
       </main>
 
@@ -5560,441 +5591,6 @@ function CreatorPortalContent() {
                 </div>
               </form>
             )}
-          </div>
-        </div>
-      )}
-
-      {/* Bank Account Details & Verification Modal */}
-      {showBankModal && (
-        <div
-          style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.65)',
-            backdropFilter: 'blur(6px)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 1000,
-            padding: '16px',
-          }}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setShowBankModal(false);
-          }}
-        >
-          <div
-            style={{
-              backgroundColor: '#FFFFFF',
-              width: '100%',
-              maxWidth: '520px',
-              maxHeight: '90vh',
-              overflowY: 'auto',
-              borderRadius: '20px',
-              padding: '24px',
-              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
-              border: '1px solid #E2E8F0',
-            }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <div
-                  style={{
-                    width: '38px',
-                    height: '38px',
-                    borderRadius: '11px',
-                    backgroundColor: '#EFF6FF',
-                    color: '#0052FF',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <line x1="3" y1="22" x2="21" y2="22" />
-                    <line x1="6" y1="18" x2="6" y2="11" />
-                    <line x1="10" y1="18" x2="10" y2="11" />
-                    <line x1="14" y1="18" x2="14" y2="11" />
-                    <line x1="18" y1="18" x2="18" y2="11" />
-                    <polygon points="12 2 20 7 4 7" />
-                  </svg>
-                </div>
-                <div>
-                  <h3 style={{ fontSize: '16px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
-                    {bankAccount?.verified ? 'Manage Linked Bank Account' : 'Link Bank Account via Razorpay'}
-                  </h3>
-                  <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '2px' }}>
-                    RBI IFSC validation &amp; live Razorpay ₹1 verification (auto-refunded)
-                  </div>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowBankModal(false)}
-                style={{
-                  backgroundColor: '#F1F5F9',
-                  border: 'none',
-                  borderRadius: '50%',
-                  width: '28px',
-                  height: '28px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '13px',
-                  cursor: 'pointer',
-                  color: '#64748B',
-                }}
-              >
-                ✕
-              </button>
-            </div>
-
-            {bankAccount?.verified && (
-              <div
-                style={{
-                  backgroundColor: '#F8FAFC',
-                  border: '1px solid #E2E8F0',
-                  borderRadius: '12px',
-                  padding: '12px 14px',
-                  marginBottom: '14px',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  gap: '10px',
-                  flexWrap: 'wrap',
-                }}
-              >
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                    <span style={{ fontSize: '13px', fontWeight: 800, color: '#0F172A' }}>{bankAccount.bankName}</span>
-                    <span style={{ fontSize: '10px', fontWeight: 800, color: '#059669', backgroundColor: '#ECFDF5', padding: '2px 7px', borderRadius: '999px' }}>
-                      Razorpay Verified
-                    </span>
-                  </div>
-                  <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '2px' }}>
-                    {bankAccount.accountNumberMasked || `••••${bankAccount.accountNumberLast4 || '****'}`} • {bankAccount.ifscCode}
-                    {bankAccount.branchName ? ` • ${bankAccount.branchName}` : ''}
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleUnlinkBankAccount}
-                  disabled={isVerifyingBank}
-                  style={{
-                    backgroundColor: '#FEF2F2',
-                    color: '#DC2626',
-                    border: '1px solid #FECACA',
-                    borderRadius: '8px',
-                    padding: '6px 10px',
-                    fontSize: '11px',
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                  }}
-                >
-                  Unlink
-                </button>
-              </div>
-            )}
-
-            {bankVerificationSuccess && (
-              <div style={{ backgroundColor: '#ECFDF5', border: '1px solid #A7F3D0', color: '#065F46', padding: '12px 14px', borderRadius: '10px', fontSize: '12.5px', fontWeight: 700, marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span>✓</span>
-                <span>{bankVerificationSuccess}</span>
-              </div>
-            )}
-
-            {bankVerificationError && (
-              <div style={{ backgroundColor: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', padding: '11px 14px', borderRadius: '10px', fontSize: '12px', fontWeight: 700, marginBottom: '14px' }}>
-                {bankVerificationError}
-              </div>
-            )}
-
-            <form onSubmit={handleVerifyBankAccount} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              {/* Account Holder Name */}
-              <div>
-                <label style={{ fontSize: '11.5px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>
-                  Account Holder Full Name (as per Bank / PAN) *
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder={`e.g. ${resolvedCreatorName}`}
-                  value={bankForm.accountHolderName}
-                  onChange={(e) => setBankForm({ ...bankForm, accountHolderName: e.target.value })}
-                  style={{
-                    width: '100%',
-                    padding: '10px 12px',
-                    borderRadius: '8px',
-                    border: '1px solid #CBD5E1',
-                    fontSize: '13px',
-                    outline: 'none',
-                  }}
-                />
-              </div>
-
-              {/* IFSC Code & Account Type */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                <div>
-                  <label style={{ fontSize: '11.5px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>
-                    IFSC Code *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    maxLength={11}
-                    placeholder="e.g. HDFC0000128"
-                    value={bankForm.ifscCode}
-                    onChange={(e) => setBankForm({ ...bankForm, ifscCode: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '') })}
-                    style={{
-                      width: '100%',
-                      padding: '10px 12px',
-                      borderRadius: '8px',
-                      border: `1px solid ${ifscError ? '#FCA5A5' : ifscLookup ? '#6EE7B7' : '#CBD5E1'}`,
-                      fontSize: '13px',
-                      fontFamily: 'monospace',
-                      textTransform: 'uppercase',
-                      outline: 'none',
-                    }}
-                  />
-                </div>
-
-                <div>
-                  <label style={{ fontSize: '11.5px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>
-                    Account Type *
-                  </label>
-                  <select
-                    value={bankForm.accountType}
-                    onChange={(e) => setBankForm({ ...bankForm, accountType: e.target.value as any })}
-                    style={{
-                      width: '100%',
-                      padding: '10px 12px',
-                      borderRadius: '8px',
-                      border: '1px solid #CBD5E1',
-                      fontSize: '13px',
-                      backgroundColor: '#FFFFFF',
-                      outline: 'none',
-                    }}
-                  >
-                    <option value="SAVINGS">Savings Account</option>
-                    <option value="CURRENT">Current Account</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Live RBI / Razorpay IFSC Resolution Card */}
-              {(ifscLoading || ifscLookup || ifscError || bankForm.bankName) && (
-                <div
-                  style={{
-                    backgroundColor: ifscError ? '#FEF2F2' : '#EFF6FF',
-                    border: `1px solid ${ifscError ? '#FECACA' : '#BFDBFE'}`,
-                    borderRadius: '10px',
-                    padding: '10px 12px',
-                    fontSize: '12px',
-                    color: ifscError ? '#B91C1C' : '#1E3A8A',
-                  }}
-                >
-                  {ifscLoading ? (
-                    <span>Verifying IFSC with Razorpay RBI Directory...</span>
-                  ) : ifscError ? (
-                    <span>{ifscError}</span>
-                  ) : ifscLookup ? (
-                    <div>
-                      <div style={{ fontWeight: 800, color: '#0052FF' }}>
-                        {ifscLookup.bank}
-                      </div>
-                      <div style={{ fontSize: '11px', color: '#334155', marginTop: '2px' }}>
-                        Branch: {ifscLookup.branch}{ifscLookup.city ? `, ${ifscLookup.city}` : ''}{ifscLookup.state ? `, ${ifscLookup.state}` : ''}
-                      </div>
-                      <div style={{ fontSize: '10.5px', color: '#059669', fontWeight: 700, marginTop: '3px' }}>
-                        Supported Rails: {[ifscLookup.imps && 'IMPS', ifscLookup.neft && 'NEFT', ifscLookup.rtgs && 'RTGS', ifscLookup.upi && 'UPI'].filter(Boolean).join(' • ')}
-                      </div>
-                    </div>
-                  ) : (
-                    <div style={{ fontWeight: 700, color: '#0F172A' }}>
-                      Bank: {bankForm.bankName}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* Account Number & Confirm Account Number */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                <div>
-                  <label style={{ fontSize: '11.5px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>
-                    Account Number *
-                  </label>
-                  <input
-                    type="password"
-                    required
-                    placeholder="9-18 digit account no."
-                    value={bankForm.accountNumber}
-                    onChange={(e) => setBankForm({ ...bankForm, accountNumber: e.target.value.replace(/\D/g, '') })}
-                    style={{
-                      width: '100%',
-                      padding: '10px 12px',
-                      borderRadius: '8px',
-                      border: '1px solid #CBD5E1',
-                      fontSize: '13px',
-                      fontFamily: 'monospace',
-                      outline: 'none',
-                    }}
-                  />
-                </div>
-
-                <div>
-                  <label style={{ fontSize: '11.5px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>
-                    Confirm Account Number *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="Re-enter account no."
-                    value={bankForm.confirmAccountNumber}
-                    onChange={(e) => setBankForm({ ...bankForm, confirmAccountNumber: e.target.value.replace(/\D/g, '') })}
-                    style={{
-                      width: '100%',
-                      padding: '10px 12px',
-                      borderRadius: '8px',
-                      border: '1px solid #CBD5E1',
-                      fontSize: '13px',
-                      fontFamily: 'monospace',
-                      outline: 'none',
-                    }}
-                  />
-                </div>
-              </div>
-
-              {/* UPI ID & PAN Number */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                <div>
-                  <label style={{ fontSize: '11.5px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>
-                    UPI ID / VPA (Optional)
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="e.g. name@bank"
-                    value={bankForm.upiId}
-                    onChange={(e) => setBankForm({ ...bankForm, upiId: e.target.value.trim() })}
-                    style={{
-                      width: '100%',
-                      padding: '10px 12px',
-                      borderRadius: '8px',
-                      border: '1px solid #CBD5E1',
-                      fontSize: '13px',
-                      outline: 'none',
-                    }}
-                  />
-                </div>
-
-                <div>
-                  <label style={{ fontSize: '11.5px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>
-                    PAN Number (Tax Compliance) *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    maxLength={10}
-                    placeholder="e.g. ABCDE1234F"
-                    value={bankForm.panNumber}
-                    onChange={(e) => setBankForm({ ...bankForm, panNumber: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '') })}
-                    style={{
-                      width: '100%',
-                      padding: '10px 12px',
-                      borderRadius: '8px',
-                      border: '1px solid #CBD5E1',
-                      fontSize: '13px',
-                      fontFamily: 'monospace',
-                      textTransform: 'uppercase',
-                      outline: 'none',
-                    }}
-                  />
-                </div>
-              </div>
-
-              {/* Compliance & Security Callout */}
-              <div
-                style={{
-                  backgroundColor: '#F8FAFC',
-                  border: '1px solid #E2E8F0',
-                  borderRadius: '10px',
-                  padding: '10px 14px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '10px',
-                  fontSize: '11.5px',
-                  color: '#475569',
-                }}
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0052FF" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
-                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                </svg>
-                <span>
-                  AES-256 encrypted storage. Razorpay executes a live ₹1 Reverse Penny-Drop verification (automatically refunded back to you) before activating payouts.
-                </span>
-              </div>
-
-              {/* Action Buttons */}
-              <div style={{ display: 'flex', gap: '10px', marginTop: '6px' }}>
-                <button
-                  type="submit"
-                  disabled={isVerifyingBank}
-                  style={{
-                    flex: 1,
-                    backgroundColor: '#0052FF',
-                    color: '#FFFFFF',
-                    border: 'none',
-                    borderRadius: '10px',
-                    padding: '12px 18px',
-                    fontSize: '13px',
-                    fontWeight: 700,
-                    cursor: isVerifyingBank ? 'wait' : 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '8px',
-                    boxShadow: '0 2px 6px rgba(0, 82, 255, 0.3)',
-                  }}
-                >
-                  {isVerifyingBank ? (
-                    <>
-                      <div
-                        style={{
-                          width: '14px',
-                          height: '14px',
-                          border: '2px solid #FFFFFF',
-                          borderTopColor: 'transparent',
-                          borderRadius: '50%',
-                          animation: 'spin 0.8s linear infinite',
-                        }}
-                      />
-                      <span>Verifying with Razorpay...</span>
-                    </>
-                  ) : (
-                    <span>Verify &amp; Link via Razorpay</span>
-                  )}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setShowBankModal(false)}
-                  style={{
-                    backgroundColor: '#F1F5F9',
-                    color: '#475569',
-                    border: 'none',
-                    borderRadius: '10px',
-                    padding: '12px 18px',
-                    fontSize: '13px',
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                  }}
-                >
-                  Cancel
-                </button>
-              </div>
-            </form>
           </div>
         </div>
       )}
