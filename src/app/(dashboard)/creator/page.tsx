@@ -2997,57 +2997,8 @@ function CreatorPortalContent() {
             </Link>
           </div>
 
-          {/* User Profile, Realtime Notification Bell, Buy Credit Button & Remaining Credits on Right */}
+          {/* User Profile & Notification Bell on Right */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
-            {/* Remaining Credits Inline Indicator */}
-            <button
-              type="button"
-              onClick={() => {
-                setShowCreditsStoreView(true);
-                setActiveTab('payments');
-                router.replace('/creator?tab=payments');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              title="Click to view & top up Application Credits"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                padding: '4px 9px',
-                backgroundColor: '#EFF6FF',
-                border: '1px solid #BFDBFE',
-                borderRadius: '8px',
-                fontSize: '12px',
-                fontWeight: 700,
-                color: '#0052FF',
-                cursor: 'pointer',
-                whiteSpace: 'nowrap',
-                flexShrink: 0,
-                transition: 'all 0.15s ease',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = '#DBEAFE';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = '#EFF6FF';
-              }}
-            >
-              <svg
-                width="12"
-                height="12"
-                viewBox="0 0 24 24"
-                fill="#0052FF"
-                stroke="#0052FF"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                style={{ flexShrink: 0 }}
-              >
-                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-              </svg>
-              <span style={{ whiteSpace: 'nowrap' }}>{applyCredits} {applyCredits === 1 ? 'Credit' : 'Credits'}</span>
-            </button>
-
             {/* Realtime Notification Bell Center */}
             <div id="notification-bell-dropdown-container" style={{ position: 'relative', flexShrink: 0 }}>
               <button
@@ -3493,11 +3444,17 @@ function CreatorPortalContent() {
                   <circle cx="12" cy="7" r="4" />
                 </svg>
 
-                <span style={{ fontSize: '12.5px', color: '#1E293B', fontWeight: 700, maxWidth: '140px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  {resolvedCreatorName}
-                </span>
-                
-                <BlueCheckBadge size={13} title="Verified Creator" />
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', lineHeight: 1.15 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                    <span style={{ fontSize: '12.5px', color: '#1E293B', fontWeight: 700, maxWidth: '140px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {resolvedCreatorName}
+                    </span>
+                    <BlueCheckBadge size={13} title="Verified Creator" />
+                  </div>
+                  <span style={{ fontSize: '10.5px', color: applyCredits === 0 ? '#DC2626' : '#64748B', fontWeight: 600, whiteSpace: 'nowrap', marginTop: '2px' }}>
+                    ⚡ {applyCredits} {applyCredits === 1 ? 'Credit' : 'Credits'} available
+                  </span>
+                </div>
 
                 {/* Subtle Caret */}
                 <svg
@@ -3547,6 +3504,36 @@ function CreatorPortalContent() {
                       <span>✓</span> Verified Creator
                     </div>
                   </div>
+
+                  {/* Available Credits (No box) */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setProfileDropdownOpen(false);
+                      setShowCreditsStoreView(true);
+                      setActiveTab('payments');
+                      router.replace('/creator?tab=payments');
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    style={{
+                      width: '100%',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '6px 10px',
+                      marginBottom: '4px',
+                      fontSize: '11.5px',
+                      fontWeight: 600,
+                      color: applyCredits === 0 ? '#DC2626' : '#475569',
+                      backgroundColor: 'transparent',
+                      border: 'none',
+                      cursor: 'pointer',
+                      textAlign: 'left',
+                    }}
+                  >
+                    <span>⚡ {applyCredits} {applyCredits === 1 ? 'Credit' : 'Credits'} available</span>
+                    <span style={{ color: '#0052FF', fontWeight: 700 }}>Top up →</span>
+                  </button>
 
                   {/* View Public / Creator Profile Link */}
                   <Link
