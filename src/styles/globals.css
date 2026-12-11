@@ -1817,7 +1817,7 @@ table {
   max-width: 1400px;
   margin: 0 auto;
   padding: 0 24px;
-  height: 64px;
+  height: 74px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1880,7 +1880,7 @@ table {
 
 @media (max-width: 1023px) {
   .portal-header-wrapper {
-    height: 56px;
+    height: 66px !important;
     padding: 0 16px;
     gap: 8px;
     flex-wrap: nowrap;
@@ -1994,8 +1994,8 @@ table {
    =================================================== */
 @media (max-width: 768px) {
   .portal-header-wrapper {
-    height: 54px !important;
-    padding: 0 12px !important;
+    height: 62px !important;
+    padding: 0 14px !important;
   }
 
   .portal-main-wrapper {

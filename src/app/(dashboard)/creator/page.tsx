@@ -2951,7 +2951,7 @@ function CreatorPortalContent() {
             maxWidth: '1400px',
             margin: '0 auto',
             padding: '0 24px',
-            height: '64px',
+            height: '74px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -2966,16 +2966,16 @@ function CreatorPortalContent() {
                 textDecoration: 'none',
                 display: 'flex',
                 alignItems: 'center',
-                gap: '8px',
+                gap: '10px',
               }}
             >
               <img
                 src="/logo-cropped.png"
                 alt="The Influencer's Agency"
                 style={{
-                  height: '28px',
+                  height: '34px',
                   width: 'auto',
-                  maxWidth: '140px',
+                  maxWidth: '165px',
                   objectFit: 'contain',
                   display: 'block',
                 }}
@@ -2983,12 +2983,12 @@ function CreatorPortalContent() {
               <span
                 className="tia-desktop-only"
                 style={{
-                  fontSize: '10.5px',
+                  fontSize: '11px',
                   fontWeight: 800,
                   color: '#0052FF',
                   backgroundColor: '#EFF6FF',
-                  padding: '2px 7px',
-                  borderRadius: '4px',
+                  padding: '3px 8px',
+                  borderRadius: '5px',
                   letterSpacing: '0.04em',
                 }}
               >
@@ -2998,7 +2998,7 @@ function CreatorPortalContent() {
           </div>
 
           {/* User Profile & Notification Bell on Right */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexShrink: 0 }}>
             {/* Realtime Notification Bell Center */}
             <div id="notification-bell-dropdown-container" style={{ position: 'relative', flexShrink: 0 }}>
               <button
@@ -3011,8 +3011,8 @@ function CreatorPortalContent() {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  width: '34px',
-                  height: '34px',
+                  width: '38px',
+                  height: '38px',
                   borderRadius: '50%',
                   border: 'none',
                   backgroundColor: notificationsDropdownOpen ? '#EFF6FF' : 'transparent',
@@ -3028,7 +3028,7 @@ function CreatorPortalContent() {
                   if (!notificationsDropdownOpen) e.currentTarget.style.backgroundColor = 'transparent';
                 }}
               >
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
                   <path d="M13.73 21a2 2 0 0 1-3.46 0" />
                 </svg>
@@ -3430,8 +3430,8 @@ function CreatorPortalContent() {
               >
                 {/* Clean user profile icon (No card box) */}
                 <svg
-                  width="16"
-                  height="16"
+                  width="18"
+                  height="18"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="#475569"
@@ -3444,14 +3444,14 @@ function CreatorPortalContent() {
                   <circle cx="12" cy="7" r="4" />
                 </svg>
 
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', lineHeight: 1.15 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                    <span style={{ fontSize: '12.5px', color: '#1E293B', fontWeight: 700, maxWidth: '140px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', lineHeight: 1.2 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                    <span style={{ fontSize: '13.5px', color: '#1E293B', fontWeight: 700, maxWidth: '150px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {resolvedCreatorName}
                     </span>
-                    <BlueCheckBadge size={13} title="Verified Creator" />
+                    <BlueCheckBadge size={14} title="Verified Creator" />
                   </div>
-                  <span style={{ fontSize: '10.5px', color: applyCredits === 0 ? '#DC2626' : '#64748B', fontWeight: 600, whiteSpace: 'nowrap', marginTop: '2px' }}>
+                  <span style={{ fontSize: '11px', color: applyCredits === 0 ? '#DC2626' : '#64748B', fontWeight: 600, whiteSpace: 'nowrap', marginTop: '2px' }}>
                     ⚡ {applyCredits} {applyCredits === 1 ? 'Credit' : 'Credits'} available
                   </span>
                 </div>
