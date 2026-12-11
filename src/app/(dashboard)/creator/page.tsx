@@ -3056,8 +3056,11 @@ function CreatorPortalContent() {
         paddingBottom: activeTab === 'collabs' ? 0 : '76px',
       }}
     >
-      {/* Smooth Ambient Blue Background Fade Layer */}
-      <div aria-hidden="true" className="creator-ambient-bg-fade" />
+      {/* Smooth Moving Ambient Blue Background Fade Orbs */}
+      <div aria-hidden="true" className="creator-ambient-bg-fade">
+        <div className="creator-ambient-orb-primary" />
+        <div className="creator-ambient-orb-secondary" />
+      </div>
 
       {/* Design System Global Styles */}
       <style dangerouslySetInnerHTML={{
@@ -3082,46 +3085,98 @@ function CreatorPortalContent() {
           box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
         }
 
-        @keyframes tiaAmbientGlowFade {
+        @keyframes tiaAmbientOrbitPrimary {
           0% {
-            opacity: 0.30;
-            transform: translate3d(18px, -10px, 0) scale(0.92);
+            opacity: 0.55;
+            transform: translate3d(0px, 0px, 0) scale(0.92);
+          }
+          25% {
+            opacity: 0.95;
+            transform: translate3d(-110px, 55px, 0) scale(1.12);
           }
           50% {
+            opacity: 0.72;
+            transform: translate3d(-180px, -15px, 0) scale(1.04);
+          }
+          75% {
             opacity: 1;
-            transform: translate3d(-16px, 16px, 0) scale(1.08);
+            transform: translate3d(-65px, 95px, 0) scale(1.16);
           }
           100% {
-            opacity: 0.30;
-            transform: translate3d(18px, -10px, 0) scale(0.92);
+            opacity: 0.55;
+            transform: translate3d(0px, 0px, 0) scale(0.92);
+          }
+        }
+
+        @keyframes tiaAmbientOrbitSecondary {
+          0% {
+            opacity: 0.45;
+            transform: translate3d(-40px, 20px, 0) scale(1.05);
+          }
+          33% {
+            opacity: 0.88;
+            transform: translate3d(85px, -30px, 0) scale(0.90);
+          }
+          66% {
+            opacity: 0.65;
+            transform: translate3d(40px, 95px, 0) scale(1.14);
+          }
+          100% {
+            opacity: 0.45;
+            transform: translate3d(-40px, 20px, 0) scale(1.05);
           }
         }
 
         .creator-ambient-bg-fade {
           position: fixed;
-          top: -30px;
-          right: -95px;
+          inset: 0;
+          overflow: hidden;
+          pointer-events: none;
+          z-index: -1;
+        }
+
+        .creator-ambient-orb-primary {
+          position: absolute;
+          top: -60px;
+          right: -70px;
           width: 440px;
           height: 440px;
           border-radius: 50%;
-          pointer-events: none;
-          z-index: -1;
           background: radial-gradient(
             circle,
-            rgba(37, 99, 235, 0.50) 0%,
-            rgba(96, 165, 250, 0.32) 38%,
+            rgba(37, 99, 235, 0.52) 0%,
+            rgba(96, 165, 250, 0.34) 38%,
             rgba(219, 234, 254, 0.14) 68%,
             rgba(248, 250, 252, 0) 100%
           );
-          filter: blur(22px);
+          filter: blur(24px);
           will-change: opacity, transform;
-          animation: tiaAmbientGlowFade 6.5s ease-in-out infinite;
+          animation: tiaAmbientOrbitPrimary 12s ease-in-out infinite;
+        }
+
+        .creator-ambient-orb-secondary {
+          position: absolute;
+          top: 40px;
+          left: -90px;
+          width: 340px;
+          height: 340px;
+          border-radius: 50%;
+          background: radial-gradient(
+            circle,
+            rgba(56, 189, 248, 0.26) 0%,
+            rgba(96, 165, 250, 0.16) 44%,
+            rgba(248, 250, 252, 0) 100%
+          );
+          filter: blur(26px);
+          will-change: opacity, transform;
+          animation: tiaAmbientOrbitSecondary 15s ease-in-out infinite;
         }
 
         @media (prefers-reduced-motion: reduce) {
-          .creator-ambient-bg-fade {
+          .creator-ambient-orb-primary,
+          .creator-ambient-orb-secondary {
             animation: none;
-            opacity: 0.8;
+            opacity: 0.75;
           }
         }
 
