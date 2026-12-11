@@ -19,6 +19,7 @@ import {
   type CreatorSocialAccountInput,
 } from '@/lib/marketplace/match';
 import { HashIcon, ProfileIcon } from '@/components/creator/CreatorIcons';
+import type { CreatorBankAccount } from '@/components/creator/types';
 import { Preloader } from '@/components/ui/Preloader';
 import { NotificationListSkeleton } from '@/components/ui/Skeleton';
 import {
@@ -434,17 +435,7 @@ function CreatorPortalContent() {
   const chatMessagesEndRef = useRef<HTMLDivElement | null>(null);
 
   // Bank Account & Payout Verification State
-  const [bankAccount, setBankAccount] = useState<{
-    accountHolderName: string;
-    bankName: string;
-    accountNumber: string;
-    ifscCode: string;
-    accountType: 'SAVINGS' | 'CURRENT';
-    upiId: string;
-    panNumber: string;
-    verified: boolean;
-    verifiedAt: string;
-  } | null>(null);
+  const [bankAccount, setBankAccount] = useState<CreatorBankAccount | null>(null);
   const [showBankModal, setShowBankModal] = useState<boolean>(false);
   const [bankForm, setBankForm] = useState({
     accountHolderName: '',
@@ -458,6 +449,20 @@ function CreatorPortalContent() {
   });
   const [isVerifyingBank, setIsVerifyingBank] = useState<boolean>(false);
   const [bankVerificationSuccess, setBankVerificationSuccess] = useState<string | null>(null);
+  const [bankVerificationError, setBankVerificationError] = useState<string | null>(null);
+  const [ifscLookup, setIfscLookup] = useState<{
+    ifsc: string;
+    bank: string;
+    branch: string;
+    city: string;
+    state: string;
+    neft: boolean;
+    imps: boolean;
+    rtgs: boolean;
+    upi: boolean;
+  } | null>(null);
+  const [ifscLoading, setIfscLoading] = useState<boolean>(false);
+  const [ifscError, setIfscError] = useState<string | null>(null);
   const [selectedReceiptTx, setSelectedReceiptTx] = useState<any | null>(null);
   const [selectedInvoiceId, setSelectedInvoiceId] = useState<string>('tx-101');
   const [invoiceSearchQuery, setInvoiceSearchQuery] = useState<string>('');
@@ -1859,7 +1864,12 @@ function CreatorPortalContent() {
             } else {
               setPayments([]);
               try {
-                const collabsRes = await fetch('/api/collabs', { cache: 'no-store' });
+                const [collabsRes, bankRes, payoutsRes] = await Promise.all([
+                  fetch('/api/collabs', { cache: 'no-store' }),
+                  fetch('/api/bank-accounts', { cache: 'no-store' }),
+                  fetch('/api/payments/payout', { cache: 'no-store' }),
+                ]);
+
                 if (collabsRes.ok) {
                   const collabsData = await collabsRes.json();
                   const realThreads = Array.isArray(collabsData?.threads) ? collabsData.threads : [];
@@ -1881,21 +1891,47 @@ function CreatorPortalContent() {
                 } else {
                   setCollabs([]);
                 }
+
+                if (bankRes.ok) {
+                  const bankData = await bankRes.json();
+                  const savedBank: CreatorBankAccount | null = bankData?.bankAccount || null;
+                  setBankAccount(savedBank);
+                  if (savedBank) {
+                    setBankForm({
+                      accountHolderName: savedBank.accountHolderName || finalName,
+                      bankName: savedBank.bankName || '',
+                      accountNumber: '',
+                      confirmAccountNumber: '',
+                      ifscCode: savedBank.ifscCode || '',
+                      accountType: savedBank.accountType || 'SAVINGS',
+                      upiId: savedBank.upiId || '',
+                      panNumber: savedBank.panNumber || '',
+                    });
+                  } else {
+                    setBankForm({
+                      accountHolderName: finalName,
+                      bankName: '',
+                      accountNumber: '',
+                      confirmAccountNumber: '',
+                      ifscCode: '',
+                      accountType: 'SAVINGS',
+                      upiId: '',
+                      panNumber: '',
+                    });
+                  }
+                } else {
+                  setBankAccount(null);
+                }
+
+                if (payoutsRes.ok) {
+                  const payoutsData = await payoutsRes.json();
+                  setPayments(Array.isArray(payoutsData?.transactions) ? payoutsData.transactions : []);
+                }
               } catch {
                 setCollabs([]);
+                setBankAccount(null);
               }
               setCustomAvatarUrl(user.avatarUrl || '');
-              setBankAccount(null);
-              setBankForm({
-                accountHolderName: finalName,
-                bankName: '',
-                accountNumber: '',
-                confirmAccountNumber: '',
-                ifscCode: '',
-                accountType: 'SAVINGS' as 'SAVINGS' | 'CURRENT',
-                upiId: '',
-                panNumber: '',
-              });
               // Build real connected social accounts for non-demo users
               const realSocialMap = new Map<string, any>();
               const dbSocials = Array.isArray(cProfile?.socialAccounts) ? cProfile.socialAccounts : [];
@@ -2260,16 +2296,17 @@ function CreatorPortalContent() {
     const deliverable = tx.deliverableDesc || campaign;
     const creator = resolvedCreatorName;
     const creatorEmail = resolvedCreatorEmail || 'creator@theinfluencers.agency';
-    const bankName = bankAccount?.bankName || 'HDFC Bank Ltd.';
-    const bankAcc = `•••• •••• ${bankAccount?.accountNumber ? bankAccount.accountNumber.slice(-4) : '0482'}`;
-    const ifsc = bankAccount?.ifscCode || 'HDFC0000128';
-    const panNo = bankAccount?.panNumber || 'ABCDE1234F';
-    const dateStr = tx.disbursedAt || tx.authorizedAt || '20 Aug 2026';
-    const grossNum = tx.grossAmount || 25000;
+    const bankName = tx.bankName || bankAccount?.bankName || 'Verified Bank Account';
+    const last4 = tx.accountLast4 || bankAccount?.accountNumberLast4 || bankAccount?.accountNumber?.slice(-4) || '----';
+    const bankAcc = `•••• •••• ${last4}`;
+    const ifsc = bankAccount?.ifscCode || '—';
+    const panNo = bankAccount?.panNumber || '—';
+    const dateStr = tx.disbursedAt || tx.authorizedAt || 'Pending';
+    const grossNum = tx.grossAmount || 0;
     const feeNum = tx.platformFee ?? Math.round(grossNum * 0.05);
     const tdsNum = tx.tdsDeduction ?? Math.round(grossNum * 0.01);
     const netNum = tx.netAmount ?? (grossNum - feeNum - tdsNum);
-    const utr = tx.utrNumber || 'HDFC9821049219';
+    const utr = tx.utrNumber || 'Pending Settlement';
     const isCreditTopup = tx.id?.includes('cred');
     const logoUrl = typeof window !== 'undefined' ? `${window.location.origin}/logo-cropped.png` : '/logo-cropped.png';
 
@@ -2662,98 +2699,321 @@ function CreatorPortalContent() {
     });
   };
 
-  const handleVerifyBankAccount = (e: React.FormEvent) => {
+  // Live Razorpay RBI IFSC lookup as creator types 11-character IFSC code
+  useEffect(() => {
+    const code = bankForm.ifscCode.trim().toUpperCase();
+    if (code.length !== 11) {
+      setIfscLookup(null);
+      setIfscError(null);
+      return;
+    }
+
+    if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(code)) {
+      setIfscLookup(null);
+      setIfscError('Invalid IFSC format (e.g. HDFC0000128).');
+      return;
+    }
+
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      setIfscLoading(true);
+      setIfscError(null);
+      try {
+        const res = await fetch(`/api/bank-accounts/ifsc?code=${encodeURIComponent(code)}`, { cache: 'no-store' });
+        const data = await res.json();
+        if (cancelled) return;
+        if (res.ok && data?.success && data.details) {
+          setIfscLookup(data.details);
+          setBankForm((prev) => ({ ...prev, bankName: data.details.bank || prev.bankName }));
+        } else {
+          setIfscLookup(null);
+          setIfscError(data?.error || 'IFSC code not found in RBI directory.');
+        }
+      } catch {
+        if (!cancelled) {
+          setIfscLookup(null);
+          setIfscError('Unable to reach IFSC lookup service.');
+        }
+      } finally {
+        if (!cancelled) setIfscLoading(false);
+      }
+    }, 250);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [bankForm.ifscCode]);
+
+  const handleUnlinkBankAccount = async () => {
+    setIsVerifyingBank(true);
+    setBankVerificationError(null);
+    try {
+      const res = await fetch('/api/bank-accounts', { method: 'DELETE' });
+      if (res.ok) {
+        setBankAccount(null);
+        setBankForm((prev) => ({
+          ...prev,
+          bankName: '',
+          accountNumber: '',
+          confirmAccountNumber: '',
+          ifscCode: '',
+          upiId: '',
+          panNumber: '',
+        }));
+        setIfscLookup(null);
+        setBankVerificationSuccess(null);
+      } else {
+        setBankVerificationError('Unable to unlink bank account. Please try again.');
+      }
+    } catch {
+      setBankVerificationError('Network error while unlinking bank account.');
+    } finally {
+      setIsVerifyingBank(false);
+    }
+  };
+
+  const handleVerifyBankAccount = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!bankForm.accountNumber || !bankForm.ifscCode || !bankForm.accountHolderName) {
-      alert('Please fill all mandatory bank account fields.');
+    setBankVerificationError(null);
+    setBankVerificationSuccess(null);
+
+    if (!bankForm.accountNumber || !bankForm.ifscCode || !bankForm.accountHolderName || !bankForm.panNumber) {
+      setBankVerificationError('Please complete all mandatory bank account, IFSC, and PAN fields.');
       return;
     }
     if (bankForm.accountNumber !== bankForm.confirmAccountNumber) {
-      alert('Account numbers do not match. Please re-enter.');
+      setBankVerificationError('Account numbers do not match. Please re-enter.');
       return;
     }
 
     setIsVerifyingBank(true);
-    setTimeout(() => {
-      setIsVerifyingBank(false);
-      const updatedBank = {
-        accountHolderName: bankForm.accountHolderName,
-        bankName: bankForm.bankName || 'HDFC Bank Ltd.',
-        accountNumber: bankForm.accountNumber,
-        ifscCode: bankForm.ifscCode.toUpperCase(),
-        accountType: bankForm.accountType,
-        upiId: bankForm.upiId || 'creator@okhdfcbank',
-        panNumber: bankForm.panNumber || 'ABCDE1234F',
-        verified: true,
-        verifiedAt: 'Just now (Instant Penny-Drop Verified)',
-      };
-      setBankAccount(updatedBank);
-      setBankVerificationSuccess('✓ Bank account verified successfully via Automated Penny-Drop! Ready for instant 1-click payouts.');
-      setTimeout(() => {
-        setBankVerificationSuccess(null);
-        setShowBankModal(false);
-      }, 1500);
-
-      triggerRealtimeNotification({
-        type: 'PAYMENT',
-        category: 'PAYMENTS',
-        title: 'Bank Account Verified',
-        message: `${updatedBank.bankName} (•••• ${updatedBank.accountNumber.slice(-4)}) has been verified for automated direct payouts.`,
-        actionTab: 'payments',
-        badgeText: 'Bank Verified',
-        badgeBg: '#ECFDF5',
-        badgeColor: '#059669',
+    try {
+      const res = await fetch('/api/bank-accounts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          accountHolderName: bankForm.accountHolderName,
+          accountNumber: bankForm.accountNumber,
+          confirmAccountNumber: bankForm.confirmAccountNumber,
+          ifscCode: bankForm.ifscCode.toUpperCase(),
+          accountType: bankForm.accountType,
+          upiId: bankForm.upiId,
+          panNumber: bankForm.panNumber.toUpperCase(),
+        }),
       });
-    }, 1200);
+      const data = await res.json();
+      if (!res.ok || !data?.success) {
+        setBankVerificationError(data?.error || 'Unable to verify bank account details.');
+        setIsVerifyingBank(false);
+        return;
+      }
+
+      // Path A: RazorpayX Penny Drop completed server-side
+      if (data.mode === 'RAZORPAYX_PENNY_DROP' && data.bankAccount) {
+        setBankAccount(data.bankAccount);
+        setBankForm((prev) => ({
+          ...prev,
+          bankName: data.bankAccount.bankName,
+          accountNumber: '',
+          confirmAccountNumber: '',
+        }));
+        setBankVerificationSuccess(
+          `Verified via RazorpayX Penny Drop (${data.bankAccount.bankName} •••• ${data.bankAccount.accountNumberLast4}). Ready for payouts.`,
+        );
+        triggerRealtimeNotification({
+          type: 'PAYMENT',
+          category: 'PAYMENTS',
+          title: 'Bank Account Verified via RazorpayX',
+          message: `${data.bankAccount.bankName} (•••• ${data.bankAccount.accountNumberLast4}) has been verified for direct payouts.`,
+          actionTab: 'payments',
+          badgeText: 'Bank Verified',
+          badgeBg: '#ECFDF5',
+          badgeColor: '#059669',
+        });
+        setIsVerifyingBank(false);
+        setTimeout(() => {
+          setBankVerificationSuccess(null);
+          setShowBankModal(false);
+        }, 1600);
+        return;
+      }
+
+      // Path B: Live Razorpay Reverse Penny-Drop (₹1.00 auto-refunded verification via Razorpay Checkout)
+      if (!data.order?.id || !data.keyId) {
+        setBankVerificationError('Razorpay order configuration unavailable. Please retry.');
+        setIsVerifyingBank(false);
+        return;
+      }
+
+      await new Promise<void>((resolve, reject) => {
+        if (typeof (window as any).Razorpay !== 'undefined') return resolve();
+        const script = document.createElement('script');
+        script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+        script.async = true;
+        script.onload = () => resolve();
+        script.onerror = () => reject(new Error('Failed to load Razorpay Checkout SDK'));
+        document.body.appendChild(script);
+      });
+
+      const rzpOptions = {
+        key: data.keyId,
+        amount: data.order.amount,
+        currency: data.order.currency || 'INR',
+        name: "The Influencer's Agency",
+        description: `₹1 Bank Verification — ${data.ifscDetails?.bank || bankForm.bankName} (Auto-Refunded)`,
+        order_id: data.order.id,
+        prefill: {
+          name: bankForm.accountHolderName || resolvedCreatorName,
+          email: resolvedCreatorEmail || '',
+          contact: settingsProfile?.contactPhone || currentUser?.phone || '',
+        },
+        notes: {
+          purpose: 'BANK_ACCOUNT_VERIFICATION',
+          ifsc: bankForm.ifscCode.toUpperCase(),
+        },
+        theme: { color: '#0052FF' },
+        modal: {
+          ondismiss: () => {
+            setIsVerifyingBank(false);
+            setBankAccount(data.bankAccount);
+            setBankVerificationError('Verification paused — complete the refundable ₹1 Razorpay verification to activate payouts.');
+          },
+        },
+        handler: async (response: {
+          razorpay_order_id: string;
+          razorpay_payment_id: string;
+          razorpay_signature: string;
+        }) => {
+          try {
+            const verifyRes = await fetch('/api/bank-accounts/verify', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                bankAccountId: data.bankAccount.id,
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+              }),
+            });
+            const verifyData = await verifyRes.json();
+            if (!verifyRes.ok || !verifyData?.success) {
+              setBankVerificationError(verifyData?.error || 'Razorpay signature verification failed.');
+              setIsVerifyingBank(false);
+              return;
+            }
+
+            setBankAccount(verifyData.bankAccount);
+            setBankForm((prev) => ({
+              ...prev,
+              bankName: verifyData.bankAccount.bankName,
+              accountNumber: '',
+              confirmAccountNumber: '',
+            }));
+            setBankVerificationSuccess(
+              `Verified via Razorpay! ${verifyData.bankAccount.bankName} (•••• ${verifyData.bankAccount.accountNumberLast4}) linked & ₹1.00 auto-refund initiated.`,
+            );
+            triggerRealtimeNotification({
+              type: 'PAYMENT',
+              category: 'PAYMENTS',
+              title: 'Bank Account Verified via Razorpay',
+              message: `${verifyData.bankAccount.bankName} (•••• ${verifyData.bankAccount.accountNumberLast4}) is verified and active for payouts.`,
+              actionTab: 'payments',
+              badgeText: 'Bank Verified',
+              badgeBg: '#ECFDF5',
+              badgeColor: '#059669',
+            });
+            setIsVerifyingBank(false);
+            setTimeout(() => {
+              setBankVerificationSuccess(null);
+              setShowBankModal(false);
+            }, 1800);
+          } catch {
+            setBankVerificationError('Failed to verify payment callback with server.');
+            setIsVerifyingBank(false);
+          }
+        },
+      };
+
+      const rzp = new (window as any).Razorpay(rzpOptions);
+      rzp.on('payment.failed', (failResp: any) => {
+        setBankVerificationError(failResp?.error?.description || 'Razorpay bank verification payment failed.');
+        setIsVerifyingBank(false);
+      });
+      rzp.open();
+    } catch (err: any) {
+      setBankVerificationError(err?.message || 'Unable to start Razorpay bank verification.');
+      setIsVerifyingBank(false);
+    }
   };
 
-  const handleClaimPayout = (txId: string) => {
+  const handleClaimPayout = async (txId: string) => {
     if (!bankAccount || !bankAccount.verified) {
       setShowBankModal(true);
       return;
     }
 
     setIsClaimingPayoutId(txId);
+    try {
+      if (isDemoUser) {
+        const targetTx = payments.find((p) => p.id === txId);
+        const gross = targetTx?.grossAmount || 0;
+        const fee = targetTx?.platformFee ?? Math.round(gross * 0.05);
+        const tds = targetTx?.tdsDeduction ?? Math.round(gross * 0.01);
+        const net = targetTx?.netAmount ?? (gross - fee - tds);
+        const utrNum = targetTx?.utrNumber || `TIA-DEMO-${Date.now().toString().slice(-8)}`;
+        const updatedTx = {
+          ...targetTx,
+          status: 'PAID',
+          statusLabel: 'Paid',
+          disbursedAt: 'Just now',
+          platformFee: fee,
+          tdsDeduction: tds,
+          netAmount: net,
+          utrNumber: utrNum,
+          bankName: bankAccount.bankName,
+          accountLast4: bankAccount.accountNumberLast4 || bankAccount.accountNumber?.slice(-4),
+        };
+        setPayments((prev) => prev.map((p) => (p.id === txId ? updatedTx : p)));
+        setClaimedSuccessTx(updatedTx);
+        setIsClaimingPayoutId(null);
+        return;
+      }
 
-    setTimeout(() => {
-      setIsClaimingPayoutId(null);
-      const targetTx = payments.find((p) => p.id === txId);
-      const gross = targetTx?.grossAmount || 25000;
-      const fee = targetTx?.platformFee ?? Math.round(gross * 0.05);
-      const tds = targetTx?.tdsDeduction ?? Math.round(gross * 0.01);
-      const net = targetTx?.netAmount ?? (gross - fee - tds);
-      const utrNum = targetTx?.utrNumber || `HDFC${Math.floor(1000000000 + Math.random() * 9000000000)}`;
+      const res = await fetch('/api/payments/payout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ transactionId: txId }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data?.success) {
+        if (data?.code === 'BANK_NOT_VERIFIED') {
+          setShowBankModal(true);
+        } else {
+          alert(data?.error || 'Unable to disburse payout right now.');
+        }
+        return;
+      }
 
-      const updatedTx = {
-        ...targetTx,
-        status: 'PAID',
-        statusLabel: 'Paid',
-        disbursedAt: 'Just now',
-        platformFee: fee,
-        tdsDeduction: tds,
-        netAmount: net,
-        utrNumber: utrNum,
-      };
-
-      setPayments((prev) =>
-        prev.map((p) => (p.id === txId ? updatedTx : p))
-      );
-
-      // Open dedicated Claim Verification Success Dialog
+      const updatedTx = data.transaction;
+      setPayments((prev) => prev.map((p) => (p.id === txId ? updatedTx : p)));
       setClaimedSuccessTx(updatedTx);
-
       triggerRealtimeNotification({
         type: 'PAYMENT',
         category: 'PAYMENTS',
         title: 'Payout Disbursement Verified & Settled',
-        message: `₹${net.toLocaleString('en-IN')}.00 successfully credited to ${bankAccount.bankName} (•••• ${bankAccount.accountNumber.slice(-4)}) with UTR ${utrNum}.`,
+        message: `₹${(updatedTx.netAmount || 0).toLocaleString('en-IN')}.00 sent to ${bankAccount.bankName} (•••• ${bankAccount.accountNumberLast4 || bankAccount.accountNumber?.slice(-4)}) • Ref ${updatedTx.utrNumber}`,
         actionTab: 'payments',
         actionLabel: 'View Voucher →',
         badgeText: 'Disbursed',
         badgeBg: '#F0FDF4',
         badgeColor: '#16A34A',
       });
-    }, 1100);
+    } catch {
+      alert('Network error while releasing payout.');
+    } finally {
+      setIsClaimingPayoutId(null);
+    }
   };
 
   const handleSendMessage = async (customText?: string) => {
@@ -2827,8 +3087,8 @@ function CreatorPortalContent() {
       (deliverableType === 'DRAFT_VIDEO'
         ? 'Draft Video Review'
         : deliverableType === 'SCRIPT'
-        ? 'Script & Storyboard'
-        : 'Live Post URL');
+          ? 'Script & Storyboard'
+          : 'Live Post URL');
 
     const deliverableMsg = {
       id: `msg-deliv-${Date.now()}`,
@@ -2924,7 +3184,7 @@ function CreatorPortalContent() {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'ARCHIVE_TOGGLE', threadId: collabId }),
-      }).catch(() => {});
+      }).catch(() => { });
     }
 
     setTimeout(() => {
@@ -3013,7 +3273,7 @@ function CreatorPortalContent() {
         if (active && Array.isArray(data?.threads)) {
           setCollabs(data.threads);
         }
-      } catch {}
+      } catch { }
     };
 
     void syncCollabs();
@@ -5342,25 +5602,31 @@ function CreatorPortalContent() {
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <div
                   style={{
-                    width: '36px',
-                    height: '36px',
-                    borderRadius: '10px',
+                    width: '38px',
+                    height: '38px',
+                    borderRadius: '11px',
                     backgroundColor: '#EFF6FF',
                     color: '#0052FF',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    fontSize: '18px',
                   }}
                 >
-                  🏦
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <line x1="3" y1="22" x2="21" y2="22" />
+                    <line x1="6" y1="18" x2="6" y2="11" />
+                    <line x1="10" y1="18" x2="10" y2="11" />
+                    <line x1="14" y1="18" x2="14" y2="11" />
+                    <line x1="18" y1="18" x2="18" y2="11" />
+                    <polygon points="12 2 20 7 4 7" />
+                  </svg>
                 </div>
                 <div>
                   <h3 style={{ fontSize: '16px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
-                    {bankAccount ? 'Update Bank Account Details' : 'Link Bank Account for Payouts'}
+                    {bankAccount?.verified ? 'Manage Linked Bank Account' : 'Link Bank Account via Razorpay'}
                   </h3>
                   <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '2px' }}>
-                    Instant automated penny-drop verification
+                    RBI IFSC validation &amp; live Razorpay ₹1 verification (auto-refunded)
                   </div>
                 </div>
               </div>
@@ -5385,10 +5651,63 @@ function CreatorPortalContent() {
               </button>
             </div>
 
+            {bankAccount?.verified && (
+              <div
+                style={{
+                  backgroundColor: '#F8FAFC',
+                  border: '1px solid #E2E8F0',
+                  borderRadius: '12px',
+                  padding: '12px 14px',
+                  marginBottom: '14px',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: '10px',
+                  flexWrap: 'wrap',
+                }}
+              >
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                    <span style={{ fontSize: '13px', fontWeight: 800, color: '#0F172A' }}>{bankAccount.bankName}</span>
+                    <span style={{ fontSize: '10px', fontWeight: 800, color: '#059669', backgroundColor: '#ECFDF5', padding: '2px 7px', borderRadius: '999px' }}>
+                      Razorpay Verified
+                    </span>
+                  </div>
+                  <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '2px' }}>
+                    {bankAccount.accountNumberMasked || `••••${bankAccount.accountNumberLast4 || '****'}`} • {bankAccount.ifscCode}
+                    {bankAccount.branchName ? ` • ${bankAccount.branchName}` : ''}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleUnlinkBankAccount}
+                  disabled={isVerifyingBank}
+                  style={{
+                    backgroundColor: '#FEF2F2',
+                    color: '#DC2626',
+                    border: '1px solid #FECACA',
+                    borderRadius: '8px',
+                    padding: '6px 10px',
+                    fontSize: '11px',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Unlink
+                </button>
+              </div>
+            )}
+
             {bankVerificationSuccess && (
-              <div style={{ backgroundColor: '#ECFDF5', border: '1px solid #A7F3D0', color: '#065F46', padding: '12px 14px', borderRadius: '10px', fontSize: '12.5px', fontWeight: 700, marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div style={{ backgroundColor: '#ECFDF5', border: '1px solid #A7F3D0', color: '#065F46', padding: '12px 14px', borderRadius: '10px', fontSize: '12.5px', fontWeight: 700, marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span>✓</span>
                 <span>{bankVerificationSuccess}</span>
+              </div>
+            )}
+
+            {bankVerificationError && (
+              <div style={{ backgroundColor: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', padding: '11px 14px', borderRadius: '10px', fontSize: '12px', fontWeight: 700, marginBottom: '14px' }}>
+                {bankVerificationError}
               </div>
             )}
 
@@ -5415,82 +5734,6 @@ function CreatorPortalContent() {
                 />
               </div>
 
-              {/* Bank Name Selection */}
-              <div>
-                <label style={{ fontSize: '11.5px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>
-                  Bank Name *
-                </label>
-                <select
-                  value={bankForm.bankName}
-                  onChange={(e) => setBankForm({ ...bankForm, bankName: e.target.value })}
-                  style={{
-                    width: '100%',
-                    padding: '10px 12px',
-                    borderRadius: '8px',
-                    border: '1px solid #CBD5E1',
-                    fontSize: '13px',
-                    backgroundColor: '#FFFFFF',
-                    outline: 'none',
-                  }}
-                >
-                  <option value="HDFC Bank Ltd.">HDFC Bank Ltd.</option>
-                  <option value="ICICI Bank Ltd.">ICICI Bank Ltd.</option>
-                  <option value="State Bank of India (SBI)">State Bank of India (SBI)</option>
-                  <option value="Axis Bank Ltd.">Axis Bank Ltd.</option>
-                  <option value="Kotak Mahindra Bank">Kotak Mahindra Bank</option>
-                  <option value="Punjab National Bank">Punjab National Bank</option>
-                  <option value="Bank of Baroda">Bank of Baroda</option>
-                  <option value="Other Commercial Bank">Other Commercial Bank</option>
-                </select>
-              </div>
-
-              {/* Account Number & Confirm Account Number */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                <div>
-                  <label style={{ fontSize: '11.5px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>
-                    Account Number *
-                  </label>
-                  <input
-                    type="password"
-                    required
-                    placeholder="Enter account number"
-                    value={bankForm.accountNumber}
-                    onChange={(e) => setBankForm({ ...bankForm, accountNumber: e.target.value.replace(/\s+/g, '') })}
-                    style={{
-                      width: '100%',
-                      padding: '10px 12px',
-                      borderRadius: '8px',
-                      border: '1px solid #CBD5E1',
-                      fontSize: '13px',
-                      fontFamily: 'monospace',
-                      outline: 'none',
-                    }}
-                  />
-                </div>
-
-                <div>
-                  <label style={{ fontSize: '11.5px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>
-                    Confirm Account Number *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="Re-enter account number"
-                    value={bankForm.confirmAccountNumber}
-                    onChange={(e) => setBankForm({ ...bankForm, confirmAccountNumber: e.target.value.replace(/\s+/g, '') })}
-                    style={{
-                      width: '100%',
-                      padding: '10px 12px',
-                      borderRadius: '8px',
-                      border: '1px solid #CBD5E1',
-                      fontSize: '13px',
-                      fontFamily: 'monospace',
-                      outline: 'none',
-                    }}
-                  />
-                </div>
-              </div>
-
               {/* IFSC Code & Account Type */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                 <div>
@@ -5500,14 +5743,15 @@ function CreatorPortalContent() {
                   <input
                     type="text"
                     required
+                    maxLength={11}
                     placeholder="e.g. HDFC0000128"
                     value={bankForm.ifscCode}
-                    onChange={(e) => setBankForm({ ...bankForm, ifscCode: e.target.value.toUpperCase().trim() })}
+                    onChange={(e) => setBankForm({ ...bankForm, ifscCode: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '') })}
                     style={{
                       width: '100%',
                       padding: '10px 12px',
                       borderRadius: '8px',
-                      border: '1px solid #CBD5E1',
+                      border: `1px solid ${ifscError ? '#FCA5A5' : ifscLookup ? '#6EE7B7' : '#CBD5E1'}`,
                       fontSize: '13px',
                       fontFamily: 'monospace',
                       textTransform: 'uppercase',
@@ -5539,6 +5783,89 @@ function CreatorPortalContent() {
                 </div>
               </div>
 
+              {/* Live RBI / Razorpay IFSC Resolution Card */}
+              {(ifscLoading || ifscLookup || ifscError || bankForm.bankName) && (
+                <div
+                  style={{
+                    backgroundColor: ifscError ? '#FEF2F2' : '#EFF6FF',
+                    border: `1px solid ${ifscError ? '#FECACA' : '#BFDBFE'}`,
+                    borderRadius: '10px',
+                    padding: '10px 12px',
+                    fontSize: '12px',
+                    color: ifscError ? '#B91C1C' : '#1E3A8A',
+                  }}
+                >
+                  {ifscLoading ? (
+                    <span>Verifying IFSC with Razorpay RBI Directory...</span>
+                  ) : ifscError ? (
+                    <span>{ifscError}</span>
+                  ) : ifscLookup ? (
+                    <div>
+                      <div style={{ fontWeight: 800, color: '#0052FF' }}>
+                        {ifscLookup.bank}
+                      </div>
+                      <div style={{ fontSize: '11px', color: '#334155', marginTop: '2px' }}>
+                        Branch: {ifscLookup.branch}{ifscLookup.city ? `, ${ifscLookup.city}` : ''}{ifscLookup.state ? `, ${ifscLookup.state}` : ''}
+                      </div>
+                      <div style={{ fontSize: '10.5px', color: '#059669', fontWeight: 700, marginTop: '3px' }}>
+                        Supported Rails: {[ifscLookup.imps && 'IMPS', ifscLookup.neft && 'NEFT', ifscLookup.rtgs && 'RTGS', ifscLookup.upi && 'UPI'].filter(Boolean).join(' • ')}
+                      </div>
+                    </div>
+                  ) : (
+                    <div style={{ fontWeight: 700, color: '#0F172A' }}>
+                      Bank: {bankForm.bankName}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Account Number & Confirm Account Number */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                <div>
+                  <label style={{ fontSize: '11.5px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>
+                    Account Number *
+                  </label>
+                  <input
+                    type="password"
+                    required
+                    placeholder="9-18 digit account no."
+                    value={bankForm.accountNumber}
+                    onChange={(e) => setBankForm({ ...bankForm, accountNumber: e.target.value.replace(/\D/g, '') })}
+                    style={{
+                      width: '100%',
+                      padding: '10px 12px',
+                      borderRadius: '8px',
+                      border: '1px solid #CBD5E1',
+                      fontSize: '13px',
+                      fontFamily: 'monospace',
+                      outline: 'none',
+                    }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ fontSize: '11.5px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>
+                    Confirm Account Number *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Re-enter account no."
+                    value={bankForm.confirmAccountNumber}
+                    onChange={(e) => setBankForm({ ...bankForm, confirmAccountNumber: e.target.value.replace(/\D/g, '') })}
+                    style={{
+                      width: '100%',
+                      padding: '10px 12px',
+                      borderRadius: '8px',
+                      border: '1px solid #CBD5E1',
+                      fontSize: '13px',
+                      fontFamily: 'monospace',
+                      outline: 'none',
+                    }}
+                  />
+                </div>
+              </div>
+
               {/* UPI ID & PAN Number */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                 <div>
@@ -5547,7 +5874,7 @@ function CreatorPortalContent() {
                   </label>
                   <input
                     type="text"
-                    placeholder="e.g. name@okhdfcbank"
+                    placeholder="e.g. name@bank"
                     value={bankForm.upiId}
                     onChange={(e) => setBankForm({ ...bankForm, upiId: e.target.value.trim() })}
                     style={{
@@ -5568,9 +5895,10 @@ function CreatorPortalContent() {
                   <input
                     type="text"
                     required
+                    maxLength={10}
                     placeholder="e.g. ABCDE1234F"
                     value={bankForm.panNumber}
-                    onChange={(e) => setBankForm({ ...bankForm, panNumber: e.target.value.toUpperCase().trim() })}
+                    onChange={(e) => setBankForm({ ...bankForm, panNumber: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '') })}
                     style={{
                       width: '100%',
                       padding: '10px 12px',
@@ -5594,14 +5922,17 @@ function CreatorPortalContent() {
                   padding: '10px 14px',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '8px',
+                  gap: '10px',
                   fontSize: '11.5px',
                   color: '#475569',
                 }}
               >
-                <span>🔒</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0052FF" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
                 <span>
-                  Encrypted & RBI-compliant penny-drop verification will be executed to validate account title match before enabling 1-click payouts.
+                  AES-256 encrypted storage. Razorpay executes a live ₹1 Reverse Penny-Drop verification (automatically refunded back to you) before activating payouts.
                 </span>
               </div>
 
@@ -5639,10 +5970,10 @@ function CreatorPortalContent() {
                           animation: 'spin 0.8s linear infinite',
                         }}
                       />
-                      <span>Executing Penny-Drop Verification...</span>
+                      <span>Verifying with Razorpay...</span>
                     </>
                   ) : (
-                    <span>Verify & Link Bank Account</span>
+                    <span>Verify &amp; Link via Razorpay</span>
                   )}
                 </button>
 
@@ -5757,7 +6088,7 @@ function CreatorPortalContent() {
                   {bankAccount?.accountHolderName || resolvedCreatorName}
                 </div>
                 <div style={{ color: '#475569', fontSize: '11px' }}>
-                  {bankAccount?.bankName || 'HDFC Bank'} (•••• {bankAccount?.accountNumber ? bankAccount.accountNumber.slice(-4) : '4829'})
+                  {selectedReceiptTx.bankName || bankAccount?.bankName || 'Verified Bank'} (•••• {selectedReceiptTx.accountLast4 || bankAccount?.accountNumberLast4 || bankAccount?.accountNumber?.slice(-4) || '----'})
                 </div>
               </div>
             </div>
@@ -5796,7 +6127,7 @@ function CreatorPortalContent() {
               <div>
                 <strong>Bank UTR Reference:</strong>{' '}
                 <span style={{ fontFamily: 'monospace', color: '#0F172A', fontWeight: 700 }}>
-                  {selectedReceiptTx.utrNumber || 'HDFC9821049219'}
+                  {selectedReceiptTx.utrNumber || 'Pending'}
                 </span>
               </div>
               <div>
@@ -6012,7 +6343,7 @@ function CreatorPortalContent() {
               <div style={{ borderTop: '1px solid #E2E8F0', paddingTop: '8px', marginTop: '2px', display: 'flex', justifyContent: 'space-between' }}>
                 <span style={{ fontWeight: 600, color: '#475569' }}>Credited Beneficiary:</span>
                 <span style={{ fontWeight: 800, color: '#0F172A' }}>
-                  {bankAccount?.accountHolderName || resolvedCreatorName} ({bankAccount?.bankName || 'HDFC Bank'} •••• {bankAccount?.accountNumber ? bankAccount.accountNumber.slice(-4) : '0482'})
+                  {bankAccount?.accountHolderName || resolvedCreatorName} ({claimedSuccessTx.bankName || bankAccount?.bankName || 'Verified Bank'} •••• {claimedSuccessTx.accountLast4 || bankAccount?.accountNumberLast4 || bankAccount?.accountNumber?.slice(-4) || '----'})
                 </span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>

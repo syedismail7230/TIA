@@ -139,6 +139,7 @@ model Creator {
   deliverables       CampaignDeliverable[]
   transactions       Transaction[]
   payoutRecords      PayoutRecord[]
+  bankAccount        CreatorBankAccount?
   messageThreads     MessageThread[]
   campaignMetrics    CampaignMetric[]
 }
@@ -619,11 +620,50 @@ model PayoutRecord {
   destinationDetails String?     // Masked JSON: e.g. {"accountLast4": "4242", "bank": "HDFC"}
   status             String      @default("SCHEDULED") // SCHEDULED, PROCESSING, DISBURSED, FAILED
   referenceNumber    String?
+  razorpayPayoutId   String?
+  failureReason      String?
   disbursedAt        DateTime?
   createdAt          DateTime    @default(now())
 
   creator            Creator     @relation(fields: [creatorId], references: [id], onDelete: Cascade)
   transaction        Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+}
+
+model CreatorBankAccount {
+  id                     String    @id @default(uuid())
+  creatorId              String    @unique
+  accountHolderName      String
+  bankName               String
+  branchName             String?
+  branchCity             String?
+  branchState            String?
+  accountNumberMasked    String
+  accountNumberLast4     String
+  accountNumberEncrypted String
+  ifscCode               String
+  accountType            String    @default("SAVINGS") // SAVINGS, CURRENT
+  upiId                  String?
+  panNumber              String?
+  verificationStatus     String    @default("PENDING") // PENDING, VERIFIED, FAILED
+  verificationMethod     String    @default("RAZORPAY_REVERSE_PENNY_DROP") // RAZORPAYX_PENNY_DROP, RAZORPAY_REVERSE_PENNY_DROP
+  razorpayCustomerId     String?
+  razorpayContactId      String?
+  razorpayFundAccountId  String?
+  razorpayValidationId   String?
+  verificationOrderId    String?
+  verificationPaymentId  String?
+  verificationRefundId   String?
+  verificationUtr        String?
+  registeredNameFromBank String?
+  verifiedVpa            String?
+  failureReason          String?
+  verifiedAt             DateTime?
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+
+  creator                Creator   @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+
+  @@index([verificationStatus])
 }
 
 model Invoice {

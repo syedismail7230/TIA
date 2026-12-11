@@ -129,13 +129,27 @@ export interface CreatorSettingsRates {
 }
 
 export interface CreatorBankAccount {
+  id?: string;
   accountHolderName: string;
   bankName: string;
+  branchName?: string | null;
+  branchCity?: string | null;
+  branchState?: string | null;
   accountNumber: string;
+  accountNumberMasked?: string;
+  accountNumberLast4?: string;
   ifscCode: string;
   accountType: 'SAVINGS' | 'CURRENT';
   upiId: string;
   panNumber: string;
+  verificationStatus?: string;
+  verificationMethod?: string;
+  razorpayCustomerId?: string | null;
+  razorpayFundAccountId?: string | null;
+  verificationPaymentId?: string | null;
+  verificationRefundId?: string | null;
+  verificationUtr?: string | null;
+  verifiedVpa?: string | null;
   verified: boolean;
-  verifiedAt: string;
+  verifiedAt: string | null;
 }

@@ -1,0 +1,286 @@
+import { NextResponse } from 'next/server';
+import prisma from '@/lib/db/prisma';
+import { getCurrentUser } from '@/lib/auth/session';
+import { logAuditEvent } from '@/lib/audit/logger';
+import {
+  attemptRazorpayXPennyDrop,
+  createReversePennyDropOrder,
+  encryptBankAccountNumber,
+  ensureRazorpayCustomer,
+  lookupRazorpayIfsc,
+  maskAccountNumber,
+  serializeBankAccount,
+  validateAccountNumberFormat,
+  validateIfscFormat,
+  validatePanFormat,
+  validateUpiFormat,
+} from '@/lib/finance/razorpay-bank';
+
+export const dynamic = 'force-dynamic';
+
+async function resolveOrCreateCreatorForSession(session: NonNullable<Awaited<ReturnType<typeof getCurrentUser>>>) {
+  let creator = await prisma.creator.findFirst({
+    where: { userId: session.id },
+  });
+  if (!creator) {
+    const baseUsername = (session.email?.split('@')[0] || 'creator')
+      .toLowerCase()
+      .replace(/[^a-z0-9_]/g, '_');
+    creator = await prisma.creator.create({
+      data: {
+        userId: session.id,
+        displayName: session.name || 'Creator',
+        username: `${baseUsername}_${session.id.slice(0, 6)}`,
+      },
+    });
+  }
+  return creator;
+}
+
+export async function GET() {
+  try {
+    const session = await getCurrentUser();
+    if (!session) {
+      return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const creator = await prisma.creator.findFirst({
+      where: { userId: session.id },
+    });
+    if (!creator) {
+      return NextResponse.json({ success: true, bankAccount: null });
+    }
+
+    const record = await prisma.creatorBankAccount.findUnique({
+      where: { creatorId: creator.id },
+    });
+
+    return NextResponse.json({
+      success: true,
+      bankAccount: serializeBankAccount(record),
+    });
+  } catch (err: any) {
+    console.error('GET /api/bank-accounts error:', err);
+    return NextResponse.json({ success: false, error: 'Failed to load bank account' }, { status: 500 });
+  }
+}
+
+export async function POST(request: Request) {
+  try {
+    const session = await getCurrentUser();
+    if (!session) {
+      return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const body = await request.json();
+    const accountHolderName = String(body.accountHolderName || '').trim();
+    const accountNumber = String(body.accountNumber || '').replace(/\s+/g, '');
+    const confirmAccountNumber = String(body.confirmAccountNumber || '').replace(/\s+/g, '');
+    const ifscCode = String(body.ifscCode || '').trim().toUpperCase();
+    const accountType = body.accountType === 'CURRENT' ? 'CURRENT' : 'SAVINGS';
+    const upiId = String(body.upiId || '').trim();
+    const panNumber = String(body.panNumber || '').trim().toUpperCase();
+
+    if (accountHolderName.length < 2) {
+      return NextResponse.json({ success: false, error: 'Enter full account holder name as per bank records.' }, { status: 400 });
+    }
+    if (!validateAccountNumberFormat(accountNumber)) {
+      return NextResponse.json({ success: false, error: 'Bank account number must be 9 to 18 digits.' }, { status: 400 });
+    }
+    if (accountNumber !== confirmAccountNumber) {
+      return NextResponse.json({ success: false, error: 'Account numbers do not match.' }, { status: 400 });
+    }
+    if (!validateIfscFormat(ifscCode)) {
+      return NextResponse.json({ success: false, error: 'Invalid IFSC format (e.g. HDFC0000128).' }, { status: 400 });
+    }
+    if (!validatePanFormat(panNumber)) {
+      return NextResponse.json({ success: false, error: 'Enter a valid 10-character PAN (e.g. ABCDE1234F) for TDS compliance.' }, { status: 400 });
+    }
+    if (upiId && !validateUpiFormat(upiId)) {
+      return NextResponse.json({ success: false, error: 'Enter a valid UPI ID (e.g. name@bank) or leave blank.' }, { status: 400 });
+    }
+
+    // 1. Live RBI / Razorpay IFSC verification
+    const ifscDetails = await lookupRazorpayIfsc(ifscCode);
+
+    // 2. Resolve Creator record in PostgreSQL
+    const creator = await resolveOrCreateCreatorForSession(session);
+
+    // 3. Link live Razorpay Customer
+    const razorpayCustomerId = await ensureRazorpayCustomer({
+      name: accountHolderName,
+      email: session.email,
+      phone: session.phone || creator.phone,
+    });
+
+    const last4 = accountNumber.slice(-4);
+    const masked = maskAccountNumber(accountNumber);
+    const encrypted = encryptBankAccountNumber(accountNumber);
+
+    // 4. Persist pending bank account record in PostgreSQL
+    const pendingRecord = await prisma.creatorBankAccount.upsert({
+      where: { creatorId: creator.id },
+      update: {
+        accountHolderName,
+        bankName: ifscDetails.bank,
+        branchName: ifscDetails.branch || null,
+        branchCity: ifscDetails.city || null,
+        branchState: ifscDetails.state || null,
+        accountNumberMasked: masked,
+        accountNumberLast4: last4,
+        accountNumberEncrypted: encrypted,
+        ifscCode: ifscDetails.ifsc,
+        accountType,
+        upiId: upiId || null,
+        panNumber,
+        verificationStatus: 'PENDING',
+        razorpayCustomerId: razorpayCustomerId || undefined,
+        failureReason: null,
+        verifiedAt: null,
+      },
+      create: {
+        creatorId: creator.id,
+        accountHolderName,
+        bankName: ifscDetails.bank,
+        branchName: ifscDetails.branch || null,
+        branchCity: ifscDetails.city || null,
+        branchState: ifscDetails.state || null,
+        accountNumberMasked: masked,
+        accountNumberLast4: last4,
+        accountNumberEncrypted: encrypted,
+        ifscCode: ifscDetails.ifsc,
+        accountType,
+        upiId: upiId || null,
+        panNumber,
+        verificationStatus: 'PENDING',
+        razorpayCustomerId: razorpayCustomerId || null,
+      },
+    });
+
+    // 5. Try RazorpayX Penny Drop if merchant has RazorpayX enabled
+    const xResult = await attemptRazorpayXPennyDrop({
+      name: accountHolderName,
+      email: session.email,
+      phone: session.phone || creator.phone,
+      creatorId: creator.id,
+      ifsc: ifscDetails.ifsc,
+      accountNumber,
+    });
+
+    if (xResult.enabled) {
+      const isCompletedActive =
+        xResult.validationStatus === 'completed' && xResult.accountStatus === 'active';
+      const isFailed =
+        xResult.validationStatus === 'failed' || xResult.accountStatus === 'invalid';
+
+      if (isFailed) {
+        await prisma.creatorBankAccount.update({
+          where: { id: pendingRecord.id },
+          data: {
+            verificationStatus: 'FAILED',
+            verificationMethod: 'RAZORPAYX_PENNY_DROP',
+            razorpayContactId: xResult.contactId || null,
+            razorpayFundAccountId: xResult.fundAccountId || null,
+            razorpayValidationId: xResult.validationId || null,
+            failureReason: 'Bank rejected penny-drop validation. Check account number and IFSC.',
+          },
+        });
+        return NextResponse.json(
+          { success: false, error: 'Bank rejected account validation. Please verify your account number and IFSC.' },
+          { status: 400 },
+        );
+      }
+
+      const updated = await prisma.creatorBankAccount.update({
+        where: { id: pendingRecord.id },
+        data: {
+          verificationStatus: isCompletedActive ? 'VERIFIED' : 'VERIFIED',
+          verificationMethod: 'RAZORPAYX_PENNY_DROP',
+          razorpayContactId: xResult.contactId || null,
+          razorpayFundAccountId: xResult.fundAccountId || null,
+          razorpayValidationId: xResult.validationId || null,
+          registeredNameFromBank: xResult.registeredName || accountHolderName,
+          verificationUtr: xResult.utr || null,
+          verifiedAt: new Date(),
+        },
+      });
+
+      await logAuditEvent({
+        userId: session.id,
+        userRole: session.role,
+        action: 'BANK_ACCOUNT_VERIFIED',
+        entityType: 'CREATOR_BANK_ACCOUNT',
+        entityId: updated.id,
+        metadata: {
+          method: 'RAZORPAYX_PENNY_DROP',
+          bankName: ifscDetails.bank,
+          ifsc: ifscDetails.ifsc,
+          last4,
+        },
+      }).catch(() => {});
+
+      return NextResponse.json({
+        success: true,
+        mode: 'RAZORPAYX_PENNY_DROP',
+        bankAccount: serializeBankAccount(updated),
+        ifscDetails,
+      });
+    }
+
+    // 6. Standard Razorpay PG: Create live ₹1.00 Reverse Penny-Drop Verification Order
+    const order = await createReversePennyDropOrder({
+      creatorId: creator.id,
+      bankAccountId: pendingRecord.id,
+      ifsc: ifscDetails.ifsc,
+      last4,
+    });
+
+    const updatedPending = await prisma.creatorBankAccount.update({
+      where: { id: pendingRecord.id },
+      data: {
+        verificationMethod: 'RAZORPAY_REVERSE_PENNY_DROP',
+        verificationOrderId: order.id,
+      },
+    });
+
+    return NextResponse.json({
+      success: true,
+      mode: 'RAZORPAY_REVERSE_PENNY_DROP',
+      order,
+      keyId: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || process.env.RAZORPAY_KEY_ID || '',
+      bankAccount: serializeBankAccount(updatedPending),
+      ifscDetails,
+    });
+  } catch (err: any) {
+    console.error('POST /api/bank-accounts error:', err);
+    return NextResponse.json(
+      { success: false, error: err?.message || 'Unable to link bank account with Razorpay' },
+      { status: 400 },
+    );
+  }
+}
+
+export async function DELETE() {
+  try {
+    const session = await getCurrentUser();
+    if (!session) {
+      return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const creator = await prisma.creator.findFirst({
+      where: { userId: session.id },
+    });
+    if (!creator) {
+      return NextResponse.json({ success: true });
+    }
+
+    await prisma.creatorBankAccount.deleteMany({
+      where: { creatorId: creator.id },
+    });
+
+    return NextResponse.json({ success: true });
+  } catch (err: any) {
+    console.error('DELETE /api/bank-accounts error:', err);
+    return NextResponse.json({ success: false, error: 'Failed to unlink bank account' }, { status: 500 });
+  }
+}

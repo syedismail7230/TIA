@@ -765,45 +765,88 @@ export function CreatorSettingsTab({
 
                   {mobileSettingsSubPage === 'payouts' && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                      <div style={{ padding: '14px', backgroundColor: '#F8FAFC', borderRadius: '12px', border: '1px solid #E2E8F0' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                          <span style={{ fontSize: '13.5px', fontWeight: 800, color: '#0F172A' }}>
-                            {bankAccount?.bankName || 'HDFC Bank Ltd.'}
-                          </span>
-                          <span style={{ fontSize: '10.5px', fontWeight: 800, color: '#059669', backgroundColor: '#ECFDF5', padding: '2px 6px', borderRadius: '4px' }}>
-                            ● Verified
-                          </span>
+                      {bankAccount ? (
+                        <div style={{ padding: '14px', backgroundColor: '#F8FAFC', borderRadius: '12px', border: '1px solid #E2E8F0' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                            <span style={{ fontSize: '13.5px', fontWeight: 800, color: '#0F172A' }}>
+                              {bankAccount.bankName}
+                            </span>
+                            <span
+                              style={{
+                                fontSize: '10.5px',
+                                fontWeight: 800,
+                                color: bankAccount.verified ? '#059669' : '#D97706',
+                                backgroundColor: bankAccount.verified ? '#ECFDF5' : '#FEF3C7',
+                                padding: '2px 7px',
+                                borderRadius: '6px',
+                              }}
+                            >
+                              {bankAccount.verified ? '● Razorpay Verified' : '● Verification Pending'}
+                            </span>
+                          </div>
+                          {bankAccount.branchName && (
+                            <div style={{ fontSize: '11px', color: '#475569', marginTop: '3px', fontWeight: 600 }}>
+                              {bankAccount.branchName}{bankAccount.branchCity ? `, ${bankAccount.branchCity}` : ''}
+                            </div>
+                          )}
+                          <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '4px' }}>
+                            A/C: {bankAccount.accountNumberMasked || `••••••••${bankAccount.accountNumberLast4 || bankAccount.accountNumber?.slice(-4) || '****'}`} • IFSC: {bankAccount.ifscCode}
+                          </div>
+                          <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '2px' }}>
+                            Beneficiary: {bankAccount.accountHolderName}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setShowBankModal(true)}
+                            style={{
+                              marginTop: '10px',
+                              width: '100%',
+                              padding: '8px 12px',
+                              backgroundColor: '#FFFFFF',
+                              border: '1px solid #CBD5E1',
+                              borderRadius: '8px',
+                              fontSize: '12px',
+                              fontWeight: 700,
+                              color: '#0052FF',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            {bankAccount.verified ? 'Update Bank Details' : 'Complete Razorpay Verification'}
+                          </button>
                         </div>
-                        <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '4px' }}>
-                          A/C: •••••••••••• {bankAccount?.accountNumber?.slice(-4) || '0482'} • IFSC: {bankAccount?.ifscCode || 'HDFC0000128'}
+                      ) : (
+                        <div style={{ padding: '18px 14px', backgroundColor: '#F8FAFC', borderRadius: '12px', border: '1px dashed #CBD5E1', textAlign: 'center' }}>
+                          <div style={{ fontSize: '13.5px', fontWeight: 800, color: '#0F172A' }}>No Bank Account Linked</div>
+                          <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '4px', lineHeight: 1.45 }}>
+                            Link and verify your Indian bank account via Razorpay to enable direct IMPS/NEFT payouts.
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setShowBankModal(true)}
+                            style={{
+                              marginTop: '12px',
+                              width: '100%',
+                              padding: '9px 14px',
+                              backgroundColor: '#0052FF',
+                              color: '#FFFFFF',
+                              border: 'none',
+                              borderRadius: '8px',
+                              fontSize: '12px',
+                              fontWeight: 700,
+                              cursor: 'pointer',
+                            }}
+                          >
+                            Link Bank Account via Razorpay
+                          </button>
                         </div>
-                        <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '2px' }}>
-                          Beneficiary: {bankAccount?.accountHolderName || settingsProfile.displayName || 'Creator'}
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => setShowBankModal(true)}
-                          style={{
-                            marginTop: '10px',
-                            width: '100%',
-                            padding: '7px 12px',
-                            backgroundColor: '#FFFFFF',
-                            border: '1px solid #CBD5E1',
-                            borderRadius: '8px',
-                            fontSize: '12px',
-                            fontWeight: 700,
-                            color: '#0052FF',
-                            cursor: 'pointer',
-                          }}
-                        >
-                          Update Bank Details
-                        </button>
-                      </div>
+                      )}
 
                       <div style={{ padding: '14px', backgroundColor: '#FFFFFF', borderRadius: '12px', border: '1px solid #E2E8F0' }}>
                         <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 600 }}>PAN Number (TDS Compliance)</div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '3px' }}>
-                          <span style={{ fontSize: '13.5px', fontWeight: 800, color: '#0F172A' }}>{bankAccount?.panNumber || 'ABCDE1234F'}</span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '3px', flexWrap: 'wrap' }}>
+                          <span style={{ fontSize: '13.5px', fontWeight: 800, color: bankAccount?.panNumber ? '#0F172A' : '#94A3B8' }}>
+                            {bankAccount?.panNumber || 'Not Submitted'}
+                          </span>
                           <span style={{ fontSize: '10px', fontWeight: 800, color: '#059669', backgroundColor: '#ECFDF5', padding: '1px 6px', borderRadius: '4px' }}>
                             1% TDS (Sec 194J)
                           </span>
@@ -1412,20 +1455,25 @@ export function CreatorSettingsTab({
                             style={{
                               fontSize: '11px',
                               fontWeight: 800,
-                              color: '#059669',
-                              backgroundColor: '#ECFDF5',
+                              color: bankAccount.verified ? '#059669' : '#D97706',
+                              backgroundColor: bankAccount.verified ? '#ECFDF5' : '#FEF3C7',
                               padding: '2px 8px',
                               borderRadius: '6px',
                             }}
                           >
-                            ● Verified & Active
+                            {bankAccount.verified ? '● Razorpay Verified & Active' : '● Verification Pending'}
                           </span>
                         </div>
+                        {bankAccount.branchName && (
+                          <div style={{ fontSize: '11.5px', color: '#475569', marginTop: '3px', fontWeight: 600 }}>
+                            {bankAccount.branchName}{bankAccount.branchCity ? `, ${bankAccount.branchCity}` : ''}
+                          </div>
+                        )}
                         <div style={{ fontSize: '12px', color: '#64748B', marginTop: '4px' }}>
-                          Account Number: •••••••••••• {bankAccount.accountNumber?.slice(-4) || '****'} • IFSC: {bankAccount.ifscCode}
+                          Account Number: {bankAccount.accountNumberMasked || `••••••••${bankAccount.accountNumberLast4 || bankAccount.accountNumber?.slice(-4) || '****'}`} • IFSC: {bankAccount.ifscCode}
                         </div>
                         <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>
-                          Beneficiary: {bankAccount.accountHolderName} • UPI: {bankAccount.upiId || 'Not registered'}
+                          Beneficiary: {bankAccount.accountHolderName} • UPI: {bankAccount.upiId || bankAccount.verifiedVpa || 'Optional'}
                         </div>
                       </div>
 

@@ -62,9 +62,22 @@ export async function POST(request: Request) {
     }
 
     // 2. Handle payout transfer / creator bank release
-    if (eventType === 'transfer.processed' || eventType === 'payout.paid') {
-      const payoutData = event.payload?.transfer?.entity || event.data?.object;
+    if (eventType === 'transfer.processed' || eventType === 'payout.paid' || eventType === 'payout.processed') {
+      const payoutData = event.payload?.payout?.entity || event.payload?.transfer?.entity || event.data?.object;
       const transactionId = payoutData?.notes?.transactionId;
+      const razorpayPayoutId = payoutData?.id;
+      const utr = payoutData?.utr;
+
+      if (razorpayPayoutId) {
+        await prisma.payoutRecord.updateMany({
+          where: { razorpayPayoutId },
+          data: {
+            status: 'DISBURSED',
+            referenceNumber: utr || razorpayPayoutId,
+            disbursedAt: new Date(),
+          },
+        }).catch(() => {});
+      }
 
       if (transactionId) {
         try {
@@ -72,6 +85,25 @@ export async function POST(request: Request) {
         } catch (disburseErr: any) {
           console.warn('Payout disbursement reconciliation note:', disburseErr.message);
         }
+      }
+    }
+
+    // 3. Handle RazorpayX Fund Account Validation (Penny Drop) webhooks
+    if (eventType === 'fund_account.validation.completed' || eventType === 'fund_account.validation.failed') {
+      const valEntity = event.payload?.['fund_account.validation']?.entity || event.data?.object;
+      const validationId = valEntity?.id;
+      if (validationId) {
+        const active = eventType === 'fund_account.validation.completed' && valEntity?.results?.account_status === 'active';
+        await prisma.creatorBankAccount.updateMany({
+          where: { razorpayValidationId: validationId },
+          data: {
+            verificationStatus: active ? 'VERIFIED' : 'FAILED',
+            registeredNameFromBank: valEntity?.results?.registered_name || undefined,
+            verificationUtr: valEntity?.utr || undefined,
+            verifiedAt: active ? new Date() : null,
+            failureReason: active ? null : (valEntity?.results?.account_status || 'Validation failed'),
+          },
+        }).catch(() => {});
       }
     }
 

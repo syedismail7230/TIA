@@ -1301,7 +1301,7 @@ export function PaymentsTab({
                                 Claim Verified & Disbursed
                               </div>
                               <div style={{ fontSize: '10.5px', color: '#047857', marginTop: '1px' }}>
-                                Credited to {bankAccount?.bankName || 'HDFC Bank'} (•••• {bankAccount?.accountNumber ? bankAccount.accountNumber.slice(-4) : '0482'}) • UTR: {selectedInvoice.utrNumber || 'HDFC9821049219'}
+                                Credited to {selectedInvoice.bankName || bankAccount?.bankName || 'Verified Bank'} (•••• {selectedInvoice.accountLast4 || bankAccount?.accountNumberLast4 || bankAccount?.accountNumber?.slice(-4) || '----'}){selectedInvoice.utrNumber ? ` • Ref: ${selectedInvoice.utrNumber}` : ''}
                               </div>
                             </div>
                           </div>
