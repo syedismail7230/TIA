@@ -38,6 +38,16 @@ function TiaClerkSignInContent() {
   );
   const [successMsg, setSuccessMsg] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [resendingOtp, setResendingOtp] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = window.setTimeout(() => {
+      setResendCooldown((prev) => Math.max(0, prev - 1));
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [resendCooldown]);
 
   const isBusy = submitting || (clerk.loaded && fetchStatus === 'fetching');
 
@@ -185,6 +195,7 @@ function TiaClerkSignInContent() {
           await activeSignIn.mfa.sendPhoneCode();
           setSuccessMsg('We sent a 6-digit security verification code to your phone.');
         }
+        setResendCooldown(30);
         setMode('MFA_VERIFY');
         return;
       }
@@ -262,11 +273,61 @@ function TiaClerkSignInContent() {
       }
       setOtpCode('');
       setSuccessMsg(`Sent a 6-digit password reset code to ${identifier.trim()}.`);
+      setResendCooldown(30);
       setMode('FORGOT_CODE');
     } catch (err: any) {
       setError(getClerkErrorMsg(err, 'Failed to initiate password reset.'));
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleResendMfaCode = async () => {
+    if (resendingOtp || resendCooldown > 0) return;
+    setError('');
+    setResendingOtp(true);
+    try {
+      const { liveSignIn } = getLiveSignInSnapshot();
+      const activeSignIn = (liveSignIn ?? signIn) as typeof signIn;
+      const resendRes =
+        mfaChannel === 'phone_code'
+          ? await activeSignIn.mfa.sendPhoneCode()
+          : await activeSignIn.mfa.sendEmailCode();
+
+      if (resendRes?.error) {
+        setError(getClerkErrorMsg(resendRes.error, 'Unable to resend OTP right now. Please try again.'));
+        return;
+      }
+
+      setSuccessMsg(
+        mfaChannel === 'phone_code'
+          ? 'A new 6-digit security OTP has been sent to your phone.'
+          : 'A new 6-digit security OTP has been sent to your email.'
+      );
+      setResendCooldown(30);
+    } catch (err: any) {
+      setError(getClerkErrorMsg(err, 'Failed to resend verification code.'));
+    } finally {
+      setResendingOtp(false);
+    }
+  };
+
+  const handleResendResetCode = async () => {
+    if (resendingOtp || resendCooldown > 0) return;
+    setError('');
+    setResendingOtp(true);
+    try {
+      const resendRes = await signIn.resetPasswordEmailCode.sendCode();
+      if (resendRes?.error) {
+        setError(getClerkErrorMsg(resendRes.error, 'Failed to resend password reset OTP.'));
+        return;
+      }
+      setSuccessMsg(`Resent 6-digit password reset code to ${identifier.trim()}.`);
+      setResendCooldown(30);
+    } catch (err: any) {
+      setError(getClerkErrorMsg(err, 'Failed to resend password reset OTP.'));
+    } finally {
+      setResendingOtp(false);
     }
   };
 
@@ -512,13 +573,35 @@ function TiaClerkSignInContent() {
                 <button type="submit" disabled={isBusy} className="auth-submit-btn">
                   {isBusy ? 'Verifying...' : 'Verify & Sign In →'}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setMode('SIGN_IN')}
-                  style={{ background: 'none', border: 'none', color: '#64748B', fontSize: '12px', cursor: 'pointer', marginTop: '8px' }}
-                >
-                  ← Back to Sign In
-                </button>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '10px', gap: '12px' }}>
+                  <button
+                    type="button"
+                    onClick={() => setMode('SIGN_IN')}
+                    style={{ background: 'none', border: 'none', color: '#64748B', fontSize: '12px', cursor: 'pointer', padding: 0 }}
+                  >
+                    ← Back to Sign In
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleResendMfaCode}
+                    disabled={resendingOtp || resendCooldown > 0}
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      color: resendingOtp || resendCooldown > 0 ? '#94A3B8' : '#0052FF',
+                      fontSize: '12.5px',
+                      fontWeight: 600,
+                      cursor: resendingOtp || resendCooldown > 0 ? 'not-allowed' : 'pointer',
+                      padding: 0,
+                    }}
+                  >
+                    {resendingOtp
+                      ? 'Sending OTP...'
+                      : resendCooldown > 0
+                      ? `Resend OTP in ${resendCooldown}s`
+                      : 'Resend OTP'}
+                  </button>
+                </div>
               </form>
             )}
 
@@ -565,6 +648,35 @@ function TiaClerkSignInContent() {
                 <button type="submit" disabled={isBusy} className="auth-submit-btn">
                   {isBusy ? 'Verifying code...' : 'Verify Code →'}
                 </button>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '10px', gap: '12px' }}>
+                  <button
+                    type="button"
+                    onClick={() => setMode('SIGN_IN')}
+                    style={{ background: 'none', border: 'none', color: '#64748B', fontSize: '12px', cursor: 'pointer', padding: 0 }}
+                  >
+                    ← Back to Sign In
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleResendResetCode}
+                    disabled={resendingOtp || resendCooldown > 0}
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      color: resendingOtp || resendCooldown > 0 ? '#94A3B8' : '#0052FF',
+                      fontSize: '12.5px',
+                      fontWeight: 600,
+                      cursor: resendingOtp || resendCooldown > 0 ? 'not-allowed' : 'pointer',
+                      padding: 0,
+                    }}
+                  >
+                    {resendingOtp
+                      ? 'Sending OTP...'
+                      : resendCooldown > 0
+                      ? `Resend OTP in ${resendCooldown}s`
+                      : 'Resend OTP'}
+                  </button>
+                </div>
               </form>
             )}
 
@@ -575,7 +687,7 @@ function TiaClerkSignInContent() {
                   <input
                     type="password"
                     required
-                    minLength={8}
+                    minLength={6}
                     placeholder="Create a strong new password"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}

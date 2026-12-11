@@ -100,6 +100,16 @@ function TiaClerkSignUpContent() {
   const [statusMsg, setStatusMsg] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [resendingCode, setResendingCode] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = window.setTimeout(() => {
+      setResendCooldown((prev) => Math.max(0, prev - 1));
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [resendCooldown]);
 
   // Step 3: Real Clerk External Accounts
   const [connectingPlatform, setConnectingPlatform] = useState<string | null>(null);
@@ -302,6 +312,7 @@ function TiaClerkSignUpContent() {
           setError(getClerkError(sendEmailErr, 'Unable to send email verification code.'));
           return;
         }
+        setResendCooldown(30);
         setStep('VERIFY_EMAIL');
         return;
       }
@@ -316,6 +327,7 @@ function TiaClerkSignUpContent() {
           setError(getClerkError(sendPhoneErr, 'Unable to send SMS verification code.'));
           return;
         }
+        setResendCooldown(30);
         setStep('VERIFY_PHONE');
         return;
       }
@@ -332,6 +344,36 @@ function TiaClerkSignUpContent() {
         ? `Sign-up stopped in unexpected state "${status}". Please review your details and try again.`
         : 'Unable to advance registration. Please review your details and try again.'
     );
+  };
+
+  const handleResendSignUpCode = async (channel: 'email' | 'phone') => {
+    if (resendingCode || resendCooldown > 0) return;
+    setError('');
+    setResendingCode(true);
+    try {
+      const { liveSignUp } = getLiveSignUpSnapshot();
+      const activeSignUp = (liveSignUp ?? signUp) as typeof signUp;
+      const res = await withClerkTimeout<{ error: any }>(
+        channel === 'email'
+          ? activeSignUp.verifications.sendEmailCode()
+          : activeSignUp.verifications.sendPhoneCode(),
+        channel === 'email' ? 'Resending email code' : 'Resending SMS OTP'
+      );
+      if (res?.error) {
+        setError(getClerkError(res.error, 'Unable to resend verification code. Please try again.'));
+        return;
+      }
+      setStatusMsg(
+        channel === 'email'
+          ? `A new 6-digit verification code has been sent to ${email.trim()}.`
+          : `A new 6-digit SMS OTP has been sent to ${countryCode}${phoneNumber.replace(/\D/g, '')}.`
+      );
+      setResendCooldown(30);
+    } catch (err: any) {
+      setError(getClerkError(err, 'Unable to resend verification code.'));
+    } finally {
+      setResendingCode(false);
+    }
   };
 
   const handleGoogleSignUp = async () => {
@@ -1022,10 +1064,23 @@ function TiaClerkSignUpContent() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => signUp.verifications.sendEmailCode()}
-                      style={{ background: 'none', border: 'none', color: '#0052FF', fontSize: '12.5px', fontWeight: 600, cursor: 'pointer', marginTop: '8px' }}
+                      onClick={() => handleResendSignUpCode('email')}
+                      disabled={resendingCode || resendCooldown > 0}
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        color: resendingCode || resendCooldown > 0 ? '#94A3B8' : '#0052FF',
+                        fontSize: '12.5px',
+                        fontWeight: 600,
+                        cursor: resendingCode || resendCooldown > 0 ? 'not-allowed' : 'pointer',
+                        marginTop: '8px',
+                      }}
                     >
-                      Resend verification code
+                      {resendingCode
+                        ? 'Sending OTP...'
+                        : resendCooldown > 0
+                        ? `Resend OTP in ${resendCooldown}s`
+                        : 'Resend OTP'}
                     </button>
                   </form>
                 </div>
@@ -1059,10 +1114,23 @@ function TiaClerkSignUpContent() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => signUp.verifications.sendPhoneCode()}
-                      style={{ background: 'none', border: 'none', color: '#0052FF', fontSize: '12.5px', fontWeight: 600, cursor: 'pointer', marginTop: '8px' }}
+                      onClick={() => handleResendSignUpCode('phone')}
+                      disabled={resendingCode || resendCooldown > 0}
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        color: resendingCode || resendCooldown > 0 ? '#94A3B8' : '#0052FF',
+                        fontSize: '12.5px',
+                        fontWeight: 600,
+                        cursor: resendingCode || resendCooldown > 0 ? 'not-allowed' : 'pointer',
+                        marginTop: '8px',
+                      }}
                     >
-                      Resend SMS OTP
+                      {resendingCode
+                        ? 'Sending OTP...'
+                        : resendCooldown > 0
+                        ? `Resend SMS OTP in ${resendCooldown}s`
+                        : 'Resend SMS OTP'}
                     </button>
                   </form>
                 </div>
