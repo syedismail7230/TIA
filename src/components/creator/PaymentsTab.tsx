@@ -62,6 +62,42 @@ export function PaymentsTab({
   applyCredits,
 }: PaymentsTabProps) {
   const [hideBalances, setHideBalances] = React.useState(false);
+  const dialRef = React.useRef<SVGSVGElement | null>(null);
+  const [isDraggingDial, setIsDraggingDial] = React.useState(false);
+
+  const updateCreditsFromPointer = React.useCallback(
+    (clientX: number, clientY: number, isDragMove: boolean) => {
+      const svg = dialRef.current;
+      if (!svg) return;
+      const rect = svg.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const dx = clientX - cx;
+      const dy = clientY - cy;
+      let angle = Math.atan2(dx, -dy);
+      if (angle < 0) angle += Math.PI * 2;
+      const frac = angle / (Math.PI * 2);
+      let next = Math.round(frac * 100);
+      if (next <= 0) next = dx < 0 ? 100 : 1;
+      if (isDragMove) {
+        if (storeSliderCredits >= 85 && next <= 20) {
+          next = 100;
+        } else if (storeSliderCredits <= 15 && next >= 80) {
+          next = 1;
+        }
+      }
+      setStoreSliderCredits(Math.max(1, Math.min(100, next)));
+    },
+    [setStoreSliderCredits, storeSliderCredits],
+  );
+
+  const dialRadius = 86;
+  const dialCircumference = 2 * Math.PI * dialRadius;
+  const dialProgress = Math.max(1, Math.min(100, storeSliderCredits)) / 100;
+  const dialTheta = -Math.PI / 2 + dialProgress * Math.PI * 2;
+  const dialThumbX = 120 + dialRadius * Math.cos(dialTheta);
+  const dialThumbY = 120 + dialRadius * Math.sin(dialTheta);
+
   const selectedInvoice = payments.find((p) => p.id === selectedInvoiceId) || payments[0];
           const filteredInvoices = payments.filter((p) => {
             const matchesSearch =
@@ -166,119 +202,239 @@ export function PaymentsTab({
                     )}
                   </div>
 
-                  {/* Custom Dynamic Interactive Slider Track matching Inspiration UI */}
-                  <div style={{ position: 'relative', marginBottom: '42px', maxWidth: '580px', paddingTop: '16px', paddingBottom: '10px' }}>
-                    {/* Background Track */}
+                  {/* Circular Rotary Range Dial */}
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      maxWidth: '420px',
+                      marginBottom: '28px',
+                    }}
+                  >
                     <div
+                      role="slider"
+                      tabIndex={0}
+                      aria-label="Select number of hashes"
+                      aria-valuemin={1}
+                      aria-valuemax={100}
+                      aria-valuenow={storeSliderCredits}
+                      onKeyDown={(e) => {
+                        if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+                          e.preventDefault();
+                          setStoreSliderCredits(Math.min(100, storeSliderCredits + 1));
+                        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+                          e.preventDefault();
+                          setStoreSliderCredits(Math.max(1, storeSliderCredits - 1));
+                        } else if (e.key === 'Home') {
+                          e.preventDefault();
+                          setStoreSliderCredits(1);
+                        } else if (e.key === 'End') {
+                          e.preventDefault();
+                          setStoreSliderCredits(100);
+                        }
+                      }}
                       style={{
                         position: 'relative',
-                        width: '100%',
-                        height: '10px',
-                        backgroundColor: '#F1F5F9',
-                        borderRadius: '999px',
-                        border: '1px solid #E2E8F0',
-                        overflow: 'visible',
+                        width: '232px',
+                        height: '232px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        userSelect: 'none',
+                        WebkitUserSelect: 'none',
+                        outline: 'none',
                       }}
                     >
-                      {/* Active Blue Filled Track */}
-                      <div
-                        style={{
-                          height: '100%',
-                          width: `${((storeSliderCredits - 1) / 99) * 100}%`,
-                          backgroundColor: '#0052FF',
-                          borderRadius: '999px',
-                          transition: 'width 0.05s ease',
+                      <svg
+                        ref={dialRef}
+                        viewBox="0 0 240 240"
+                        onPointerDown={(e) => {
+                          e.currentTarget.setPointerCapture(e.pointerId);
+                          setIsDraggingDial(true);
+                          updateCreditsFromPointer(e.clientX, e.clientY, false);
                         }}
-                      />
+                        onPointerMove={(e) => {
+                          if (!isDraggingDial) return;
+                          updateCreditsFromPointer(e.clientX, e.clientY, true);
+                        }}
+                        onPointerUp={(e) => {
+                          if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+                            e.currentTarget.releasePointerCapture(e.pointerId);
+                          }
+                          setIsDraggingDial(false);
+                        }}
+                        onPointerCancel={() => setIsDraggingDial(false)}
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          cursor: isDraggingDial ? 'grabbing' : 'grab',
+                          touchAction: 'none',
+                          overflow: 'visible',
+                        }}
+                      >
+                        <defs>
+                          <filter id="hashDialThumbShadow" x="-40%" y="-40%" width="180%" height="180%">
+                            <feDropShadow dx="0" dy="3" stdDeviation="4" floodColor="#0052FF" floodOpacity="0.22" />
+                          </filter>
+                          <filter id="hashDialTextShadow" x="-20%" y="-20%" width="140%" height="140%">
+                            <feDropShadow dx="0" dy="2" stdDeviation="3" floodColor="#0052FF" floodOpacity="0.16" />
+                          </filter>
+                        </defs>
 
-                      {/* Custom Floating Thumb Knob Pill */}
+                        {/* Soft sky-blue full ring track */}
+                        <circle
+                          cx="120"
+                          cy="120"
+                          r={dialRadius}
+                          fill="none"
+                          stroke="#93C5FD"
+                          strokeWidth="22"
+                          strokeOpacity="0.72"
+                        />
+
+                        {/* Electric blue active clockwise arc */}
+                        <circle
+                          cx="120"
+                          cy="120"
+                          r={dialRadius}
+                          fill="none"
+                          stroke="#0052FF"
+                          strokeWidth="22"
+                          strokeLinecap="round"
+                          strokeDasharray={dialCircumference}
+                          strokeDashoffset={dialCircumference * (1 - dialProgress)}
+                          transform="rotate(-90 120 120)"
+                        />
+
+                        {/* Crisp white thumb handle with blue ring border */}
+                        <circle
+                          cx={dialThumbX}
+                          cy={dialThumbY}
+                          r="16.5"
+                          fill="#FFFFFF"
+                          stroke="#0052FF"
+                          strokeWidth="3.5"
+                          filter="url(#hashDialThumbShadow)"
+                        />
+                      </svg>
+
+                      {/* Center Hash emblem & count */}
                       <div
                         style={{
                           position: 'absolute',
-                          top: '50%',
-                          left: `clamp(26px, ${((storeSliderCredits - 1) / 99) * 100}%, calc(100% - 26px))`,
-                          transform: 'translate(-50%, -50%)',
-                          backgroundColor: '#FFFFFF',
-                          border: '2px solid #0052FF',
-                          borderRadius: '24px',
-                          padding: '4px 12px',
+                          inset: '46px',
+                          borderRadius: '999px',
                           display: 'flex',
                           alignItems: 'center',
-                          gap: '5px',
-                          boxShadow: '0 4px 14px rgba(0, 82, 255, 0.28), 0 2px 6px rgba(0,0,0,0.06)',
+                          justifyContent: 'center',
+                          gap: '8px',
                           pointerEvents: 'none',
-                          userSelect: 'none',
-                          zIndex: 2,
-                          whiteSpace: 'nowrap',
-                          transition: 'left 0.05s ease',
                         }}
                       >
-                        <HashIcon size={12} color="#0052FF" />
-                        <span style={{ fontSize: '13px', fontWeight: 900, color: '#0F172A' }}>{storeSliderCredits}</span>
+                        <HashIcon size={26} color="#0052FF" />
+                        <span
+                          style={{
+                            fontSize: '34px',
+                            fontWeight: 800,
+                            color: '#0052FF',
+                            letterSpacing: '-0.03em',
+                            lineHeight: 1,
+                            textShadow: '0 2px 8px rgba(0, 82, 255, 0.14)',
+                          }}
+                        >
+                          {storeSliderCredits}
+                        </span>
                       </div>
                     </div>
 
-                    {/* Invisible full-interactive native range overlay */}
-                    <input
-                      type="range"
-                      min="1"
-                      max="100"
-                      step="1"
-                      value={storeSliderCredits}
-                      onChange={(e) => setStoreSliderCredits(parseInt(e.target.value, 10))}
-                      style={{
-                        position: 'absolute',
-                        top: '6px',
-                        left: 0,
-                        width: '100%',
-                        height: '32px',
-                        opacity: 0,
-                        cursor: 'pointer',
-                        zIndex: 4,
-                        margin: 0,
-                      }}
-                    />
-
-                    {/* Min / Max Labels below slider */}
+                    {/* Fine Step Controls & Bulk Discount Status */}
                     <div
                       style={{
                         display: 'flex',
                         justifyContent: 'space-between',
                         alignItems: 'center',
                         flexWrap: 'wrap',
-                        gap: '8px',
-                        marginTop: '18px',
+                        gap: '10px',
+                        width: '100%',
+                        marginTop: '14px',
                         fontSize: '12px',
                         color: '#94A3B8',
                         fontWeight: 600,
                       }}
                     >
+                      <button
+                        type="button"
+                        onClick={() => setStoreSliderCredits(Math.max(1, storeSliderCredits - 1))}
+                        aria-label="Decrease hashes"
+                        style={{
+                          width: '32px',
+                          height: '32px',
+                          borderRadius: '999px',
+                          border: '1px solid #E2E8F0',
+                          backgroundColor: '#FFFFFF',
+                          color: '#0F172A',
+                          fontSize: '16px',
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                      >
+                        -
+                      </button>
+
                       <span style={{ cursor: 'pointer', whiteSpace: 'nowrap' }} onClick={() => setStoreSliderCredits(1)}>
                         1 Hash
                       </span>
+
                       {activePricing.discountPct > 0 ? (
                         <span
                           style={{
                             backgroundColor: '#ECFDF5',
                             color: '#059669',
                             border: '1px solid #A7F3D0',
-                            padding: '3px 10px',
-                            borderRadius: '12px',
+                            padding: '4px 12px',
+                            borderRadius: '999px',
                             fontSize: '11px',
                             fontWeight: 700,
                             whiteSpace: 'nowrap',
                           }}
                         >
-                          🎉 {activePricing.discountPct}% Bulk Discount Applied
+                          {activePricing.discountPct}% Bulk Discount Applied
                         </span>
                       ) : (
                         <span style={{ fontSize: '11px', color: '#64748B', whiteSpace: 'nowrap' }}>
-                          Drag to customize
+                          Drag dial to customize
                         </span>
                       )}
+
                       <span style={{ cursor: 'pointer', whiteSpace: 'nowrap' }} onClick={() => setStoreSliderCredits(100)}>
                         100 Hashes
                       </span>
+
+                      <button
+                        type="button"
+                        onClick={() => setStoreSliderCredits(Math.min(100, storeSliderCredits + 1))}
+                        aria-label="Increase hashes"
+                        style={{
+                          width: '32px',
+                          height: '32px',
+                          borderRadius: '999px',
+                          border: '1px solid #E2E8F0',
+                          backgroundColor: '#FFFFFF',
+                          color: '#0F172A',
+                          fontSize: '16px',
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                      >
+                        +
+                      </button>
                     </div>
                   </div>
                 </div>
