@@ -47,11 +47,15 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  let bodyCampaignId = '';
+  let activeUserId = '';
+
   try {
     const user = await getCurrentUser();
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+    activeUserId = user.id;
 
     const body = await request.json();
     const {
@@ -63,6 +67,7 @@ export async function POST(request: Request) {
       deliverablesSummary = '',
       pitch = '',
     } = body;
+    bodyCampaignId = campaignId ? String(campaignId) : '';
 
     if (!campaignId || !campaignTitle || !brandName || !proposedRate) {
       return NextResponse.json(
@@ -184,9 +189,40 @@ export async function POST(request: Request) {
       },
     });
   } catch (error: any) {
+    // Handle concurrent double-submit / duplicate unique constraint gracefully
+    const isUniqueConflict =
+      error?.code === 'P2002' ||
+      /Unique constraint failed/i.test(String(error?.message || ''));
+
+    if (isUniqueConflict && activeUserId && bodyCampaignId) {
+      const existingThread = await prisma.creatorCollabThread
+        .findUnique({
+          where: {
+            userId_campaignId: {
+              userId: activeUserId,
+              campaignId: bodyCampaignId,
+            },
+          },
+          include: {
+            messages: { orderBy: { createdAt: 'asc' } },
+          },
+        })
+        .catch(() => null);
+
+      return NextResponse.json(
+        {
+          success: false,
+          alreadyApplied: true,
+          error: 'You have already applied to this campaign',
+          ...(existingThread ? { thread: serializeCollabThread(existingThread) } : {}),
+        },
+        { status: 409 }
+      );
+    }
+
     console.error('POST /api/collabs error:', error);
     return NextResponse.json(
-      { success: false, error: error?.message || 'Failed to place bid' },
+      { success: false, error: 'Unable to submit your bid right now. Please try again.' },
       { status: 500 }
     );
   }

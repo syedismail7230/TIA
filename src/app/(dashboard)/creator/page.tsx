@@ -639,6 +639,9 @@ function CreatorPortalContent() {
   const [showBuyCreditsModal, setShowBuyCreditsModal] = useState<boolean>(false);
   const [showApplyModal, setShowApplyModal] = useState<boolean>(false);
   const [bidSubmittedSuccess, setBidSubmittedSuccess] = useState<boolean>(false);
+  const [isSubmittingBid, setIsSubmittingBid] = useState<boolean>(false);
+  const [bidSubmitError, setBidSubmitError] = useState<string | null>(null);
+  const submittingBidRef = useRef<boolean>(false);
 
   // Dynamic Time-Aware Personalized Greeting
   const [dynamicGreeting, setDynamicGreeting] = useState<{ title: string; subtitle: string }>({
@@ -2113,6 +2116,7 @@ function CreatorPortalContent() {
     setProposalPitch('');
     setApplySuccess(false);
     setBidSubmittedSuccess(false);
+    setBidSubmitError(null);
     setShowApplyModal(Boolean(getExistingApplication(campaign)));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -2571,9 +2575,10 @@ function CreatorPortalContent() {
   };
 
   const submitApplication = async () => {
-    if (!selectedCampaign) return;
+    if (!selectedCampaign || submittingBidRef.current) return;
     if (getExistingApplication(selectedCampaign)) {
       setBidSubmittedSuccess(false);
+      setBidSubmitError(null);
       setShowApplyModal(true);
       return;
     }
@@ -2593,8 +2598,12 @@ function CreatorPortalContent() {
     const proposedRateText = `${currSym}${currAmount} ${currCode}`;
     let persistedThread: any = null;
 
-    if (!isDemoUser) {
-      try {
+    submittingBidRef.current = true;
+    setIsSubmittingBid(true);
+    setBidSubmitError(null);
+
+    try {
+      if (!isDemoUser) {
         const res = await fetch('/api/collabs', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -2608,7 +2617,7 @@ function CreatorPortalContent() {
             pitch: proposalPitch,
           }),
         });
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
         if (res.status === 402 && data?.code === 'INSUFFICIENT_HASHES') {
           if (data?.hashSummary) {
             setApplyCredits(Number(data.hashSummary.availableHashes ?? 0));
@@ -2628,12 +2637,35 @@ function CreatorPortalContent() {
           if (data?.thread) {
             setCollabs((prev) => [data.thread, ...prev.filter((c) => c.id !== data.thread.id)]);
           }
+          setAppliedCampaigns((prev) => {
+            const next = {
+              ...prev,
+              [selectedCampaign.id]: {
+                appliedAt: data?.thread?.appliedAt || 'Earlier',
+                proposedRate: data?.thread?.proposedRate || proposedRateText,
+                deliveryDays: String(data?.thread?.deliveryTimeline || bidDays || '14').replace(/\D/g, '') || '14',
+                collabId: data?.thread?.id,
+              },
+            };
+            if (typeof window !== 'undefined') {
+              try {
+                const storageKey = `tia_applied_campaigns_${currentUser?.id || currentUser?.creatorProfile?.username || 'creator'}`;
+                localStorage.setItem(storageKey, JSON.stringify(next));
+              } catch { }
+            }
+            return next;
+          });
           setBidSubmittedSuccess(false);
           setShowApplyModal(true);
           return;
         }
         if (!res.ok) {
-          alert(data?.error || 'Unable to submit proposal. Please try again.');
+          const rawErr = typeof data?.error === 'string' ? data.error : '';
+          const safeMsg =
+            rawErr && !/prisma|unique constraint|sql|invocation/i.test(rawErr)
+              ? rawErr
+              : 'Unable to submit proposal right now. Please try again.';
+          setBidSubmitError(safeMsg);
           return;
         }
         if (data?.thread) {
@@ -2651,89 +2683,92 @@ function CreatorPortalContent() {
           }));
         }
         await refreshCreatorPayments();
-      } catch (err) {
-        console.warn('Persist collab bid note:', err);
+      } else {
+        // Demo mode client state deduction
+        setApplyCredits((prev) => Math.max(0, prev - 1));
       }
-    } else {
-      // Demo mode client state deduction
-      setApplyCredits((prev) => Math.max(0, prev - 1));
+
+      setTotalAppliesCount((prev) => prev + 1);
+
+      const newCollabId = persistedThread?.id || `collab-${Date.now()}`;
+
+      const applicationRecord = {
+        appliedAt: persistedThread?.appliedAt || 'Just now',
+        proposedRate: proposedRateText,
+        deliveryDays: bidDays || '14',
+        collabId: newCollabId,
+      };
+
+      setAppliedCampaigns((prev) => {
+        const next = { ...prev, [selectedCampaign.id]: applicationRecord };
+        if (typeof window !== 'undefined') {
+          try {
+            const storageKey = `tia_applied_campaigns_${currentUser?.id || currentUser?.creatorProfile?.username || 'creator'
+              }`;
+            localStorage.setItem(storageKey, JSON.stringify(next));
+          } catch { }
+        }
+        return next;
+      });
+
+      const newCollabEntry = persistedThread || {
+        id: newCollabId,
+        campaignId: selectedCampaign.id,
+        campaignTitle: selectedCampaign.title,
+        subject: selectedCampaign.title,
+        brandName: selectedCampaign.brandName,
+        brandInitials: selectedCampaign.brandName.substring(0, 2).toUpperCase(),
+        brandAvatarBg: '#EFF6FF',
+        brandAvatarColor: '#0052FF',
+        status: 'AWAITING',
+        adminBidAllowed: false,
+        creatorAcceptedBid: false,
+        workApprovedByAdmin: false,
+        paymentProtected: false,
+        milestoneStage: 1,
+        milestoneName: 'Awaiting Brand Approval',
+        appliedAt: 'Just now',
+        proposedRate: proposedRateText,
+        escrowFunded: false,
+        deliverables: selectedCampaign.deliverablesSummary || selectedCampaign.description,
+        unreadCount: 0,
+        messages: [
+          {
+            id: `msg-${Date.now() + 1}`,
+            sender: 'CREATOR',
+            senderName: 'You',
+            date: 'Just now',
+            type: 'TEXT',
+            text:
+              proposalPitch ||
+              `Submitted proposal for ${selectedCampaign.title} at ${proposedRateText}. Ready to deliver ${selectedCampaign.deliverablesSummary || selectedCampaign.description}.`,
+          },
+        ],
+      };
+
+      setCollabs((prev) => [newCollabEntry, ...prev.filter((c) => c.id !== newCollabEntry.id)]);
+
+      // Show bid placement confirmation screen in modal
+      setBidSubmittedSuccess(true);
+
+      triggerRealtimeNotification({
+        type: 'PROPOSAL',
+        category: 'COLLABS',
+        title: 'Bid Submitted — Awaiting Brand Approval',
+        message: `Your proposal of ${proposedRateText} for "${selectedCampaign.title}" was submitted and is awaiting brand & admin review.`,
+        actionTab: 'collabs',
+        actionCollabId: newCollabId,
+        actionLabel: 'View Status →',
+        badgeText: 'Awaiting Approval',
+        badgeBg: '#EFF6FF',
+        badgeColor: '#0052FF',
+      });
+    } catch {
+      setBidSubmitError('Network error while submitting proposal. Please check your connection and try again.');
+    } finally {
+      submittingBidRef.current = false;
+      setIsSubmittingBid(false);
     }
-
-    setTotalAppliesCount((prev) => prev + 1);
-
-    const newCollabId = persistedThread?.id || `collab-${Date.now()}`;
-
-    const applicationRecord = {
-      appliedAt: persistedThread?.appliedAt || 'Just now',
-      proposedRate: proposedRateText,
-      deliveryDays: bidDays || '14',
-      collabId: newCollabId,
-    };
-
-    setAppliedCampaigns((prev) => {
-      const next = { ...prev, [selectedCampaign.id]: applicationRecord };
-      if (typeof window !== 'undefined') {
-        try {
-          const storageKey = `tia_applied_campaigns_${currentUser?.id || currentUser?.creatorProfile?.username || 'creator'
-            }`;
-          localStorage.setItem(storageKey, JSON.stringify(next));
-        } catch { }
-      }
-      return next;
-    });
-
-    const newCollabEntry = persistedThread || {
-      id: newCollabId,
-      campaignId: selectedCampaign.id,
-      campaignTitle: selectedCampaign.title,
-      subject: selectedCampaign.title,
-      brandName: selectedCampaign.brandName,
-      brandInitials: selectedCampaign.brandName.substring(0, 2).toUpperCase(),
-      brandAvatarBg: '#EFF6FF',
-      brandAvatarColor: '#0052FF',
-      status: 'AWAITING',
-      adminBidAllowed: false,
-      creatorAcceptedBid: false,
-      workApprovedByAdmin: false,
-      paymentProtected: false,
-      milestoneStage: 1,
-      milestoneName: 'Awaiting Brand Approval',
-      appliedAt: 'Just now',
-      proposedRate: proposedRateText,
-      escrowFunded: false,
-      deliverables: selectedCampaign.deliverablesSummary || selectedCampaign.description,
-      unreadCount: 0,
-      messages: [
-        {
-          id: `msg-${Date.now() + 1}`,
-          sender: 'CREATOR',
-          senderName: 'You',
-          date: 'Just now',
-          type: 'TEXT',
-          text:
-            proposalPitch ||
-            `Submitted proposal for ${selectedCampaign.title} at ${proposedRateText}. Ready to deliver ${selectedCampaign.deliverablesSummary || selectedCampaign.description}.`,
-        },
-      ],
-    };
-
-    setCollabs((prev) => [newCollabEntry, ...prev.filter((c) => c.id !== newCollabEntry.id)]);
-
-    // Show bid placement confirmation screen in modal
-    setBidSubmittedSuccess(true);
-
-    triggerRealtimeNotification({
-      type: 'PROPOSAL',
-      category: 'COLLABS',
-      title: 'Bid Submitted — Awaiting Brand Approval',
-      message: `Your proposal of ${proposedRateText} for "${selectedCampaign.title}" was submitted and is awaiting brand & admin review.`,
-      actionTab: 'collabs',
-      actionCollabId: newCollabId,
-      actionLabel: 'View Status →',
-      badgeText: 'Awaiting Approval',
-      badgeBg: '#EFF6FF',
-      badgeColor: '#0052FF',
-    });
   };
 
   // Live Razorpay RBI IFSC lookup as creator types 11-character IFSC code
@@ -5325,8 +5360,25 @@ function CreatorPortalContent() {
                       </svg>
                       <span>{applyCredits} Available Hash{applyCredits === 1 ? '' : 'es'}</span>
                     </div>
+                    {bidSubmitError && (
+                      <div
+                        style={{
+                          marginBottom: '12px',
+                          padding: '10px 12px',
+                          borderRadius: '10px',
+                          backgroundColor: '#FEF2F2',
+                          border: '1px solid #FECACA',
+                          color: '#B91C1C',
+                          fontSize: '12.5px',
+                          fontWeight: 600,
+                        }}
+                      >
+                        {bidSubmitError}
+                      </div>
+                    )}
                     <button
                       type="button"
+                      disabled={isSubmittingBid}
                       onClick={submitApplication}
                       style={{
                         width: '100%',
@@ -5337,7 +5389,8 @@ function CreatorPortalContent() {
                         padding: '13px 20px',
                         fontSize: '14px',
                         fontWeight: 800,
-                        cursor: 'pointer',
+                        cursor: isSubmittingBid ? 'not-allowed' : 'pointer',
+                        opacity: isSubmittingBid ? 0.72 : 1,
                         boxShadow: '0 4px 14px rgba(0, 82, 255, 0.3)',
                         display: 'flex',
                         alignItems: 'center',
@@ -5345,7 +5398,7 @@ function CreatorPortalContent() {
                         gap: '8px',
                       }}
                     >
-                      <span>Bid on this Project (Uses 1 Hash)</span>
+                      <span>{isSubmittingBid ? 'Submitting Proposal...' : 'Bid on this Project (Uses 1 Hash)'}</span>
                       <span>→</span>
                     </button>
                   </div>
