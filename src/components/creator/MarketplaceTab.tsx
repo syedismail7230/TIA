@@ -4,7 +4,9 @@ import { useRouter } from 'next/navigation';
 import { BlueCheckBadge } from '@/components/ui/blue-check-badge';
 import {
   buildCampaignTimelinePhases,
+  evaluateCampaignBatch,
   evaluateCampaignMatch,
+  type CampaignMatchAnalysis,
   type CreatorMatchContext,
 } from '@/lib/marketplace/match';
 import { TabType } from './types';
@@ -125,6 +127,7 @@ interface MarketplaceTabProps {
   router: any;
   socialAccounts?: any[];
   creatorMatchContext?: CreatorMatchContext;
+  campaignMatchMap?: Record<string, CampaignMatchAnalysis>;
   handleTabChange?: (tab: TabType) => void;
   setShowApplyModal?: (b: boolean) => void;
   displayName?: string;
@@ -181,6 +184,7 @@ export function MarketplaceTab({
   router,
   socialAccounts = [],
   creatorMatchContext,
+  campaignMatchMap,
   handleTabChange = () => {},
   setShowApplyModal = () => {},
   displayName = 'Creator',
@@ -204,11 +208,19 @@ export function MarketplaceTab({
     [creatorMatchContext, socialAccounts]
   );
 
+  const resolvedMatchMap = React.useMemo(
+    () => campaignMatchMap || evaluateCampaignBatch(campaigns, resolvedMatchContext, 10),
+    [campaignMatchMap, campaigns, resolvedMatchContext]
+  );
+
+  const getMatchForCampaign = (camp: any): CampaignMatchAnalysis =>
+    resolvedMatchMap[camp.id] || evaluateCampaignMatch(camp, resolvedMatchContext);
+
   const cleanHandle = (creatorHandle || displayName || 'creator').replace(/^@+/, '');
 
   const renderProfileRanksAndApplyWidget = () => {
     if (!selectedCampaign) return null;
-    const match = evaluateCampaignMatch(selectedCampaign, resolvedMatchContext);
+    const match = getMatchForCampaign(selectedCampaign);
     const matchPct = match.matchPct;
     const topPct = match.topPct;
 
@@ -245,7 +257,11 @@ export function MarketplaceTab({
                   <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#0F172A', margin: 0, letterSpacing: '-0.01em' }}>
                     Profile Match Analytics
                   </h3>
-                  {match.isEligible ? (
+                  {match.isBestMatch ? (
+                    <span style={{ fontSize: '10.5px', fontWeight: 700, color: '#3730A3', backgroundColor: '#E0E7FF', padding: '2px 8px', borderRadius: '9999px' }}>
+                      ★ Best Match
+                    </span>
+                  ) : match.isEligible ? (
                     <span style={{ fontSize: '10.5px', fontWeight: 700, color: '#166534', backgroundColor: '#DCFCE7', padding: '2px 8px', borderRadius: '9999px' }}>
                       {matchPct >= 75 ? `Top ${topPct}%` : 'Eligible'}
                     </span>
@@ -473,7 +489,13 @@ export function MarketplaceTab({
                 <line x1="12" y1="16" x2="12.01" y2="16" />
               </svg>
             )}
-            <span>{match.isEligible ? 'High client visibility based on connected stats' : `Not Eligible — ${match.ineligibleReason}`}</span>
+            <span>
+              {match.isEligible
+                ? match.isOpenTrackEligible && !match.hasConnectedMetrics
+                  ? 'Eligible via Open Creator Track — connect socials to boost score'
+                  : 'High client visibility based on connected stats'
+                : `Not Eligible — ${match.ineligibleReason}`}
+            </span>
           </div>
         </div>
 
@@ -677,7 +699,7 @@ export function MarketplaceTab({
 
                   {/* Clean Borderless Segmented KPI Strip */}
                   {(() => {
-                    const heroMatch = evaluateCampaignMatch(selectedCampaign, resolvedMatchContext);
+                    const heroMatch = getMatchForCampaign(selectedCampaign);
                     return (
                   <div className="cd-intel-grid">
                     <div style={{ backgroundColor: '#FFFFFF', padding: '12px 10px', borderRadius: '14px', textAlign: 'center', border: '1px solid rgba(241, 245, 249, 0.9)', boxShadow: '0 2px 8px rgba(15, 23, 42, 0.02)' }}>
@@ -2447,7 +2469,7 @@ export function MarketplaceTab({
                     .split('•')
                     .map((s) => s.trim())
                     .filter(Boolean);
-                  const cardMatch = evaluateCampaignMatch(camp, resolvedMatchContext);
+                  const cardMatch = getMatchForCampaign(camp);
                   const alreadyApplied = isCampaignApplied(camp);
 
                   return (
@@ -2525,7 +2547,7 @@ export function MarketplaceTab({
                           <span>Verified</span>
                         </div>
 
-                        {cIndex === 0 && cardMatch.isEligible && (
+                        {cardMatch.isBestMatch && (
                           <div
                             style={{
                               backgroundColor: 'rgba(224, 231, 255, 0.90)',

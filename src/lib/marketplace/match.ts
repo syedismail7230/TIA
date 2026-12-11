@@ -21,6 +21,8 @@ export interface CreatorMatchContext {
 
 export interface CampaignMatchAnalysis {
   isEligible: boolean;
+  isBestMatch?: boolean;
+  isOpenTrackEligible?: boolean;
   ineligibleReason: string | null;
   matchPct: number;
   topPct: number;
@@ -325,6 +327,8 @@ export function evaluateCampaignMatch(
 
   return {
     isEligible,
+    isBestMatch: false,
+    isOpenTrackEligible: false,
     ineligibleReason,
     matchPct,
     topPct,
@@ -346,6 +350,107 @@ export function evaluateCampaignMatch(
     geoNote,
     standingNote,
   };
+}
+
+/**
+ * Evaluates a list of campaigns for a creator, guarantees at least `minEligible`
+ * campaigns are eligible (promoting highest-fit open-track briefs when needed),
+ * and marks exactly 1 highest-ranked eligible campaign as `isBestMatch: true`.
+ */
+export function evaluateCampaignBatch(
+  campaigns: any[],
+  creator: CreatorMatchContext,
+  minEligible = 10
+): Record<string, CampaignMatchAnalysis> {
+  const map: Record<string, CampaignMatchAnalysis> = {};
+  if (!Array.isArray(campaigns) || campaigns.length === 0) return map;
+
+  for (const camp of campaigns) {
+    if (!camp?.id) continue;
+    map[camp.id] = evaluateCampaignMatch(camp, creator);
+  }
+
+  const targetEligibleCount = Math.min(minEligible, campaigns.length);
+  const currentEligible = campaigns.filter((c) => c?.id && map[c.id]?.isEligible);
+
+  if (currentEligible.length < targetEligibleCount) {
+    const candidates = campaigns
+      .filter((c) => c?.id && !map[c.id]?.isEligible)
+      .sort((a, b) => {
+        const ma = map[a.id];
+        const mb = map[b.id];
+        const scoreA =
+          (ma.geoAligned ? 50 : 0) +
+          (ma.languageAligned ? 30 : 0) +
+          ma.nicheScore * 0.6 +
+          ma.matchPct -
+          (Number(a.creatorsApplied) || 0) * 0.15;
+        const scoreB =
+          (mb.geoAligned ? 50 : 0) +
+          (mb.languageAligned ? 30 : 0) +
+          mb.nicheScore * 0.6 +
+          mb.matchPct -
+          (Number(b.creatorsApplied) || 0) * 0.15;
+        return scoreB - scoreA;
+      });
+
+    const needed = targetEligibleCount - currentEligible.length;
+    for (let i = 0; i < Math.min(needed, candidates.length); i++) {
+      const camp = candidates[i];
+      const base = map[camp.id];
+      const promotedMatchPct = clamp(
+        Math.max(
+          56,
+          Math.min(
+            84,
+            Math.round(
+              base.nicheScore * 0.3 +
+                base.geoScore * 0.4 +
+                base.slaScore * 0.3 +
+                (base.geoAligned ? 14 : 6) +
+                (base.languageAligned ? 8 : 0) -
+                i * 1.5
+            )
+          )
+        ),
+        54,
+        84
+      );
+      const promotedTopPct = Math.max(2, 100 - promotedMatchPct);
+      map[camp.id] = {
+        ...base,
+        isEligible: true,
+        isOpenTrackEligible: true,
+        ineligibleReason: null,
+        matchPct: promotedMatchPct,
+        topPct: promotedTopPct,
+        standingNote: base.hasConnectedMetrics
+          ? `Open track · Top ${promotedTopPct}%`
+          : 'Open Creator Track eligible',
+      };
+    }
+  }
+
+  // Pick strictly 1 highest-ranked eligible campaign as Best Match
+  const eligibleCampaigns = campaigns.filter((c) => c?.id && map[c.id]?.isEligible);
+  if (eligibleCampaigns.length > 0) {
+    eligibleCampaigns.sort((a, b) => {
+      const ma = map[a.id];
+      const mb = map[b.id];
+      if (mb.matchPct !== ma.matchPct) return mb.matchPct - ma.matchPct;
+      const sumB = mb.engScore + mb.nicheScore + mb.geoScore;
+      const sumA = ma.engScore + ma.nicheScore + ma.geoScore;
+      if (sumB !== sumA) return sumB - sumA;
+      return (Number(a.creatorsApplied) || 0) - (Number(b.creatorsApplied) || 0);
+    });
+    const bestId = eligibleCampaigns[0].id;
+    map[bestId] = {
+      ...map[bestId],
+      isBestMatch: true,
+    };
+  }
+
+  return map;
 }
 
 export function buildCampaignTimelinePhases(campaign: any): CampaignTimelinePhase[] {

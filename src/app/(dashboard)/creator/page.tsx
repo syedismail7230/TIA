@@ -13,7 +13,8 @@ import { CollabsTab } from '@/components/creator/CollabsTab';
 import { PaymentsTab } from '@/components/creator/PaymentsTab';
 import { MarketplaceTab } from '@/components/creator/MarketplaceTab';
 import {
-  evaluateCampaignMatch,
+  evaluateCampaignBatch,
+  type CampaignMatchAnalysis,
   type CreatorMatchContext,
   type CreatorSocialAccountInput,
 } from '@/lib/marketplace/match';
@@ -1149,6 +1150,12 @@ function CreatorPortalContent() {
     bio: settingsProfile.bio || '',
   };
 
+  const campaignMatchMap: Record<string, CampaignMatchAnalysis> = evaluateCampaignBatch(
+    campaigns,
+    creatorMatchContext,
+    10
+  );
+
   // Compute Filtered & Sorted Campaigns
   const filteredCampaigns = campaigns
     .filter((camp) => {
@@ -1218,8 +1225,8 @@ function CreatorPortalContent() {
 
       // 7. Success / Match Filter
       if (selectedSuccessFilter === 'HIGH_MATCH') {
-        const match = evaluateCampaignMatch(camp, creatorMatchContext);
-        if (!match.isEligible || match.matchPct < 75) return false;
+        const match = campaignMatchMap[camp.id];
+        if (!match?.isEligible || (!match.isBestMatch && match.matchPct < 75)) return false;
       } else if (selectedSuccessFilter === 'LOW_COMPETITION') {
         if ((camp.creatorsApplied || 0) >= 35) return false;
       }
@@ -1228,12 +1235,15 @@ function CreatorPortalContent() {
     })
     .sort((a, b) => {
       if (sortBy === 'success_rate') {
-        const matchA = evaluateCampaignMatch(a, creatorMatchContext);
-        const matchB = evaluateCampaignMatch(b, creatorMatchContext);
-        if (matchA.isEligible !== matchB.isEligible) {
-          return matchB.isEligible ? 1 : -1;
+        const matchA = campaignMatchMap[a.id];
+        const matchB = campaignMatchMap[b.id];
+        if (Boolean(matchA?.isBestMatch) !== Boolean(matchB?.isBestMatch)) {
+          return matchB?.isBestMatch ? 1 : -1;
         }
-        return matchB.matchPct - matchA.matchPct;
+        if (Boolean(matchA?.isEligible) !== Boolean(matchB?.isEligible)) {
+          return matchB?.isEligible ? 1 : -1;
+        }
+        return (matchB?.matchPct ?? 0) - (matchA?.matchPct ?? 0);
       }
       if (sortBy === 'payout_high') {
         const numA = parseInt(a.payoutAmount.replace(/[^0-9]/g, ''), 10) || 0;
@@ -3977,6 +3987,7 @@ function CreatorPortalContent() {
             router={router}
             socialAccounts={socialAccounts}
             creatorMatchContext={creatorMatchContext}
+            campaignMatchMap={campaignMatchMap}
             handleTabChange={handleTabChange}
             setShowApplyModal={setShowApplyModal}
             displayName={settingsProfile.displayName}
