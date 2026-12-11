@@ -464,6 +464,7 @@ function CreatorPortalContent() {
   } | null>(null);
   const [ifscLoading, setIfscLoading] = useState<boolean>(false);
   const [ifscError, setIfscError] = useState<string | null>(null);
+  const [isSyncingBank, setIsSyncingBank] = useState<boolean>(false);
   const [selectedReceiptTx, setSelectedReceiptTx] = useState<any | null>(null);
   const [selectedInvoiceId, setSelectedInvoiceId] = useState<string>('tx-101');
   const [invoiceSearchQuery, setInvoiceSearchQuery] = useState<string>('');
@@ -2753,6 +2754,55 @@ function CreatorPortalContent() {
     }
   }, [showBankModal]);
 
+  const handleSyncBankVerification = async (targetBankId?: string) => {
+    const idParam = targetBankId || bankAccount?.id;
+    setIsSyncingBank(true);
+    try {
+      const qs = idParam ? `?bankAccountId=${encodeURIComponent(idParam)}` : '';
+      const res = await fetch(`/api/bank-accounts/verify${qs}`, { cache: 'no-store' });
+      const data = await res.json();
+      if (data?.bankAccount) {
+        setBankAccount(data.bankAccount);
+      }
+      if (data?.verified && data?.bankAccount) {
+        setBankVerificationError(null);
+        setBankVerificationSuccess(
+          `Verified via Razorpay! ${data.bankAccount.bankName} (•••• ${data.bankAccount.accountNumberLast4}) linked & ₹1.00 auto-refund initiated.`,
+        );
+        triggerRealtimeNotification({
+          type: 'PAYMENT',
+          category: 'PAYMENTS',
+          title: 'Bank Account Verified via Razorpay',
+          message: `${data.bankAccount.bankName} (•••• ${data.bankAccount.accountNumberLast4}) is verified and active for payouts.`,
+          actionTab: 'payments',
+          badgeText: 'Bank Verified',
+          badgeBg: '#ECFDF5',
+          badgeColor: '#059669',
+        });
+        return true;
+      }
+      if (data?.razorpayStatus === 'failed') {
+        setBankVerificationError(
+          data.failureReason || 'Razorpay blocked or declined the verification payment.',
+        );
+        return false;
+      }
+      if (data?.razorpayStatus === 'created') {
+        setBankVerificationError(
+          `Razorpay payment attempt ${data.paymentId || ''} is still awaiting UPI/bank confirmation. Complete ₹1 in your UPI app or retry verification below.`,
+        );
+        return false;
+      }
+      setBankVerificationError('Verification pending — complete the refundable ₹1 Razorpay payment to link this bank.');
+      return false;
+    } catch {
+      setBankVerificationError('Unable to check Razorpay payment status right now.');
+      return false;
+    } finally {
+      setIsSyncingBank(false);
+    }
+  };
+
   const handleUnlinkBankAccount = async () => {
     setIsVerifyingBank(true);
     setBankVerificationError(null);
@@ -2864,13 +2914,14 @@ function CreatorPortalContent() {
         document.body.appendChild(script);
       });
 
-      const rzpOptions = {
+      const rzpOptions: Record<string, any> = {
         key: data.keyId,
         amount: data.order.amount,
         currency: data.order.currency || 'INR',
         name: "The Influencer's Agency",
         description: `₹1 Bank Verification — ${data.ifscDetails?.bank || bankForm.bankName} (Auto-Refunded)`,
         order_id: data.order.id,
+        ...(data.bankAccount?.razorpayCustomerId ? { customer_id: data.bankAccount.razorpayCustomerId } : {}),
         prefill: {
           name: bankForm.accountHolderName || resolvedCreatorName,
           email: resolvedCreatorEmail || '',
@@ -2882,10 +2933,10 @@ function CreatorPortalContent() {
         },
         theme: { color: '#0052FF' },
         modal: {
-          ondismiss: () => {
+          ondismiss: async () => {
             setIsVerifyingBank(false);
             setBankAccount(data.bankAccount);
-            setBankVerificationError('Verification paused — complete the refundable ₹1 Razorpay verification to activate payouts.');
+            await handleSyncBankVerification(data.bankAccount.id);
           },
         },
         handler: async (response: {
@@ -4352,6 +4403,7 @@ function CreatorPortalContent() {
             setBankForm={setBankForm}
             resolvedCreatorName={resolvedCreatorName}
             isVerifyingBank={isVerifyingBank}
+            isSyncingBank={isSyncingBank}
             bankVerificationSuccess={bankVerificationSuccess}
             bankVerificationError={bankVerificationError}
             ifscLookup={ifscLookup}
@@ -4363,6 +4415,7 @@ function CreatorPortalContent() {
             }}
             onSubmitVerify={handleVerifyBankAccount}
             onUnlinkBank={handleUnlinkBankAccount}
+            onSyncBankStatus={() => handleSyncBankVerification()}
           />
         ) : (
         <>

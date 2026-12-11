@@ -3,15 +3,139 @@ import prisma from '@/lib/db/prisma';
 import { getCurrentUser } from '@/lib/auth/session';
 import { logAuditEvent } from '@/lib/audit/logger';
 import {
+  reconcileVerificationByOrderId,
   serializeBankAccount,
   verifyAndRefundReversePennyDrop,
 } from '@/lib/finance/razorpay-bank';
 import {
+  findBankAccountByCreatorId,
   findBankAccountByIdAndCreator,
   updateBankAccountById,
 } from '@/lib/finance/bank-repo';
 
 export const dynamic = 'force-dynamic';
+
+export async function GET(request: Request) {
+  try {
+    const session = await getCurrentUser();
+    if (!session) {
+      return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const creator = await prisma.creator.findFirst({
+      where: { userId: session.id },
+    });
+    if (!creator) {
+      return NextResponse.json({ success: false, error: 'Creator profile not found' }, { status: 404 });
+    }
+
+    const { searchParams } = new URL(request.url);
+    const bankAccountId = searchParams.get('bankAccountId');
+    let record = bankAccountId
+      ? await findBankAccountByIdAndCreator(bankAccountId, creator.id)
+      : await findBankAccountByCreatorId(creator.id);
+
+    if (!record) {
+      return NextResponse.json({ success: false, error: 'Bank account record not found' }, { status: 404 });
+    }
+
+    if (record.verificationStatus === 'VERIFIED') {
+      return NextResponse.json({
+        success: true,
+        verified: true,
+        razorpayStatus: 'captured',
+        bankAccount: serializeBankAccount(record),
+      });
+    }
+
+    if (!record.verificationOrderId) {
+      return NextResponse.json({
+        success: true,
+        verified: false,
+        razorpayStatus: 'none',
+        bankAccount: serializeBankAccount(record),
+      });
+    }
+
+    const recon = await reconcileVerificationByOrderId(record.verificationOrderId, creator.id);
+    if (recon.state === 'verified') {
+      record = await updateBankAccountById(record.id, {
+        verificationStatus: 'VERIFIED',
+        verificationMethod: 'RAZORPAY_REVERSE_PENNY_DROP',
+        verificationPaymentId: recon.verification.paymentId,
+        verificationRefundId: recon.verification.refundId,
+        verificationUtr: recon.verification.utr,
+        verifiedVpa: recon.verification.verifiedVpa,
+        upiId: record.upiId || recon.verification.verifiedVpa || null,
+        registeredNameFromBank: record.accountHolderName,
+        failureReason: null,
+        verifiedAt: new Date(),
+      });
+
+      await prisma.notification
+        .create({
+          data: {
+            userId: session.id,
+            title: 'Bank Account Verified via Razorpay',
+            message: `${record.bankName} (•••• ${record.accountNumberLast4}) passed ₹1 Razorpay verification (₹1 auto-refunded).`,
+            tab: 'payments',
+            type: 'APPROVED',
+          },
+        })
+        .catch(() => {});
+
+      await logAuditEvent({
+        userId: session.id,
+        userRole: session.role,
+        action: 'BANK_ACCOUNT_VERIFIED',
+        entityType: 'CREATOR_BANK_ACCOUNT',
+        entityId: record.id,
+        metadata: {
+          method: 'RAZORPAY_REVERSE_PENNY_DROP_SYNC',
+          paymentId: recon.verification.paymentId,
+          refundId: recon.verification.refundId,
+          utr: recon.verification.utr,
+        },
+      }).catch(() => {});
+
+      return NextResponse.json({
+        success: true,
+        verified: true,
+        razorpayStatus: 'captured',
+        bankAccount: serializeBankAccount(record),
+        verification: recon.verification,
+      });
+    }
+
+    if (recon.state === 'failed') {
+      record = await updateBankAccountById(record.id, {
+        failureReason: recon.failureReason || 'Razorpay payment failed.',
+      });
+      return NextResponse.json({
+        success: true,
+        verified: false,
+        razorpayStatus: 'failed',
+        paymentId: recon.paymentId || null,
+        failureReason: recon.failureReason || 'Payment failed in Razorpay.',
+        bankAccount: serializeBankAccount(record),
+      });
+    }
+
+    return NextResponse.json({
+      success: true,
+      verified: false,
+      razorpayStatus: recon.state,
+      paymentId: recon.paymentId || null,
+      bankAccount: serializeBankAccount(record),
+    });
+  } catch (err: any) {
+    console.error('GET /api/bank-accounts/verify error:', err);
+    return NextResponse.json(
+      { success: false, error: err?.message || 'Unable to sync verification status' },
+      { status: 500 },
+    );
+  }
+}
 
 export async function POST(request: Request) {
   try {

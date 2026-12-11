@@ -30,6 +30,7 @@ interface BankAccountPageProps {
   setBankForm: React.Dispatch<React.SetStateAction<BankFormState>>;
   resolvedCreatorName: string;
   isVerifyingBank: boolean;
+  isSyncingBank?: boolean;
   bankVerificationSuccess: string | null;
   bankVerificationError: string | null;
   ifscLookup: IfscLookupState | null;
@@ -38,6 +39,7 @@ interface BankAccountPageProps {
   onBack: () => void;
   onSubmitVerify: (e: React.FormEvent) => void;
   onUnlinkBank: () => void;
+  onSyncBankStatus?: () => void;
 }
 
 function toCleanTitleCase(text: string): string {
@@ -55,6 +57,7 @@ export function BankAccountPage({
   setBankForm,
   resolvedCreatorName,
   isVerifyingBank,
+  isSyncingBank,
   bankVerificationSuccess,
   bankVerificationError,
   ifscLookup,
@@ -63,6 +66,7 @@ export function BankAccountPage({
   onBack,
   onSubmitVerify,
   onUnlinkBank,
+  onSyncBankStatus,
 }: BankAccountPageProps) {
   return (
     <div
@@ -577,25 +581,48 @@ export function BankAccountPage({
                 )}
               </div>
 
-              <button
-                type="button"
-                onClick={onUnlinkBank}
-                disabled={isVerifyingBank}
-                style={{
-                  marginTop: '14px',
-                  width: '100%',
-                  backgroundColor: '#FEF2F2',
-                  color: '#DC2626',
-                  border: '1px solid #FECACA',
-                  borderRadius: '12px',
-                  padding: '10px 14px',
-                  fontSize: '12.5px',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                }}
-              >
-                Unlink Bank Account
-              </button>
+              <div style={{ display: 'flex', gap: '8px', marginTop: '14px', flexWrap: 'wrap' }}>
+                {!bankAccount.verified && onSyncBankStatus && (
+                  <button
+                    type="button"
+                    onClick={onSyncBankStatus}
+                    disabled={isSyncingBank || isVerifyingBank}
+                    style={{
+                      flex: 1,
+                      minWidth: '150px',
+                      backgroundColor: '#EFF6FF',
+                      color: '#0052FF',
+                      border: '1px solid #BFDBFE',
+                      borderRadius: '12px',
+                      padding: '10px 14px',
+                      fontSize: '12.5px',
+                      fontWeight: 700,
+                      cursor: isSyncingBank ? 'wait' : 'pointer',
+                    }}
+                  >
+                    {isSyncingBank ? 'Checking Razorpay...' : 'Check Razorpay Status'}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={onUnlinkBank}
+                  disabled={isVerifyingBank || isSyncingBank}
+                  style={{
+                    flex: bankAccount.verified ? undefined : 0,
+                    width: bankAccount.verified ? '100%' : undefined,
+                    backgroundColor: '#FEF2F2',
+                    color: '#DC2626',
+                    border: '1px solid #FECACA',
+                    borderRadius: '12px',
+                    padding: '10px 14px',
+                    fontSize: '12.5px',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  {bankAccount.verified ? 'Unlink Bank Account' : 'Unlink'}
+                </button>
+              </div>
             </div>
           ) : null}
 

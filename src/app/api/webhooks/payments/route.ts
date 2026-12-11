@@ -6,7 +6,12 @@ import { NextResponse } from 'next/server';
 import prisma from '@/lib/db/prisma';
 import { PaymentService } from '@/lib/services/payment.service';
 import { verifyWebhookSignature } from '@/lib/finance/razorpay';
-import { updateBankAccountByValidationId } from '@/lib/finance/bank-repo';
+import { captureAndRefundVerificationPayment } from '@/lib/finance/razorpay-bank';
+import {
+  findBankAccountByOrderIdOrId,
+  updateBankAccountById,
+  updateBankAccountByValidationId,
+} from '@/lib/finance/bank-repo';
 
 export const dynamic = 'force-dynamic';
 
@@ -35,10 +40,38 @@ export async function POST(request: Request) {
     const eventType = event.event || event.type || 'payment.captured';
     console.log('Payment Webhook Reconciled:', eventType);
 
-    // 1. Handle payment capture -> credit brand wallet or lock milestone protection
-    if (eventType === 'payment.captured' || eventType === 'order.paid') {
+    // 1. Handle payment capture/authorization -> creator bank verification, brand wallet, or milestone protection
+    if (eventType === 'payment.authorized' || eventType === 'payment.captured' || eventType === 'order.paid') {
       const paymentData = event.payload?.payment?.entity || event.data?.object;
-      const brandId = paymentData?.notes?.brandId;
+      const orderData = event.payload?.order?.entity;
+      const orderId = paymentData?.order_id || orderData?.id;
+      const notes = paymentData?.notes || orderData?.notes || {};
+
+      if (notes?.purpose === 'BANK_ACCOUNT_VERIFICATION' || notes?.bankAccountId) {
+        try {
+          const bankRecord = await findBankAccountByOrderIdOrId(orderId, notes?.bankAccountId);
+          if (bankRecord && bankRecord.verificationStatus !== 'VERIFIED' && paymentData?.id) {
+            const verification = await captureAndRefundVerificationPayment(paymentData, bankRecord.creatorId);
+            await updateBankAccountById(bankRecord.id, {
+              verificationStatus: 'VERIFIED',
+              verificationMethod: 'RAZORPAY_REVERSE_PENNY_DROP',
+              verificationOrderId: orderId || bankRecord.verificationOrderId,
+              verificationPaymentId: verification.paymentId,
+              verificationRefundId: verification.refundId,
+              verificationUtr: verification.utr,
+              verifiedVpa: verification.verifiedVpa,
+              upiId: bankRecord.upiId || verification.verifiedVpa || null,
+              registeredNameFromBank: bankRecord.accountHolderName,
+              failureReason: null,
+              verifiedAt: new Date(),
+            });
+          }
+        } catch (bankErr: any) {
+          console.warn('Webhook bank verification note:', bankErr?.message);
+        }
+      }
+
+      const brandId = notes?.brandId;
       const amount = paymentData?.amount ? paymentData.amount / 100 : 0; // Convert paise to INR
 
       if (brandId && amount > 0) {
@@ -49,7 +82,7 @@ export async function POST(request: Request) {
         }
       }
 
-      const contractId = paymentData?.notes?.contractId;
+      const contractId = notes?.contractId;
       if (contractId) {
         try {
           await prisma.transaction.updateMany({
@@ -58,6 +91,20 @@ export async function POST(request: Request) {
           });
         } catch (dbErr: any) {
           console.warn('Prisma transaction update note:', dbErr.message);
+        }
+      }
+    }
+
+    if (eventType === 'payment.failed') {
+      const paymentData = event.payload?.payment?.entity || event.data?.object;
+      const orderId = paymentData?.order_id;
+      const notes = paymentData?.notes || {};
+      if (notes?.purpose === 'BANK_ACCOUNT_VERIFICATION' || notes?.bankAccountId || orderId) {
+        const bankRecord = await findBankAccountByOrderIdOrId(orderId, notes?.bankAccountId);
+        if (bankRecord && bankRecord.verificationStatus !== 'VERIFIED') {
+          await updateBankAccountById(bankRecord.id, {
+            failureReason: paymentData?.error_description || paymentData?.error_reason || 'Razorpay payment failed.',
+          }).catch(() => {});
         }
       }
     }

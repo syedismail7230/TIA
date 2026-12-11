@@ -64,6 +64,34 @@ export async function findBankAccountByIdAndCreator(id: string, creatorId: strin
   return rows[0] || null;
 }
 
+export async function findBankAccountByOrderIdOrId(orderId?: string | null, id?: string | null): Promise<any | null> {
+  const delegate = getDelegate();
+  if (delegate) {
+    if (id) {
+      const byId = await delegate.findUnique({ where: { id } });
+      if (byId) return byId;
+    }
+    if (orderId) {
+      return await delegate.findFirst({ where: { verificationOrderId: orderId } });
+    }
+    return null;
+  }
+
+  if (id) {
+    const rows: any[] = await prisma.$queryRaw`
+      SELECT * FROM "CreatorBankAccount" WHERE "id" = ${id} LIMIT 1
+    `;
+    if (rows[0]) return rows[0];
+  }
+  if (orderId) {
+    const rows: any[] = await prisma.$queryRaw`
+      SELECT * FROM "CreatorBankAccount" WHERE "verificationOrderId" = ${orderId} LIMIT 1
+    `;
+    return rows[0] || null;
+  }
+  return null;
+}
+
 export async function upsertBankAccount(data: BankAccountUpsertData): Promise<any> {
   const delegate = getDelegate();
   if (delegate) {

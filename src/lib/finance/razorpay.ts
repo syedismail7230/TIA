@@ -41,10 +41,11 @@ export async function createLiveRazorpayOrder(params: CreateOrderParams): Promis
     amount: Math.round(params.amountInRupees * 100), // convert to paise
     currency: 'INR',
     receipt: params.receipt,
+    payment_capture: 1, // auto-capture immediately upon bank/UPI authorization
     notes: params.notes || {},
   };
 
-  const order = await razorpayClient.orders.create(options);
+  const order = await (razorpayClient.orders as any).create(options);
   return {
     id: order.id,
     amount: typeof order.amount === 'number' ? order.amount : Number(order.amount),

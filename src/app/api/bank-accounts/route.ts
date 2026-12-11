@@ -9,6 +9,7 @@ import {
   ensureRazorpayCustomer,
   lookupRazorpayIfsc,
   maskAccountNumber,
+  reconcileVerificationByOrderId,
   serializeBankAccount,
   validateAccountNumberFormat,
   validateIfscFormat,
@@ -57,7 +58,30 @@ export async function GET() {
       return NextResponse.json({ success: true, bankAccount: null });
     }
 
-    const record = await findBankAccountByCreatorId(creator.id);
+    let record = await findBankAccountByCreatorId(creator.id);
+
+    // Auto-reconcile any PENDING order against Razorpay live API (handles mobile UPI intent return)
+    if (record && record.verificationStatus === 'PENDING' && record.verificationOrderId) {
+      const recon = await reconcileVerificationByOrderId(record.verificationOrderId, creator.id);
+      if (recon.state === 'verified') {
+        record = await updateBankAccountById(record.id, {
+          verificationStatus: 'VERIFIED',
+          verificationMethod: 'RAZORPAY_REVERSE_PENNY_DROP',
+          verificationPaymentId: recon.verification.paymentId,
+          verificationRefundId: recon.verification.refundId,
+          verificationUtr: recon.verification.utr,
+          verifiedVpa: recon.verification.verifiedVpa,
+          upiId: record.upiId || recon.verification.verifiedVpa || null,
+          registeredNameFromBank: record.accountHolderName,
+          failureReason: null,
+          verifiedAt: new Date(),
+        });
+      } else if (recon.state === 'failed' && recon.failureReason) {
+        record = await updateBankAccountById(record.id, {
+          failureReason: recon.failureReason,
+        });
+      }
+    }
 
     return NextResponse.json({
       success: true,

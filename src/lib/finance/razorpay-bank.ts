@@ -170,35 +170,45 @@ export async function ensureRazorpayCustomer(input: {
   phone?: string | null;
 }): Promise<string | null> {
   const authHeader = getRazorpayBasicAuthHeader();
-  if (!authHeader) return null;
+  if (!authHeader || !input.email) return null;
 
   const cleanPhone = (input.phone || '').replace(/[^0-9+]/g, '');
-  const payload: Record<string, any> = {
+  const basePayload: Record<string, any> = {
     name: input.name.slice(0, 50),
     email: input.email,
     fail_existing: 0,
   };
-  if (cleanPhone.length >= 10) {
-    payload.contact = cleanPhone.startsWith('+') ? cleanPhone : `+91${cleanPhone.slice(-10)}`;
-  }
 
-  try {
-    const res = await fetch('https://api.razorpay.com/v1/customers', {
-      method: 'POST',
-      headers: {
-        Authorization: authHeader,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(payload),
-    });
-    const data = await res.json();
-    if (res.ok && data?.id) {
-      return String(data.id);
+  const attempts: Record<string, any>[] =
+    cleanPhone.length >= 10
+      ? [
+          {
+            ...basePayload,
+            contact: cleanPhone.startsWith('+') ? cleanPhone : `+91${cleanPhone.slice(-10)}`,
+          },
+          basePayload,
+        ]
+      : [basePayload];
+
+  for (const payload of attempts) {
+    try {
+      const res = await fetch('https://api.razorpay.com/v1/customers', {
+        method: 'POST',
+        headers: {
+          Authorization: authHeader,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (res.ok && data?.id) {
+        return String(data.id);
+      }
+    } catch {
+      // try next fallback payload
     }
-    return null;
-  } catch {
-    return null;
   }
+  return null;
 }
 
 /**
@@ -323,6 +333,61 @@ export async function createReversePennyDropOrder(input: {
   });
 }
 
+export async function captureAndRefundVerificationPayment(
+  paymentDetails: any,
+  creatorId: string,
+): Promise<ReversePennyDropVerificationResult> {
+  const paymentId = String(paymentDetails.id);
+  const paidPaise = Number(paymentDetails.amount || 0);
+  if (paidPaise !== 100) {
+    throw new Error(`Expected ₹1.00 verification amount, received ₹${(paidPaise / 100).toFixed(2)}.`);
+  }
+
+  if (paymentDetails.status === 'authorized') {
+    try {
+      await (razorpayClient.payments as any).capture(paymentId, 100, 'INR');
+    } catch (capErr: any) {
+      console.warn('Verification payment capture note:', capErr?.message);
+    }
+  }
+
+  let refundId: string | null = null;
+  let refundStatus = paymentDetails.refund_status || 'pending';
+  if (Number(paymentDetails.amount_refunded || 0) >= 100) {
+    refundStatus = 'processed';
+  } else {
+    try {
+      const refund: any = await (razorpayClient.payments as any).refund(paymentId, {
+        amount: 100,
+        speed: 'optimum',
+        notes: {
+          purpose: 'REVERSE_PENNY_DROP_AUTO_REFUND',
+          creatorId,
+        },
+      });
+      refundId = refund?.id ? String(refund.id) : null;
+      refundStatus = refund?.status || 'processed';
+    } catch (refundErr: any) {
+      console.warn('Auto-refund initiation note:', refundErr?.message);
+      refundStatus = 'queued';
+    }
+  }
+
+  const acq = paymentDetails.acquirer_data || {};
+  const utr = acq.rrn || acq.upi_transaction_id || acq.bank_transaction_id || paymentId;
+
+  return {
+    verified: true,
+    paymentId,
+    refundId,
+    refundStatus,
+    utr: utr ? String(utr) : null,
+    paymentMethod: String(paymentDetails.method || 'upi'),
+    verifiedVpa: paymentDetails.vpa ? String(paymentDetails.vpa) : null,
+    bankCode: paymentDetails.bank ? String(paymentDetails.bank) : null,
+  };
+}
+
 /**
  * Cryptographically verifies the ₹1 Razorpay Reverse Penny-Drop payment, reads live bank/UPI metadata,
  * captures if needed, and automatically issues a 100% instant ₹1 refund back to the creator.
@@ -352,50 +417,54 @@ export async function verifyAndRefundReversePennyDrop(input: {
     throw new Error('Payment order ID mismatch.');
   }
 
-  const paidPaise = Number(paymentDetails.amount || 0);
-  if (paidPaise !== 100) {
-    throw new Error(`Expected ₹1.00 verification amount, received ₹${(paidPaise / 100).toFixed(2)}.`);
-  }
+  return await captureAndRefundVerificationPayment(paymentDetails, input.creatorId);
+}
 
-  if (paymentDetails.status === 'authorized') {
-    try {
-      await (razorpayClient.payments as any).capture(input.paymentId, 100, 'INR');
-    } catch (capErr: any) {
-      console.warn('Verification payment capture note:', capErr?.message);
-    }
-  }
+/**
+ * Queries Razorpay directly for all payments on a pending verification Order ID.
+ * Captures & refunds ₹1 if authorized/captured, or surfaces exact pending/failed status.
+ */
+export async function reconcileVerificationByOrderId(
+  orderId: string,
+  creatorId: string,
+): Promise<
+  | { state: 'verified'; verification: ReversePennyDropVerificationResult }
+  | { state: 'created' | 'failed' | 'none'; paymentId?: string | null; failureReason?: string | null }
+> {
+  const authHeader = getRazorpayBasicAuthHeader();
+  if (!authHeader || !orderId) return { state: 'none' };
 
-  let refundId: string | null = null;
-  let refundStatus = 'pending';
   try {
-    const refund: any = await (razorpayClient.payments as any).refund(input.paymentId, {
-      amount: 100,
-      speed: 'optimum',
-      notes: {
-        purpose: 'REVERSE_PENNY_DROP_AUTO_REFUND',
-        creatorId: input.creatorId,
-      },
+    const res = await fetch(`https://api.razorpay.com/v1/orders/${encodeURIComponent(orderId)}/payments`, {
+      headers: { Authorization: authHeader },
+      cache: 'no-store',
     });
-    refundId = refund?.id ? String(refund.id) : null;
-    refundStatus = refund?.status || 'processed';
-  } catch (refundErr: any) {
-    console.warn('Auto-refund initiation note:', refundErr?.message);
-    refundStatus = 'queued';
+    if (!res.ok) return { state: 'none' };
+    const data = await res.json();
+    const items: any[] = Array.isArray(data?.items) ? data.items : [];
+    if (items.length === 0) return { state: 'none' };
+
+    const successPay = items.find((p) => p.status === 'captured' || p.status === 'authorized');
+    if (successPay) {
+      const verification = await captureAndRefundVerificationPayment(successPay, creatorId);
+      return { state: 'verified', verification };
+    }
+
+    const latest = items.sort((a, b) => Number(b.created_at || 0) - Number(a.created_at || 0))[0];
+    if (latest?.status === 'created') {
+      return { state: 'created', paymentId: latest.id || null };
+    }
+    if (latest?.status === 'failed') {
+      return {
+        state: 'failed',
+        paymentId: latest.id || null,
+        failureReason: latest.error_description || latest.error_reason || 'Payment failed in Razorpay.',
+      };
+    }
+    return { state: 'none' };
+  } catch {
+    return { state: 'none' };
   }
-
-  const acq = paymentDetails.acquirer_data || {};
-  const utr = acq.rrn || acq.upi_transaction_id || acq.bank_transaction_id || input.paymentId;
-
-  return {
-    verified: true,
-    paymentId: input.paymentId,
-    refundId,
-    refundStatus,
-    utr: utr ? String(utr) : null,
-    paymentMethod: String(paymentDetails.method || 'upi'),
-    verifiedVpa: paymentDetails.vpa ? String(paymentDetails.vpa) : null,
-    bankCode: paymentDetails.bank ? String(paymentDetails.bank) : null,
-  };
 }
 
 /**
