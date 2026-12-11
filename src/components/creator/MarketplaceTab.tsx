@@ -454,7 +454,7 @@ export function MarketplaceTab({
                             <circle cx="12" cy="12" r="10" />
                             <polyline points="12 6 12 12 16 14" />
                           </svg>
-                          <span>Posted {selectedCampaign.postedAt} • Ends in 18 days</span>
+                          <span>Posted {selectedCampaign.postedAt}{selectedCampaign.applyBy ? ` • Apply by ${selectedCampaign.applyBy}` : ''}</span>
                         </span>
                       </div>
                       <h1 style={{ fontSize: '20px', fontWeight: 900, color: '#0F172A', margin: '0 0 6px 0', lineHeight: 1.3, letterSpacing: '-0.02em' }}>
@@ -2224,7 +2224,7 @@ export function MarketplaceTab({
                     return parts.map((p) => langMap[p] || p).join(' / ');
                   })();
                   const shortTimeline = (() => {
-                    const raw = String(camp.projectTimeline || 'Sep 5 – Sep 25, 2026');
+                    const raw = String(camp.projectTimeline || 'Dec 26 – Jan 11, 2027');
                     const m = raw.match(/^([A-Za-z]+\s+\d+)\s*[–-]\s*([A-Za-z]+)\s+(\d+)(?:,\s*\d{4})?$/);
                     if (m && m[1].startsWith(m[2])) {
                       return `${m[1]} – ${m[3]}`;
@@ -2232,8 +2232,15 @@ export function MarketplaceTab({
                     return raw.replace(/,\s*\d{4}$/, '');
                   })();
                   const applyByDate = (() => {
-                    const raw = String(camp.postedAt || 'Aug 27, 2026');
-                    return raw.split('•')[0].replace(/,\s*\d{4}.*$/, '').trim();
+                    if (camp.applyBy) {
+                      return String(camp.applyBy).replace(/,\s*\d{4}.*$/, '').trim();
+                    }
+                    const parsed = new Date(String(camp.postedAt || '').split('•')[0].trim());
+                    if (!Number.isNaN(parsed.getTime())) {
+                      const deadline = new Date(parsed.getTime() + 7 * 86400000);
+                      return deadline.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                    }
+                    return 'Dec 22';
                   })();
                   const deliverableItems = String(camp.deliverablesSummary || '7 Posts • 7 Stories • 7 Reels')
                     .split('•')
