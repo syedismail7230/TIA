@@ -107,6 +107,7 @@ interface MarketplaceTabProps {
   countrySearchQuery: string;
   setCountrySearchQuery: (q: string) => void;
   handleApply: (campaign: any) => void;
+  isCampaignApplied?: (campaign: any) => boolean;
   applyCredits: number;
   setShowCreditsStoreView: (b: boolean) => void;
   activeTab: TabType;
@@ -162,6 +163,7 @@ export function MarketplaceTab({
   countrySearchQuery,
   setCountrySearchQuery,
   handleApply,
+  isCampaignApplied = () => false,
   applyCredits,
   setShowCreditsStoreView,
   activeTab,
@@ -475,9 +477,35 @@ export function MarketplaceTab({
           </div>
         </div>
 
-        {/* Action Card (Apply to Project or Requirements Action) */}
+        {/* Action Card (Apply to Project or Already Applied / Requirements Action) */}
         <div className="cd-card">
-          {match.isEligible ? (
+          {isCampaignApplied(selectedCampaign) ? (
+            <button
+              type="button"
+              onClick={() => setShowApplyModal(true)}
+              style={{
+                width: '100%',
+                padding: '13px 18px',
+                backgroundColor: '#ECFDF5',
+                color: '#059669',
+                border: '1px solid #A7F3D0',
+                borderRadius: '14px',
+                fontSize: '14px',
+                fontWeight: 700,
+                cursor: 'pointer',
+                marginBottom: '10px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '8px',
+              }}
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#059669" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              <span>Already Applied</span>
+            </button>
+          ) : match.isEligible ? (
             <button
               type="button"
               onClick={() => setShowApplyModal(true)}
@@ -2420,6 +2448,7 @@ export function MarketplaceTab({
                     .map((s) => s.trim())
                     .filter(Boolean);
                   const cardMatch = evaluateCampaignMatch(camp, resolvedMatchContext);
+                  const alreadyApplied = isCampaignApplied(camp);
 
                   return (
                   <div
@@ -2724,7 +2753,7 @@ export function MarketplaceTab({
                         </div>
                       </div>
 
-                      {/* Bottom CTA Row: Apply + Bookmark Button */}
+                      {/* Bottom CTA Row: Apply / Already Applied + Bookmark Button */}
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '14px' }}>
                         <button
                           type="button"
@@ -2735,9 +2764,9 @@ export function MarketplaceTab({
                           style={{
                             flex: 1,
                             padding: '11px 16px',
-                            backgroundColor: '#0052FF',
-                            color: '#FFFFFF',
-                            border: 'none',
+                            backgroundColor: alreadyApplied ? '#ECFDF5' : '#0052FF',
+                            color: alreadyApplied ? '#059669' : '#FFFFFF',
+                            border: alreadyApplied ? '1px solid #A7F3D0' : 'none',
                             borderRadius: '11px',
                             fontSize: '13.5px',
                             fontWeight: 700,
@@ -2746,19 +2775,28 @@ export function MarketplaceTab({
                             alignItems: 'center',
                             justifyContent: 'center',
                             gap: '6px',
-                            boxShadow: '0 2px 10px rgba(0, 82, 255, 0.20)',
+                            boxShadow: alreadyApplied ? 'none' : '0 2px 10px rgba(0, 82, 255, 0.20)',
                             transition: 'all 0.15s ease',
                           }}
                           onMouseEnter={(e) => {
-                            e.currentTarget.style.backgroundColor = '#0045D8';
-                            e.currentTarget.style.transform = 'translateY(-1px)';
+                            if (!alreadyApplied) {
+                              e.currentTarget.style.backgroundColor = '#0045D8';
+                              e.currentTarget.style.transform = 'translateY(-1px)';
+                            }
                           }}
                           onMouseLeave={(e) => {
-                            e.currentTarget.style.backgroundColor = '#0052FF';
-                            e.currentTarget.style.transform = 'translateY(0)';
+                            if (!alreadyApplied) {
+                              e.currentTarget.style.backgroundColor = '#0052FF';
+                              e.currentTarget.style.transform = 'translateY(0)';
+                            }
                           }}
                         >
-                          <span>Apply</span>
+                          {alreadyApplied && (
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#059669" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                              <polyline points="20 6 9 17 4 12" />
+                            </svg>
+                          )}
+                          <span>{alreadyApplied ? 'Already Applied' : 'Apply'}</span>
                         </button>
 
                         <button

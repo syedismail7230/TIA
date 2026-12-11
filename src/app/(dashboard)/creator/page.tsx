@@ -619,6 +619,9 @@ function CreatorPortalContent() {
   // Application Credits & Free Applies State (1 Free Apply initially, ₹99/credit thereafter)
   const [applyCredits, setApplyCredits] = useState<number>(1);
   const [totalAppliesCount, setTotalAppliesCount] = useState<number>(0);
+  const [appliedCampaigns, setAppliedCampaigns] = useState<
+    Record<string, { appliedAt: string; proposedRate: string; deliveryDays?: string; collabId?: string }>
+  >({});
   const [creditPurchaseSuccess, setCreditPurchaseSuccess] = useState<string | null>(null);
   const [showBuyCreditsModal, setShowBuyCreditsModal] = useState<boolean>(false);
   const [showApplyModal, setShowApplyModal] = useState<boolean>(false);
@@ -1802,6 +1805,23 @@ function CreatorPortalContent() {
             const username = cProfile?.username || (user.email ? user.email.split('@')[0] : 'creator');
             const finalHandle = `@${username}`;
 
+            if (typeof window !== 'undefined') {
+              try {
+                const storageKey = `tia_applied_campaigns_${user.id || username}`;
+                const savedRaw = localStorage.getItem(storageKey);
+                if (savedRaw) {
+                  const parsed = JSON.parse(savedRaw);
+                  if (parsed && typeof parsed === 'object') {
+                    setAppliedCampaigns(parsed);
+                  }
+                } else {
+                  setAppliedCampaigns({});
+                }
+              } catch {
+                setAppliedCampaigns({});
+              }
+            }
+
             const isDemo = user.email === 'demo@creator.com' || username === 'creator.official';
             setIsDemoUser(isDemo);
 
@@ -1978,6 +1998,27 @@ function CreatorPortalContent() {
     router.replace(`/creator?tab=${tab}`);
   };
 
+  const getExistingApplication = (campaign: any) => {
+    if (!campaign) return null;
+    if (appliedCampaigns[campaign.id]) {
+      return appliedCampaigns[campaign.id];
+    }
+    const matchedCollab = collabs.find(
+      (c) =>
+        (c.campaignId && c.campaignId === campaign.id) ||
+        (c.campaignTitle && c.campaignTitle === campaign.title)
+    );
+    if (matchedCollab) {
+      return {
+        appliedAt: matchedCollab.appliedAt || 'Earlier',
+        proposedRate: matchedCollab.proposedRate || campaign.payoutAmount || '',
+        deliveryDays: '14',
+        collabId: matchedCollab.id,
+      };
+    }
+    return null;
+  };
+
   const handleApply = (campaign: any) => {
     setSelectedCampaign(campaign);
     setBidAmount(campaign.payoutAmount?.replace(/[^0-9]/g, '') || '45000');
@@ -1985,7 +2026,7 @@ function CreatorPortalContent() {
     setProposalPitch('');
     setApplySuccess(false);
     setBidSubmittedSuccess(false);
-    setShowApplyModal(false);
+    setShowApplyModal(Boolean(getExistingApplication(campaign)));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -2454,6 +2495,11 @@ function CreatorPortalContent() {
 
   const submitApplication = () => {
     if (!selectedCampaign) return;
+    if (getExistingApplication(selectedCampaign)) {
+      setBidSubmittedSuccess(false);
+      setShowApplyModal(true);
+      return;
+    }
     if (applyCredits <= 0) {
       setShowApplyModal(false);
       setSelectedCampaign(null);
@@ -2473,9 +2519,30 @@ function CreatorPortalContent() {
     const currAmount = bidAmount || selectedCampaign.payoutAmount?.replace(/[^0-9]/g, '') || '45000';
     const newCollabId = `collab-${Date.now()}`;
 
+    const applicationRecord = {
+      appliedAt: 'Just now',
+      proposedRate: `${currSym}${currAmount} ${currCode}`,
+      deliveryDays: bidDays || '14',
+      collabId: newCollabId,
+    };
+
+    setAppliedCampaigns((prev) => {
+      const next = { ...prev, [selectedCampaign.id]: applicationRecord };
+      if (typeof window !== 'undefined') {
+        try {
+          const storageKey = `tia_applied_campaigns_${
+            currentUser?.id || currentUser?.creatorProfile?.username || 'creator'
+          }`;
+          localStorage.setItem(storageKey, JSON.stringify(next));
+        } catch {}
+      }
+      return next;
+    });
+
     setCollabs((prev) => [
       {
         id: newCollabId,
+        campaignId: selectedCampaign.id,
         campaignTitle: selectedCampaign.title,
         subject: selectedCampaign.title,
         brandName: selectedCampaign.brandName,
@@ -3892,6 +3959,7 @@ function CreatorPortalContent() {
             countrySearchQuery={countrySearchQuery}
             setCountrySearchQuery={setCountrySearchQuery}
             handleApply={handleApply}
+            isCampaignApplied={(camp) => Boolean(getExistingApplication(camp))}
             applyCredits={applyCredits}
             setShowCreditsStoreView={setShowCreditsStoreView}
             activeTab={activeTab}
@@ -4234,7 +4302,7 @@ function CreatorPortalContent() {
               position: 'relative',
             }}
           >
-            {/* Modal Body: Either Confirmation Screen or Place Bid Form */}
+            {/* Modal Body: Confirmation, Already Applied Guard, or Place Bid Form */}
             {bidSubmittedSuccess ? (
               <div style={{ textAlign: 'center', padding: '4px 2px 0' }}>
                 {/* Subtle Soft Checkmark Halo */}
@@ -4353,6 +4421,128 @@ function CreatorPortalContent() {
                   </button>
                 </div>
               </div>
+            ) : getExistingApplication(selectedCampaign) ? (
+              (() => {
+                const existingApp = getExistingApplication(selectedCampaign)!;
+                return (
+                  <div style={{ textAlign: 'center', padding: '4px 2px 0' }}>
+                    <div
+                      style={{
+                        width: '60px',
+                        height: '60px',
+                        borderRadius: '50%',
+                        background: 'radial-gradient(circle, rgba(0, 82, 255, 0.10) 0%, rgba(0, 82, 255, 0.04) 68%, rgba(0, 82, 255, 0) 100%)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        margin: '0 auto 14px auto',
+                      }}
+                    >
+                      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0052FF" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                    </div>
+
+                    <h2 style={{ fontSize: '20px', fontWeight: 800, color: '#0F172A', letterSpacing: '-0.02em', margin: '0 0 6px 0' }}>
+                      You Have Already Applied
+                    </h2>
+
+                    <div style={{ color: '#059669', fontSize: '13px', fontWeight: 600, margin: '0 0 22px 0' }}>
+                      Proposal Already Submitted for This Campaign
+                    </div>
+
+                    <div
+                      style={{
+                        textAlign: 'left',
+                        marginBottom: '22px',
+                        borderTop: '1px solid #F1F5F9',
+                        borderBottom: '1px solid #F1F5F9',
+                        padding: '4px 0',
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '16px', padding: '12px 0', fontSize: '13px', borderBottom: '1px solid #F1F5F9' }}>
+                        <span style={{ color: '#64748B', flexShrink: 0 }}>Campaign</span>
+                        <span style={{ color: '#0F172A', fontWeight: 500, textAlign: 'right', maxWidth: '280px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{selectedCampaign.title}</span>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px', padding: '12px 0', fontSize: '13px', borderBottom: '1px solid #F1F5F9' }}>
+                        <span style={{ color: '#64748B', flexShrink: 0 }}>Brand Client</span>
+                        <span style={{ color: '#0F172A', fontWeight: 500, textAlign: 'right', lineHeight: 1.4 }}>{selectedCampaign.brandName}</span>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '16px', padding: '12px 0', fontSize: '13px', borderBottom: '1px solid #F1F5F9' }}>
+                        <span style={{ color: '#64748B', flexShrink: 0 }}>Application Status</span>
+                        <span style={{ color: '#059669', fontWeight: 700, textAlign: 'right' }}>Already Submitted</span>
+                      </div>
+                      {existingApp.proposedRate && (
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '16px', padding: '12px 0', fontSize: '13px', borderBottom: '1px solid #F1F5F9' }}>
+                          <span style={{ color: '#64748B', flexShrink: 0 }}>Proposed Rate</span>
+                          <span style={{ color: '#0052FF', fontWeight: 800, textAlign: 'right' }}>{existingApp.proposedRate}</span>
+                        </div>
+                      )}
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '16px', padding: '12px 0', fontSize: '13px' }}>
+                        <span style={{ color: '#64748B', flexShrink: 0 }}>Applied</span>
+                        <span style={{ color: '#0F172A', fontWeight: 700, textAlign: 'right' }}>{existingApp.appliedAt || 'Submitted'}</span>
+                      </div>
+                    </div>
+
+                    <p style={{ fontSize: '12px', color: '#64748B', lineHeight: 1.5, margin: '0 0 22px 0' }}>
+                      You have already applied to this campaign. Duplicate applications are blocked so you never spend another hash. Track updates in your <strong style={{ color: '#475569' }}>Collabs</strong> messenger tab.
+                    </p>
+
+                    <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowApplyModal(false);
+                          setBidSubmittedSuccess(false);
+                          setSelectedCampaign(null);
+                          handleTabChange('collabs');
+                        }}
+                        style={{
+                          flex: 1,
+                          backgroundColor: '#0052FF',
+                          color: '#FFFFFF',
+                          border: 'none',
+                          borderRadius: '14px',
+                          padding: '13px 18px',
+                          fontSize: '13.5px',
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                          boxShadow: '0 6px 18px rgba(0, 82, 255, 0.24)',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: '6px',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        <span>View in Collabs &amp; Messages</span>
+                        <span aria-hidden="true">→</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowApplyModal(false);
+                          setBidSubmittedSuccess(false);
+                        }}
+                        style={{
+                          padding: '13px 22px',
+                          backgroundColor: '#F4F6F9',
+                          color: '#0F172A',
+                          border: 'none',
+                          borderRadius: '14px',
+                          fontSize: '13.5px',
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                          flexShrink: 0,
+                        }}
+                      >
+                        Done
+                      </button>
+                    </div>
+                  </div>
+                );
+              })()
             ) : (
               <>
                 {/* Modal Header */}
