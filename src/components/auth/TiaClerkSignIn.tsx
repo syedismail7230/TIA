@@ -301,7 +301,12 @@ function TiaClerkSignInContent() {
               <img
                 src="/logo-cropped.png"
                 alt="The Influencer's Agency"
-                className="auth-brand-logo-img"
+                className="auth-brand-logo-img auth-brand-logo-dark"
+              />
+              <img
+                src="/logo-white-cropped.png"
+                alt="The Influencer's Agency"
+                className="auth-brand-logo-img auth-brand-logo-light"
               />
             </Link>
 

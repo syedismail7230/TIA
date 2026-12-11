@@ -548,7 +548,12 @@ function TiaClerkSignUpContent() {
               <img
                 src="/logo-cropped.png"
                 alt="The Influencer's Agency"
-                className="auth-brand-logo-img"
+                className="auth-brand-logo-img auth-brand-logo-dark"
+              />
+              <img
+                src="/logo-white-cropped.png"
+                alt="The Influencer's Agency"
+                className="auth-brand-logo-img auth-brand-logo-light"
               />
             </Link>
 
@@ -623,18 +628,21 @@ function TiaClerkSignUpContent() {
                   </p>
 
                   {/* Role Toggle */}
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '16px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', padding: '4px', backgroundColor: '#F1F5F9', borderRadius: '12px', marginBottom: '16px' }}>
                     <button
                       type="button"
                       onClick={() => handleSelectRole('BRAND_ADMIN')}
                       style={{
-                        padding: '9px 10px',
+                        padding: '8px 10px',
                         fontSize: '12px',
                         fontWeight: 700,
-                        border: role === 'BRAND_ADMIN' ? '1.5px solid #0052FF' : '1px solid #CBD5E1',
-                        background: role === 'BRAND_ADMIN' ? '#EFF6FF' : '#FFFFFF',
-                        color: role === 'BRAND_ADMIN' ? '#0052FF' : '#475569',
+                        border: 'none',
+                        borderRadius: '9px',
+                        background: role === 'BRAND_ADMIN' ? '#FFFFFF' : 'transparent',
+                        color: role === 'BRAND_ADMIN' ? '#0052FF' : '#64748B',
+                        boxShadow: role === 'BRAND_ADMIN' ? '0 1px 4px rgba(15, 23, 42, 0.08)' : 'none',
                         cursor: 'pointer',
+                        transition: 'all 0.15s ease',
                       }}
                     >
                       Brand / Agency
@@ -643,13 +651,16 @@ function TiaClerkSignUpContent() {
                       type="button"
                       onClick={() => handleSelectRole('CREATOR')}
                       style={{
-                        padding: '9px 10px',
+                        padding: '8px 10px',
                         fontSize: '12px',
                         fontWeight: 700,
-                        border: role === 'CREATOR' ? '1.5px solid #0052FF' : '1px solid #CBD5E1',
-                        background: role === 'CREATOR' ? '#EFF6FF' : '#FFFFFF',
-                        color: role === 'CREATOR' ? '#0052FF' : '#475569',
+                        border: 'none',
+                        borderRadius: '9px',
+                        background: role === 'CREATOR' ? '#FFFFFF' : 'transparent',
+                        color: role === 'CREATOR' ? '#0052FF' : '#64748B',
+                        boxShadow: role === 'CREATOR' ? '0 1px 4px rgba(15, 23, 42, 0.08)' : 'none',
                         cursor: 'pointer',
+                        transition: 'all 0.15s ease',
                       }}
                     >
                       Creator / Talent
