@@ -199,7 +199,7 @@ export default async function RootLayout({
           appearance={{
             variables: {
               colorPrimary: '#0052FF',
-              borderRadius: '0px',
+              borderRadius: '10px',
             },
             options: {
               logoImageUrl: '/logo-cropped.png',
