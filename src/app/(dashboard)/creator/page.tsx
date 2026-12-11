@@ -2853,15 +2853,16 @@ function CreatorPortalContent() {
           }
           .portal-header-wrapper {
             padding: 0 16px !important;
-            height: 62px !important;
+            height: 58px !important;
           }
           .creator-portal-shell {
-            background: radial-gradient(circle at 92% 4%, rgba(59, 130, 246, 0.34) 0%, rgba(147, 197, 253, 0.22) 26%, rgba(248, 250, 252, 0) 56%), #F8FAFC !important;
+            background: radial-gradient(380px circle at 96% 185px, rgba(37, 99, 235, 0.52) 0%, rgba(96, 165, 250, 0.34) 36%, rgba(219, 234, 254, 0.16) 66%, rgba(248, 250, 252, 0) 100%), #F8FAFC !important;
           }
           .creator-portal-header {
-            background-color: rgba(255, 255, 255, 0.58) !important;
-            backdrop-filter: blur(12px) !important;
-            -webkit-backdrop-filter: blur(12px) !important;
+            position: relative !important;
+            background-color: transparent !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
             border-bottom: none !important;
             box-shadow: none !important;
           }

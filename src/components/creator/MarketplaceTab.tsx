@@ -885,42 +885,51 @@ export function MarketplaceTab({
                   margin-bottom: 12px !important;
                 }
                 .tia-greeting-title {
-                  font-size: 24px !important;
-                  font-weight: 600 !important;
+                  font-size: 26px !important;
+                  font-weight: 400 !important;
                   letter-spacing: -0.025em !important;
+                  line-height: 1.15 !important;
+                  color: #0F172A !important;
                 }
                 .tia-greeting-subtitle {
-                  font-size: 12.5px !important;
-                  color: #475569 !important;
+                  font-size: 11.5px !important;
+                  color: #64748B !important;
+                  font-weight: 400 !important;
                 }
                 .tia-hashes-bar {
                   width: 100% !important;
                   justify-content: space-between !important;
                   background-color: transparent !important;
                   box-shadow: none !important;
-                  padding: 2px 0 !important;
+                  padding: 4px 0 2px 0 !important;
                   border-radius: 0 !important;
                   box-sizing: border-box !important;
+                }
+                .tia-hashes-left {
+                  gap: 3px !important;
                 }
                 .tia-hash-icon-box {
                   width: auto !important;
                   height: auto !important;
                   background-color: transparent !important;
                   border-radius: 0 !important;
+                  transform: skewX(-8deg);
                 }
                 .tia-hash-label {
-                  font-size: 16.5px !important;
-                  font-weight: 800 !important;
+                  font-size: 17px !important;
+                  font-weight: 700 !important;
+                  font-style: italic !important;
                   color: #0F172A !important;
                   letter-spacing: -0.015em !important;
                 }
                 .tia-search-input {
                   border-radius: 9999px !important;
-                  background-color: rgba(255, 255, 255, 0.86) !important;
-                  backdrop-filter: blur(8px) !important;
-                  -webkit-backdrop-filter: blur(8px) !important;
+                  background-color: rgba(255, 255, 255, 0.58) !important;
+                  border: 1px solid rgba(255, 255, 255, 0.72) !important;
+                  backdrop-filter: blur(12px) !important;
+                  -webkit-backdrop-filter: blur(12px) !important;
                   padding: 10px 32px 10px 36px !important;
-                  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05) !important;
+                  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04) !important;
                 }
               }
               @media (min-width: 769px) {
@@ -965,7 +974,7 @@ export function MarketplaceTab({
                     boxShadow: '0 2px 8px rgba(0, 82, 255, 0.06)',
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
+                  <div className="tia-hashes-left" style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
                     <div
                       className="tia-hash-icon-box"
                       style={{
