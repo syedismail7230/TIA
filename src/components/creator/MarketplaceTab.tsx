@@ -2340,37 +2340,6 @@ export function MarketplaceTab({
                           </div>
                         )}
                       </div>
-
-                      {/* Top-Right Circular Bookmark Button */}
-                      <button
-                        type="button"
-                        onClick={(e) => toggleSavedCampaign(camp.id, e)}
-                        aria-label={isSaved ? 'Remove bookmark' : 'Bookmark campaign'}
-                        title={isSaved ? 'Saved' : 'Save campaign'}
-                        style={{
-                          position: 'absolute',
-                          top: '12px',
-                          right: '12px',
-                          width: '32px',
-                          height: '32px',
-                          borderRadius: '50%',
-                          backgroundColor: 'rgba(255, 255, 255, 0.92)',
-                          backdropFilter: 'blur(8px)',
-                          WebkitBackdropFilter: 'blur(8px)',
-                          border: 'none',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          color: isSaved ? '#0052FF' : '#334155',
-                          boxShadow: '0 2px 8px rgba(15, 23, 42, 0.12)',
-                          cursor: 'pointer',
-                          zIndex: 2,
-                        }}
-                      >
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill={isSaved ? '#0052FF' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
-                        </svg>
-                      </button>
                     </div>
 
                     {/* Card Content Body */}
@@ -2566,7 +2535,7 @@ export function MarketplaceTab({
                         </div>
                       </div>
 
-                      {/* Bottom CTA Row: Apply — 1 Hash → + Bookmark Button */}
+                      {/* Bottom CTA Row: Apply + Bookmark Button */}
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '14px' }}>
                         <button
                           type="button"
@@ -2600,11 +2569,7 @@ export function MarketplaceTab({
                             e.currentTarget.style.transform = 'translateY(0)';
                           }}
                         >
-                          <span>Apply — 1 Hash</span>
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                            <line x1="5" y1="12" x2="19" y2="12" />
-                            <polyline points="12 5 19 12 12 19" />
-                          </svg>
+                          <span>Apply</span>
                         </button>
 
                         <button
