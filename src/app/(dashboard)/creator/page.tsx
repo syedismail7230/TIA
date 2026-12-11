@@ -1144,8 +1144,8 @@ function CreatorPortalContent() {
     reputationScore: currentUser?.creatorProfile?.reputationScore ?? (isDemoUser ? 100 : 0),
     hasVerifiedAccount: Boolean(
       currentUser?.emailVerified ||
-        currentUser?.creatorProfile?.verifiedPartner ||
-        socialAccounts.some((a) => a.connected)
+      currentUser?.creatorProfile?.verifiedPartner ||
+      socialAccounts.some((a) => a.connected)
     ),
     bio: settingsProfile.bio || '',
   };
@@ -1936,7 +1936,7 @@ function CreatorPortalContent() {
               try {
                 const parsed = JSON.parse(cProfile.categories);
                 if (Array.isArray(parsed)) parsedNiches = parsed.filter(Boolean);
-              } catch {}
+              } catch { }
             } else if (typeof cProfile?.category === 'string' && cProfile.category && cProfile.category !== 'All') {
               parsedNiches = [cProfile.category];
             }
@@ -1948,7 +1948,7 @@ function CreatorPortalContent() {
               try {
                 const langs = JSON.parse(cProfile.languages);
                 if (Array.isArray(langs)) parsedLanguages = langs.join(', ');
-              } catch {}
+              } catch { }
             } else if (typeof cProfile?.languages === 'string') {
               parsedLanguages = cProfile.languages;
             }
@@ -2540,11 +2540,10 @@ function CreatorPortalContent() {
       const next = { ...prev, [selectedCampaign.id]: applicationRecord };
       if (typeof window !== 'undefined') {
         try {
-          const storageKey = `tia_applied_campaigns_${
-            currentUser?.id || currentUser?.creatorProfile?.username || 'creator'
-          }`;
+          const storageKey = `tia_applied_campaigns_${currentUser?.id || currentUser?.creatorProfile?.username || 'creator'
+            }`;
           localStorage.setItem(storageKey, JSON.stringify(next));
-        } catch {}
+        } catch { }
       }
       return next;
     });
@@ -2954,7 +2953,21 @@ function CreatorPortalContent() {
   ];
 
   return (
-    <div className="creator-portal-shell" style={{ backgroundColor: '#F8FAFC', minHeight: '100vh', fontFamily: 'inherit', width: '100%', paddingBottom: '76px' }}>
+    <div
+      className={`creator-portal-shell ${activeTab === 'collabs' ? 'collabs-locked-shell' : ''}`}
+      style={{
+        backgroundColor: '#F8FAFC',
+        minHeight: activeTab === 'collabs' ? undefined : '100vh',
+        height: activeTab === 'collabs' ? '100dvh' : undefined,
+        maxHeight: activeTab === 'collabs' ? '100dvh' : undefined,
+        overflow: activeTab === 'collabs' ? 'hidden' : undefined,
+        display: activeTab === 'collabs' ? 'flex' : undefined,
+        flexDirection: activeTab === 'collabs' ? 'column' : undefined,
+        fontFamily: 'inherit',
+        width: '100%',
+        paddingBottom: activeTab === 'collabs' ? 0 : '76px',
+      }}
+    >
       {/* Design System Global Styles */}
       <style dangerouslySetInnerHTML={{
         __html: `
@@ -3132,7 +3145,7 @@ function CreatorPortalContent() {
 
       {/* Top Header Navigation Bar */}
       <header
-        className="creator-portal-header"
+        className={`creator-portal-header ${activeTab === 'collabs' && mobileChatViewActive ? 'hide-on-mobile-chat' : ''}`}
         style={{
           backgroundColor: '#FFFFFF',
           borderBottom: '1px solid #E2E8F0',
@@ -3140,6 +3153,7 @@ function CreatorPortalContent() {
           top: 0,
           zIndex: notificationsDropdownOpen ? 1200 : 50,
           boxShadow: '0 1px 3px rgba(0, 0, 0, 0.02)',
+          flexShrink: 0,
         }}
       >
         <div
@@ -3870,7 +3884,10 @@ function CreatorPortalContent() {
       </header>
 
       {/* Main Content Container */}
-      <main className="portal-main-wrapper" style={{ maxWidth: '1400px', margin: '0 auto', padding: '16px 20px' }}>
+      <main
+        className={`portal-main-wrapper ${activeTab === 'collabs' ? 'portal-main-collabs' : ''}`}
+        style={{ maxWidth: '1400px', width: '100%', margin: '0 auto', padding: '16px 20px' }}
+      >
         {/* Nav Tabs (Responsive & Scrollable) */}
         <div className={`portal-nav-segmented-container creator-nav-tabs-wrapper ${mobileChatViewActive && activeTab === 'collabs' ? 'hide-on-mobile-chat' : ''}`} style={{ marginBottom: '16px', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
           <nav
@@ -4086,7 +4103,7 @@ function CreatorPortalContent() {
                   }
                   if (nextList.length > 0) setSocialAccounts(nextList);
                 })
-                .catch(() => {});
+                .catch(() => { });
               setLiveToast({
                 id: `toast-${Date.now()}`,
                 type: 'SYSTEM',
@@ -4156,7 +4173,7 @@ function CreatorPortalContent() {
       </main>
 
       {/* Fixed Mobile Bottom Navigation Bar */}
-      <nav className="portal-mobile-bottom-nav" aria-label="Primary">
+      <nav className={`portal-mobile-bottom-nav ${activeTab === 'collabs' && mobileChatViewActive ? 'hide-on-mobile-chat' : ''}`} aria-label="Primary">
         {navTabs.map((tab) => {
           const isActive = activeTab === tab.id;
           const label =

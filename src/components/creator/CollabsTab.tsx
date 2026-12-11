@@ -44,6 +44,69 @@ export function CollabsTab({
   setShowDeliverableModal,
   handleTabChange,
 }: CollabsTabProps) {
+  const composerInputRef = React.useRef<HTMLInputElement | null>(null);
+  const chatStreamRef = React.useRef<HTMLDivElement | null>(null);
+  const [mobileViewportBox, setMobileViewportBox] = React.useState<{ height: number; offsetTop: number } | null>(null);
+
+  const scrollChatToBottom = React.useCallback((smooth = false) => {
+    const el = chatStreamRef.current;
+    if (!el) return;
+    if (smooth) {
+      el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+    } else {
+      el.scrollTop = el.scrollHeight;
+    }
+  }, []);
+
+  React.useEffect(() => {
+    scrollChatToBottom(false);
+  }, [selectedCollabId, mobileChatViewActive, scrollChatToBottom]);
+
+  React.useEffect(() => {
+    scrollChatToBottom(true);
+  }, [collabs, isBrandTyping, scrollChatToBottom]);
+
+  React.useEffect(() => {
+    if (typeof window === 'undefined' || !mobileChatViewActive) {
+      setMobileViewportBox(null);
+      return;
+    }
+
+    const isMobileWidth = window.innerWidth <= 768;
+    if (!isMobileWidth) {
+      setMobileViewportBox(null);
+      return;
+    }
+
+    const updateViewport = () => {
+      const vv = window.visualViewport;
+      if (vv) {
+        setMobileViewportBox({
+          height: Math.round(vv.height),
+          offsetTop: Math.round(vv.offsetTop),
+        });
+      } else {
+        setMobileViewportBox({
+          height: window.innerHeight,
+          offsetTop: 0,
+        });
+      }
+      requestAnimationFrame(() => scrollChatToBottom(false));
+    };
+
+    updateViewport();
+    const vv = window.visualViewport;
+    vv?.addEventListener('resize', updateViewport);
+    vv?.addEventListener('scroll', updateViewport);
+    window.addEventListener('resize', updateViewport);
+
+    return () => {
+      vv?.removeEventListener('resize', updateViewport);
+      vv?.removeEventListener('scroll', updateViewport);
+      window.removeEventListener('resize', updateViewport);
+    };
+  }, [mobileChatViewActive, scrollChatToBottom]);
+
   const filteredThreads = collabs
     .filter((c) => c.status.toLowerCase() === collabFilter)
     .filter((c) => {
@@ -91,7 +154,7 @@ export function CollabsTab({
   };
 
   return (
-    <div>
+    <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, overflow: 'hidden' }}>
       {/* SMS Inbox Header & Horizontal Glass Pill Switcher */}
       <div
         className={`collabs-top-filter-bar ${mobileChatViewActive ? 'hide-on-mobile-chat' : ''}`}
@@ -248,9 +311,10 @@ export function CollabsTab({
             gridTemplateColumns: 'minmax(300px, 360px) minmax(0, 1fr)',
             gap: '16px',
             alignItems: 'stretch',
-            height: 'calc(100vh - 205px)',
-            minHeight: '580px',
-            maxHeight: '820px',
+            flex: 1,
+            minHeight: 0,
+            height: '100%',
+            overflow: 'hidden',
           }}
           className={`collabs-grid-layout ${mobileChatViewActive ? 'mobile-chat-open' : ''}`}
         >
@@ -293,7 +357,7 @@ export function CollabsTab({
                   style={{
                     width: '100%',
                     padding: '9px 14px 9px 38px',
-                    fontSize: '13.5px',
+                    fontSize: '16px',
                     border: 'none',
                     borderRadius: '9999px',
                     outline: 'none',
@@ -305,8 +369,18 @@ export function CollabsTab({
               </div>
             </div>
 
-            {/* Conversation Rows (iOS Messages / Native SMS Style) */}
-            <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '2px 8px 10px' }}>
+            {/* Conversation Rows (Only Chatlist Scrolls) */}
+            <div
+              style={{
+                flex: 1,
+                minHeight: 0,
+                overflowY: 'auto',
+                WebkitOverflowScrolling: 'touch',
+                overscrollBehavior: 'contain',
+                touchAction: 'pan-y',
+                padding: '2px 8px 10px',
+              }}
+            >
               {filteredThreads.length === 0 ? (
                 <div style={{ textAlign: 'center', padding: '36px 16px', fontSize: '13px', color: '#94A3B8' }}>
                   No matching conversations
@@ -474,7 +548,9 @@ export function CollabsTab({
                 overflow: 'hidden',
                 display: 'flex',
                 flexDirection: 'column',
-                height: '100%',
+                height: mobileChatViewActive && mobileViewportBox ? `${mobileViewportBox.height}px` : '100%',
+                top: mobileChatViewActive && mobileViewportBox ? `${mobileViewportBox.offsetTop}px` : undefined,
+                minHeight: 0,
                 position: 'relative',
                 boxShadow: '0 6px 24px rgba(15, 23, 42, 0.04)',
               }}
@@ -647,13 +723,17 @@ export function CollabsTab({
                 </div>
               </div>
 
-              {/* Native SMS Chat Canvas */}
+              {/* Native SMS Chat Canvas (Only Chats Scroll) */}
               <div
+                ref={chatStreamRef}
                 style={{
                   padding: '16px 16px 12px',
                   flex: 1,
                   minHeight: 0,
                   overflowY: 'auto',
+                  WebkitOverflowScrolling: 'touch',
+                  overscrollBehavior: 'contain',
+                  touchAction: 'pan-y',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: '10px',
@@ -890,7 +970,7 @@ export function CollabsTab({
               {/* Native SMS Pill Composer */}
               <div
                 style={{
-                  padding: '8px 12px 12px',
+                  padding: '8px 12px max(12px, env(safe-area-inset-bottom, 0px))',
                   backgroundColor: '#FFFFFF',
                   display: 'flex',
                   alignItems: 'center',
@@ -924,6 +1004,7 @@ export function CollabsTab({
                 </button>
 
                 <div
+                  onClick={() => composerInputRef.current?.focus()}
                   style={{
                     flex: 1,
                     display: 'flex',
@@ -933,20 +1014,34 @@ export function CollabsTab({
                     border: '1px solid #E2E8F0',
                     borderRadius: '9999px',
                     padding: '4px 4px 4px 14px',
+                    cursor: 'text',
                   }}
                 >
                   <input
+                    ref={composerInputRef}
                     type="text"
+                    inputMode="text"
+                    enterKeyHint="send"
+                    autoComplete="off"
                     value={replyMessage}
                     onChange={(e) => setReplyMessage(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
+                    onFocus={() => {
+                      setTimeout(() => scrollChatToBottom(true), 120);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleSendMessage();
+                      }
+                    }}
                     placeholder="Text Message..."
                     style={{
                       flex: 1,
                       padding: '6px 0',
                       border: 'none',
                       backgroundColor: 'transparent',
-                      fontSize: '13.5px',
+                      fontSize: '16px',
+                      lineHeight: 1.35,
                       color: '#0F172A',
                       outline: 'none',
                       minWidth: 0,

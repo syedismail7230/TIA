@@ -1982,6 +1982,14 @@ table {
   padding: 24px;
 }
 
+.portal-main-collabs {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
 .portal-nav-segmented-container {
   margin-bottom: 20px;
 }
@@ -2183,8 +2191,19 @@ table {
     padding: 12px 12px 96px 12px !important;
   }
 
-  /* When inside active chat on mobile, hide the upper navigation and filter tabs for full-screen chat */
-  .portal-nav-segmented-container.hide-on-mobile-chat {
+  .portal-main-wrapper.portal-main-collabs {
+    padding: 6px 12px calc(76px + env(safe-area-inset-bottom, 0px)) 12px !important;
+    flex: 1 !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+
+  /* When inside active chat on mobile, hide upper nav, header, and bottom bar for fullscreen native chat */
+  .portal-nav-segmented-container.hide-on-mobile-chat,
+  .creator-portal-header.hide-on-mobile-chat,
+  .portal-mobile-bottom-nav.hide-on-mobile-chat {
     display: none !important;
   }
 
@@ -2195,15 +2214,13 @@ table {
   .collabs-grid-layout {
     display: flex !important;
     flex-direction: column !important;
-    height: calc(100dvh - 205px) !important;
-    min-height: 440px !important;
+    flex: 1 !important;
+    height: auto !important;
+    min-height: 0 !important;
     max-height: none !important;
     gap: 0 !important;
+    overflow: hidden !important;
     border-radius: 22px !important;
-  }
-
-  .collabs-grid-layout.mobile-chat-open {
-    height: calc(100dvh - 140px) !important;
   }
 
   .collabs-grid-layout.mobile-chat-open .collabs-left-sidebar {
@@ -2211,18 +2228,24 @@ table {
   }
 
   .collabs-grid-layout.mobile-chat-open .collabs-right-studio {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    z-index: 1050 !important;
     display: flex !important;
     width: 100% !important;
-    height: 100% !important;
-    border-radius: 22px !important;
-    border: 1px solid rgba(226, 232, 240, 0.7) !important;
-    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.05) !important;
+    border-radius: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
   }
 
   .collabs-grid-layout:not(.mobile-chat-open) .collabs-left-sidebar {
     display: flex !important;
+    flex: 1 !important;
     width: 100% !important;
     height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
     border-radius: 22px !important;
     border: 1px solid rgba(241, 245, 249, 0.9) !important;
     box-shadow: 0 6px 24px rgba(15, 23, 42, 0.04) !important;
