@@ -128,11 +128,22 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, error: 'Enter a valid UPI ID (e.g. name@bank) or leave blank.' }, { status: 400 });
     }
 
-    // 1. Live RBI / Razorpay IFSC verification
-    const ifscDetails = await lookupRazorpayIfsc(ifscCode);
-
-    // 2. Resolve Creator record in PostgreSQL
+    // 1. Resolve Creator record in PostgreSQL and enforce 1 bank account limit
     const creator = await resolveOrCreateCreatorForSession(session);
+    const existingBank = await findBankAccountByCreatorId(creator.id);
+    if (existingBank && existingBank.verificationStatus === 'VERIFIED') {
+      return NextResponse.json(
+        {
+          success: false,
+          code: 'BANK_ALREADY_LINKED',
+          error: 'Only 1 verified bank account can be linked per creator profile. Unlink your current bank account first to switch.',
+        },
+        { status: 409 },
+      );
+    }
+
+    // 2. Live RBI / Razorpay IFSC verification
+    const ifscDetails = await lookupRazorpayIfsc(ifscCode);
 
     // 3. Link live Razorpay Customer
     const razorpayCustomerId = await ensureRazorpayCustomer({

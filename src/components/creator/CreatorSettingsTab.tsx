@@ -811,7 +811,7 @@ export function CreatorSettingsTab({
                               cursor: 'pointer',
                             }}
                           >
-                            {bankAccount.verified ? 'Update Bank Details' : 'Complete Razorpay Verification'}
+                            {bankAccount.verified ? 'Manage Bank Account' : 'Complete Razorpay Verification'}
                           </button>
                         </div>
                       ) : (
@@ -1492,7 +1492,7 @@ export function CreatorSettingsTab({
                           whiteSpace: 'nowrap',
                         }}
                       >
-                        Update Bank Account
+                        Manage Bank Account
                       </button>
                     </div>
                   ) : (

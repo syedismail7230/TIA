@@ -169,10 +169,12 @@ export function BankAccountPage({
             </div>
             <div>
               <h2 style={{ fontSize: '20px', fontWeight: 800, color: '#0F172A', margin: 0, letterSpacing: '-0.02em' }}>
-                {bankAccount?.verified ? 'Manage Payout Bank Account' : 'Link Bank Account for Payouts'}
+                {bankAccount?.verified ? 'Verified Payout Bank Account' : 'Link Bank Account for Payouts'}
               </h2>
               <p style={{ fontSize: '12.5px', color: '#64748B', margin: '3px 0 0 0' }}>
-                Verify your IFSC via RBI directory and authenticate with a refundable ₹1 Razorpay check.
+                {bankAccount?.verified
+                  ? 'Maximum 1 verified bank account allowed per creator profile.'
+                  : 'Verify your IFSC via RBI directory and authenticate with a refundable ₹1 Razorpay check.'}
               </p>
             </div>
           </div>
@@ -215,7 +217,111 @@ export function BankAccountPage({
             </div>
           )}
 
-          <form onSubmit={onSubmitVerify} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+          {bankAccount?.verified ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <div
+                style={{
+                  backgroundColor: '#F8FAFC',
+                  borderRadius: '16px',
+                  padding: '16px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '10px',
+                  fontSize: '13px',
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                  <span style={{ fontWeight: 800, fontSize: '15px', color: '#0F172A' }}>{bankAccount.bankName}</span>
+                  <span
+                    style={{
+                      fontSize: '11px',
+                      fontWeight: 800,
+                      color: '#059669',
+                      backgroundColor: '#ECFDF5',
+                      padding: '3px 10px',
+                      borderRadius: '999px',
+                    }}
+                  >
+                    Razorpay Verified
+                  </span>
+                </div>
+                {bankAccount.branchName && (
+                  <div style={{ fontSize: '12px', color: '#64748B' }}>
+                    {toCleanTitleCase(bankAccount.branchName)}
+                    {bankAccount.branchCity ? `, ${toCleanTitleCase(bankAccount.branchCity)}` : ''}
+                  </div>
+                )}
+                <div style={{ height: '1px', backgroundColor: '#E2E8F0', margin: '2px 0' }} />
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span style={{ color: '#64748B' }}>Account Holder</span>
+                  <span style={{ fontWeight: 700, color: '#0F172A' }}>{bankAccount.accountHolderName}</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span style={{ color: '#64748B' }}>Account Number</span>
+                  <span style={{ fontFamily: 'monospace', fontWeight: 700, color: '#0F172A' }}>
+                    {bankAccount.accountNumberMasked || `••••${bankAccount.accountNumberLast4 || '****'}`}
+                  </span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span style={{ color: '#64748B' }}>IFSC Code</span>
+                  <span style={{ fontFamily: 'monospace', fontWeight: 700, color: '#0F172A' }}>{bankAccount.ifscCode}</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span style={{ color: '#64748B' }}>PAN</span>
+                  <span style={{ fontFamily: 'monospace', fontWeight: 700, color: '#0F172A' }}>{bankAccount.panNumber || 'Verified'}</span>
+                </div>
+                {bankAccount.verificationPaymentId && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span style={{ color: '#64748B' }}>Razorpay Auth ID</span>
+                    <span style={{ fontFamily: 'monospace', fontWeight: 600, color: '#0052FF', fontSize: '12px' }}>
+                      {bankAccount.verificationPaymentId}
+                    </span>
+                  </div>
+                )}
+                {bankAccount.verificationRefundId && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span style={{ color: '#64748B' }}>₹1 Refund ID</span>
+                    <span style={{ fontFamily: 'monospace', fontWeight: 600, color: '#059669', fontSize: '12px' }}>
+                      {bankAccount.verificationRefundId}
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              <div
+                style={{
+                  backgroundColor: '#F8FAFC',
+                  borderRadius: '14px',
+                  padding: '12px 14px',
+                  fontSize: '12px',
+                  color: '#475569',
+                  lineHeight: 1.5,
+                }}
+              >
+                Only 1 bank account can be linked per creator profile. To switch to a different bank account, unlink this account first.
+              </div>
+
+              <button
+                type="button"
+                onClick={onUnlinkBank}
+                disabled={isVerifyingBank || isSyncingBank}
+                style={{
+                  width: '100%',
+                  backgroundColor: '#FEF2F2',
+                  color: '#DC2626',
+                  border: '1px solid #FECACA',
+                  borderRadius: '14px',
+                  padding: '12px 16px',
+                  fontSize: '13px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                Unlink Bank Account
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={onSubmitVerify} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
             <div>
               <label style={{ fontSize: '12px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '5px' }}>
                 Account Holder Full Name (as per Bank / PAN) *
@@ -505,11 +611,12 @@ export function BankAccountPage({
               )}
             </button>
           </form>
+          )}
         </div>
 
         {/* Right: Current Linked Status & How Razorpay Verification Works */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-          {bankAccount ? (
+          {bankAccount && !bankAccount.verified ? (
             <div
               style={{
                 backgroundColor: '#FFFFFF',
