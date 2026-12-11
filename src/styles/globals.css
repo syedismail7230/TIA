@@ -2195,11 +2195,15 @@ table {
   .collabs-grid-layout {
     display: flex !important;
     flex-direction: column !important;
-    height: calc(100vh - 72px) !important;
-    min-height: 480px !important;
+    height: calc(100dvh - 205px) !important;
+    min-height: 440px !important;
     max-height: none !important;
     gap: 0 !important;
-    border-radius: 12px !important;
+    border-radius: 22px !important;
+  }
+
+  .collabs-grid-layout.mobile-chat-open {
+    height: calc(100dvh - 140px) !important;
   }
 
   .collabs-grid-layout.mobile-chat-open .collabs-left-sidebar {
@@ -2210,14 +2214,18 @@ table {
     display: flex !important;
     width: 100% !important;
     height: 100% !important;
-    border-radius: 12px !important;
+    border-radius: 22px !important;
+    border: 1px solid rgba(226, 232, 240, 0.7) !important;
+    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.05) !important;
   }
 
   .collabs-grid-layout:not(.mobile-chat-open) .collabs-left-sidebar {
     display: flex !important;
     width: 100% !important;
     height: 100% !important;
-    border-radius: 12px !important;
+    border-radius: 22px !important;
+    border: 1px solid rgba(241, 245, 249, 0.9) !important;
+    box-shadow: 0 6px 24px rgba(15, 23, 42, 0.04) !important;
   }
 
   .collabs-grid-layout:not(.mobile-chat-open) .collabs-right-studio {
@@ -2252,12 +2260,18 @@ table {
   }
 
   .collabs-filter-desktop-segmented {
-    display: none !important;
+    display: inline-flex !important;
+    width: 100% !important;
+    overflow-x: auto !important;
+    scrollbar-width: none !important;
+  }
+
+  .collabs-filter-desktop-segmented::-webkit-scrollbar {
+    display: none;
   }
 
   .collabs-filter-mobile-dropdown {
-    display: block !important;
-    width: 100% !important;
+    display: none !important;
   }
 
   .marketplace-search-row {
