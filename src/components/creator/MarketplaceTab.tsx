@@ -881,8 +881,8 @@ export function MarketplaceTab({
                   display: inline-flex !important;
                 }
                 .tia-greeting-row {
-                  gap: 12px !important;
-                  margin-bottom: 14px !important;
+                  gap: 18px !important;
+                  margin-bottom: 20px !important;
                 }
                 .tia-greeting-title {
                   font-size: 29px !important;
@@ -890,7 +890,7 @@ export function MarketplaceTab({
                   letter-spacing: -0.025em !important;
                   line-height: 1.15 !important;
                   color: #0F172A !important;
-                  margin-bottom: 5px !important;
+                  margin-bottom: 8px !important;
                 }
                 .tia-greeting-subtitle {
                   font-size: 13.5px !important;
