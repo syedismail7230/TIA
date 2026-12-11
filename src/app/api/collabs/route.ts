@@ -2,6 +2,10 @@ import { NextResponse } from 'next/server';
 import prisma from '@/lib/db/prisma';
 import { getCurrentUser } from '@/lib/auth/session';
 import { serializeCollabThread } from '@/lib/collabs/serializer';
+import {
+  debitCampaignApplicationHash,
+  getCreatorHashSummary,
+} from '@/lib/finance/hash-ledger';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,9 +26,16 @@ export async function GET() {
       orderBy: { updatedAt: 'desc' },
     });
 
+    const hashSummary = await getCreatorHashSummary(user.id);
+
     return NextResponse.json({
       success: true,
       threads: rows.map(serializeCollabThread),
+      hashSummary: {
+        availableHashes: hashSummary.availableHashes,
+        totalCredited: hashSummary.totalCredited,
+        totalUtilized: hashSummary.totalUtilized,
+      },
     });
   } catch (error: any) {
     console.error('GET /api/collabs error:', error);
@@ -84,6 +95,23 @@ export async function POST(request: Request) {
       );
     }
 
+    const currentHashes = await getCreatorHashSummary(user.id);
+    if (currentHashes.availableHashes <= 0) {
+      return NextResponse.json(
+        {
+          success: false,
+          code: 'INSUFFICIENT_HASHES',
+          error: 'No Application Hashes remaining. Top up Hashes to pitch this campaign.',
+          hashSummary: {
+            availableHashes: currentHashes.availableHashes,
+            totalCredited: currentHashes.totalCredited,
+            totalUtilized: currentHashes.totalUtilized,
+          },
+        },
+        { status: 402 },
+      );
+    }
+
     const cleanBrand = String(brandName).trim();
     const initials =
       cleanBrand
@@ -140,9 +168,20 @@ export async function POST(request: Request) {
       },
     });
 
+    const updatedHashes = await debitCampaignApplicationHash({
+      userId: user.id,
+      threadId: created.id,
+      campaignTitle: String(campaignTitle),
+    });
+
     return NextResponse.json({
       success: true,
       thread: serializeCollabThread(created),
+      hashSummary: {
+        availableHashes: updatedHashes.availableHashes,
+        totalCredited: updatedHashes.totalCredited,
+        totalUtilized: updatedHashes.totalUtilized,
+      },
     });
   } catch (error: any) {
     console.error('POST /api/collabs error:', error);

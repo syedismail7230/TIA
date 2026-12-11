@@ -4,6 +4,7 @@ import { getCurrentUser } from '@/lib/auth/session';
 import { logAuditEvent } from '@/lib/audit/logger';
 import { dispatchPayoutToVerifiedBank } from '@/lib/finance/razorpay-bank';
 import { findBankAccountByCreatorId } from '@/lib/finance/bank-repo';
+import { getCreatorHashSummary } from '@/lib/finance/hash-ledger';
 
 export const dynamic = 'force-dynamic';
 
@@ -139,86 +140,105 @@ export async function GET() {
       }
     }
 
-    // Include Razorpay Hash Top-up purchases persisted in Wallet ledger
-    try {
-      const wallet = await prisma.wallet.findUnique({
-        where: { ownerId: session.id },
-        include: {
-          ledgerEntries: {
-            where: { type: 'DEPOSIT' },
-            orderBy: { createdAt: 'desc' },
-          },
-        },
+    // Include persisted Hash Credits & Utilizations from PostgreSQL ledger
+    const hashSummary = await getCreatorHashSummary(session.id);
+    for (const entry of hashSummary.entries) {
+      const d = new Date(entry.createdAt);
+      const dateLabel = d.toLocaleDateString('en-IN', {
+        day: 'numeric',
+        month: 'short',
       });
-      if (wallet?.ledgerEntries?.length) {
-        for (const entry of wallet.ledgerEntries) {
-          const rupees = Math.round((entry.amount || 0) / 100);
-          const d = new Date(entry.createdAt);
-          const dateLabel = d.toLocaleDateString('en-IN', {
-            day: 'numeric',
-            month: 'short',
-          });
-          combined.push({
-            id: `tx-cred-${entry.id}`,
-            txKind: 'HASH_TOPUP',
-            invoiceCode: `HASH-${entry.id.slice(0, 6).toUpperCase()}`,
-            mediaName: 'Hash Credit Top-up',
-            campaign: entry.description || 'Application Hash Pack Purchase',
-            subtitle: 'Hash Top-up',
-            deliverableDesc: 'Verified Razorpay Hash Credit Purchase',
-            billedTo: "The Influencer's Agency",
-            authorizedAt: dateLabel,
-            dueDate: 'Instant Credit',
-            rawDate: d.getTime(),
-            amount: `₹${rupees.toLocaleString('en-IN')}.00`,
-            priceFormatted: `₹${rupees.toLocaleString('en-IN')}.00`,
-            grossAmount: rupees,
-            platformFee: 0,
-            tdsDeduction: 0,
-            netAmount: rupees,
-            status: 'PAID',
-            statusLabel: 'Paid',
-            utrNumber: entry.referenceId || null,
-            currency: 'INR (₹ Indian Rupee)',
-          });
-        }
-      }
-    } catch {}
 
-    // Always include the complimentary starter Free Welcome Hash Credit
-    const starterDate = new Date(creator?.createdAt || Date.now());
-    const starterDateLabel = starterDate.toLocaleDateString('en-IN', {
-      day: 'numeric',
-      month: 'short',
-    });
-    combined.push({
-      id: `tx-free-hash-${creator?.id || session.id}`,
-      txKind: 'FREE_HASH',
-      invoiceCode: 'FREE-HASH-01',
-      mediaName: 'Free Welcome Hash',
-      campaign: '+1 Application Hash (Starter Credit)',
-      subtitle: 'Starter Bonus',
-      deliverableDesc: 'Complimentary 1x Campaign Pitch Hash credited on account creation',
-      billedTo: "The Influencer's Agency",
-      authorizedAt: starterDateLabel,
-      dueDate: 'Credited on Sign Up',
-      rawDate: starterDate.getTime(),
-      amount: '+1 Hash',
-      priceFormatted: '+1 Hash',
-      grossAmount: 0,
-      platformFee: 0,
-      tdsDeduction: 0,
-      netAmount: 0,
-      status: 'PAID',
-      statusLabel: 'Credited',
-      currency: 'HASH (Platform Credit)',
-    });
+      if (entry.source === 'CAMPAIGN_APPLY' || entry.delta < 0) {
+        const usedCount = Math.abs(entry.delta) || 1;
+        combined.push({
+          id: `tx-hash-used-${entry.id}`,
+          txKind: 'HASH_USED',
+          invoiceCode: `USE-${entry.id.slice(0, 6).toUpperCase()}`,
+          mediaName: entry.title || 'Campaign Pitch Applied',
+          campaign: entry.subtitle || 'Campaign Application',
+          subtitle: entry.subtitle || '1 Hash Utilized',
+          deliverableDesc: `Utilized ${usedCount} Application Hash for campaign application`,
+          billedTo: entry.subtitle || 'Campaign Marketplace',
+          authorizedAt: dateLabel,
+          dueDate: 'Hash Utilized',
+          rawDate: d.getTime(),
+          amount: `-${usedCount} ${usedCount === 1 ? 'Hash' : 'Hashes'}`,
+          priceFormatted: `-${usedCount} ${usedCount === 1 ? 'Hash' : 'Hashes'}`,
+          grossAmount: 0,
+          platformFee: 0,
+          tdsDeduction: 0,
+          netAmount: 0,
+          hashDelta: -usedCount,
+          status: 'PAID',
+          statusLabel: 'Utilized',
+          currency: 'HASH (Platform Credit)',
+        });
+      } else if (entry.source === 'PURCHASE') {
+        const addedCount = entry.delta;
+        const rupees = entry.amountRupees || 0;
+        combined.push({
+          id: `tx-cred-${entry.id}`,
+          txKind: 'HASH_TOPUP',
+          invoiceCode: `HASH-${entry.id.slice(0, 6).toUpperCase()}`,
+          mediaName: entry.title || 'Application Hashes Top-up',
+          campaign: `+${addedCount} ${addedCount === 1 ? 'Hash' : 'Hashes'} (${rupees ? `₹${rupees.toLocaleString('en-IN')}` : 'Razorpay'})`,
+          subtitle: `+${addedCount} ${addedCount === 1 ? 'Hash' : 'Hashes'}`,
+          deliverableDesc: `Credited +${addedCount} Application Hashes via Razorpay`,
+          billedTo: "The Influencer's Agency",
+          authorizedAt: dateLabel,
+          dueDate: 'Instant Credit',
+          rawDate: d.getTime(),
+          amount: rupees ? `₹${rupees.toLocaleString('en-IN')}.00` : `+${addedCount} Hashes`,
+          priceFormatted: rupees ? `₹${rupees.toLocaleString('en-IN')}.00` : `+${addedCount} Hashes`,
+          grossAmount: rupees,
+          platformFee: 0,
+          tdsDeduction: 0,
+          netAmount: rupees,
+          hashDelta: addedCount,
+          status: 'PAID',
+          statusLabel: `+${addedCount} Credited`,
+          utrNumber: entry.referenceId.replace(/^rzp-hash-/, '') || null,
+          currency: 'INR (₹ Indian Rupee)',
+        });
+      } else {
+        const bonusCount = entry.delta || 1;
+        combined.push({
+          id: `tx-free-hash-${entry.id}`,
+          txKind: 'FREE_HASH',
+          invoiceCode: 'FREE-HASH-01',
+          mediaName: entry.title || 'Free Welcome Hash',
+          campaign: `+${bonusCount} Application Hash (Starter Credit)`,
+          subtitle: entry.subtitle || 'Starter Bonus',
+          deliverableDesc: 'Complimentary 1x Campaign Pitch Hash credited on signup',
+          billedTo: "The Influencer's Agency",
+          authorizedAt: dateLabel,
+          dueDate: 'Credited on Sign Up',
+          rawDate: d.getTime(),
+          amount: `+${bonusCount} ${bonusCount === 1 ? 'Hash' : 'Hashes'}`,
+          priceFormatted: `+${bonusCount} ${bonusCount === 1 ? 'Hash' : 'Hashes'}`,
+          grossAmount: 0,
+          platformFee: 0,
+          tdsDeduction: 0,
+          netAmount: 0,
+          hashDelta: bonusCount,
+          status: 'PAID',
+          statusLabel: 'Credited',
+          currency: 'HASH (Platform Credit)',
+        });
+      }
+    }
 
     combined.sort((a, b) => (b.rawDate || 0) - (a.rawDate || 0));
 
     return NextResponse.json({
       success: true,
       transactions: combined,
+      hashSummary: {
+        availableHashes: hashSummary.availableHashes,
+        totalCredited: hashSummary.totalCredited,
+        totalUtilized: hashSummary.totalUtilized,
+      },
     });
   } catch (err: any) {
     console.error('GET /api/payments/payout error:', err);

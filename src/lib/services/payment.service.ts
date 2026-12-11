@@ -103,12 +103,16 @@ export class PaymentService {
   /**
    * Create live Razorpay order for wallet top-up or milestone funding
    */
-  static async createDepositOrder(brandId: string, amountInRupees: number): Promise<RazorpayOrderResponse> {
+  static async createDepositOrder(
+    brandId: string,
+    amountInRupees: number,
+    extraNotes?: Record<string, string>,
+  ): Promise<RazorpayOrderResponse> {
     const receipt = `RCPT-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`;
     return await createLiveRazorpayOrder({
       amountInRupees,
       receipt,
-      notes: { brandId },
+      notes: { brandId, ...(extraNotes || {}) },
     });
   }
 

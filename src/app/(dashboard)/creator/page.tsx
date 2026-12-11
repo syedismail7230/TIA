@@ -624,8 +624,13 @@ function CreatorPortalContent() {
     };
   }, [profileDropdownOpen, countryDropdownOpen, notificationsDropdownOpen]);
 
-  // Application Credits & Free Applies State (1 Free Apply initially, ₹99/credit thereafter)
+  // Application Credits & Persistent Hash Ledger State
   const [applyCredits, setApplyCredits] = useState<number>(1);
+  const [hashSummary, setHashSummary] = useState<{
+    availableHashes: number;
+    totalCredited: number;
+    totalUtilized: number;
+  }>({ availableHashes: 1, totalCredited: 1, totalUtilized: 0 });
   const [totalAppliesCount, setTotalAppliesCount] = useState<number>(0);
   const [appliedCampaigns, setAppliedCampaigns] = useState<
     Record<string, { appliedAt: string; proposedRate: string; deliveryDays?: string; collabId?: string }>
@@ -1876,6 +1881,10 @@ function CreatorPortalContent() {
                   const collabsData = await collabsRes.json();
                   const realThreads = Array.isArray(collabsData?.threads) ? collabsData.threads : [];
                   setCollabs(realThreads);
+                  if (collabsData?.hashSummary) {
+                    setApplyCredits(Number(collabsData.hashSummary.availableHashes ?? 0));
+                    setHashSummary(collabsData.hashSummary);
+                  }
                   const nextApplied: Record<string, { appliedAt: string; proposedRate: string; deliveryDays?: string; collabId?: string }> = {};
                   for (const th of realThreads) {
                     if (th.campaignId) {
@@ -1928,6 +1937,10 @@ function CreatorPortalContent() {
                 if (payoutsRes.ok) {
                   const payoutsData = await payoutsRes.json();
                   setPayments(Array.isArray(payoutsData?.transactions) ? payoutsData.transactions : []);
+                  if (payoutsData?.hashSummary) {
+                    setApplyCredits(Number(payoutsData.hashSummary.availableHashes ?? 0));
+                    setHashSummary(payoutsData.hashSummary);
+                  }
                 }
               } catch {
                 setCollabs([]);
@@ -2125,7 +2138,7 @@ function CreatorPortalContent() {
         body: JSON.stringify({
           action: 'CREATE_ORDER',
           amount: costInr,
-          count,
+          hashCount: count,
         }),
       });
 
@@ -2146,55 +2159,43 @@ function CreatorPortalContent() {
         image: '/main-logo-cropped.png',
         order_id: data.order.id,
         handler: async function (response: any) {
+          let verifyData: any = null;
           try {
-            await fetch('/api/payments/wallet', {
+            const verifyRes = await fetch('/api/payments/wallet', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
                 action: 'VERIFY_AND_DEPOSIT',
                 amount: costInr,
+                hashCount: count,
                 razorpay_order_id: response.razorpay_order_id,
                 razorpay_payment_id: response.razorpay_payment_id,
                 razorpay_signature: response.razorpay_signature,
               }),
             });
+            verifyData = await verifyRes.json();
+            if (!verifyRes.ok || !verifyData?.success) {
+              alert(verifyData?.error || 'Payment verification failed. Please contact support if deducted.');
+              return;
+            }
           } catch (verifyErr) {
             console.warn('Payment verify warning:', verifyErr);
+            alert('Unable to verify Razorpay payment right now.');
+            return;
           }
 
-          setApplyCredits((prev) => prev + count);
-          const txnCode = `TXN-CRD-${Date.now().toString().slice(-4)}`;
-          setPayments((prev) => [
-            {
-              id: `tx-cred-${Date.now()}`,
-              txKind: 'HASH_TOPUP',
-              invoiceCode: txnCode,
-              mediaName: 'TIA Application Hashes Top-up',
-              initials: '#',
-              logoBg: '#0052FF',
-              email: 'billing@theinfluencersagency.com',
-              campaign: `${count} Application Hashes Pack (₹99/hash)`,
-              deliverableDesc: `${count}x Creator Campaign Pitch & Deal Applications`,
-              amount: `₹${costInr.toLocaleString('en-IN')}.00`,
-              priceFormatted: `₹${costInr.toLocaleString('en-IN')}.00`,
-              grossAmount: costInr,
-              tdsDeduction: 0,
-              platformFee: 0,
-              netAmount: costInr,
-              authorizedAt: 'Just now',
-              dueDate: 'Instant Delivery',
-              status: 'PAID',
-              statusLabel: 'Paid',
-              utrNumber: response.razorpay_payment_id || `TIA${Date.now().toString().slice(-8)}`,
-              invoiceNumber: `INV-${txnCode}-2026`,
-              billedTo: currentUser?.name || 'Creator',
-              currency: 'INR (₹ Indian Rupee)',
-              fromName: 'TIA Hash Engine',
-              fromEmail: 'billing@theinfluencersagency.com',
-              disbursedAt: 'Just now',
-            },
-            ...prev,
-          ]);
+          if (verifyData?.hashSummary) {
+            setApplyCredits(Number(verifyData.hashSummary.availableHashes ?? 0));
+            setHashSummary(verifyData.hashSummary);
+          } else {
+            setApplyCredits((prev) => prev + count);
+            setHashSummary((prev) => ({
+              availableHashes: prev.availableHashes + count,
+              totalCredited: prev.totalCredited + count,
+              totalUtilized: prev.totalUtilized,
+            }));
+          }
+          await refreshCreatorPayments();
 
           setCreditPurchaseSuccess(`✓ Payment of ₹${costInr.toLocaleString('en-IN')} Successful! Added ${count} Application Hashes.`);
           setShowBuyCreditsModal(false);
@@ -2608,6 +2609,21 @@ function CreatorPortalContent() {
           }),
         });
         const data = await res.json();
+        if (res.status === 402 && data?.code === 'INSUFFICIENT_HASHES') {
+          if (data?.hashSummary) {
+            setApplyCredits(Number(data.hashSummary.availableHashes ?? 0));
+            setHashSummary(data.hashSummary);
+          } else {
+            setApplyCredits(0);
+          }
+          setShowApplyModal(false);
+          setSelectedCampaign(null);
+          setShowCreditsStoreView(true);
+          setActiveTab('payments');
+          router.replace('/creator?tab=payments');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
         if (res.status === 409 && data?.alreadyApplied) {
           if (data?.thread) {
             setCollabs((prev) => [data.thread, ...prev.filter((c) => c.id !== data.thread.id)]);
@@ -2616,16 +2632,33 @@ function CreatorPortalContent() {
           setShowApplyModal(true);
           return;
         }
-        if (res.ok && data?.thread) {
+        if (!res.ok) {
+          alert(data?.error || 'Unable to submit proposal. Please try again.');
+          return;
+        }
+        if (data?.thread) {
           persistedThread = data.thread;
         }
+        if (data?.hashSummary) {
+          setApplyCredits(Number(data.hashSummary.availableHashes ?? 0));
+          setHashSummary(data.hashSummary);
+        } else {
+          setApplyCredits((prev) => Math.max(0, prev - 1));
+          setHashSummary((prev) => ({
+            availableHashes: Math.max(0, prev.availableHashes - 1),
+            totalCredited: prev.totalCredited,
+            totalUtilized: prev.totalUtilized + 1,
+          }));
+        }
+        await refreshCreatorPayments();
       } catch (err) {
         console.warn('Persist collab bid note:', err);
       }
+    } else {
+      // Demo mode client state deduction
+      setApplyCredits((prev) => Math.max(0, prev - 1));
     }
 
-    // Deduct 1 credit & increment total applies
-    setApplyCredits((prev) => Math.max(0, prev - 1));
     setTotalAppliesCount((prev) => prev + 1);
 
     const newCollabId = persistedThread?.id || `collab-${Date.now()}`;
@@ -2762,6 +2795,10 @@ function CreatorPortalContent() {
         const payoutsData = await payoutsRes.json();
         if (Array.isArray(payoutsData?.transactions)) {
           setPayments(payoutsData.transactions);
+        }
+        if (payoutsData?.hashSummary) {
+          setApplyCredits(Number(payoutsData.hashSummary.availableHashes ?? 0));
+          setHashSummary(payoutsData.hashSummary);
         }
       }
     } catch {}
@@ -4619,6 +4656,7 @@ function CreatorPortalContent() {
             currentUser={currentUser}
             isClaimingPayoutId={isClaimingPayoutId}
             applyCredits={applyCredits}
+            hashSummary={hashSummary}
           />
         )}
 

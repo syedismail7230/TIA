@@ -7,6 +7,7 @@ import prisma from '@/lib/db/prisma';
 import { PaymentService } from '@/lib/services/payment.service';
 import { verifyWebhookSignature } from '@/lib/finance/razorpay';
 import { captureAndRefundVerificationPayment } from '@/lib/finance/razorpay-bank';
+import { creditPurchasedHashes } from '@/lib/finance/hash-ledger';
 import {
   findBankAccountByOrderIdOrId,
   updateBankAccountById,
@@ -79,6 +80,23 @@ export async function POST(request: Request) {
           await PaymentService.addFunds(brandId, amount);
         } catch (err: any) {
           console.warn('Wallet deposit reconciliation note:', err.message);
+        }
+      }
+
+      const noteHashCount = Number(notes?.hashCount || 0);
+      const hashUserId = notes?.userId || brandId;
+      if (noteHashCount > 0 && hashUserId && paymentData?.id) {
+        try {
+          await creditPurchasedHashes({
+            userId: String(hashUserId),
+            hashCount: noteHashCount,
+            amountRupees: Math.round(amount),
+            paymentId: String(paymentData.id),
+            title: 'Application Hashes Top-up',
+            subtitle: `+${noteHashCount} ${noteHashCount === 1 ? 'Hash' : 'Hashes'}`,
+          });
+        } catch (hashErr: any) {
+          console.warn('Webhook hash credit note:', hashErr?.message);
         }
       }
 

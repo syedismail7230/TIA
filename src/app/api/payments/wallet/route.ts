@@ -7,6 +7,7 @@ import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth/session';
 import { PaymentService } from '@/lib/services/payment.service';
 import { verifyPaymentSignature, getLivePaymentDetails } from '@/lib/finance/razorpay';
+import { creditPurchasedHashes, getHashPackPricing } from '@/lib/finance/hash-ledger';
 import { handleApiError, AuthenticationError, ValidationError } from '@/lib/errors/api-error';
 import { enforceRateLimit, getClientIp, RATE_LIMIT_TIERS } from '@/lib/security/rate-limiter';
 import { IdempotencyEngine } from '@/lib/security/idempotency';
@@ -61,7 +62,20 @@ export async function POST(request: Request) {
     // 3. Action 1: Create Live Razorpay Order
     if (action === 'CREATE_ORDER') {
       const validated = validateRequest(createWalletOrderSchema, rawBody);
-      const order = await PaymentService.createDepositOrder(brandId, validated.amount);
+      const effectiveAmount = validated.hashCount
+        ? getHashPackPricing(validated.hashCount).finalAmount
+        : validated.amount;
+      const order = await PaymentService.createDepositOrder(
+        brandId,
+        effectiveAmount,
+        validated.hashCount
+          ? {
+              purpose: 'HASH_PACK_PURCHASE',
+              hashCount: String(validated.hashCount),
+              userId: user.id,
+            }
+          : undefined,
+      );
 
       return NextResponse.json({
         success: true,
@@ -86,6 +100,7 @@ export async function POST(request: Request) {
 
       // SEC-03 Fix: Prevent parameter tampering by verifying actual authorized amount from Razorpay
       let verifiedDepositAmount = validated.amount;
+      let resolvedHashCount = validated.hashCount;
       try {
         const paymentDetails = await getLivePaymentDetails(validated.razorpay_payment_id);
         if (paymentDetails) {
@@ -101,6 +116,10 @@ export async function POST(request: Request) {
             throw new ValidationError(`Payment amount mismatch. Gateway authorized ₹${authorizedInRupees}, but client claimed ₹${validated.amount}.`);
           }
           verifiedDepositAmount = authorizedInRupees;
+          const noteHashCount = Number((paymentDetails as any)?.notes?.hashCount || 0);
+          if (!resolvedHashCount && noteHashCount > 0) {
+            resolvedHashCount = noteHashCount;
+          }
         }
       } catch (gatewayErr: any) {
         if (gatewayErr instanceof ValidationError) throw gatewayErr;
@@ -109,10 +128,25 @@ export async function POST(request: Request) {
       }
 
       const updatedWallet = await PaymentService.addFunds(brandId, verifiedDepositAmount);
+      let hashSummary: any = null;
+      if (resolvedHashCount && resolvedHashCount > 0) {
+        hashSummary = await creditPurchasedHashes({
+          userId: user.id,
+          hashCount: resolvedHashCount,
+          amountRupees: verifiedDepositAmount,
+          paymentId: validated.razorpay_payment_id,
+          title: 'Application Hashes Top-up',
+          subtitle: `+${resolvedHashCount} ${resolvedHashCount === 1 ? 'Hash' : 'Hashes'}`,
+        });
+      }
+
       const responseData = {
         success: true,
         wallet: updatedWallet,
-        message: `₹${Number(verifiedDepositAmount).toLocaleString('en-IN')} successfully verified and deposited to TIA Protected Wallet.`,
+        hashSummary,
+        message: resolvedHashCount
+          ? `Credited +${resolvedHashCount} Application Hashes (₹${Number(verifiedDepositAmount).toLocaleString('en-IN')}) via Razorpay.`
+          : `₹${Number(verifiedDepositAmount).toLocaleString('en-IN')} successfully verified and deposited to TIA Protected Wallet.`,
         transactionRef: validated.razorpay_payment_id,
       };
 

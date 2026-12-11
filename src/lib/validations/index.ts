@@ -77,6 +77,7 @@ export const createWalletOrderSchema = z.object({
     .min(1, 'Minimum deposit is ₹1')
     .max(10000000, 'Deposit exceeds maximum single transaction limit of ₹1,00,00,000'),
   currency: z.enum(['INR', 'USD']).default('INR'),
+  hashCount: z.number().int().min(1).max(500).optional(),
 });
 
 export const verifyWalletDepositSchema = z.object({
@@ -93,6 +94,7 @@ export const verifyWalletDepositSchema = z.object({
   razorpay_signature: z
     .string({ required_error: 'Razorpay signature is required' })
     .min(10, 'Invalid Razorpay payment signature'),
+  hashCount: z.number().int().min(1).max(500).optional(),
   idempotency_key: z.string().optional(),
 });
 

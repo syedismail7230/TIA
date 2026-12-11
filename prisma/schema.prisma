@@ -904,3 +904,19 @@ model CreatorCollabMessage {
   @@index([threadId])
   @@index([createdAt])
 }
+
+model CreatorHashEntry {
+  id           String   @id @default(uuid())
+  userId       String
+  delta        Int      // Positive for credited hashes, negative for utilized hashes
+  kind         String   // CREDIT, DEBIT
+  source       String   // WELCOME_BONUS, PURCHASE, CAMPAIGN_APPLY, ADMIN_GRANT
+  title        String
+  subtitle     String?
+  amountRupees Int      @default(0)
+  referenceId  String   @unique
+  createdAt    DateTime @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
+}
