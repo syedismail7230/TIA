@@ -100,9 +100,8 @@ export async function GET() {
         const isFailed = !isVerified && Boolean(bank.failureReason);
         const eventDate = new Date(bank.verifiedAt || bank.updatedAt || bank.createdAt || Date.now());
         const formattedEventDate = eventDate.toLocaleDateString('en-IN', {
-          day: '2-digit',
+          day: 'numeric',
           month: 'short',
-          year: 'numeric',
         });
 
         combined.push({
@@ -111,8 +110,9 @@ export async function GET() {
           invoiceCode: (bank.verificationPaymentId || bank.verificationOrderId || 'BNK-01')
             .slice(-8)
             .toUpperCase(),
-          mediaName: isVerified ? 'Bank Verification & Refund' : 'Bank Verification Check',
+          mediaName: isVerified ? 'Bank Verification' : 'Bank Verification',
           campaign: `${bank.bankName} (•••• ${bank.accountNumberLast4})`,
+          subtitle: `A/C •••• ${bank.accountNumberLast4}`,
           deliverableDesc: isVerified
             ? '₹1.00 Razorpay Reverse Penny-Drop Check (Auto-Refunded)'
             : bank.failureReason || '₹1.00 Razorpay Reverse Penny-Drop Authentication',
@@ -155,16 +155,16 @@ export async function GET() {
           const rupees = Math.round((entry.amount || 0) / 100);
           const d = new Date(entry.createdAt);
           const dateLabel = d.toLocaleDateString('en-IN', {
-            day: '2-digit',
+            day: 'numeric',
             month: 'short',
-            year: 'numeric',
           });
           combined.push({
             id: `tx-cred-${entry.id}`,
             txKind: 'HASH_TOPUP',
             invoiceCode: `HASH-${entry.id.slice(0, 6).toUpperCase()}`,
-            mediaName: 'Application Hashes Top-up',
+            mediaName: 'Hash Credit Top-up',
             campaign: entry.description || 'Application Hash Pack Purchase',
+            subtitle: 'Hash Top-up',
             deliverableDesc: 'Verified Razorpay Hash Credit Purchase',
             billedTo: "The Influencer's Agency",
             authorizedAt: dateLabel,
@@ -188,16 +188,16 @@ export async function GET() {
     // Always include the complimentary starter Free Welcome Hash Credit
     const starterDate = new Date(creator?.createdAt || Date.now());
     const starterDateLabel = starterDate.toLocaleDateString('en-IN', {
-      day: '2-digit',
+      day: 'numeric',
       month: 'short',
-      year: 'numeric',
     });
     combined.push({
       id: `tx-free-hash-${creator?.id || session.id}`,
       txKind: 'FREE_HASH',
       invoiceCode: 'FREE-HASH-01',
-      mediaName: 'Free Welcome Hash Credit',
+      mediaName: 'Free Welcome Hash',
       campaign: '+1 Application Hash (Starter Credit)',
+      subtitle: 'Starter Bonus',
       deliverableDesc: 'Complimentary 1x Campaign Pitch Hash credited on account creation',
       billedTo: "The Influencer's Agency",
       authorizedAt: starterDateLabel,

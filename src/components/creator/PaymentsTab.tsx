@@ -974,12 +974,13 @@ export function PaymentsTab({
                         </div>
                       </div>
                     ) : (
-                      filteredInvoices.map((invoice) => {
-                        const isSelected = selectedInvoice?.id === invoice.id;
+                      filteredInvoices.map((invoice, idx) => {
                         const isPaid = invoice.status === 'PAID';
                         const isFreeHash = invoice.txKind === 'FREE_HASH';
                         const isBankVerify = invoice.txKind === 'BANK_VERIFICATION';
                         const isCredit = isFreeHash || invoice.txKind === 'HASH_TOPUP' || invoice.id?.includes('cred');
+                        const shortSub = invoice.subtitle || invoice.campaign;
+                        const statusText = isPaid && isBankVerify ? 'Refunded' : invoice.statusLabel || (isPaid ? 'Paid' : 'Pending');
 
                         return (
                           <div
@@ -989,25 +990,25 @@ export function PaymentsTab({
                               setInvoiceDetailOpen(true);
                             }}
                             style={{
-                              backgroundColor: isSelected ? '#F8FAFF' : '#FFFFFF',
-                              border: isSelected ? '1px solid #BFDBFE' : '1px solid #F1F5F9',
-                              borderRadius: '18px',
-                              padding: '12px 14px',
+                              backgroundColor: 'transparent',
+                              border: 'none',
+                              borderBottom: idx < filteredInvoices.length - 1 ? '1px solid #F1F5F9' : 'none',
+                              borderRadius: 0,
+                              padding: '13px 2px',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'space-between',
                               gap: '12px',
                               cursor: 'pointer',
-                              transition: 'all 0.15s ease',
                             }}
                           >
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0, flex: 1 }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
                               <div
                                 style={{
                                   width: '40px',
                                   height: '40px',
                                   borderRadius: '50%',
-                                  backgroundColor: isCredit || isBankVerify ? '#EFF6FF' : (invoice.logoBg || '#EFF6FF'),
+                                  backgroundColor: isCredit || isBankVerify ? '#F4F7FF' : (invoice.logoBg || '#EFF6FF'),
                                   color: isCredit || isBankVerify ? '#0052FF' : '#FFFFFF',
                                   display: 'flex',
                                   alignItems: 'center',
@@ -1033,30 +1034,27 @@ export function PaymentsTab({
                                 )}
                               </div>
                               <div style={{ minWidth: 0, flex: 1 }}>
-                                <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#0F172A', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                <div style={{ fontSize: '14px', fontWeight: 600, color: '#0F172A', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                   {invoice.mediaName}
                                 </div>
-                                <div style={{ fontSize: '11.5px', color: '#64748B', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginTop: '1px' }}>
-                                  {invoice.authorizedAt} · {invoice.campaign}
+                                <div style={{ fontSize: '12px', color: '#64748B', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginTop: '2px' }}>
+                                  {invoice.authorizedAt} · {shortSub}
                                 </div>
                               </div>
                             </div>
 
-                            <div style={{ textAlign: 'right', flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '3px' }}>
+                            <div style={{ textAlign: 'right', flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }}>
                               <div style={{ fontSize: '14px', fontWeight: 700, color: isFreeHash ? '#0052FF' : isCredit || isBankVerify ? '#0F172A' : isPaid ? '#059669' : '#0F172A' }}>
                                 {hideBalances ? '••••' : `${isPaid && !isCredit && !isBankVerify ? '+' : ''}${invoice.priceFormatted || invoice.amount}`}
                               </div>
                               <span
                                 style={{
-                                  fontSize: '10.5px',
-                                  fontWeight: 700,
-                                  padding: '2px 8px',
-                                  borderRadius: '9999px',
-                                  backgroundColor: invoice.failureReason ? '#FEF2F2' : isPaid ? '#ECFDF5' : '#FFF7ED',
+                                  fontSize: '11px',
+                                  fontWeight: 600,
                                   color: invoice.failureReason ? '#DC2626' : isPaid ? '#059669' : '#D97706',
                                 }}
                               >
-                                {invoice.statusLabel || (isPaid ? 'Paid' : 'Pending')}
+                                {statusText}
                               </span>
                             </div>
                           </div>
