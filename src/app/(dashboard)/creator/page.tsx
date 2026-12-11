@@ -2776,7 +2776,7 @@ function CreatorPortalContent() {
   ];
 
   return (
-    <div style={{ backgroundColor: '#F8FAFC', minHeight: '100vh', fontFamily: 'inherit', width: '100%', paddingBottom: '76px' }}>
+    <div className="creator-portal-shell" style={{ backgroundColor: '#F8FAFC', minHeight: '100vh', fontFamily: 'inherit', width: '100%', paddingBottom: '76px' }}>
       {/* Design System Global Styles */}
       <style dangerouslySetInnerHTML={{ __html: `
         * {
@@ -2852,8 +2852,18 @@ function CreatorPortalContent() {
             padding: 1px 5px !important;
           }
           .portal-header-wrapper {
-            padding: 0 14px !important;
-            height: 56px !important;
+            padding: 0 16px !important;
+            height: 62px !important;
+          }
+          .creator-portal-shell {
+            background: radial-gradient(circle at 92% 4%, rgba(59, 130, 246, 0.34) 0%, rgba(147, 197, 253, 0.22) 26%, rgba(248, 250, 252, 0) 56%), #F8FAFC !important;
+          }
+          .creator-portal-header {
+            background-color: rgba(255, 255, 255, 0.58) !important;
+            backdrop-filter: blur(12px) !important;
+            -webkit-backdrop-filter: blur(12px) !important;
+            border-bottom: none !important;
+            box-shadow: none !important;
           }
         }
 
@@ -2937,6 +2947,7 @@ function CreatorPortalContent() {
 
       {/* Top Header Navigation Bar */}
       <header
+        className="creator-portal-header"
         style={{
           backgroundColor: '#FFFFFF',
           borderBottom: '1px solid #E2E8F0',
@@ -3016,8 +3027,9 @@ function CreatorPortalContent() {
                   height: '40px',
                   borderRadius: '12px',
                   border: 'none',
-                  backgroundColor: notificationsDropdownOpen ? '#EFF6FF' : '#F8FAFC',
+                  backgroundColor: notificationsDropdownOpen ? '#EFF6FF' : 'rgba(255, 255, 255, 0.92)',
                   color: unreadNotificationsCount > 0 || notificationsDropdownOpen ? '#0052FF' : '#475569',
+                  boxShadow: '0 2px 8px rgba(15, 23, 42, 0.06)',
                   cursor: 'pointer',
                   outline: 'none',
                   transition: 'all 0.15s ease',
@@ -3026,7 +3038,7 @@ function CreatorPortalContent() {
                   if (!notificationsDropdownOpen) e.currentTarget.style.backgroundColor = '#EFF6FF';
                 }}
                 onMouseLeave={(e) => {
-                  if (!notificationsDropdownOpen) e.currentTarget.style.backgroundColor = '#F8FAFC';
+                  if (!notificationsDropdownOpen) e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.92)';
                 }}
               >
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">

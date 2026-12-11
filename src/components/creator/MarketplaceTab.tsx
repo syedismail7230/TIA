@@ -881,15 +881,46 @@ export function MarketplaceTab({
                   display: inline-flex !important;
                 }
                 .tia-greeting-row {
-                  gap: 12px !important;
-                  margin-bottom: 14px !important;
+                  gap: 10px !important;
+                  margin-bottom: 12px !important;
+                }
+                .tia-greeting-title {
+                  font-size: 24px !important;
+                  font-weight: 600 !important;
+                  letter-spacing: -0.025em !important;
+                }
+                .tia-greeting-subtitle {
+                  font-size: 12.5px !important;
+                  color: #475569 !important;
                 }
                 .tia-hashes-bar {
                   width: 100% !important;
                   justify-content: space-between !important;
-                  padding: 10px 14px !important;
-                  border-radius: 14px !important;
+                  background-color: transparent !important;
+                  box-shadow: none !important;
+                  padding: 2px 0 !important;
+                  border-radius: 0 !important;
                   box-sizing: border-box !important;
+                }
+                .tia-hash-icon-box {
+                  width: auto !important;
+                  height: auto !important;
+                  background-color: transparent !important;
+                  border-radius: 0 !important;
+                }
+                .tia-hash-label {
+                  font-size: 16.5px !important;
+                  font-weight: 800 !important;
+                  color: #0F172A !important;
+                  letter-spacing: -0.015em !important;
+                }
+                .tia-search-input {
+                  border-radius: 9999px !important;
+                  background-color: rgba(255, 255, 255, 0.86) !important;
+                  backdrop-filter: blur(8px) !important;
+                  -webkit-backdrop-filter: blur(8px) !important;
+                  padding: 10px 32px 10px 36px !important;
+                  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05) !important;
                 }
               }
               @media (min-width: 769px) {
@@ -911,10 +942,10 @@ export function MarketplaceTab({
             {/* Dynamic Time-Aware Personalized Greeting Header + Low Hashes Buy Bar */}
             <div className="tia-greeting-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', flexWrap: 'wrap', gap: '14px' }}>
               <div>
-                <h3 style={{ fontSize: '21px', fontWeight: 900, color: '#0F172A', margin: '0 0 3px 0', letterSpacing: '-0.02em' }}>
+                <h3 className="tia-greeting-title" style={{ fontSize: '21px', fontWeight: 700, color: '#0F172A', margin: '0 0 3px 0', letterSpacing: '-0.02em' }}>
                   {dynamicGreeting.title}
                 </h3>
-                <p style={{ fontSize: '13.5px', color: '#64748B', margin: 0, fontWeight: 500, lineHeight: 1.45 }}>
+                <p className="tia-greeting-subtitle" style={{ fontSize: '13.5px', color: '#64748B', margin: 0, fontWeight: 500, lineHeight: 1.45 }}>
                   {dynamicGreeting.subtitle}
                 </p>
               </div>
@@ -934,8 +965,9 @@ export function MarketplaceTab({
                     boxShadow: '0 2px 8px rgba(0, 82, 255, 0.06)',
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
                     <div
+                      className="tia-hash-icon-box"
                       style={{
                         width: '26px',
                         height: '26px',
@@ -947,10 +979,17 @@ export function MarketplaceTab({
                         color: '#0052FF',
                       }}
                     >
-                      <HashIcon size={13} color="#0052FF" />
+                      <HashIcon size={15} color="#0F172A" />
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center' }}>
-                      <span style={{ fontSize: '12.5px', fontWeight: 800, color: applyCredits === 0 ? '#DC2626' : '#1E40AF' }}>
+                      <span
+                        className="tia-hash-label"
+                        style={{
+                          fontSize: '12.5px',
+                          fontWeight: 800,
+                          color: applyCredits === 0 ? '#DC2626' : '#1E40AF',
+                        }}
+                      >
                         {applyCredits === 0 ? '0 Hashes Left' : '1 Hash Remaining'}
                       </span>
                     </div>
@@ -1043,6 +1082,7 @@ export function MarketplaceTab({
                   </svg>
                   <input
                     type="text"
+                    className="tia-search-input"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search campaigns..."
@@ -1090,17 +1130,17 @@ export function MarketplaceTab({
                   className="tia-filter-btn-mobile"
                   style={{
                     position: 'relative',
-                    width: '38px',
-                    height: '38px',
+                    width: '40px',
+                    height: '40px',
                     alignItems: 'center',
                     justifyContent: 'center',
                     color: activeFiltersCount > 0 || mobileFilterOpen ? '#0052FF' : '#475569',
                     backgroundColor: activeFiltersCount > 0 || mobileFilterOpen ? '#EFF6FF' : '#FFFFFF',
                     border: 'none',
-                    borderRadius: '8px',
+                    borderRadius: '11px',
                     outline: 'none',
                     cursor: 'pointer',
-                    boxShadow: '0 1px 3px rgba(15, 23, 42, 0.06)',
+                    boxShadow: '0 2px 10px rgba(15, 23, 42, 0.07)',
                     transition: 'all 0.15s ease',
                     flexShrink: 0,
                   }}
