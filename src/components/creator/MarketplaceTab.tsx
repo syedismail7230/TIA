@@ -881,18 +881,19 @@ export function MarketplaceTab({
                   display: inline-flex !important;
                 }
                 .tia-greeting-row {
-                  gap: 10px !important;
-                  margin-bottom: 12px !important;
+                  gap: 12px !important;
+                  margin-bottom: 14px !important;
                 }
                 .tia-greeting-title {
-                  font-size: 26px !important;
-                  font-weight: 400 !important;
+                  font-size: 29px !important;
+                  font-weight: 500 !important;
                   letter-spacing: -0.025em !important;
                   line-height: 1.15 !important;
                   color: #0F172A !important;
+                  margin-bottom: 5px !important;
                 }
                 .tia-greeting-subtitle {
-                  font-size: 11.5px !important;
+                  font-size: 13.5px !important;
                   color: #64748B !important;
                   font-weight: 400 !important;
                 }
@@ -901,22 +902,22 @@ export function MarketplaceTab({
                   justify-content: space-between !important;
                   background-color: transparent !important;
                   box-shadow: none !important;
-                  padding: 4px 0 2px 0 !important;
+                  padding: 6px 0 4px 0 !important;
                   border-radius: 0 !important;
                   box-sizing: border-box !important;
                 }
                 .tia-hashes-left {
-                  gap: 3px !important;
+                  gap: 5px !important;
                 }
                 .tia-hash-icon-box {
                   width: auto !important;
                   height: auto !important;
                   background-color: transparent !important;
                   border-radius: 0 !important;
-                  transform: skewX(-8deg);
+                  transform: skewX(-8deg) scale(1.18);
                 }
                 .tia-hash-label {
-                  font-size: 17px !important;
+                  font-size: 19.5px !important;
                   font-weight: 700 !important;
                   font-style: italic !important;
                   color: #0F172A !important;

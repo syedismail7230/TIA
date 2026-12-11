@@ -2853,7 +2853,11 @@ function CreatorPortalContent() {
           }
           .portal-header-wrapper {
             padding: 0 16px !important;
-            height: 58px !important;
+            height: 62px !important;
+          }
+          .creator-portal-header img {
+            height: 38px !important;
+            max-width: 180px !important;
           }
           .creator-portal-shell {
             background: radial-gradient(380px circle at 96% 185px, rgba(37, 99, 235, 0.52) 0%, rgba(96, 165, 250, 0.34) 36%, rgba(219, 234, 254, 0.16) 66%, rgba(248, 250, 252, 0) 100%), #F8FAFC !important;
