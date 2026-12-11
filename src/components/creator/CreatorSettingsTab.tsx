@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { CreatorSettingsProfile, CreatorSettingsRates, CreatorBankAccount } from './types';
+import { HashIcon } from './CreatorIcons';
 
 const getSettingsSvgIcon = (id: string | null, size = 18, color = '#0052FF') => {
   switch (id) {
@@ -82,6 +83,9 @@ interface CreatorSettingsTabProps {
   setCurrentUser: React.Dispatch<React.SetStateAction<any>>;
   customAvatarUrl: string;
   setLiveToast: (toast: any) => void;
+  applyCredits?: number;
+  onTopUpHashes?: () => void;
+  onLogout?: () => void;
 }
 
 export function CreatorSettingsTab({
@@ -104,7 +108,18 @@ export function CreatorSettingsTab({
   setCurrentUser,
   customAvatarUrl,
   setLiveToast,
+  applyCredits = 1,
+  onTopUpHashes,
+  onLogout,
 }: CreatorSettingsTabProps) {
+  const displayInitials = (settingsProfile.displayName || 'Creator')
+    .split(/\s+/)
+    .map((w) => w[0])
+    .filter(Boolean)
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
+
   return (
     <>
 
@@ -114,97 +129,168 @@ export function CreatorSettingsTab({
             {/* ------------------------------------------------------------------ */}
             <div className="settings-mobile-only">
               {mobileSettingsSubPage === null ? (
-                /* MOBILE SETTINGS DIRECTORY / MENU HOME */
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                  {/* Modern Creator Profile Header Card */}
+                /* MOBILE UNIFIED PROFILE & SETTINGS HUB */
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', paddingBottom: '12px' }}>
+                  {/* Profile Identity & Hashes Summary Card */}
                   <div
                     style={{
                       backgroundColor: '#FFFFFF',
-                      borderRadius: '16px',
+                      borderRadius: '18px',
                       border: '1px solid #E2E8F0',
-                      padding: '16px 18px',
-                      boxShadow: '0 1px 3px rgba(0, 0, 0, 0.02)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: '12px',
+                      padding: '18px',
+                      boxShadow: '0 2px 10px rgba(15, 23, 42, 0.03)',
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
-                      {/* Circular Avatar with Gradient & Verified Badge */}
-                      <div style={{ position: 'relative', flexShrink: 0 }}>
-                        <div
-                          style={{
-                            width: '46px',
-                            height: '46px',
-                            borderRadius: '50%',
-                            background: 'linear-gradient(135deg, #0052FF 0%, #2563EB 100%)',
-                            color: '#FFFFFF',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontSize: '16px',
-                            fontWeight: 800,
-                            letterSpacing: '-0.02em',
-                            boxShadow: '0 2px 8px rgba(0, 82, 255, 0.2)',
-                          }}
-                        >
-                          SJ
-                        </div>
-                        <div
-                          style={{
-                            position: 'absolute',
-                            bottom: '-1px',
-                            right: '-1px',
-                            width: '16px',
-                            height: '16px',
-                            borderRadius: '50%',
-                            backgroundColor: '#0052FF',
-                            border: '2px solid #FFFFFF',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            color: '#FFFFFF',
-                            fontSize: '8px',
-                            fontWeight: 900,
-                          }}
-                        >
-                          ✓
-                        </div>
-                      </div>
-
-                      {/* Name & Handle */}
-                      <div style={{ minWidth: 0, overflow: 'hidden' }}>
-                        <div style={{ fontSize: '15px', fontWeight: 800, color: '#0F172A', lineHeight: 1.2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                          {settingsProfile.displayName}
-                        </div>
-                        <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px', fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                          {settingsProfile.handle}
-                        </div>
-                      </div>
-                    </div>
-
-                    <Link
-                      href="/creator/profile"
-                      target="_blank"
+                    <div
                       style={{
-                        padding: '6px 12px',
-                        backgroundColor: '#EFF6FF',
-                        border: '1px solid #DBEAFE',
-                        borderRadius: '8px',
-                        fontSize: '11.5px',
-                        fontWeight: 700,
-                        color: '#0052FF',
-                        textDecoration: 'none',
-                        display: 'inline-flex',
+                        display: 'flex',
                         alignItems: 'center',
-                        gap: '4px',
-                        whiteSpace: 'nowrap',
-                        flexShrink: 0,
+                        justifyContent: 'space-between',
+                        gap: '12px',
                       }}
                     >
-                      Public ↗
-                    </Link>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '13px', minWidth: 0 }}>
+                        {/* Circular Avatar with Verified Badge */}
+                        <div style={{ position: 'relative', flexShrink: 0 }}>
+                          <div
+                            style={{
+                              width: '52px',
+                              height: '52px',
+                              borderRadius: '50%',
+                              background: customAvatarUrl
+                                ? '#EFF6FF'
+                                : 'linear-gradient(135deg, #0052FF 0%, #2563EB 100%)',
+                              color: '#FFFFFF',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              fontSize: '17px',
+                              fontWeight: 800,
+                              letterSpacing: '-0.02em',
+                              overflow: 'hidden',
+                              boxShadow: '0 2px 8px rgba(0, 82, 255, 0.18)',
+                            }}
+                          >
+                            {customAvatarUrl ? (
+                              <img
+                                src={customAvatarUrl}
+                                alt={settingsProfile.displayName}
+                                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                              />
+                            ) : (
+                              <span>{displayInitials || 'CR'}</span>
+                            )}
+                          </div>
+                          <div
+                            style={{
+                              position: 'absolute',
+                              bottom: '-1px',
+                              right: '-1px',
+                              width: '17px',
+                              height: '17px',
+                              borderRadius: '50%',
+                              backgroundColor: '#0052FF',
+                              border: '2px solid #FFFFFF',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              color: '#FFFFFF',
+                              fontSize: '8.5px',
+                              fontWeight: 900,
+                            }}
+                          >
+                            ✓
+                          </div>
+                        </div>
+
+                        {/* Name, Handle & Verified Tag */}
+                        <div style={{ minWidth: 0, overflow: 'hidden' }}>
+                          <div style={{ fontSize: '16px', fontWeight: 800, color: '#0F172A', lineHeight: 1.2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            {settingsProfile.displayName}
+                          </div>
+                          <div style={{ fontSize: '12px', color: '#0052FF', marginTop: '2px', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            {settingsProfile.handle}
+                          </div>
+                          <div style={{ fontSize: '10.5px', color: '#059669', fontWeight: 700, marginTop: '3px' }}>
+                            Verified Creator Account
+                          </div>
+                        </div>
+                      </div>
+
+                      <Link
+                        href="/creator/profile"
+                        style={{
+                          padding: '8px 12px',
+                          backgroundColor: '#EFF6FF',
+                          borderRadius: '10px',
+                          fontSize: '12px',
+                          fontWeight: 700,
+                          color: '#0052FF',
+                          textDecoration: 'none',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '4px',
+                          whiteSpace: 'nowrap',
+                          flexShrink: 0,
+                        }}
+                      >
+                        Public Profile ↗
+                      </Link>
+                    </div>
+
+                    {/* Integrated Hashes Balance Bar */}
+                    <div
+                      style={{
+                        marginTop: '14px',
+                        paddingTop: '13px',
+                        borderTop: '1px solid #F1F5F9',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '10px',
+                      }}
+                    >
+                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: '7px' }}>
+                        <HashIcon size={13} color={applyCredits === 0 ? '#DC2626' : '#0052FF'} />
+                        <span style={{ fontSize: '12.5px', fontWeight: 700, color: applyCredits === 0 ? '#DC2626' : '#334155' }}>
+                          {applyCredits} {applyCredits === 1 ? 'Hash' : 'Hashes'} available
+                        </span>
+                      </div>
+
+                      {onTopUpHashes && (
+                        <button
+                          type="button"
+                          onClick={onTopUpHashes}
+                          style={{
+                            background: 'none',
+                            border: 'none',
+                            padding: 0,
+                            fontSize: '12.5px',
+                            fontWeight: 700,
+                            color: '#0052FF',
+                            cursor: 'pointer',
+                            whiteSpace: 'nowrap',
+                          }}
+                        >
+                          Top up Hashes →
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Section Header */}
+                  <div
+                    style={{
+                      fontSize: '11px',
+                      fontWeight: 700,
+                      color: '#64748B',
+                      letterSpacing: '0.06em',
+                      textTransform: 'uppercase',
+                      paddingLeft: '4px',
+                      marginBottom: '-6px',
+                    }}
+                  >
+                    Account &amp; Settings
                   </div>
 
                   {/* Settings Category Navigation List */}
@@ -236,7 +322,7 @@ export function CreatorSettingsTab({
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'space-between',
-                          padding: '15px 18px',
+                          padding: '14px 16px',
                           backgroundColor: '#FFFFFF',
                           border: 'none',
                           borderBottom: idx === 4 ? 'none' : '1px solid #F1F5F9',
@@ -245,33 +331,86 @@ export function CreatorSettingsTab({
                           transition: 'background-color 0.15s ease',
                         }}
                       >
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
                           <div
                             style={{
-                              width: '26px',
+                              width: '36px',
+                              height: '36px',
+                              borderRadius: '10px',
+                              backgroundColor: '#EFF6FF',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'center',
                               flexShrink: 0,
                             }}
                           >
-                            {getSettingsSvgIcon(item.id, 22, '#0052FF')}
+                            {getSettingsSvgIcon(item.id, 18, '#0052FF')}
                           </div>
-                          <div>
-                            <div style={{ fontSize: '14px', fontWeight: 800, color: '#0F172A' }}>
+                          <div style={{ minWidth: 0 }}>
+                            <div style={{ fontSize: '14px', fontWeight: 700, color: '#0F172A' }}>
                               {item.label}
                             </div>
-                            <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '2px' }}>
+                            <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '2px', lineHeight: 1.35 }}>
                               {item.desc}
                             </div>
                           </div>
                         </div>
-                        <div style={{ fontSize: '18px', color: '#94A3B8', fontWeight: 700, paddingLeft: '8px' }}>
-                          ›
-                        </div>
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="#94A3B8"
+                          strokeWidth="2.2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          style={{ flexShrink: 0, marginLeft: '8px' }}
+                        >
+                          <polyline points="9 18 15 12 9 6" />
+                        </svg>
                       </button>
                     ))}
                   </div>
+
+                  {/* Mobile Log Out Action Card */}
+                  {onLogout && (
+                    <button
+                      type="button"
+                      onClick={onLogout}
+                      style={{
+                        width: '100%',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '8px',
+                        padding: '13px 16px',
+                        backgroundColor: '#FFFFFF',
+                        border: '1px solid #FECACA',
+                        borderRadius: '14px',
+                        fontSize: '13.5px',
+                        fontWeight: 700,
+                        color: '#DC2626',
+                        cursor: 'pointer',
+                        boxShadow: '0 1px 2px rgba(220, 38, 38, 0.04)',
+                      }}
+                    >
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                        <polyline points="16 17 21 12 16 7" />
+                        <line x1="21" y1="12" x2="9" y2="12" />
+                      </svg>
+                      <span>Log Out</span>
+                    </button>
+                  )}
                 </div>
               ) : (
                 /* DEDICATED MOBILE SUB-PAGE WITH BACK BUTTON */

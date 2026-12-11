@@ -1891,6 +1891,9 @@ table {
   .portal-nav-segmented-container {
     display: none !important;
   }
+  .portal-desktop-only-header-profile {
+    display: none !important;
+  }
   .portal-mobile-bottom-nav {
     display: flex !important;
     position: fixed;
@@ -2105,6 +2108,9 @@ table {
   .collabs-filter-mobile-dropdown {
     display: none !important;
   }
+}
+
+@media (min-width: 1024px) {
   .settings-mobile-only {
     display: none !important;
   }

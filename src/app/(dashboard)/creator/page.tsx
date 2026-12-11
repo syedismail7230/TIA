@@ -12,7 +12,7 @@ import { CreatorSettingsTab } from '@/components/creator/CreatorSettingsTab';
 import { CollabsTab } from '@/components/creator/CollabsTab';
 import { PaymentsTab } from '@/components/creator/PaymentsTab';
 import { MarketplaceTab } from '@/components/creator/MarketplaceTab';
-import { HashIcon } from '@/components/creator/CreatorIcons';
+import { HashIcon, ProfileIcon } from '@/components/creator/CreatorIcons';
 import { Preloader } from '@/components/ui/Preloader';
 import { NotificationListSkeleton } from '@/components/ui/Skeleton';
 import {
@@ -3411,11 +3411,11 @@ function CreatorPortalContent() {
               )}
             </div>
 
-            {/* Subtle Vertical Divider */}
-            <div style={{ width: '1px', height: '24px', backgroundColor: '#E2E8F0', flexShrink: 0 }} />
+            {/* Subtle Vertical Divider (Desktop Only) */}
+            <div className="portal-desktop-only-header-profile" style={{ width: '1px', height: '24px', backgroundColor: '#E2E8F0', flexShrink: 0 }} />
 
-            {/* User Profile Dropdown */}
-            <div id="user-profile-dropdown-container" style={{ position: 'relative', flexShrink: 0 }}>
+            {/* User Profile Dropdown (Desktop Only - moved to Profile tab on mobile) */}
+            <div id="user-profile-dropdown-container" className="portal-desktop-only-header-profile" style={{ position: 'relative', flexShrink: 0 }}>
               <button
                 type="button"
                 onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
@@ -3883,6 +3883,17 @@ function CreatorPortalContent() {
             setCurrentUser={setCurrentUser}
             customAvatarUrl={customAvatarUrl}
             setLiveToast={setLiveToast}
+            applyCredits={applyCredits}
+            onTopUpHashes={() => {
+              setShowCreditsStoreView(true);
+              handleTabChange('payments');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onLogout={async () => {
+              await signOut().catch(() => {});
+              await fetch('/api/auth/logout', { method: 'POST' });
+              router.push('/login');
+            }}
           />
         )}
       </main>
@@ -3898,8 +3909,14 @@ function CreatorPortalContent() {
               onClick={() => handleTabChange(tab.id)}
               className={`portal-bottom-nav-item ${isActive ? 'active' : ''}`}
             >
-              <div>{tab.icon}</div>
-              <span>{tab.label === 'Social Media' ? 'Socials' : tab.label}</span>
+              <div>{tab.id === 'settings' ? <ProfileIcon size={17} /> : tab.icon}</div>
+              <span>
+                {tab.id === 'settings'
+                  ? 'Profile'
+                  : tab.label === 'Social Media'
+                    ? 'Socials'
+                    : tab.label}
+              </span>
             </button>
           );
         })}
