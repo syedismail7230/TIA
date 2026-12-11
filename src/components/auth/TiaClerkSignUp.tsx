@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, useRef, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useSignUp, useAuth, useClerk, useUser, useReverification } from '@clerk/nextjs';
@@ -14,7 +14,6 @@ import {
   linkExternalAccountWithFallback,
   sanitizeSocialUiError,
 } from '@/lib/social/client-oauth';
-import { ActiveSessionNotice } from './ActiveSessionNotice';
 
 async function withClerkTimeout<T>(promise: Promise<T>, label: string, timeoutMs = 15000): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -40,6 +39,8 @@ function TiaClerkSignUpContent() {
   const { isSignedIn } = useAuth();
   const { user } = useUser();
   const { signUp, errors, fetchStatus } = useSignUp();
+  const finalizingRef = useRef(false);
+  const [redirecting, setRedirecting] = useState(false);
 
   const createExternalAccountWithReverify = useReverification(
     (params: {
@@ -194,6 +195,10 @@ function TiaClerkSignUpContent() {
     const status = activeSignUp?.status;
 
     if (status === 'complete') {
+      if (role !== 'CREATOR') {
+        finalizingRef.current = true;
+        setRedirecting(true);
+      }
       await withClerkTimeout(
         activeSignUp.finalize({
           navigate: async ({ decorateUrl }: { decorateUrl: (path: string) => string }) => {
@@ -204,8 +209,7 @@ function TiaClerkSignUpContent() {
             const url = decorateUrl('/brand');
             if (url.startsWith('http')) window.location.href = url;
             else {
-              router.push(url);
-              router.refresh();
+              router.replace(url);
             }
           },
         }),
@@ -514,19 +518,49 @@ function TiaClerkSignUpContent() {
 
   const totalSteps = role === 'CREATOR' ? 3 : 2;
 
-  if (isSignedIn && step !== 3) {
-    const resolvedRole =
+  useEffect(() => {
+    if (!isSignedIn || step === 3 || finalizingRef.current) return;
+    let active = true;
+    setRedirecting(true);
+    const metaRole =
       (user?.publicMetadata?.role as string | undefined) ||
       (user?.unsafeMetadata?.role as string | undefined) ||
-      role;
-    const targetHref = resolvedRole === 'CREATOR' ? '/creator' : '/brand';
-    return (
-      <ActiveSessionNotice
-        message="Your account is active."
-        ctaLabel="Open Workspace →"
-        ctaHref={targetHref}
-      />
-    );
+      '';
+    const fallbackHref = metaRole.startsWith('TIA_')
+      ? '/admin'
+      : metaRole.startsWith('BRAND_')
+      ? '/brand'
+      : metaRole === 'CREATOR'
+      ? '/creator'
+      : role === 'CREATOR'
+      ? '/creator'
+      : '/brand';
+
+    fetch('/api/auth/me')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active) return;
+        const dbRole = String(data?.user?.role || '');
+        const resolvedHref = dbRole.startsWith('TIA_')
+          ? '/admin'
+          : dbRole.startsWith('BRAND_')
+          ? '/brand'
+          : dbRole === 'CREATOR'
+          ? '/creator'
+          : fallbackHref;
+        router.replace(resolvedHref);
+      })
+      .catch(() => {
+        if (active) router.replace(fallbackHref);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [isSignedIn, step, user, role]);
+
+  if (redirecting || (isSignedIn && step !== 3)) {
+    return <Preloader fullScreen label="Opening your workspace..." />;
   }
 
   return (

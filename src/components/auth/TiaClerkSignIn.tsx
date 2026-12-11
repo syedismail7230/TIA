@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useState, Suspense } from 'react';
+import React, { useState, useEffect, useRef, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useSignIn, useAuth, useClerk } from '@clerk/nextjs';
+import { useSignIn, useAuth, useClerk, useUser } from '@clerk/nextjs';
 import { ActiveSessionNotice } from './ActiveSessionNotice';
 import { Preloader } from '@/components/ui/Preloader';
 
@@ -12,7 +12,10 @@ function TiaClerkSignInContent() {
   const searchParams = useSearchParams();
   const clerk = useClerk();
   const { isSignedIn } = useAuth();
+  const { user } = useUser();
   const { signIn, errors, fetchStatus } = useSignIn();
+  const finalizingRef = useRef(false);
+  const [redirecting, setRedirecting] = useState(false);
 
   const redirectParam = searchParams.get('redirect') || searchParams.get('redirect_url');
   const urlError = searchParams.get('error');
@@ -65,40 +68,66 @@ function TiaClerkSignInContent() {
     return typeof msg === 'string' ? msg.replace(/\bclerk(?:'s)?\b/gi, 'TIA') : fallback;
   };
 
+  const resolveDestination = async (): Promise<string> => {
+    if (safeRedirect) return safeRedirect;
+    try {
+      const meRes = await fetch('/api/auth/me');
+      if (meRes.ok) {
+        const meData = await meRes.json();
+        const role = String(meData?.user?.role || '');
+        if (role.startsWith('TIA_')) return '/admin';
+        if (role.startsWith('BRAND_')) return '/brand';
+        if (role === 'CREATOR') return '/creator';
+      }
+    } catch {}
+    const metaRole = String(user?.publicMetadata?.role || user?.unsafeMetadata?.role || '');
+    if (metaRole.startsWith('TIA_')) return '/admin';
+    if (metaRole.startsWith('BRAND_')) return '/brand';
+    return '/creator';
+  };
+
+  useEffect(() => {
+    if (!isSignedIn || urlError === 'forbidden' || finalizingRef.current) return;
+    let active = true;
+    setRedirecting(true);
+    resolveDestination().then((target) => {
+      if (active) {
+        router.replace(target);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [isSignedIn, urlError]);
+
   const finalizeAndRedirect = async () => {
+    finalizingRef.current = true;
+    setRedirecting(true);
     const { liveSignIn } = getLiveSignInSnapshot();
     const activeSignIn = (liveSignIn ?? signIn) as typeof signIn;
-    await activeSignIn.finalize({
-      navigate: async ({ session, decorateUrl }) => {
-        if (session?.currentTask) {
-          const taskUrl = decorateUrl(`/sign-in/tasks/${session.currentTask.key}`);
-          window.location.href = taskUrl;
-          return;
-        }
+    try {
+      await activeSignIn.finalize({
+        navigate: async ({ session, decorateUrl }) => {
+          if (session?.currentTask) {
+            const taskUrl = decorateUrl(`/sign-in/tasks/${session.currentTask.key}`);
+            window.location.href = taskUrl;
+            return;
+          }
 
-        let target = safeRedirect || '/creator';
-        if (!safeRedirect) {
-          try {
-            const meRes = await fetch('/api/auth/me');
-            if (meRes.ok) {
-              const meData = await meRes.json();
-              const role = String(meData?.user?.role || '');
-              if (role.startsWith('TIA_')) target = '/admin';
-              else if (role.startsWith('BRAND_')) target = '/brand';
-              else if (role === 'CREATOR') target = '/creator';
-            }
-          } catch {}
-        }
-
-        const decorated = decorateUrl(target);
-        if (decorated.startsWith('http')) {
-          window.location.href = decorated;
-        } else {
-          router.push(decorated);
-          router.refresh();
-        }
-      },
-    });
+          const target = await resolveDestination();
+          const decorated = decorateUrl(target);
+          if (decorated.startsWith('http')) {
+            window.location.href = decorated;
+          } else {
+            router.replace(decorated);
+          }
+        },
+      });
+    } catch (err) {
+      finalizingRef.current = false;
+      setRedirecting(false);
+      throw err;
+    }
   };
 
   const handlePasswordSignIn = async (e: React.FormEvent) => {
@@ -202,7 +231,7 @@ function TiaClerkSignInContent() {
     try {
       const { error: ssoErr } = await signIn.sso({
         strategy: 'oauth_google',
-        redirectUrl: safeRedirect || '/creator',
+        redirectUrl: safeRedirect || '/login',
         redirectCallbackUrl: '/sso-callback',
       });
       if (ssoErr) {
@@ -280,12 +309,18 @@ function TiaClerkSignInContent() {
     }
   };
 
-  if (isSignedIn) {
+  if ((redirecting || isSignedIn) && urlError !== 'forbidden') {
+    return <Preloader fullScreen label="Signing you in..." />;
+  }
+
+  if (isSignedIn && urlError === 'forbidden') {
+    const metaRole = String(user?.publicMetadata?.role || user?.unsafeMetadata?.role || '');
+    const ownHref = metaRole.startsWith('BRAND_') ? '/brand' : '/creator';
     return (
       <ActiveSessionNotice
-        message="You are already signed in."
-        ctaLabel="Continue to Dashboard →"
-        ctaHref={safeRedirect || '/creator'}
+        message="Administrative privileges are required for that workspace."
+        ctaLabel="Return to Workspace →"
+        ctaHref={ownHref}
       />
     );
   }
