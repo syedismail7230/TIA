@@ -57,7 +57,7 @@ function TiaClerkSignUpContent() {
 
   const roleParam = searchParams.get('role');
   const stepParam = searchParams.get('step');
-  const initialRole = roleParam === 'CREATOR' ? 'CREATOR' : 'BRAND_ADMIN';
+  const initialRole = roleParam === 'BRAND_ADMIN' ? 'BRAND_ADMIN' : 'CREATOR';
 
   const [role, setRole] = useState<'CREATOR' | 'BRAND_ADMIN'>(initialRole);
   const [step, setStep] = useState<1 | 2 | 'VERIFY_EMAIL' | 'VERIFY_PHONE' | 3>(

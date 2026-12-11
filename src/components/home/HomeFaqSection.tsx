@@ -208,15 +208,15 @@ export function HomeFaqSection() {
         >
           <div>
             <h3 style={{ fontSize: '20px', fontWeight: 800, margin: '0 0 6px 0', color: '#FFFFFF' }}>
-              Ready to launch high-ROI creator campaigns?
+              Ready to land verified brand collaborations?
             </h3>
             <p style={{ fontSize: '14px', color: '#94A3B8', margin: 0 }}>
-              Join verified brands and creators discovering mutual growth on The Influencer’s Agency.
+              Join verified creators and brands discovering mutual growth on The Influencer’s Agency.
             </p>
           </div>
           <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
             <Link
-              href="/register?role=BRAND_ADMIN"
+              href="/register?role=CREATOR"
               style={{
                 backgroundColor: '#0052FF',
                 color: '#FFFFFF',
@@ -230,7 +230,7 @@ export function HomeFaqSection() {
                 gap: '8px',
               }}
             >
-              Hire Creators <ArrowRight size={15} />
+              Join as Creator <ArrowRight size={15} />
             </Link>
             <Link
               href="/pricing"

@@ -26,7 +26,7 @@ const SWIPER_CARDS: SwiperProductCard[] = [
     tag: 'VIBE CHECK & REACH',
     title: 'Creator Vibe Check™',
     description: 'Find verified talent with authentic engagement, zero ghost followers, and 100% genuine creator aura.',
-    href: '/brand/creators',
+    href: '/creator',
     bgGradient: 'linear-gradient(135deg, #E0F2FE 0%, #BAE6FD 100%)',
     graphic: (
       <div style={{ position: 'relative', width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -96,7 +96,7 @@ const SWIPER_CARDS: SwiperProductCard[] = [
     tag: 'BAG PROTECTION',
     title: 'Guaranteed Bag Protection',
     description: 'Brand funds locked upfront before you shoot. Drop your content, get your full bag with zero stress.',
-    href: '/brand',
+    href: '/creator',
     bgGradient: 'linear-gradient(135deg, #ECFDF5 0%, #A7F3D0 100%)',
     graphic: (
       <div style={{ position: 'relative', width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -161,7 +161,7 @@ const SWIPER_CARDS: SwiperProductCard[] = [
     tag: 'DEAL MAKER',
     title: 'No-BS Collab Deals',
     description: 'Locked deliverables, clear usage rights, and guaranteed protection against sneaky edits or unpaid briefs.',
-    href: '/brand',
+    href: '/creator',
     bgGradient: 'linear-gradient(135deg, #EFF6FF 0%, #BFDBFE 100%)',
     graphic: (
       <div style={{ position: 'relative', width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -279,7 +279,7 @@ const SWIPER_CARDS: SwiperProductCard[] = [
     tag: 'CONTENT DROP',
     title: 'Smooth Draft Reviews',
     description: 'Drop your reels & scripts, get quick timestamp feedback, and lock approvals with zero back-and-forth.',
-    href: '/brand',
+    href: '/creator',
     bgGradient: 'linear-gradient(135deg, #FAF5FF 0%, #E9D5FF 100%)',
     graphic: (
       <div style={{ position: 'relative', width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -328,7 +328,7 @@ const SWIPER_CARDS: SwiperProductCard[] = [
     tag: 'MONEY MOVES',
     title: 'Lightning Bank Payouts',
     description: 'No 90-day waiting games. No chasing brand managers. Payout hits your bank account in 24 hours.',
-    href: '/admin',
+    href: '/creator?tab=payments',
     bgGradient: 'linear-gradient(135deg, #EEF2FF 0%, #C7D2FE 100%)',
     graphic: (
       <div style={{ position: 'relative', width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>

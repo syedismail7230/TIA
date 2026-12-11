@@ -42,7 +42,7 @@ export const BusinessBentoSection: React.FC = () => {
         </p>
 
         <Link
-          href="/register?role=BRAND_ADMIN"
+          href="/register?role=CREATOR"
           className="tia-btn-primary"
           style={{
             padding: '14px 32px',

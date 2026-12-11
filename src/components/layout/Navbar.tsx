@@ -445,6 +445,54 @@ export const Navbar: React.FC<NavbarProps> = ({ user }) => {
 
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '10px' }}>
                           <Link
+                            href="/register?role=CREATOR"
+                            onClick={() => setGetStartedOpen(false)}
+                            style={{
+                              display: 'flex',
+                              alignItems: 'flex-start',
+                              gap: '12px',
+                              padding: '12px 14px',
+                              borderRadius: '12px',
+                              textDecoration: 'none',
+                              background: '#EFF6FF',
+                              border: '1px solid #BFDBFE',
+                              transition: 'all 0.15s ease',
+                            }}
+                            onMouseEnter={(e) => {
+                              e.currentTarget.style.background = '#DBEAFE';
+                              e.currentTarget.style.borderColor = '#93C5FD';
+                            }}
+                            onMouseLeave={(e) => {
+                              e.currentTarget.style.background = '#EFF6FF';
+                              e.currentTarget.style.borderColor = '#BFDBFE';
+                            }}
+                          >
+                            <div style={{
+                              width: '38px',
+                              height: '38px',
+                              borderRadius: '10px',
+                              background: '#FFFFFF',
+                              border: '1.5px solid #BFDBFE',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              color: '#0052FF',
+                              flexShrink: 0,
+                            }}>
+                              <Sparkles style={{ width: '20px', height: '20px', color: '#0052FF' }} />
+                            </div>
+                            <div style={{ flex: 1 }}>
+                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                <span style={{ fontSize: '13.5px', fontWeight: 700, color: '#0F172A' }}>I&apos;m a Creator / Talent</span>
+                                <ArrowRight style={{ width: '14px', height: '14px', color: '#0052FF' }} />
+                              </div>
+                              <p style={{ margin: '3px 0 0 0', fontSize: '11.5px', color: '#64748B', lineHeight: 1.35 }}>
+                                Connect socials, audited rates &amp; direct brand sponsorships
+                              </p>
+                            </div>
+                          </Link>
+
+                          <Link
                             href="/register?role=BRAND_ADMIN"
                             onClick={() => setGetStartedOpen(false)}
                             style={{
@@ -483,59 +531,11 @@ export const Navbar: React.FC<NavbarProps> = ({ user }) => {
                             </div>
                             <div style={{ flex: 1 }}>
                               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                                <span style={{ fontSize: '13.5px', fontWeight: 700, color: '#0F172A' }}>I'm a Brand / Agency</span>
+                                <span style={{ fontSize: '13.5px', fontWeight: 700, color: '#0F172A' }}>I&apos;m a Brand / Agency</span>
                                 <ArrowRight style={{ width: '14px', height: '14px', color: '#0052FF' }} />
                               </div>
                               <p style={{ margin: '3px 0 0 0', fontSize: '11.5px', color: '#64748B', lineHeight: 1.35 }}>
                                 Hire creators, manage campaigns &amp; escrow milestones
-                              </p>
-                            </div>
-                          </Link>
-
-                          <Link
-                            href="/register?role=CREATOR"
-                            onClick={() => setGetStartedOpen(false)}
-                            style={{
-                              display: 'flex',
-                              alignItems: 'flex-start',
-                              gap: '12px',
-                              padding: '12px 14px',
-                              borderRadius: '12px',
-                              textDecoration: 'none',
-                              background: '#F8FAFC',
-                              border: '1px solid #E2E8F0',
-                              transition: 'all 0.15s ease',
-                            }}
-                            onMouseEnter={(e) => {
-                              e.currentTarget.style.background = '#EFF6FF';
-                              e.currentTarget.style.borderColor = '#BFDBFE';
-                            }}
-                            onMouseLeave={(e) => {
-                              e.currentTarget.style.background = '#F8FAFC';
-                              e.currentTarget.style.borderColor = '#E2E8F0';
-                            }}
-                          >
-                            <div style={{
-                              width: '38px',
-                              height: '38px',
-                              borderRadius: '10px',
-                              background: '#EFF6FF',
-                              border: '1.5px solid #BFDBFE',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              color: '#0052FF',
-                              flexShrink: 0,
-                            }}>
-                              <Sparkles style={{ width: '20px', height: '20px', color: '#0052FF' }} />
-                            </div>
-                            <div style={{ flex: 1 }}>
-                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                                <span style={{ fontSize: '13.5px', fontWeight: 700, color: '#0F172A' }}>I'm a Creator / Talent</span>
-                                <ArrowRight style={{ width: '14px', height: '14px', color: '#0052FF' }} />
-                              </div>
-                              <p style={{ margin: '3px 0 0 0', fontSize: '11.5px', color: '#64748B', lineHeight: 1.35 }}>
-                                Connect socials, audited rates &amp; direct brand sponsorships
                               </p>
                             </div>
                           </Link>
@@ -1214,13 +1214,13 @@ export const Navbar: React.FC<NavbarProps> = ({ user }) => {
                 <Link href="/login" onClick={closeMenu} className="tia-btn-secondary" style={{ textAlign: 'center', padding: '12px' }}>
                   Log In
                 </Link>
-                <Link href="/register?role=BRAND_ADMIN" onClick={closeMenu} className="tia-btn-primary" style={{ textAlign: 'center', padding: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
-                  <Building2 size={16} color="#FFFFFF" />
-                  <span>Join as Brand / Agency</span>
-                </Link>
-                <Link href="/register?role=CREATOR" onClick={closeMenu} className="tia-btn-secondary" style={{ textAlign: 'center', padding: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', color: '#0052FF', borderColor: '#BFDBFE', background: '#EFF6FF' }}>
-                  <Sparkles size={16} color="#0052FF" />
+                <Link href="/register?role=CREATOR" onClick={closeMenu} className="tia-btn-primary" style={{ textAlign: 'center', padding: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+                  <Sparkles size={16} color="#FFFFFF" />
                   <span>Join as Creator / Talent</span>
+                </Link>
+                <Link href="/register?role=BRAND_ADMIN" onClick={closeMenu} className="tia-btn-secondary" style={{ textAlign: 'center', padding: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', color: '#0052FF', borderColor: '#BFDBFE', background: '#EFF6FF' }}>
+                  <Building2 size={16} color="#0052FF" />
+                  <span>Join as Brand / Agency</span>
                 </Link>
               </div>
             </Show>

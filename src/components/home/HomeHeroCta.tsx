@@ -69,7 +69,7 @@ export function HomeHeroCta() {
       </Show>
       <Show when="signed-out">
         <Link
-          href="/register?role=BRAND_ADMIN"
+          href="/register?role=CREATOR"
           className="tia-btn-primary hero-btn"
           style={{
             padding: '16px 32px',
@@ -83,13 +83,13 @@ export function HomeHeroCta() {
             gap: '8px',
           }}
         >
-          <span>Sign Up Now</span>
+          <span>Join as Creator</span>
           <ArrowRightIcon size={16} color="#FFFFFF" />
         </Link>
       </Show>
 
       <Link
-        href="/brand/creators"
+        href="/creator"
         className="tia-btn-secondary hero-btn"
         style={{
           padding: '16px 28px',
@@ -102,7 +102,7 @@ export function HomeHeroCta() {
           justifyContent: 'center',
         }}
       >
-        Explore Creators
+        Explore Brand Deals
       </Link>
     </div>
   );
@@ -150,7 +150,7 @@ export function HomeMobileStickyCta() {
       </Show>
       <Show when="signed-out">
         <Link
-          href="/register?role=BRAND_ADMIN"
+          href="/register?role=CREATOR"
           style={{
             display: 'flex',
             alignItems: 'center',
