@@ -105,15 +105,7 @@ export function PaymentsTab({
             /* ==================================================================== */
             /* VIEW 2: BUY CREDITS STUDIO (ALIGNED WITH TIA WEBSITE THEME)          */
             /* ==================================================================== */
-            <div
-              style={{
-                backgroundColor: '#FFFFFF',
-                border: '1px solid #E2E8F0',
-                borderRadius: '20px',
-                padding: '32px 36px',
-                boxShadow: '0 2px 8px rgba(0,0,0,0.02)',
-              }}
-            >
+            <div className="credits-store-card">
               {/* Back Nav Link */}
               <div style={{ marginBottom: '22px' }}>
                 <button
@@ -150,9 +142,9 @@ export function PaymentsTab({
               </div>
 
               {/* Split Content: Left (Slider & Packages), Right (Recap Order Summary) */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.8fr) minmax(280px, 1fr)', gap: '40px', alignItems: 'flex-start' }}>
+              <div className="credits-store-split">
                 {/* Left Column */}
-                <div>
+                <div style={{ minWidth: 0 }}>
                   <h2 style={{ fontSize: '28px', fontWeight: 800, color: '#0F172A', margin: '0 0 4px 0', letterSpacing: '-0.02em' }}>
                     Buy Credits
                   </h2>
@@ -202,7 +194,7 @@ export function PaymentsTab({
                         style={{
                           position: 'absolute',
                           top: '50%',
-                          left: `${((storeSliderCredits - 1) / 99) * 100}%`,
+                          left: `clamp(26px, ${((storeSliderCredits - 1) / 99) * 100}%, calc(100% - 26px))`,
                           transform: 'translate(-50%, -50%)',
                           backgroundColor: '#FFFFFF',
                           border: '2px solid #0052FF',
@@ -246,8 +238,22 @@ export function PaymentsTab({
                     />
 
                     {/* Min / Max Labels below slider */}
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '18px', fontSize: '12px', color: '#94A3B8', fontWeight: 600 }}>
-                      <span style={{ cursor: 'pointer' }} onClick={() => setStoreSliderCredits(1)}>1 Credit</span>
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        flexWrap: 'wrap',
+                        gap: '8px',
+                        marginTop: '18px',
+                        fontSize: '12px',
+                        color: '#94A3B8',
+                        fontWeight: 600,
+                      }}
+                    >
+                      <span style={{ cursor: 'pointer', whiteSpace: 'nowrap' }} onClick={() => setStoreSliderCredits(1)}>
+                        1 Credit
+                      </span>
                       {activePricing.discountPct > 0 ? (
                         <span
                           style={{
@@ -258,14 +264,19 @@ export function PaymentsTab({
                             borderRadius: '12px',
                             fontSize: '11px',
                             fontWeight: 700,
+                            whiteSpace: 'nowrap',
                           }}
                         >
                           🎉 {activePricing.discountPct}% Bulk Discount Applied
                         </span>
                       ) : (
-                        <span style={{ fontSize: '11px', color: '#64748B' }}>Drag to customize</span>
+                        <span style={{ fontSize: '11px', color: '#64748B', whiteSpace: 'nowrap' }}>
+                          Drag to customize
+                        </span>
                       )}
-                      <span style={{ cursor: 'pointer' }} onClick={() => setStoreSliderCredits(100)}>100 Credits</span>
+                      <span style={{ cursor: 'pointer', whiteSpace: 'nowrap' }} onClick={() => setStoreSliderCredits(100)}>
+                        100 Credits
+                      </span>
                     </div>
                   </div>
 
@@ -275,7 +286,7 @@ export function PaymentsTab({
                   </div>
 
                   {/* 4 Sleek White/Blue Package Cards matching TIA theme */}
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 125px), 1fr))', gap: '12px' }}>
+                  <div className="credits-packages-grid">
                     {/* Package 1: 5 Credits */}
                     <div
                       onClick={() => setStoreSliderCredits(5)}
@@ -512,19 +523,7 @@ export function PaymentsTab({
                 </div>
 
                 {/* Right Column: Recap Order Summary Panel */}
-                <div
-                  style={{
-                    backgroundColor: '#FFFFFF',
-                    border: '1px solid #E2E8F0',
-                    borderRadius: '16px',
-                    padding: '24px 22px',
-                    boxShadow: '0 2px 10px rgba(0,0,0,0.03)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
-                    minHeight: '360px',
-                  }}
-                >
+                <div className="credits-order-summary">
                   <div>
                     <div style={{ fontSize: '12.5px', color: '#64748B', fontWeight: 700, marginBottom: '20px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                       Order Summary
