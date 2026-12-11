@@ -2942,7 +2942,7 @@ function CreatorPortalContent() {
           borderBottom: '1px solid #E2E8F0',
           position: 'sticky',
           top: 0,
-          zIndex: 50,
+          zIndex: notificationsDropdownOpen ? 1200 : 50,
           boxShadow: '0 1px 3px rgba(0, 0, 0, 0.02)',
         }}
       >
@@ -3061,353 +3061,388 @@ function CreatorPortalContent() {
                 )}
               </button>
 
-              {/* Realtime Notification Popover Dropdown Panel */}
+              {/* Realtime Notification Popover Dropdown / Mobile Bottom Sheet */}
               {notificationsDropdownOpen && (
-                <div
-                  style={{
-                    position: 'absolute',
-                    top: 'calc(100% + 8px)',
-                    right: '-40px',
-                    width: '380px',
-                    maxWidth: 'calc(100vw - 24px)',
-                    backgroundColor: '#FFFFFF',
-                    borderRadius: '14px',
-                    boxShadow: '0 16px 40px rgba(0, 0, 0, 0.14), 0 4px 12px rgba(0, 0, 0, 0.06)',
-                    border: '1px solid #E2E8F0',
-                    zIndex: 1000,
-                    overflow: 'hidden',
-                  }}
-                >
-                  {/* Top Header */}
+                <>
                   <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      padding: '12px 16px',
-                      borderBottom: '1px solid #F1F5F9',
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <span style={{ fontSize: '14px', fontWeight: 800, color: '#0F172A' }}>Notifications</span>
-                      {unreadNotificationsCount > 0 ? (
-                        <span
-                          style={{
-                            fontSize: '10.5px',
-                            fontWeight: 700,
-                            color: '#0052FF',
-                            backgroundColor: '#EFF6FF',
-                            padding: '2px 7px',
-                            borderRadius: '10px',
-                          }}
-                        >
-                          {unreadNotificationsCount} new
-                        </span>
-                      ) : (
-                        <span style={{ fontSize: '11px', color: '#059669', fontWeight: 600 }}>All caught up</span>
-                      )}
-                    </div>
+                    className="tia-notif-backdrop"
+                    onClick={() => setNotificationsDropdownOpen(false)}
+                    aria-hidden="true"
+                  />
+                  <div className="tia-notif-panel" role="dialog" aria-label="Notifications">
+                    <div className="tia-notif-handle" />
 
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      {unreadNotificationsCount > 0 && (
+                    {/* Top Header */}
+                    <div className="tia-notif-header">
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+                        <span style={{ fontSize: '15px', fontWeight: 800, color: '#0F172A' }}>Notifications</span>
+                        {unreadNotificationsCount > 0 ? (
+                          <span
+                            style={{
+                              fontSize: '11px',
+                              fontWeight: 700,
+                              color: '#0052FF',
+                              backgroundColor: '#EFF6FF',
+                              padding: '2px 8px',
+                              borderRadius: '9999px',
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
+                            {unreadNotificationsCount} new
+                          </span>
+                        ) : (
+                          <span
+                            style={{
+                              fontSize: '11px',
+                              color: '#059669',
+                              backgroundColor: '#ECFDF5',
+                              padding: '2px 8px',
+                              borderRadius: '9999px',
+                              fontWeight: 600,
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
+                            All caught up
+                          </span>
+                        )}
+                      </div>
+
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+                        {unreadNotificationsCount > 0 && (
+                          <button
+                            type="button"
+                            onClick={markAllNotificationsAsRead}
+                            style={{
+                              background: 'none',
+                              border: 'none',
+                              color: '#0052FF',
+                              fontSize: '12px',
+                              fontWeight: 700,
+                              cursor: 'pointer',
+                              padding: '4px 6px',
+                            }}
+                          >
+                            Mark all read
+                          </button>
+                        )}
                         <button
                           type="button"
-                          onClick={markAllNotificationsAsRead}
+                          onClick={() => setNotificationsDropdownOpen(false)}
+                          aria-label="Close notifications"
                           style={{
-                            background: 'none',
+                            background: '#F1F5F9',
                             border: 'none',
-                            color: '#0052FF',
-                            fontSize: '11.5px',
-                            fontWeight: 700,
+                            borderRadius: '50%',
+                            width: '30px',
+                            height: '30px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: '#475569',
                             cursor: 'pointer',
-                            padding: '2px 4px',
                           }}
                         >
-                          Mark all read
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18" />
+                            <line x1="6" y1="6" x2="18" y2="18" />
+                          </svg>
                         </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => setNotificationsDropdownOpen(false)}
-                        style={{
-                          background: '#F1F5F9',
-                          border: 'none',
-                          borderRadius: '50%',
-                          width: '24px',
-                          height: '24px',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          color: '#64748B',
-                          fontSize: '12px',
-                          cursor: 'pointer',
-                        }}
-                      >
-                        ✕
-                      </button>
+                      </div>
                     </div>
-                  </div>
 
-                  {/* Category Tabs */}
-                  <div
-                    style={{
-                      display: 'flex',
-                      gap: '4px',
-                      padding: '8px 12px',
-                      borderBottom: '1px solid #F1F5F9',
-                      backgroundColor: '#F8FAFC',
-                      overflowX: 'auto',
-                    }}
-                  >
-                    {[
-                      { id: 'ALL', label: 'All' },
-                      { id: 'UNREAD', label: `Unread (${unreadNotificationsCount})` },
-                      { id: 'COLLABS', label: 'Collabs' },
-                      { id: 'PAYMENTS', label: 'Payments' },
-                      { id: 'SYSTEM', label: 'System' },
-                    ].map((tab) => {
-                      const isSelected = notificationFilter === tab.id;
-                      return (
-                        <button
-                          key={tab.id}
-                          type="button"
-                          onClick={() => setNotificationFilter(tab.id as any)}
-                          style={{
-                            padding: '4px 10px',
-                            fontSize: '11px',
-                            fontWeight: isSelected ? 700 : 500,
-                            color: isSelected ? '#0052FF' : '#64748B',
-                            backgroundColor: isSelected ? '#FFFFFF' : 'transparent',
-                            border: isSelected ? '1px solid #CBD5E1' : '1px solid transparent',
-                            borderRadius: '6px',
-                            cursor: 'pointer',
-                            whiteSpace: 'nowrap',
-                            boxShadow: isSelected ? '0 1px 2px rgba(0, 0, 0, 0.04)' : 'none',
-                          }}
-                        >
-                          {tab.label}
-                        </button>
-                      );
-                    })}
-                  </div>
+                    {/* Category Tabs */}
+                    <div className="tia-notif-tabs">
+                      {[
+                        { id: 'ALL', label: 'All' },
+                        { id: 'UNREAD', label: `Unread (${unreadNotificationsCount})` },
+                        { id: 'COLLABS', label: 'Collabs' },
+                        { id: 'PAYMENTS', label: 'Payments' },
+                        { id: 'SYSTEM', label: 'System' },
+                      ].map((tab) => {
+                        const isSelected = notificationFilter === tab.id;
+                        return (
+                          <button
+                            key={tab.id}
+                            type="button"
+                            onClick={() => setNotificationFilter(tab.id as any)}
+                            style={{
+                              padding: '6px 12px',
+                              fontSize: '12px',
+                              fontWeight: isSelected ? 700 : 500,
+                              color: isSelected ? '#0052FF' : '#64748B',
+                              backgroundColor: isSelected ? '#FFFFFF' : 'transparent',
+                              border: isSelected ? '1px solid #DBEAFE' : '1px solid transparent',
+                              borderRadius: '9999px',
+                              cursor: 'pointer',
+                              whiteSpace: 'nowrap',
+                              boxShadow: isSelected ? '0 1px 3px rgba(0, 82, 255, 0.08)' : 'none',
+                              flexShrink: 0,
+                            }}
+                          >
+                            {tab.label}
+                          </button>
+                        );
+                      })}
+                    </div>
 
-                  {/* Notification Items List */}
-                  <div style={{ maxHeight: '360px', overflowY: 'auto' }}>
-                    {notificationsLoading ? (
-                      <NotificationListSkeleton count={3} />
-                    ) : (
-                    <>
-                    {notifications
-                      .filter((n) => {
+                    {/* Notification Items List */}
+                    <div className="tia-notif-list">
+                      {notificationsLoading ? (
+                        <NotificationListSkeleton count={3} />
+                      ) : (
+                      <>
+                      {notifications
+                        .filter((n) => {
+                          if (notificationFilter === 'UNREAD') return !n.read;
+                          if (notificationFilter === 'COLLABS') return n.category === 'COLLABS';
+                          if (notificationFilter === 'PAYMENTS') return n.category === 'PAYMENTS';
+                          if (notificationFilter === 'SYSTEM') return n.category === 'SYSTEM';
+                          return true;
+                        })
+                        .map((notif) => (
+                          <div
+                            key={notif.id}
+                            onClick={() => handleNotificationClick(notif)}
+                            style={{
+                              display: 'flex',
+                              gap: '12px',
+                              padding: '14px 18px',
+                              borderBottom: '1px solid #F1F5F9',
+                              backgroundColor: notif.read ? '#FFFFFF' : '#F8FAFF',
+                              cursor: 'pointer',
+                              transition: 'background-color 0.12s ease',
+                              position: 'relative',
+                            }}
+                            onMouseEnter={(e) => {
+                              e.currentTarget.style.backgroundColor = notif.read ? '#F8FAFC' : '#EFF6FF';
+                            }}
+                            onMouseLeave={(e) => {
+                              e.currentTarget.style.backgroundColor = notif.read ? '#FFFFFF' : '#F8FAFF';
+                            }}
+                          >
+                            {/* Contextual Theme SVG Icon Avatar */}
+                            <div
+                              style={{
+                                width: '36px',
+                                height: '36px',
+                                borderRadius: '10px',
+                                backgroundColor:
+                                  notif.type === 'ESCROW' || notif.type === 'APPROVAL' || notif.type === 'PAYMENT'
+                                    ? '#ECFDF5'
+                                    : notif.type === 'MESSAGE'
+                                    ? '#F5F3FF'
+                                    : notif.type === 'PROPOSAL'
+                                    ? '#FFFBEB'
+                                    : '#EFF6FF',
+                                color:
+                                  notif.type === 'ESCROW' || notif.type === 'APPROVAL' || notif.type === 'PAYMENT'
+                                    ? '#059669'
+                                    : notif.type === 'MESSAGE'
+                                    ? '#7C3AED'
+                                    : notif.type === 'PROPOSAL'
+                                    ? '#D97706'
+                                    : '#0052FF',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                flexShrink: 0,
+                              }}
+                            >
+                              {notif.type === 'ESCROW' && (
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                                </svg>
+                              )}
+                              {notif.type === 'MATCH' && (
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                                </svg>
+                              )}
+                              {notif.type === 'MESSAGE' && (
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                                </svg>
+                              )}
+                              {notif.type === 'APPROVAL' && (
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                                  <polyline points="20 6 9 17 4 12" />
+                                </svg>
+                              )}
+                              {notif.type === 'PAYMENT' && (
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                                  <rect x="2" y="5" width="20" height="14" rx="2" />
+                                  <line x1="2" y1="10" x2="22" y2="10" />
+                                </svg>
+                              )}
+                              {notif.type === 'CREDIT' && <HashIcon size={15} color="#0052FF" />}
+                              {notif.type === 'PROPOSAL' && (
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                  <polyline points="14 2 14 8 20 8" />
+                                </svg>
+                              )}
+                              {notif.type === 'SYSTEM' && (
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                                  <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                                </svg>
+                              )}
+                            </div>
+
+                            {/* Text & Meta */}
+                            <div style={{ flex: 1, minWidth: 0, paddingRight: '20px' }}>
+                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', marginBottom: '4px' }}>
+                                <span
+                                  style={{
+                                    fontSize: '12.5px',
+                                    fontWeight: notif.read ? 600 : 700,
+                                    color: notif.read ? '#334155' : '#0F172A',
+                                    lineHeight: 1.3,
+                                  }}
+                                >
+                                  {notif.title}
+                                </span>
+                                {!notif.read && (
+                                  <span
+                                    style={{
+                                      width: '6px',
+                                      height: '6px',
+                                      borderRadius: '50%',
+                                      backgroundColor: '#0052FF',
+                                      flexShrink: 0,
+                                    }}
+                                  />
+                                )}
+                              </div>
+
+                              {notif.message && (
+                                <div
+                                  style={{
+                                    fontSize: '11.5px',
+                                    color: '#475569',
+                                    lineHeight: 1.45,
+                                    marginBottom: '6px',
+                                  }}
+                                >
+                                  {notif.message}
+                                </div>
+                              )}
+
+                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                  {notif.badgeText && (
+                                    <span
+                                      style={{
+                                        fontSize: '10px',
+                                        fontWeight: 700,
+                                        padding: '2px 6px',
+                                        borderRadius: '6px',
+                                        backgroundColor: notif.badgeBg || '#F1F5F9',
+                                        color: notif.badgeColor || '#475569',
+                                      }}
+                                    >
+                                      {notif.badgeText}
+                                    </span>
+                                  )}
+                                  <span style={{ fontSize: '10.5px', color: '#94A3B8' }}>{notif.timeAgo}</span>
+                                </div>
+
+                                {notif.actionLabel && (
+                                  <span
+                                    style={{
+                                      fontSize: '11.5px',
+                                      fontWeight: 700,
+                                      color: '#0052FF',
+                                    }}
+                                  >
+                                    {notif.actionLabel}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+
+                            {/* Dismiss button */}
+                            <button
+                              type="button"
+                              onClick={(e) => deleteNotification(notif.id, e)}
+                              title="Dismiss"
+                              aria-label="Dismiss notification"
+                              style={{
+                                position: 'absolute',
+                                top: '12px',
+                                right: '12px',
+                                background: 'none',
+                                border: 'none',
+                                color: '#94A3B8',
+                                cursor: 'pointer',
+                                padding: '4px',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                              }}
+                              onMouseEnter={(e) => (e.currentTarget.style.color = '#EF4444')}
+                              onMouseLeave={(e) => (e.currentTarget.style.color = '#94A3B8')}
+                            >
+                              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                                <line x1="18" y1="6" x2="6" y2="18" />
+                                <line x1="6" y1="6" x2="18" y2="18" />
+                              </svg>
+                            </button>
+                          </div>
+                        ))}
+
+                      {notifications.filter((n) => {
                         if (notificationFilter === 'UNREAD') return !n.read;
                         if (notificationFilter === 'COLLABS') return n.category === 'COLLABS';
                         if (notificationFilter === 'PAYMENTS') return n.category === 'PAYMENTS';
                         if (notificationFilter === 'SYSTEM') return n.category === 'SYSTEM';
                         return true;
-                      })
-                      .map((notif) => (
-                        <div
-                          key={notif.id}
-                          onClick={() => handleNotificationClick(notif)}
-                          style={{
-                            display: 'flex',
-                            gap: '12px',
-                            padding: '12px 16px',
-                            borderBottom: '1px solid #F1F5F9',
-                            backgroundColor: notif.read ? '#FFFFFF' : '#F8FAFF',
-                            cursor: 'pointer',
-                            transition: 'background-color 0.12s ease',
-                            position: 'relative',
-                          }}
-                          onMouseEnter={(e) => {
-                            e.currentTarget.style.backgroundColor = notif.read ? '#F8FAFC' : '#EFF6FF';
-                          }}
-                          onMouseLeave={(e) => {
-                            e.currentTarget.style.backgroundColor = notif.read ? '#FFFFFF' : '#F8FAFF';
-                          }}
-                        >
-                          {/* Contextual Icon Avatar */}
-                          <div
-                            style={{
-                              width: '34px',
-                              height: '34px',
-                              borderRadius: '10px',
-                              backgroundColor:
-                                notif.type === 'ESCROW' || notif.type === 'APPROVAL'
-                                  ? '#ECFDF5'
-                                  : notif.type === 'MATCH'
-                                  ? '#EFF6FF'
-                                  : notif.type === 'MESSAGE'
-                                  ? '#F5F3FF'
-                                  : notif.type === 'PAYMENT'
-                                  ? '#F0FDF4'
-                                  : '#FEF3C7',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              flexShrink: 0,
-                              fontSize: '15px',
-                            }}
-                          >
-                            {notif.type === 'ESCROW' && '🛡️'}
-                            {notif.type === 'MATCH' && '⭐'}
-                            {notif.type === 'MESSAGE' && '💬'}
-                            {notif.type === 'APPROVAL' && '✓'}
-                            {notif.type === 'PAYMENT' && '💰'}
-                            {notif.type === 'CREDIT' && <HashIcon size={15} color="#0052FF" />}
-                            {notif.type === 'PROPOSAL' && '📝'}
-                            {notif.type === 'SYSTEM' && '✨'}
+                      }).length === 0 && (
+                        <div className="tia-notif-empty">
+                          <div className="tia-notif-empty-icon">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                            </svg>
                           </div>
-
-                          {/* Text & Meta */}
-                          <div style={{ flex: 1, minWidth: 0 }}>
-                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', marginBottom: '4px' }}>
-                              <span
-                                style={{
-                                  fontSize: '12px',
-                                  fontWeight: notif.read ? 600 : 700,
-                                  color: notif.read ? '#334155' : '#0F172A',
-                                  lineHeight: 1.3,
-                                }}
-                              >
-                                {notif.title}
-                              </span>
-                              {!notif.read && (
-                                <span
-                                  style={{
-                                    width: '6px',
-                                    height: '6px',
-                                    borderRadius: '50%',
-                                    backgroundColor: '#0052FF',
-                                    flexShrink: 0,
-                                  }}
-                                />
-                              )}
-                            </div>
-
-                            {notif.message && (
-                              <div
-                                style={{
-                                  fontSize: '11px',
-                                  color: '#475569',
-                                  lineHeight: 1.4,
-                                  marginBottom: '6px',
-                                }}
-                              >
-                                {notif.message}
-                              </div>
-                            )}
-
-                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                {notif.badgeText && (
-                                  <span
-                                    style={{
-                                      fontSize: '9.5px',
-                                      fontWeight: 700,
-                                      padding: '1px 5px',
-                                      borderRadius: '4px',
-                                      backgroundColor: notif.badgeBg || '#F1F5F9',
-                                      color: notif.badgeColor || '#475569',
-                                    }}
-                                  >
-                                    {notif.badgeText}
-                                  </span>
-                                )}
-                                <span style={{ fontSize: '10.5px', color: '#94A3B8' }}>{notif.timeAgo}</span>
-                              </div>
-
-                              {notif.actionLabel && (
-                                <span
-                                  style={{
-                                    fontSize: '11px',
-                                    fontWeight: 700,
-                                    color: '#0052FF',
-                                  }}
-                                >
-                                  {notif.actionLabel}
-                                </span>
-                              )}
-                            </div>
+                          <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#0F172A' }}>No notifications in this tab</div>
+                          <div style={{ fontSize: '12px', color: '#64748B', marginTop: '4px', lineHeight: 1.45 }}>
+                            You will receive real-time alerts when brands take action
                           </div>
-
-                          {/* Dismiss X button */}
-                          <button
-                            type="button"
-                            onClick={(e) => deleteNotification(notif.id, e)}
-                            title="Dismiss"
-                            style={{
-                              position: 'absolute',
-                              top: '8px',
-                              right: '8px',
-                              background: 'none',
-                              border: 'none',
-                              color: '#CBD5E1',
-                              fontSize: '11px',
-                              cursor: 'pointer',
-                              padding: '2px',
-                            }}
-                            onMouseEnter={(e) => (e.currentTarget.style.color = '#EF4444')}
-                            onMouseLeave={(e) => (e.currentTarget.style.color = '#CBD5E1')}
-                          >
-                            ✕
-                          </button>
                         </div>
-                      ))}
-
-                    {notifications.filter((n) => {
-                      if (notificationFilter === 'UNREAD') return !n.read;
-                      if (notificationFilter === 'COLLABS') return n.category === 'COLLABS';
-                      if (notificationFilter === 'PAYMENTS') return n.category === 'PAYMENTS';
-                      if (notificationFilter === 'SYSTEM') return n.category === 'SYSTEM';
-                      return true;
-                    }).length === 0 && (
-                      <div style={{ padding: '32px 16px', textAlign: 'center', color: '#94A3B8' }}>
-                        <div style={{ fontSize: '24px', marginBottom: '6px' }}>🔔</div>
-                        <div style={{ fontSize: '12.5px', fontWeight: 600, color: '#475569' }}>No notifications in this tab</div>
-                        <div style={{ fontSize: '11.5px', color: '#94A3B8', marginTop: '2px' }}>You will receive real-time alerts when brands take action</div>
-                      </div>
-                    )}
-                    </>
-                    )}
-                  </div>
-
-                  {/* Footer */}
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      padding: '10px 14px',
-                      backgroundColor: '#F8FAFC',
-                      borderTop: '1px solid #F1F5F9',
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: '#059669', fontWeight: 600 }}>
-                      <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#10B981', display: 'inline-block', boxShadow: '0 0 6px rgba(16, 185, 129, 0.6)' }} />
-                      <span>Account Notifications</span>
+                      )}
+                      </>
+                      )}
                     </div>
 
-                    {notifications.length > 0 && (
-                      <button
-                        type="button"
-                        onClick={clearAllNotifications}
-                        style={{
-                          background: 'none',
-                          border: 'none',
-                          color: '#94A3B8',
-                          fontSize: '11px',
-                          fontWeight: 600,
-                          cursor: 'pointer',
-                        }}
-                        onMouseEnter={(e) => (e.currentTarget.style.color = '#EF4444')}
-                        onMouseLeave={(e) => (e.currentTarget.style.color = '#94A3B8')}
-                      >
-                        Clear all
-                      </button>
-                    )}
+                    {/* Footer */}
+                    <div className="tia-notif-footer">
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11.5px', color: '#059669', fontWeight: 600 }}>
+                        <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#10B981', display: 'inline-block', boxShadow: '0 0 6px rgba(16, 185, 129, 0.6)' }} />
+                        <span>Account Notifications</span>
+                      </div>
+
+                      {notifications.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={clearAllNotifications}
+                          style={{
+                            background: 'none',
+                            border: 'none',
+                            color: '#64748B',
+                            fontSize: '11.5px',
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                          }}
+                          onMouseEnter={(e) => (e.currentTarget.style.color = '#EF4444')}
+                          onMouseLeave={(e) => (e.currentTarget.style.color = '#64748B')}
+                        >
+                          Clear all
+                        </button>
+                      )}
+                    </div>
                   </div>
-                </div>
+                </>
               )}
             </div>
 

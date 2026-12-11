@@ -930,7 +930,7 @@ function BrandDashboardContent() {
           borderBottom: '1px solid #E2E8F0',
           position: 'sticky',
           top: 0,
-          zIndex: 50,
+          zIndex: notificationsDropdownOpen ? 1200 : 50,
           boxShadow: '0 1px 3px rgba(0, 0, 0, 0.02)',
         }}
       >
@@ -1061,80 +1061,104 @@ function BrandDashboardContent() {
                 )}
               </button>
 
-              {/* Notifications Dropdown */}
+              {/* Notifications Dropdown / Mobile Bottom Sheet */}
               {notificationsDropdownOpen && (
-                <div
-                  style={{
-                    position: 'absolute',
-                    top: '46px',
-                    right: 0,
-                    width: '340px',
-                    maxWidth: 'calc(100vw - 32px)',
-                    backgroundColor: '#FFFFFF',
-                    borderRadius: '14px',
-                    border: '1px solid #E2E8F0',
-                    boxShadow: '0 12px 30px rgba(0,0,0,0.12)',
-                    zIndex: 100,
-                    overflow: 'hidden',
-                  }}
-                >
-                  <div style={{ padding: '12px 16px', borderBottom: '1px solid #F1F5F9', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontSize: '13px', fontWeight: 800, color: '#0F172A' }}>Notifications</span>
-                    {notifications.some((n) => !n.read) && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
-                          void sendNotificationAction({ action: 'MARK_ALL_READ' });
-                        }}
-                        style={{ background: 'transparent', border: 'none', fontSize: '11px', color: '#0052FF', fontWeight: 700, cursor: 'pointer' }}
-                      >
-                        Mark all as read
-                      </button>
-                    )}
-                  </div>
-
-                  <div style={{ maxHeight: '300px', overflowY: 'auto' }}>
-                    {notificationsLoading ? (
-                      <NotificationListSkeleton count={3} />
-                    ) : notifications.length === 0 ? (
-                      <div style={{ padding: '24px 16px', textAlign: 'center', color: '#64748B', fontSize: '12px' }}>
-                        No notifications yet. Activity from creators and campaigns will appear here.
-                      </div>
-                    ) : (
-                      notifications.map((notif) => (
-                        <div
-                          key={notif.id}
-                          onClick={() => {
-                            setNotifications((prev) =>
-                              prev.map((item) => (item.id === notif.id ? { ...item, read: true } : item))
-                            );
-                            void sendNotificationAction({ action: 'MARK_READ', notificationId: notif.id });
-                            handleTabChange(notif.tab);
-                            setNotificationsDropdownOpen(false);
-                          }}
+                <>
+                  <div
+                    className="tia-notif-backdrop"
+                    onClick={() => setNotificationsDropdownOpen(false)}
+                    aria-hidden="true"
+                  />
+                  <div className="tia-notif-panel" role="dialog" aria-label="Notifications">
+                    <div className="tia-notif-handle" />
+                    <div className="tia-notif-header">
+                      <span style={{ fontSize: '15px', fontWeight: 800, color: '#0F172A' }}>Notifications</span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        {notifications.some((n) => !n.read) && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+                              void sendNotificationAction({ action: 'MARK_ALL_READ' });
+                            }}
+                            style={{ background: 'transparent', border: 'none', fontSize: '12px', color: '#0052FF', fontWeight: 700, cursor: 'pointer', padding: '4px 6px' }}
+                          >
+                            Mark all as read
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => setNotificationsDropdownOpen(false)}
+                          aria-label="Close notifications"
                           style={{
-                            padding: '12px 16px',
-                            borderBottom: '1px solid #F8FAFC',
-                            backgroundColor: notif.read ? '#FFFFFF' : '#EFF6FF',
+                            background: '#F1F5F9',
+                            border: 'none',
+                            borderRadius: '50%',
+                            width: '30px',
+                            height: '30px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: '#475569',
                             cursor: 'pointer',
-                            transition: 'background 0.15s ease',
                           }}
                         >
-                          <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#0F172A', marginBottom: '2px' }}>
-                            {notif.title}
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18" />
+                            <line x1="6" y1="6" x2="18" y2="18" />
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="tia-notif-list">
+                      {notificationsLoading ? (
+                        <NotificationListSkeleton count={3} />
+                      ) : notifications.length === 0 ? (
+                        <div className="tia-notif-empty">
+                          <div className="tia-notif-empty-icon">
+                            <BellIcon size={20} color="#0052FF" />
                           </div>
-                          <div style={{ fontSize: '11.5px', color: '#475569', lineHeight: 1.4 }}>
-                            {notif.message}
-                          </div>
-                          <div style={{ fontSize: '10px', color: '#94A3B8', marginTop: '4px' }}>
-                            {notif.timeAgo}
+                          <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#0F172A' }}>No notifications yet</div>
+                          <div style={{ fontSize: '12px', color: '#64748B', marginTop: '4px', lineHeight: 1.45 }}>
+                            Activity from creators and campaigns will appear here.
                           </div>
                         </div>
-                      ))
-                    )}
+                      ) : (
+                        notifications.map((notif) => (
+                          <div
+                            key={notif.id}
+                            onClick={() => {
+                              setNotifications((prev) =>
+                                prev.map((item) => (item.id === notif.id ? { ...item, read: true } : item))
+                              );
+                              void sendNotificationAction({ action: 'MARK_READ', notificationId: notif.id });
+                              handleTabChange(notif.tab);
+                              setNotificationsDropdownOpen(false);
+                            }}
+                            style={{
+                              padding: '14px 18px',
+                              borderBottom: '1px solid #F1F5F9',
+                              backgroundColor: notif.read ? '#FFFFFF' : '#F8FAFF',
+                              cursor: 'pointer',
+                              transition: 'background 0.15s ease',
+                            }}
+                          >
+                            <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#0F172A', marginBottom: '2px' }}>
+                              {notif.title}
+                            </div>
+                            <div style={{ fontSize: '11.5px', color: '#475569', lineHeight: 1.45 }}>
+                              {notif.message}
+                            </div>
+                            <div style={{ fontSize: '10.5px', color: '#94A3B8', marginTop: '4px' }}>
+                              {notif.timeAgo}
+                            </div>
+                          </div>
+                        ))
+                      )}
+                    </div>
                   </div>
-                </div>
+                </>
               )}
             </div>
 
