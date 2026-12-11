@@ -70,32 +70,39 @@ function formatCreatorTransaction(tx: any) {
 
 export async function GET() {
   try {
-    const session = await getCurrentUser();
+    const session = await getCurrentUser({ minimal: true });
     if (!session) {
       return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
     }
 
     const creator = await prisma.creator.findFirst({
       where: { userId: session.id },
+      select: { id: true },
     });
 
     const combined: any[] = [];
 
+    const [txs, bank, hashSummary] = await Promise.all([
+      creator
+        ? prisma.transaction.findMany({
+            where: { creatorId: creator.id },
+            orderBy: { createdAt: 'desc' },
+            include: {
+              organization: { select: { name: true } },
+              campaign: { select: { title: true } },
+              payoutRecord: true,
+              invoice: { select: { invoiceNumber: true } },
+            },
+          })
+        : Promise.resolve([]),
+      creator ? findBankAccountByCreatorId(creator.id) : Promise.resolve(null),
+      getCreatorHashSummary(session.id),
+    ]);
+
     if (creator) {
-      const txs = await prisma.transaction.findMany({
-        where: { creatorId: creator.id },
-        orderBy: { createdAt: 'desc' },
-        include: {
-          organization: { select: { name: true } },
-          campaign: { select: { title: true } },
-          payoutRecord: true,
-          invoice: { select: { invoiceNumber: true } },
-        },
-      });
       combined.push(...txs.map(formatCreatorTransaction));
 
       // Include ₹1 Razorpay Bank Verification / Refund transaction only after verified completion, real payment attempt, or recorded failure
-      const bank = await findBankAccountByCreatorId(creator.id);
       if (
         bank &&
         (bank.verificationStatus === 'VERIFIED' ||
@@ -146,7 +153,6 @@ export async function GET() {
     }
 
     // Include persisted Hash Credits & Utilizations from PostgreSQL ledger
-    const hashSummary = await getCreatorHashSummary(session.id);
     for (const entry of hashSummary.entries) {
       const d = new Date(entry.createdAt);
       const dateLabel = d.toLocaleDateString('en-IN', {
@@ -253,7 +259,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
-    const session = await getCurrentUser();
+    const session = await getCurrentUser({ minimal: true });
     if (!session) {
       return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
     }

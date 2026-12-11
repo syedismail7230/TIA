@@ -30,6 +30,15 @@ const fallbackMemoryStore = new Map<
 
 async function ensureCreatorIdForClerkUser(clerkUserId: string): Promise<string | null> {
   try {
+    // Fast path: Creator already provisioned in PostgreSQL (zero Clerk HTTP latency)
+    const fastCreator = await prisma.creator.findFirst({
+      where: { userId: clerkUserId },
+      select: { id: true },
+    });
+    if (fastCreator?.id) {
+      return fastCreator.id;
+    }
+
     const client = await clerkClient();
     const clerkUser = await client.users.getUser(clerkUserId);
     const dbUser = await syncClerkUserToPrisma(clerkUser);
@@ -203,17 +212,28 @@ export async function getStoredSocialSnapshots(
   const memorySnapshots = fallbackMemoryStore.get(clerkUserId) ?? {};
 
   try {
-    const client = await clerkClient();
-    const clerkUser = await client.users.getUser(clerkUserId);
-    const dbUser = await syncClerkUserToPrisma(clerkUser);
+    // Fast DB-first lookup avoids Clerk HTTP round-trip on every dashboard load
+    let creatorId = (
+      await prisma.creator.findFirst({
+        where: { userId: clerkUserId },
+        select: { id: true },
+      })
+    )?.id;
 
-    if (!dbUser?.creatorProfile?.id) {
+    if (!creatorId) {
+      const client = await clerkClient();
+      const clerkUser = await client.users.getUser(clerkUserId);
+      const dbUser = await syncClerkUserToPrisma(clerkUser);
+      creatorId = dbUser?.creatorProfile?.id;
+    }
+
+    if (!creatorId) {
       return { ...memorySnapshots };
     }
 
     const accounts = await prisma.socialAccount.findMany({
       where: {
-        creatorId: dbUser.creatorProfile.id,
+        creatorId,
         connectionStatus: 'CONNECTED',
       },
       include: {
@@ -311,14 +331,24 @@ export async function clearStoredPlatformSnapshot(
   }
 
   try {
-    const client = await clerkClient();
-    const clerkUser = await client.users.getUser(clerkUserId);
-    const dbUser = await syncClerkUserToPrisma(clerkUser);
-    if (!dbUser?.creatorProfile?.id) return;
+    let creatorId = (
+      await prisma.creator.findFirst({
+        where: { userId: clerkUserId },
+        select: { id: true },
+      })
+    )?.id;
+
+    if (!creatorId) {
+      const client = await clerkClient();
+      const clerkUser = await client.users.getUser(clerkUserId);
+      const dbUser = await syncClerkUserToPrisma(clerkUser);
+      creatorId = dbUser?.creatorProfile?.id;
+    }
+    if (!creatorId) return;
 
     await prisma.socialAccount.updateMany({
       where: {
-        creatorId: dbUser.creatorProfile.id,
+        creatorId,
         platform: PLATFORM_TO_DB[platform],
       },
       data: { connectionStatus: 'DISCONNECTED' },

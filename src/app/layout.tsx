@@ -1,7 +1,6 @@
 import { ClerkProvider } from '@clerk/nextjs';
 import type { Metadata, Viewport } from 'next';
 import '@/styles/globals.css';
-import { getCurrentUser } from '@/lib/auth/session';
 import { AppShell } from '@/components/layout/AppShell';
 import { JsonLd } from '@/components/seo/JsonLd';
 
@@ -168,13 +167,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const user = await getCurrentUser();
-
   return (
     <html lang="en">
       <head>
@@ -206,7 +203,7 @@ export default async function RootLayout({
             },
           }}
         >
-          <AppShell user={user}>
+          <AppShell user={null}>
           {children}
           </AppShell>
         </ClerkProvider>

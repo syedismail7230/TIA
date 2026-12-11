@@ -46,13 +46,14 @@ async function resolveOrCreateCreatorForSession(session: NonNullable<Awaited<Ret
 
 export async function GET() {
   try {
-    const session = await getCurrentUser();
+    const session = await getCurrentUser({ minimal: true });
     if (!session) {
       return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
     }
 
     const creator = await prisma.creator.findFirst({
       where: { userId: session.id },
+      select: { id: true },
     });
     if (!creator) {
       return NextResponse.json({ success: true, bankAccount: null });
@@ -60,8 +61,16 @@ export async function GET() {
 
     let record = await findBankAccountByCreatorId(creator.id);
 
-    // Auto-reconcile any PENDING order against Razorpay live API (handles mobile UPI intent return)
-    if (record && record.verificationStatus === 'PENDING' && record.verificationOrderId) {
+    // Auto-reconcile recent (< 20 min) PENDING orders against Razorpay live API (handles mobile UPI intent return)
+    const pendingAgeMs = record?.updatedAt
+      ? Date.now() - new Date(record.updatedAt).getTime()
+      : Infinity;
+    if (
+      record &&
+      record.verificationStatus === 'PENDING' &&
+      record.verificationOrderId &&
+      pendingAgeMs < 20 * 60 * 1000
+    ) {
       const recon = await reconcileVerificationByOrderId(record.verificationOrderId, creator.id);
       if (recon.state === 'verified') {
         record = await updateBankAccountById(record.id, {
@@ -99,7 +108,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
-    const session = await getCurrentUser();
+    const session = await getCurrentUser({ minimal: true });
     if (!session) {
       return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
     }
@@ -304,7 +313,7 @@ export async function POST(request: Request) {
 
 export async function DELETE() {
   try {
-    const session = await getCurrentUser();
+    const session = await getCurrentUser({ minimal: true });
     if (!session) {
       return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
     }

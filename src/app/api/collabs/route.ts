@@ -11,22 +11,23 @@ export const dynamic = 'force-dynamic';
 
 export async function GET() {
   try {
-    const user = await getCurrentUser();
+    const user = await getCurrentUser({ minimal: true });
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const rows = await prisma.creatorCollabThread.findMany({
-      where: { userId: user.id },
-      include: {
-        messages: {
-          orderBy: { createdAt: 'asc' },
+    const [rows, hashSummary] = await Promise.all([
+      prisma.creatorCollabThread.findMany({
+        where: { userId: user.id },
+        include: {
+          messages: {
+            orderBy: { createdAt: 'asc' },
+          },
         },
-      },
-      orderBy: { updatedAt: 'desc' },
-    });
-
-    const hashSummary = await getCreatorHashSummary(user.id);
+        orderBy: { updatedAt: 'desc' },
+      }),
+      getCreatorHashSummary(user.id),
+    ]);
 
     return NextResponse.json({
       success: true,
@@ -51,7 +52,7 @@ export async function POST(request: Request) {
   let activeUserId = '';
 
   try {
-    const user = await getCurrentUser();
+    const user = await getCurrentUser({ minimal: true });
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -230,7 +231,7 @@ export async function POST(request: Request) {
 
 export async function PATCH(request: Request) {
   try {
-    const user = await getCurrentUser();
+    const user = await getCurrentUser({ minimal: true });
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }

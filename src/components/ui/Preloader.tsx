@@ -61,34 +61,29 @@ export function SitePreloaderOverlay() {
 
   useEffect(() => {
     let dismissed = false;
-    const startTime = Date.now();
-    const MIN_DISPLAY_MS = 650;
-    const MAX_WAIT_MS = 2200;
+    const MAX_WAIT_MS = 220;
 
     const startFadeOut = () => {
       if (dismissed) return;
       dismissed = true;
-      const elapsed = Date.now() - startTime;
-      const waitMore = Math.max(0, MIN_DISPLAY_MS - elapsed);
-
+      setPhase('fading');
       window.setTimeout(() => {
-        setPhase('fading');
-        window.setTimeout(() => {
-          setPhase('hidden');
-        }, 260);
-      }, waitMore);
+        setPhase('hidden');
+      }, 120);
     };
 
     const maxTimer = window.setTimeout(startFadeOut, MAX_WAIT_MS);
 
-    if (document.readyState === 'complete') {
+    if (document.readyState === 'complete' || document.readyState === 'interactive') {
       startFadeOut();
     } else {
+      window.addEventListener('DOMContentLoaded', startFadeOut, { once: true });
       window.addEventListener('load', startFadeOut, { once: true });
     }
 
     return () => {
       window.clearTimeout(maxTimer);
+      window.removeEventListener('DOMContentLoaded', startFadeOut);
       window.removeEventListener('load', startFadeOut);
     };
   }, []);
@@ -107,8 +102,8 @@ export function SitePreloaderOverlay() {
         justifyContent: 'center',
         backgroundColor: '#FFFFFF',
         opacity: phase === 'fading' ? 0 : 1,
-        pointerEvents: phase === 'fading' ? 'none' : 'auto',
-        transition: 'opacity 250ms ease',
+        pointerEvents: 'none',
+        transition: 'opacity 120ms ease',
       }}
     >
       <img

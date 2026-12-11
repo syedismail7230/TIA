@@ -581,7 +581,9 @@ function BrandDashboardContent() {
 
   const handleTabChange = (tab: BrandTabType) => {
     setActiveTab(tab);
-    router.replace(`/brand?tab=${tab}`);
+    if (typeof window !== 'undefined') {
+      window.history.replaceState(null, '', `/brand?tab=${tab}`);
+    }
   };
 
   const handleCreateCampaignSubmit = (e: React.FormEvent) => {

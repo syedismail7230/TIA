@@ -1,8 +1,18 @@
+import { cache } from 'react';
 import { SignJWT, jwtVerify } from 'jose';
 import { cookies } from 'next/headers';
 import { auth, currentUser } from '@clerk/nextjs/server';
 import prisma from '@/lib/db/prisma';
 import { syncClerkUserToPrisma, extractClerkUserRole } from '@/lib/auth/clerk-sync';
+
+const clerkToDbIdCache = new Map<string, string>();
+function rememberClerkToDbMapping(clerkId: string, dbId: string) {
+  if (!clerkId || !dbId || clerkId === dbId) return;
+  if (clerkToDbIdCache.size > 500) {
+    clerkToDbIdCache.clear();
+  }
+  clerkToDbIdCache.set(clerkId, dbId);
+}
 
 const isProd = process.env.NODE_ENV === 'production';
 const rawJwtSecret = process.env.JWT_SECRET;
@@ -120,18 +130,45 @@ export function clearImpersonationState() {
   cookieStore.delete(IMPERSONATION_META_COOKIE);
 }
 
-export async function getCurrentUser(): Promise<{
+export interface CurrentUserResult {
   id: string;
   userId: string;
   email: string;
   name: string;
   phone?: string;
   role: string;
+  avatarUrl?: string;
+  country?: string;
   creatorId?: string;
   organizationId?: string;
   creatorProfile: any | null;
   orgMemberships: any[];
-} | null> {
+}
+
+function buildMinimalFallback(payload: {
+  id: string;
+  email: string;
+  name: string;
+  phone?: string;
+  role: string;
+  creatorId?: string;
+  organizationId?: string;
+}): CurrentUserResult {
+  return {
+    id: payload.id,
+    userId: payload.id,
+    email: payload.email,
+    name: payload.name,
+    phone: payload.phone || '',
+    role: payload.role,
+    creatorId: payload.creatorId,
+    organizationId: payload.organizationId,
+    creatorProfile: null,
+    orgMemberships: [],
+  };
+}
+
+const resolveCurrentUser = cache(async (minimal: boolean): Promise<CurrentUserResult | null> => {
   try {
     const cookieStore = cookies();
     const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
@@ -144,8 +181,99 @@ export async function getCurrentUser(): Promise<{
       if (adminPayload && targetPayload?.userId) {
         let impersonatedUser: any = null;
         try {
-          impersonatedUser = await prisma.user.findUnique({
-            where: { id: targetPayload.userId },
+          impersonatedUser = minimal
+            ? await prisma.user.findUnique({
+                where: { id: targetPayload.userId },
+                select: {
+                  id: true,
+                  email: true,
+                  name: true,
+                  phone: true,
+                  role: true,
+                  avatarUrl: true,
+                  country: true,
+                  creatorProfile: { select: { id: true, phone: true } },
+                  orgMemberships: { select: { organizationId: true, role: true } },
+                },
+              })
+            : await prisma.user.findUnique({
+                where: { id: targetPayload.userId },
+                include: {
+                  creatorProfile: {
+                    include: {
+                      socialAccounts: true,
+                      rateCard: true,
+                      availability: true,
+                    },
+                  },
+                  orgMemberships: {
+                    include: {
+                      organization: {
+                        include: {
+                          brandProfile: true,
+                        },
+                      },
+                    },
+                  },
+                },
+              });
+        } catch {}
+
+        if (impersonatedUser) {
+          return {
+            id: impersonatedUser.id,
+            userId: impersonatedUser.id,
+            email: impersonatedUser.email,
+            name: impersonatedUser.name,
+            phone: impersonatedUser.phone || impersonatedUser.creatorProfile?.phone || '',
+            role: impersonatedUser.role,
+            avatarUrl: impersonatedUser.avatarUrl || undefined,
+            country: impersonatedUser.country || undefined,
+            creatorId: impersonatedUser.creatorProfile?.id,
+            organizationId: impersonatedUser.orgMemberships?.[0]?.organizationId,
+            creatorProfile: impersonatedUser.creatorProfile || null,
+            orgMemberships: impersonatedUser.orgMemberships || [],
+          };
+        }
+
+        return buildMinimalFallback({
+          id: targetPayload.userId,
+          email: targetPayload.email,
+          name: targetPayload.name || targetPayload.email.split('@')[0],
+          phone: targetPayload.phone,
+          role: targetPayload.role,
+          creatorId: targetPayload.creatorId,
+          organizationId: targetPayload.organizationId,
+        });
+      }
+    }
+
+    // 2. Authoritative Clerk Auth session (local JWT verify, zero Clerk HTTPS latency in steady state)
+    const { isAuthenticated, userId: clerkUserId } = await auth();
+    if (!isAuthenticated || !clerkUserId) {
+      return null;
+    }
+
+    const mappedUserId = clerkToDbIdCache.get(clerkUserId) || clerkUserId;
+    let dbUser: any = null;
+    try {
+      dbUser = minimal
+        ? await prisma.user.findUnique({
+            where: { id: mappedUserId },
+            select: {
+              id: true,
+              email: true,
+              name: true,
+              phone: true,
+              role: true,
+              avatarUrl: true,
+              country: true,
+              creatorProfile: { select: { id: true, phone: true } },
+              orgMemberships: { select: { organizationId: true, role: true } },
+            },
+          })
+        : await prisma.user.findUnique({
+            where: { id: mappedUserId },
             include: {
               creatorProfile: {
                 include: {
@@ -165,88 +293,84 @@ export async function getCurrentUser(): Promise<{
               },
             },
           });
-        } catch {}
+    } catch {}
 
-        if (impersonatedUser) {
-          return {
-            id: impersonatedUser.id,
-            userId: impersonatedUser.id,
-            email: impersonatedUser.email,
-            name: impersonatedUser.name,
-            phone: impersonatedUser.phone || impersonatedUser.creatorProfile?.phone || '',
-            role: impersonatedUser.role,
-            creatorId: impersonatedUser.creatorProfile?.id,
-            organizationId: impersonatedUser.orgMemberships?.[0]?.organizationId,
-            creatorProfile: impersonatedUser.creatorProfile,
-            orgMemberships: impersonatedUser.orgMemberships,
-          };
-        }
+    if (dbUser) {
+      const userCreatorId =
+        dbUser.creatorProfile?.id ||
+        (dbUser.role === 'CREATOR' ? `creator_${dbUser.id}` : undefined);
+      const userOrgId =
+        dbUser.orgMemberships?.[0]?.organizationId ||
+        dbUser.orgMemberships?.[0]?.organization?.id ||
+        (dbUser.role?.startsWith('BRAND_') ? `org_${dbUser.id}` : undefined);
 
-        return {
-          id: targetPayload.userId,
-          userId: targetPayload.userId,
-          email: targetPayload.email,
-          name: targetPayload.name || targetPayload.email.split('@')[0],
-          phone: targetPayload.phone || '',
-          role: targetPayload.role,
-          creatorId: targetPayload.creatorId,
-          organizationId: targetPayload.organizationId,
-          creatorProfile: null,
-          orgMemberships: [],
-        };
-      }
+      return {
+        id: dbUser.id,
+        userId: dbUser.id,
+        email: String(dbUser.email || '').toLowerCase(),
+        name: dbUser.name,
+        phone: dbUser.phone || dbUser.creatorProfile?.phone || '',
+        role: dbUser.role,
+        avatarUrl: dbUser.avatarUrl || undefined,
+        country: dbUser.country || undefined,
+        creatorId: userCreatorId,
+        organizationId: userOrgId,
+        creatorProfile: dbUser.creatorProfile || null,
+        orgMemberships: dbUser.orgMemberships || [],
+      };
     }
 
-    // 2. Authoritative Clerk Auth session
-    const { isAuthenticated, userId: clerkUserId } = await auth();
-    if (!isAuthenticated || !clerkUserId) {
-      return null;
-    }
-
+    // First-time / unsynced user fallback: hydrate from Clerk Backend API and sync to PostgreSQL
     const clerkUser = await currentUser();
     if (!clerkUser) {
       return null;
     }
 
-    const dbUser = await syncClerkUserToPrisma(clerkUser);
-    const resolvedRole = extractClerkUserRole(clerkUser, dbUser?.role);
+    const syncedUser = await syncClerkUserToPrisma(clerkUser);
+    if (syncedUser) {
+      rememberClerkToDbMapping(clerkUserId, syncedUser.id);
+    }
+
+    const resolvedRole = extractClerkUserRole(clerkUser, syncedUser?.role);
     const resolvedEmail = (
-      dbUser?.email ||
+      syncedUser?.email ||
       clerkUser.primaryEmailAddress?.emailAddress ||
       clerkUser.emailAddresses?.[0]?.emailAddress ||
       `${clerkUser.id}@clerk.tia.agency`
     ).toLowerCase();
     const resolvedName =
-      dbUser?.name ||
+      syncedUser?.name ||
       [clerkUser.firstName, clerkUser.lastName].filter(Boolean).join(' ').trim() ||
       clerkUser.username ||
       resolvedEmail.split('@')[0];
 
-    if (dbUser) {
+    if (syncedUser) {
       const userPhone =
-        dbUser.phone ||
-        dbUser.creatorProfile?.phone ||
+        syncedUser.phone ||
+        syncedUser.creatorProfile?.phone ||
         clerkUser.primaryPhoneNumber?.phoneNumber ||
         '';
       const userCreatorId =
-        dbUser.creatorProfile?.id ||
-        (resolvedRole === 'CREATOR' ? `creator_${dbUser.id}` : undefined);
+        syncedUser.creatorProfile?.id ||
+        (resolvedRole === 'CREATOR' ? `creator_${syncedUser.id}` : undefined);
       const userOrgId =
-        dbUser.orgMemberships?.[0]?.organizationId ||
-        dbUser.orgMemberships?.[0]?.organization?.id ||
-        (resolvedRole.startsWith('BRAND_') ? `org_${dbUser.id}` : undefined);
+        syncedUser.orgMemberships?.[0]?.organizationId ||
+        syncedUser.orgMemberships?.[0]?.organization?.id ||
+        (resolvedRole.startsWith('BRAND_') ? `org_${syncedUser.id}` : undefined);
 
       return {
-        id: dbUser.id,
-        userId: dbUser.id,
+        id: syncedUser.id,
+        userId: syncedUser.id,
         email: resolvedEmail,
         name: resolvedName,
         phone: userPhone,
         role: resolvedRole,
+        avatarUrl: syncedUser.avatarUrl || clerkUser.imageUrl || undefined,
+        country: syncedUser.country || undefined,
         creatorId: userCreatorId,
         organizationId: userOrgId,
-        creatorProfile: dbUser.creatorProfile,
-        orgMemberships: dbUser.orgMemberships || [],
+        creatorProfile: syncedUser.creatorProfile,
+        orgMemberships: syncedUser.orgMemberships || [],
       };
     }
 
@@ -259,6 +383,7 @@ export async function getCurrentUser(): Promise<{
       name: resolvedName,
       phone: clerkUser.primaryPhoneNumber?.phoneNumber || '',
       role: resolvedRole,
+      avatarUrl: clerkUser.imageUrl || undefined,
       creatorId: fallbackCreatorId,
       organizationId: fallbackOrgId,
       creatorProfile:
@@ -287,6 +412,10 @@ export async function getCurrentUser(): Promise<{
   } catch {
     return null;
   }
+});
+
+export async function getCurrentUser(options?: { minimal?: boolean }): Promise<CurrentUserResult | null> {
+  return resolveCurrentUser(Boolean(options?.minimal));
 }
 
 export const getSession = getCurrentUser;

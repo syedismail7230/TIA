@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 
 export async function GET() {
   try {
-    const user = await getCurrentUser();
+    const user = await getCurrentUser({ minimal: true });
     if (!user) {
       return NextResponse.json(
         { success: false, error: 'Unauthorized: Authentication required' },
@@ -62,7 +62,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
-    const user = await getCurrentUser();
+    const user = await getCurrentUser({ minimal: true });
     if (!user) {
       return NextResponse.json(
         { success: false, error: 'Unauthorized: Authentication required' },

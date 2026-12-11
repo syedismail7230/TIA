@@ -511,7 +511,9 @@ function CreatorPortalContent() {
     markNotificationAsRead(notif.id);
     if (notif.actionTab) {
       setActiveTab(notif.actionTab);
-      router.replace(`/creator?tab=${notif.actionTab}`);
+      if (typeof window !== 'undefined') {
+        window.history.replaceState(null, '', `/creator?tab=${notif.actionTab}`);
+      }
     }
     if (notif.actionCollabId) {
       setSelectedCollabId(notif.actionCollabId);
@@ -1815,253 +1817,287 @@ function CreatorPortalContent() {
     verifiedAt: 'Aug 15, 2026',
   };
 
-  // Load User Session
+  const lastCollabsSyncRef = useRef<number>(0);
+
+  // Load User Session & Dashboard Data in Parallel (eliminating serial fetch waterfalls)
   useEffect(() => {
+    let cancelled = false;
     async function loadUser() {
       try {
-        const res = await fetch('/api/auth/me', { cache: 'no-store' });
-        if (res.ok) {
-          const data = await res.json();
-          if (data?.user) {
-            setCurrentUser(data.user);
-            const user = data.user;
-            const cProfile = user.creatorProfile;
-            const finalName = user.name || cProfile?.displayName || 'Creator';
-            const username = cProfile?.username || (user.email ? user.email.split('@')[0] : 'creator');
-            const finalHandle = `@${username}`;
+        // Kick off session + dashboard endpoints concurrently on mount
+        const mePromise = fetch('/api/auth/me', { cache: 'no-store' });
+        const collabsPromise = fetch('/api/collabs', { cache: 'no-store' });
+        const bankPromise = fetch('/api/bank-accounts', { cache: 'no-store' });
+        const payoutsPromise = fetch('/api/payments/payout', { cache: 'no-store' });
+        const syncPromise = fetch('/api/social/sync-all', { cache: 'no-store' });
 
-            if (typeof window !== 'undefined') {
-              try {
-                const storageKey = `tia_applied_campaigns_${user.id || username}`;
-                const savedRaw = localStorage.getItem(storageKey);
-                if (savedRaw) {
-                  const parsed = JSON.parse(savedRaw);
-                  if (parsed && typeof parsed === 'object') {
-                    setAppliedCampaigns(parsed);
-                  }
-                } else {
-                  setAppliedCampaigns({});
-                }
-              } catch {
-                setAppliedCampaigns({});
+        const res = await mePromise;
+        if (!res.ok || cancelled) return;
+        const data = await res.json();
+        if (!data?.user || cancelled) return;
+
+        setCurrentUser(data.user);
+        const user = data.user;
+        const cProfile = user.creatorProfile;
+        const finalName = user.name || cProfile?.displayName || 'Creator';
+        const username = cProfile?.username || (user.email ? user.email.split('@')[0] : 'creator');
+        const finalHandle = `@${username}`;
+
+        if (typeof window !== 'undefined') {
+          try {
+            const storageKey = `tia_applied_campaigns_${user.id || username}`;
+            const savedRaw = localStorage.getItem(storageKey);
+            if (savedRaw) {
+              const parsed = JSON.parse(savedRaw);
+              if (parsed && typeof parsed === 'object') {
+                setAppliedCampaigns(parsed);
               }
-            }
-
-            const isDemo = user.email === 'demo@creator.com' || username === 'creator.official';
-            setIsDemoUser(isDemo);
-
-            if (isDemo) {
-              setCollabs(DEMO_COLLABS);
-              setPayments(DEMO_PAYMENTS);
-              setCustomAvatarUrl('/profile.png');
-              setBankAccount(DEMO_BANK);
-              setBankForm({
-                accountHolderName: DEMO_BANK.accountHolderName,
-                bankName: DEMO_BANK.bankName,
-                accountNumber: DEMO_BANK.accountNumber,
-                confirmAccountNumber: DEMO_BANK.accountNumber,
-                ifscCode: DEMO_BANK.ifscCode,
-                accountType: DEMO_BANK.accountType,
-                upiId: DEMO_BANK.upiId,
-                panNumber: DEMO_BANK.panNumber,
-              });
-              setConnectedAccounts({
-                YouTube: true,
-                Instagram: true,
-                LinkedIn: true,
-                'X (Twitter)': true,
-              });
             } else {
-              setPayments([]);
-              try {
-                const [collabsRes, bankRes, payoutsRes] = await Promise.all([
-                  fetch('/api/collabs', { cache: 'no-store' }),
-                  fetch('/api/bank-accounts', { cache: 'no-store' }),
-                  fetch('/api/payments/payout', { cache: 'no-store' }),
-                ]);
-
-                if (collabsRes.ok) {
-                  const collabsData = await collabsRes.json();
-                  const realThreads = Array.isArray(collabsData?.threads) ? collabsData.threads : [];
-                  setCollabs(realThreads);
-                  if (collabsData?.hashSummary) {
-                    setApplyCredits(Number(collabsData.hashSummary.availableHashes ?? 0));
-                    setHashSummary(collabsData.hashSummary);
-                  }
-                  const nextApplied: Record<string, { appliedAt: string; proposedRate: string; deliveryDays?: string; collabId?: string }> = {};
-                  for (const th of realThreads) {
-                    if (th.campaignId) {
-                      nextApplied[th.campaignId] = {
-                        appliedAt: th.appliedAt || 'Earlier',
-                        proposedRate: th.proposedRate || '',
-                        deliveryDays: String(th.deliveryTimeline || '14').replace(/\D/g, '') || '14',
-                        collabId: th.id,
-                      };
-                    }
-                  }
-                  if (Object.keys(nextApplied).length > 0) {
-                    setAppliedCampaigns((prev) => ({ ...prev, ...nextApplied }));
-                  }
-                } else {
-                  setCollabs([]);
-                }
-
-                if (bankRes.ok) {
-                  const bankData = await bankRes.json();
-                  const rawSavedBank: CreatorBankAccount | null = bankData?.bankAccount || null;
-                  const verifiedBank = rawSavedBank && rawSavedBank.verified ? rawSavedBank : null;
-                  setBankAccount(verifiedBank);
-                  if (verifiedBank) {
-                    setBankVerificationError(null);
-                    setBankForm({
-                      accountHolderName: verifiedBank.accountHolderName || finalName,
-                      bankName: verifiedBank.bankName || '',
-                      accountNumber: '',
-                      confirmAccountNumber: '',
-                      ifscCode: verifiedBank.ifscCode || '',
-                      accountType: verifiedBank.accountType || 'SAVINGS',
-                      upiId: verifiedBank.upiId || '',
-                      panNumber: verifiedBank.panNumber || '',
-                    });
-                  } else {
-                    const lastAttempt: (CreatorBankAccount & { failureReason?: string | null }) | null =
-                      bankData?.lastAttempt || null;
-                    setBankForm({
-                      accountHolderName: lastAttempt?.accountHolderName || finalName,
-                      bankName: lastAttempt?.bankName || '',
-                      accountNumber: '',
-                      confirmAccountNumber: '',
-                      ifscCode: lastAttempt?.ifscCode || '',
-                      accountType: lastAttempt?.accountType || 'SAVINGS',
-                      upiId: lastAttempt?.upiId || '',
-                      panNumber: lastAttempt?.panNumber || '',
-                    });
-                    if (lastAttempt?.failureReason) {
-                      setBankVerificationError(
-                        `Previous ₹1 verification failed: ${lastAttempt.failureReason}. You can retry below.`,
-                      );
-                    }
-                  }
-                } else {
-                  setBankAccount(null);
-                }
-
-                if (payoutsRes.ok) {
-                  const payoutsData = await payoutsRes.json();
-                  setPayments(Array.isArray(payoutsData?.transactions) ? payoutsData.transactions : []);
-                  if (payoutsData?.hashSummary) {
-                    setApplyCredits(Number(payoutsData.hashSummary.availableHashes ?? 0));
-                    setHashSummary(payoutsData.hashSummary);
-                  }
-                }
-              } catch {
-                setCollabs([]);
-                setBankAccount(null);
-              }
-              setCustomAvatarUrl(user.avatarUrl || '');
-              // Build real connected social accounts for non-demo users
-              const realSocialMap = new Map<string, any>();
-              const dbSocials = Array.isArray(cProfile?.socialAccounts) ? cProfile.socialAccounts : [];
-              for (const acc of dbSocials) {
-                const platKey = String(acc.platform || '').toUpperCase();
-                if (!platKey) continue;
-                realSocialMap.set(platKey, {
-                  platform: platKey,
-                  name: `${platKey.charAt(0)}${platKey.slice(1).toLowerCase()} Account`,
-                  username: acc.username || username,
-                  audienceSize: Number(acc.audienceSize) || 0,
-                  engagementRate: Number(acc.engagementRate) || 0,
-                  monthlyReach: (Number(acc.averageViews) || 0) * 10,
-                  connected: String(acc.connectionStatus || 'CONNECTED').toUpperCase() === 'CONNECTED',
-                  connectionStatus: acc.connectionStatus || 'CONNECTED',
-                  lastSynced: acc.lastSyncedAt ? 'Synced' : 'Connected',
-                });
-              }
-
-              try {
-                const syncRes = await fetch('/api/social/sync-all', { cache: 'no-store' });
-                if (syncRes.ok) {
-                  const syncData = await syncRes.json();
-                  const results = syncData?.results || {};
-                  for (const [rawKey, snap] of Object.entries<any>(results)) {
-                    if (!snap || snap.status !== 'connected') continue;
-                    const platKey = rawKey.toUpperCase();
-                    const prev = realSocialMap.get(platKey) || {};
-                    realSocialMap.set(platKey, {
-                      ...prev,
-                      platform: platKey,
-                      name: snap.displayName || prev.name || `${platKey} Account`,
-                      username: snap.handle || prev.username || username,
-                      audienceSize: Number(snap.followers) || prev.audienceSize || 0,
-                      engagementRate: Number(snap.engagementMetrics?.engagementRate) || prev.engagementRate || 0,
-                      monthlyReach: Number(snap.engagementMetrics?.reach30d) || Number(snap.totalViews) || prev.monthlyReach || 0,
-                      connected: true,
-                      connectionStatus: 'CONNECTED',
-                      lastSynced: snap.syncedAt || 'Synced',
-                    });
-                  }
-                }
-              } catch {
-                // Keep DB social accounts if sync endpoint is unavailable
-              }
-
-              const hydratedSocials = Array.from(realSocialMap.values());
-              setSocialAccounts(hydratedSocials);
-              const activePlatSet = new Set(hydratedSocials.filter((s) => s.connected).map((s) => s.platform));
-              setConnectedAccounts({
-                YouTube: activePlatSet.has('YOUTUBE'),
-                Instagram: activePlatSet.has('INSTAGRAM'),
-                Facebook: activePlatSet.has('FACEBOOK'),
-                LinkedIn: activePlatSet.has('LINKEDIN'),
-                'X (Twitter)': activePlatSet.has('X') || activePlatSet.has('X_TWITTER'),
-              });
+              setAppliedCampaigns({});
             }
-
-            let parsedNiches: string[] | null = null;
-            if (Array.isArray(cProfile?.categories)) {
-              parsedNiches = cProfile.categories.filter(Boolean);
-            } else if (typeof cProfile?.categories === 'string' && cProfile.categories.trim().startsWith('[')) {
-              try {
-                const parsed = JSON.parse(cProfile.categories);
-                if (Array.isArray(parsed)) parsedNiches = parsed.filter(Boolean);
-              } catch { }
-            } else if (typeof cProfile?.category === 'string' && cProfile.category && cProfile.category !== 'All') {
-              parsedNiches = [cProfile.category];
-            }
-
-            let parsedLanguages = '';
-            if (Array.isArray(cProfile?.languages)) {
-              parsedLanguages = cProfile.languages.join(', ');
-            } else if (typeof cProfile?.languages === 'string' && cProfile.languages.trim().startsWith('[')) {
-              try {
-                const langs = JSON.parse(cProfile.languages);
-                if (Array.isArray(langs)) parsedLanguages = langs.join(', ');
-              } catch { }
-            } else if (typeof cProfile?.languages === 'string') {
-              parsedLanguages = cProfile.languages;
-            }
-
-            const storedPhone = (typeof window !== 'undefined' ? localStorage.getItem('tia_user_phone') : null) || '';
-            const finalPhone = user.phone || cProfile?.phone || storedPhone || '';
-            setSettingsProfile((prev) => ({
-              ...prev,
-              displayName: finalName,
-              handle: finalHandle,
-              contactEmail: user.email,
-              contactPhone: finalPhone,
-              location: cProfile?.country || user.country || (isDemo ? prev.location : ''),
-              languages: parsedLanguages || (isDemo ? prev.languages : 'English'),
-              primaryNiches: parsedNiches !== null ? parsedNiches : isDemo ? prev.primaryNiches : [],
-              bio: cProfile?.bio || (isDemo ? prev.bio : 'Verified Creator on The Influencer’s Agency.'),
-              tagline: `${finalName} • Verified Creator`,
-            }));
+          } catch {
+            setAppliedCampaigns({});
           }
         }
+
+        const isDemo = user.email === 'demo@creator.com' || username === 'creator.official';
+        setIsDemoUser(isDemo);
+
+        let parsedNiches: string[] | null = null;
+        if (Array.isArray(cProfile?.categories)) {
+          parsedNiches = cProfile.categories.filter(Boolean);
+        } else if (typeof cProfile?.categories === 'string' && cProfile.categories.trim().startsWith('[')) {
+          try {
+            const parsed = JSON.parse(cProfile.categories);
+            if (Array.isArray(parsed)) parsedNiches = parsed.filter(Boolean);
+          } catch { }
+        } else if (typeof cProfile?.category === 'string' && cProfile.category && cProfile.category !== 'All') {
+          parsedNiches = [cProfile.category];
+        }
+
+        let parsedLanguages = '';
+        if (Array.isArray(cProfile?.languages)) {
+          parsedLanguages = cProfile.languages.join(', ');
+        } else if (typeof cProfile?.languages === 'string' && cProfile.languages.trim().startsWith('[')) {
+          try {
+            const langs = JSON.parse(cProfile.languages);
+            if (Array.isArray(langs)) parsedLanguages = langs.join(', ');
+          } catch { }
+        } else if (typeof cProfile?.languages === 'string') {
+          parsedLanguages = cProfile.languages;
+        }
+
+        const storedPhone = (typeof window !== 'undefined' ? localStorage.getItem('tia_user_phone') : null) || '';
+        const finalPhone = user.phone || cProfile?.phone || storedPhone || '';
+        setSettingsProfile((prev) => ({
+          ...prev,
+          displayName: finalName,
+          handle: finalHandle,
+          contactEmail: user.email,
+          contactPhone: finalPhone,
+          location: cProfile?.country || user.country || (isDemo ? prev.location : ''),
+          languages: parsedLanguages || (isDemo ? prev.languages : 'English'),
+          primaryNiches: parsedNiches !== null ? parsedNiches : isDemo ? prev.primaryNiches : [],
+          bio: cProfile?.bio || (isDemo ? prev.bio : 'Verified Creator on The Influencer’s Agency.'),
+          tagline: `${finalName} • Verified Creator`,
+        }));
+
+        if (isDemo) {
+          setCollabs(DEMO_COLLABS);
+          setPayments(DEMO_PAYMENTS);
+          setCustomAvatarUrl('/profile.png');
+          setBankAccount(DEMO_BANK);
+          setBankForm({
+            accountHolderName: DEMO_BANK.accountHolderName,
+            bankName: DEMO_BANK.bankName,
+            accountNumber: DEMO_BANK.accountNumber,
+            confirmAccountNumber: DEMO_BANK.accountNumber,
+            ifscCode: DEMO_BANK.ifscCode,
+            accountType: DEMO_BANK.accountType,
+            upiId: DEMO_BANK.upiId,
+            panNumber: DEMO_BANK.panNumber,
+          });
+          setConnectedAccounts({
+            YouTube: true,
+            Instagram: true,
+            LinkedIn: true,
+            'X (Twitter)': true,
+          });
+          return;
+        }
+
+        // Seed cached DB social accounts immediately before sync-all completes
+        setCustomAvatarUrl(user.avatarUrl || '');
+        const realSocialMap = new Map<string, any>();
+        const dbSocials = Array.isArray(cProfile?.socialAccounts) ? cProfile.socialAccounts : [];
+        for (const acc of dbSocials) {
+          const platKey = String(acc.platform || '').toUpperCase();
+          if (!platKey) continue;
+          realSocialMap.set(platKey, {
+            platform: platKey,
+            name: `${platKey.charAt(0)}${platKey.slice(1).toLowerCase()} Account`,
+            username: acc.username || username,
+            audienceSize: Number(acc.audienceSize) || 0,
+            engagementRate: Number(acc.engagementRate) || 0,
+            monthlyReach: (Number(acc.averageViews) || 0) * 10,
+            connected: String(acc.connectionStatus || 'CONNECTED').toUpperCase() === 'CONNECTED',
+            connectionStatus: acc.connectionStatus || 'CONNECTED',
+            lastSynced: acc.lastSyncedAt ? 'Synced' : 'Connected',
+          });
+        }
+        if (realSocialMap.size > 0) {
+          const initialSocials = Array.from(realSocialMap.values());
+          setSocialAccounts(initialSocials);
+          const initialPlatSet = new Set(initialSocials.filter((s) => s.connected).map((s) => s.platform));
+          setConnectedAccounts({
+            YouTube: initialPlatSet.has('YOUTUBE'),
+            Instagram: initialPlatSet.has('INSTAGRAM'),
+            Facebook: initialPlatSet.has('FACEBOOK'),
+            LinkedIn: initialPlatSet.has('LINKEDIN'),
+            'X (Twitter)': initialPlatSet.has('X') || initialPlatSet.has('X_TWITTER'),
+          });
+        }
+
+        // Apply concurrent API responses independently as they settle
+        const applyCollabs = collabsPromise
+          .then(async (collabsRes) => {
+            if (!collabsRes.ok || cancelled) {
+              if (!cancelled) setCollabs([]);
+              return;
+            }
+            const collabsData = await collabsRes.json();
+            if (cancelled) return;
+            const realThreads = Array.isArray(collabsData?.threads) ? collabsData.threads : [];
+            lastCollabsSyncRef.current = Date.now();
+            setCollabs(realThreads);
+            if (collabsData?.hashSummary) {
+              setApplyCredits(Number(collabsData.hashSummary.availableHashes ?? 0));
+              setHashSummary(collabsData.hashSummary);
+            }
+            const nextApplied: Record<string, { appliedAt: string; proposedRate: string; deliveryDays?: string; collabId?: string }> = {};
+            for (const th of realThreads) {
+              if (th.campaignId) {
+                nextApplied[th.campaignId] = {
+                  appliedAt: th.appliedAt || 'Earlier',
+                  proposedRate: th.proposedRate || '',
+                  deliveryDays: String(th.deliveryTimeline || '14').replace(/\D/g, '') || '14',
+                  collabId: th.id,
+                };
+              }
+            }
+            if (Object.keys(nextApplied).length > 0) {
+              setAppliedCampaigns((prev) => ({ ...prev, ...nextApplied }));
+            }
+          })
+          .catch(() => {
+            if (!cancelled) setCollabs([]);
+          });
+
+        const applyBank = bankPromise
+          .then(async (bankRes) => {
+            if (!bankRes.ok || cancelled) {
+              if (!cancelled) setBankAccount(null);
+              return;
+            }
+            const bankData = await bankRes.json();
+            if (cancelled) return;
+            const rawSavedBank: CreatorBankAccount | null = bankData?.bankAccount || null;
+            const verifiedBank = rawSavedBank && rawSavedBank.verified ? rawSavedBank : null;
+            setBankAccount(verifiedBank);
+            if (verifiedBank) {
+              setBankVerificationError(null);
+              setBankForm({
+                accountHolderName: verifiedBank.accountHolderName || finalName,
+                bankName: verifiedBank.bankName || '',
+                accountNumber: '',
+                confirmAccountNumber: '',
+                ifscCode: verifiedBank.ifscCode || '',
+                accountType: verifiedBank.accountType || 'SAVINGS',
+                upiId: verifiedBank.upiId || '',
+                panNumber: verifiedBank.panNumber || '',
+              });
+            } else {
+              const lastAttempt: (CreatorBankAccount & { failureReason?: string | null }) | null =
+                bankData?.lastAttempt || null;
+              setBankForm({
+                accountHolderName: lastAttempt?.accountHolderName || finalName,
+                bankName: lastAttempt?.bankName || '',
+                accountNumber: '',
+                confirmAccountNumber: '',
+                ifscCode: lastAttempt?.ifscCode || '',
+                accountType: lastAttempt?.accountType || 'SAVINGS',
+                upiId: lastAttempt?.upiId || '',
+                panNumber: lastAttempt?.panNumber || '',
+              });
+              if (lastAttempt?.failureReason) {
+                setBankVerificationError(
+                  `Previous ₹1 verification failed: ${lastAttempt.failureReason}. You can retry below.`,
+                );
+              }
+            }
+          })
+          .catch(() => {
+            if (!cancelled) setBankAccount(null);
+          });
+
+        const applyPayouts = payoutsPromise
+          .then(async (payoutsRes) => {
+            if (!payoutsRes.ok || cancelled) return;
+            const payoutsData = await payoutsRes.json();
+            if (cancelled) return;
+            setPayments(Array.isArray(payoutsData?.transactions) ? payoutsData.transactions : []);
+            if (payoutsData?.hashSummary) {
+              setApplyCredits(Number(payoutsData.hashSummary.availableHashes ?? 0));
+              setHashSummary(payoutsData.hashSummary);
+            }
+          })
+          .catch(() => {});
+
+        const applySocials = syncPromise
+          .then(async (syncRes) => {
+            if (!syncRes.ok || cancelled) return;
+            const syncData = await syncRes.json();
+            if (cancelled) return;
+            const results = syncData?.results || {};
+            for (const [rawKey, snap] of Object.entries<any>(results)) {
+              if (!snap || snap.status !== 'connected') continue;
+              const platKey = rawKey.toUpperCase();
+              const prev = realSocialMap.get(platKey) || {};
+              realSocialMap.set(platKey, {
+                ...prev,
+                platform: platKey,
+                name: snap.displayName || prev.name || `${platKey} Account`,
+                username: snap.handle || prev.username || username,
+                audienceSize: Number(snap.followers) || prev.audienceSize || 0,
+                engagementRate: Number(snap.engagementMetrics?.engagementRate) || prev.engagementRate || 0,
+                monthlyReach: Number(snap.engagementMetrics?.reach30d) || Number(snap.totalViews) || prev.monthlyReach || 0,
+                connected: true,
+                connectionStatus: 'CONNECTED',
+                lastSynced: snap.syncedAt || 'Synced',
+              });
+            }
+            const hydratedSocials = Array.from(realSocialMap.values());
+            setSocialAccounts(hydratedSocials);
+            const activePlatSet = new Set(hydratedSocials.filter((s) => s.connected).map((s) => s.platform));
+            setConnectedAccounts({
+              YouTube: activePlatSet.has('YOUTUBE'),
+              Instagram: activePlatSet.has('INSTAGRAM'),
+              Facebook: activePlatSet.has('FACEBOOK'),
+              LinkedIn: activePlatSet.has('LINKEDIN'),
+              'X (Twitter)': activePlatSet.has('X') || activePlatSet.has('X_TWITTER'),
+            });
+          })
+          .catch(() => {});
+
+        await Promise.allSettled([applyCollabs, applyBank, applyPayouts, applySocials]);
       } catch (err) {
         console.warn('Session load note:', err);
       }
     }
     loadUser();
+    return () => {
+      cancelled = true;
+    };
   }, [clerkUser?.id]);
 
   // Listen for real OAuth messages
@@ -2094,7 +2130,9 @@ function CreatorPortalContent() {
     if (tab === 'settings') {
       setMobileSettingsSubPage(null);
     }
-    router.replace(`/creator?tab=${tab}`);
+    if (typeof window !== 'undefined') {
+      window.history.replaceState(null, '', `/creator?tab=${tab}`);
+    }
   };
 
   const getExistingApplication = (campaign: any) => {
@@ -2596,7 +2634,9 @@ function CreatorPortalContent() {
       setSelectedCampaign(null);
       setShowCreditsStoreView(true);
       setActiveTab('payments');
-      router.replace('/creator?tab=payments');
+      if (typeof window !== 'undefined') {
+        window.history.replaceState(null, '', '/creator?tab=payments');
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
@@ -2638,7 +2678,9 @@ function CreatorPortalContent() {
           setSelectedCampaign(null);
           setShowCreditsStoreView(true);
           setActiveTab('payments');
-          router.replace('/creator?tab=payments');
+          if (typeof window !== 'undefined') {
+            window.history.replaceState(null, '', '/creator?tab=payments');
+          }
           window.scrollTo({ top: 0, behavior: 'smooth' });
           return;
         }
@@ -3435,6 +3477,7 @@ function CreatorPortalContent() {
 
     const syncCollabs = async () => {
       try {
+        lastCollabsSyncRef.current = Date.now();
         const res = await fetch('/api/collabs', { cache: 'no-store' });
         if (!res.ok || !active) return;
         const data = await res.json();
@@ -3444,7 +3487,9 @@ function CreatorPortalContent() {
       } catch { }
     };
 
-    void syncCollabs();
+    if (Date.now() - lastCollabsSyncRef.current > 4000) {
+      void syncCollabs();
+    }
     const timer = setInterval(syncCollabs, 12000);
     window.addEventListener('focus', syncCollabs);
     return () => {
@@ -4394,7 +4439,9 @@ function CreatorPortalContent() {
                       setProfileDropdownOpen(false);
                       setShowCreditsStoreView(true);
                       setActiveTab('payments');
-                      router.replace('/creator?tab=payments');
+                      if (typeof window !== 'undefined') {
+                        window.history.replaceState(null, '', '/creator?tab=payments');
+                      }
                       window.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
                     style={{

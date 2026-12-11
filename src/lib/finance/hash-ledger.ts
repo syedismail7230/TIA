@@ -134,8 +134,12 @@ export async function ensureCreatorHashLedgerInitialized(userId: string): Promis
 }
 
 export async function getCreatorHashSummary(userId: string): Promise<CreatorHashSummary> {
-  await ensureCreatorHashLedgerInitialized(userId);
-  const entries = await listUserHashEntries(userId);
+  // Fast path: 1 indexed SELECT when welcome bonus has already been initialized
+  let entries = await listUserHashEntries(userId);
+  if (!entries.some((e) => e.source === 'WELCOME_BONUS')) {
+    await ensureCreatorHashLedgerInitialized(userId);
+    entries = await listUserHashEntries(userId);
+  }
 
   let totalCredited = 0;
   let totalUtilized = 0;
