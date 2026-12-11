@@ -12,6 +12,7 @@ import { WorkspaceTab } from '@/components/brand/WorkspaceTab';
 import { FinancialsTab } from '@/components/brand/FinancialsTab';
 import { BrandSettingsTab } from '@/components/brand/BrandSettingsTab';
 import { Preloader } from '@/components/ui/Preloader';
+import { NotificationListSkeleton } from '@/components/ui/Skeleton';
 import { CreateCampaignModal, AddFundsModal, CreatorProfileDrawer } from '@/components/brand/BrandModals';
 import { BrandTabType, BrandCampaign, CreatorApplicant, BrandCollabMessage, BrandCollabThread, BrandNotification, BrandOrgProfile, BrandTransaction } from '@/components/brand/types';
 import {
@@ -211,23 +212,28 @@ function BrandDashboardContent() {
       tab: BrandTabType;
     }>
   >([]);
+  const [notificationsLoading, setNotificationsLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
     const loadBrandNotifications = async () => {
-      const apiRows = await fetchUserNotifications();
-      if (!active) return;
-      const validTabs: BrandTabType[] = ['campaigns', 'discovery', 'applications', 'workspace', 'financials', 'settings'];
-      setNotifications(
-        apiRows.map((n) => ({
-          id: n.id,
-          title: n.title,
-          message: n.message,
-          timeAgo: formatNotificationTimeAgo(n.timestamp),
-          read: Boolean(n.read),
-          tab: validTabs.includes(n.tab as BrandTabType) ? (n.tab as BrandTabType) : 'campaigns',
-        }))
-      );
+      try {
+        const apiRows = await fetchUserNotifications();
+        if (!active) return;
+        const validTabs: BrandTabType[] = ['campaigns', 'discovery', 'applications', 'workspace', 'financials', 'settings'];
+        setNotifications(
+          apiRows.map((n) => ({
+            id: n.id,
+            title: n.title,
+            message: n.message,
+            timeAgo: formatNotificationTimeAgo(n.timestamp),
+            read: Boolean(n.read),
+            tab: validTabs.includes(n.tab as BrandTabType) ? (n.tab as BrandTabType) : 'campaigns',
+          }))
+        );
+      } finally {
+        if (active) setNotificationsLoading(false);
+      }
     };
     void loadBrandNotifications();
     const onFocus = () => {
@@ -1089,7 +1095,9 @@ function BrandDashboardContent() {
                   </div>
 
                   <div style={{ maxHeight: '300px', overflowY: 'auto' }}>
-                    {notifications.length === 0 ? (
+                    {notificationsLoading ? (
+                      <NotificationListSkeleton count={3} />
+                    ) : notifications.length === 0 ? (
                       <div style={{ padding: '24px 16px', textAlign: 'center', color: '#64748B', fontSize: '12px' }}>
                         No notifications yet. Activity from creators and campaigns will appear here.
                       </div>

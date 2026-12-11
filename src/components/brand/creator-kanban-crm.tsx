@@ -7,7 +7,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Preloader } from '@/components/ui/Preloader';
+import { KanbanBoardSkeleton } from '@/components/ui/Skeleton';
 
 export type KanbanColumnId =
   | 'DISCOVERED'
@@ -88,13 +88,7 @@ export function CreatorKanbanCRM() {
   };
 
   if (loading) {
-    return (
-      <Preloader
-        fullScreen={false}
-        label="Loading TIA Enterprise Creator CRM Pipeline..."
-        size={130}
-      />
-    );
+    return <KanbanBoardSkeleton />;
   }
 
   return (

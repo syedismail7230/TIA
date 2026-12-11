@@ -13,6 +13,7 @@ import { CollabsTab } from '@/components/creator/CollabsTab';
 import { PaymentsTab } from '@/components/creator/PaymentsTab';
 import { MarketplaceTab } from '@/components/creator/MarketplaceTab';
 import { Preloader } from '@/components/ui/Preloader';
+import { NotificationListSkeleton } from '@/components/ui/Skeleton';
 import {
   fetchUserNotifications,
   formatNotificationTimeAgo,
@@ -465,6 +466,7 @@ function CreatorPortalContent() {
   const [notificationFilter, setNotificationFilter] = useState<'ALL' | 'UNREAD' | 'COLLABS' | 'PAYMENTS' | 'SYSTEM'>('ALL');
   const [liveToast, setLiveToast] = useState<PlatformNotification | null>(null);
   const [notifications, setNotifications] = useState<PlatformNotification[]>([]);
+  const [notificationsLoading, setNotificationsLoading] = useState<boolean>(true);
 
   const unreadNotificationsCount = notifications.filter((n) => !n.read).length;
 
@@ -566,9 +568,13 @@ function CreatorPortalContent() {
     let active = true;
 
     const loadNotifications = async () => {
-      const apiRows = await fetchUserNotifications();
-      if (!active) return;
-      setNotifications(apiRows.map(mapApiToPlatformNotification));
+      try {
+        const apiRows = await fetchUserNotifications();
+        if (!active) return;
+        setNotifications(apiRows.map(mapApiToPlatformNotification));
+      } finally {
+        if (active) setNotificationsLoading(false);
+      }
     };
 
     void loadNotifications();
@@ -3235,6 +3241,10 @@ function CreatorPortalContent() {
 
                   {/* Notification Items List */}
                   <div style={{ maxHeight: '360px', overflowY: 'auto' }}>
+                    {notificationsLoading ? (
+                      <NotificationListSkeleton count={3} />
+                    ) : (
+                    <>
                     {notifications
                       .filter((n) => {
                         if (notificationFilter === 'UNREAD') return !n.read;
@@ -3405,6 +3415,8 @@ function CreatorPortalContent() {
                         <div style={{ fontSize: '12.5px', fontWeight: 600, color: '#475569' }}>No notifications in this tab</div>
                         <div style={{ fontSize: '11.5px', color: '#94A3B8', marginTop: '2px' }}>You will receive real-time alerts when brands take action</div>
                       </div>
+                    )}
+                    </>
                     )}
                   </div>
 

@@ -21,6 +21,7 @@ import type {
   SupportedSocialProvider,
   SyncAllResult,
 } from '@/lib/social/types';
+import { Skeleton, SocialAccountsSkeleton } from '@/components/ui/Skeleton';
 
 export interface ConnectedAccountsProps {
   onStatusChange?: (platformLabel: string, connected: boolean) => void;
@@ -528,9 +529,7 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
       )}
 
       {!isLoaded ? (
-        <div style={{ fontSize: '13px', color: '#64748B', padding: '12px 0' }}>
-          Loading connected social accounts...
-        </div>
+        <SocialAccountsSkeleton count={3} />
       ) : !isSignedIn ? (
         <div style={{ fontSize: '13px', color: '#64748B', padding: '12px 0' }}>
           Sign in with your TIA creator account to connect social channels.
@@ -757,6 +756,26 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
                     )}
                   </div>
                 </div>
+
+                {/* Syncing Metrics Skeleton */}
+                {!card.comingSoon &&
+                  !snapshot &&
+                  (syncingPlatform === card.key || syncingPlatform === 'all') && (
+                    <div
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))',
+                        gap: '10px',
+                        marginTop: '12px',
+                        paddingTop: '12px',
+                        borderTop: '1px solid #E2E8F0',
+                      }}
+                    >
+                      <Skeleton width="100%" height="36px" borderRadius="8px" />
+                      <Skeleton width="100%" height="36px" borderRadius="8px" />
+                      <Skeleton width="100%" height="36px" borderRadius="8px" />
+                    </div>
+                  )}
 
                 {/* Live Normalized Metrics Row */}
                 {snapshot && (snapshot.followers > 0 || snapshot.totalViews > 0 || snapshot.status === 'connected') && (

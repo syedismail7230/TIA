@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useClerk } from '@clerk/nextjs';
+import { AdminOverviewSkeleton } from '@/components/ui/Skeleton';
 import {
   Users,
   ShieldAlert,
@@ -697,6 +698,10 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
               </p>
             </div>
 
+            {loading && !overview ? (
+              <AdminOverviewSkeleton />
+            ) : (
+            <>
             {/* KPI Cards Grid */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px', marginBottom: '28px' }}>
               <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '14px', padding: '20px' }}>
@@ -922,6 +927,8 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
                 </div>
               </div>
             </div>
+            </>
+            )}
           </div>
         )}
 

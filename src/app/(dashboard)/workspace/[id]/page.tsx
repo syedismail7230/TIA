@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { ScoreDisplay } from '@/components/ui/ScoreDisplay';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { WorkspaceSkeleton } from '@/components/ui/Skeleton';
 
 export default function CampaignWorkspacePage() {
   const params = useParams();
@@ -51,11 +52,7 @@ export default function CampaignWorkspacePage() {
   }, [campaignId]);
 
   if (loading) {
-    return (
-      <div style={{ maxWidth: '1440px', margin: '40px auto', padding: '0 16px', textAlign: 'center', color: 'var(--text-muted)' }}>
-        Loading Campaign Workspace...
-      </div>
-    );
+    return <WorkspaceSkeleton />;
   }
 
   if (!campaign) {

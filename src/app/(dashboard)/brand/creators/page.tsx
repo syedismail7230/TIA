@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ScoreDisplay } from '@/components/ui/ScoreDisplay';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { BlueCheckBadge } from '@/components/ui/blue-check-badge';
+import { CreatorDiscoverySkeleton } from '@/components/ui/Skeleton';
 import {
   CheckIcon,
   SearchIcon,
@@ -130,9 +131,7 @@ export default function CreatorDiscoveryPage() {
 
       {/* Results Section */}
       {loading ? (
-        <div style={{ padding: '64px', textAlign: 'center', color: '#64748B', fontSize: '14px' }}>
-          Scanning verified creator intelligence profiles...
-        </div>
+        <CreatorDiscoverySkeleton count={6} />
       ) : creators.length === 0 ? (
         <EmptyState
           title="No creators found matching your criteria"
