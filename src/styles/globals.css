@@ -2115,16 +2115,16 @@ table {
 /* Campaign Details & Freelancer Mobile Optimization */
 .cd-card {
   background-color: #FFFFFF;
-  border: 1px solid #E2E8F0;
-  border-radius: 16px;
-  padding: 24px 26px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+  border: 1px solid #F1F5F9;
+  border-radius: 22px;
+  padding: 22px 24px;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
 }
 
 .cd-payout-box {
   background-color: #F8FAFC;
   border: 1px solid #E2E8F0;
-  border-radius: 12px;
+  border-radius: 16px;
   padding: 14px 18px;
   min-width: 180px;
   text-align: right;
@@ -2133,35 +2133,36 @@ table {
 .cd-intel-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-  border-top: 1px solid #F1F5F9;
-  padding-top: 16px;
+  background-color: #F1F5F9;
+  border-radius: 16px;
+  padding: 4px;
+  gap: 2px;
+  margin-top: 16px;
 }
 
 .cd-directions-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
+  gap: 10px;
   margin-bottom: 18px;
 }
 
 @media (max-width: 1023px) {
   .cd-card {
-    padding: 16px 14px !important;
-    border-radius: 14px !important;
+    padding: 18px 16px !important;
+    border-radius: 20px !important;
   }
 
   .cd-payout-box {
     width: 100% !important;
     min-width: unset !important;
     text-align: left !important;
-    padding: 12px 14px !important;
+    padding: 14px 16px !important;
   }
 
   .cd-intel-grid {
     grid-template-columns: repeat(2, 1fr) !important;
-    gap: 8px !important;
-    padding-top: 12px !important;
+    gap: 2px !important;
   }
 
   .cd-directions-grid {
@@ -2180,7 +2181,7 @@ table {
   }
 
   .portal-main-wrapper {
-    padding: 8px 10px !important;
+    padding: 12px 12px 96px 12px !important;
   }
 
   /* When inside active chat on mobile, hide the upper navigation and filter tabs for full-screen chat */

@@ -176,6 +176,7 @@ export function MarketplaceTab({
   displayName = 'Creator',
 }: MarketplaceTabProps) {
   const [savedCampaignIds, setSavedCampaignIds] = React.useState<Record<string, boolean>>({});
+  const [detailInsightsTab, setDetailInsightsTab] = React.useState<'INSIGHTS' | 'TIMELINE'>('INSIGHTS');
   const toggleSavedCampaign = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
     setSavedCampaignIds((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -183,166 +184,249 @@ export function MarketplaceTab({
 
   const renderProfileRanksAndApplyWidget = () => {
     if (!selectedCampaign) return null;
+    const matchPct = Math.min(99, Math.max(70, Number(selectedCampaign.eligibilityRate || 98)));
+    const topPct = Math.max(2, 100 - matchPct);
+
+    // Segmented arc math for 3-slice pill-capped ring (circumference for r=36 is ~226.19)
+    const ringRadius = 36;
+    const ringCirc = 2 * Math.PI * ringRadius;
+    const seg1Len = ringCirc * 0.34;
+    const seg2Len = ringCirc * 0.30;
+    const seg3Len = ringCirc * 0.24;
+
+    const capsuleBars = [
+      { label: 'Eng.', you: 87, avg: 42, color: '#0052FF' },
+      { label: 'Niche', you: 96, avg: 68, color: '#60A5FA' },
+      { label: 'Geo', you: 84, avg: 51, color: '#38BDF8' },
+      { label: 'SLA', you: 98, avg: 76, color: '#10B981' },
+    ];
+
+    const phaseTracks = [
+      { label: 'Concept & Hook', sub: 'Day 1–3', startPct: 0, widthPct: 30, pill: 'Phase 1', bg: '#BFDBFE', fg: '#1E3A8A' },
+      { label: 'Draft Review', sub: 'Day 4–6', startPct: 26, widthPct: 28, pill: 'Phase 2', bg: '#93C5FD', fg: '#1E3A8A' },
+      { label: 'Go-Live & Tag', sub: 'Day 7–10', startPct: 50, widthPct: 30, pill: 'Phase 3', bg: '#A7F3D0', fg: '#065F46' },
+      { label: 'Escrow Payout', sub: '24h Release', startPct: 76, widthPct: 24, pill: 'Verified', bg: '#0052FF', fg: '#FFFFFF' },
+    ];
+
     return (
       <>
-        {/* Applicant Competition & Profile Standing Benchmark Graph */}
+        {/* Analytics & Profile Ranking Card (Inspired by Minimal Light Cards & Segmented Ring/Bar Charts) */}
         <div className="cd-card">
-          {/* Personalized User Header */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-            <div style={{ width: '34px', height: '34px', borderRadius: '50%', backgroundColor: '#0052FF', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '14px', flexShrink: 0 }}>
-              {displayName ? displayName.charAt(0).toUpperCase() : 'C'}
-            </div>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                <h3 style={{ fontSize: '13.5px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
-                  How Your Profile Ranks
-                </h3>
-                <span style={{ fontSize: '10.5px', fontWeight: 800, color: '#059669', display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
-                  <span>⭐</span> Top {Math.max(2, 100 - (selectedCampaign.eligibilityRate || 95))}%
-                </span>
+          {/* Header Row */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', marginBottom: '14px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+              <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: 'linear-gradient(135deg, #0052FF 0%, #3B82F6 100%)', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '14px', flexShrink: 0 }}>
+                {displayName ? displayName.charAt(0).toUpperCase() : 'C'}
               </div>
-              <div style={{ fontSize: '11px', color: '#64748B', marginTop: '1px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                Comparing <strong>@{displayName}</strong> against {selectedCampaign.creatorsApplied} applicants
+              <div style={{ minWidth: 0 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                  <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#0F172A', margin: 0, letterSpacing: '-0.01em' }}>
+                    Profile Match Analytics
+                  </h3>
+                  <span style={{ fontSize: '10.5px', fontWeight: 700, color: '#166534', backgroundColor: '#DCFCE7', padding: '2px 8px', borderRadius: '9999px' }}>
+                    Top {topPct}%
+                  </span>
+                </div>
+                <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '1px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  @{displayName} vs {selectedCampaign.creatorsApplied} applicants
+                </div>
               </div>
             </div>
           </div>
 
-          {/* Explicit Two-Side Legend (Flat / No Card) */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px', fontSize: '10.5px', fontWeight: 700, flexWrap: 'wrap', gap: '4px', padding: '0 2px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#64748B' }}>
-              <div style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: '#94A3B8' }}></div>
-              <span>Other Applicants Avg</span>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#0052FF' }}>
-              <div style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: '#0052FF' }}></div>
-              <span>Your Profile (@{displayName})</span>
-            </div>
+          {/* Segmented Pill Toggle (Insights | Timeline) */}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px', padding: '4px', backgroundColor: '#F1F5F9', borderRadius: '9999px', marginBottom: '16px' }}>
+            <button
+              type="button"
+              onClick={() => setDetailInsightsTab('INSIGHTS')}
+              style={{
+                padding: '7px 12px',
+                fontSize: '12px',
+                fontWeight: detailInsightsTab === 'INSIGHTS' ? 700 : 500,
+                borderRadius: '9999px',
+                border: 'none',
+                backgroundColor: detailInsightsTab === 'INSIGHTS' ? '#0052FF' : 'transparent',
+                color: detailInsightsTab === 'INSIGHTS' ? '#FFFFFF' : '#475569',
+                cursor: 'pointer',
+                transition: 'all 0.15s ease',
+              }}
+            >
+              Insights
+            </button>
+            <button
+              type="button"
+              onClick={() => setDetailInsightsTab('TIMELINE')}
+              style={{
+                padding: '7px 12px',
+                fontSize: '12px',
+                fontWeight: detailInsightsTab === 'TIMELINE' ? 700 : 500,
+                borderRadius: '9999px',
+                border: 'none',
+                backgroundColor: detailInsightsTab === 'TIMELINE' ? '#0052FF' : 'transparent',
+                color: detailInsightsTab === 'TIMELINE' ? '#FFFFFF' : '#475569',
+                cursor: 'pointer',
+                transition: 'all 0.15s ease',
+              }}
+            >
+              Timeline
+            </button>
           </div>
 
-          {/* Hero Match Score Summary (Flat / No Card) */}
-          <div style={{ marginBottom: '14px', padding: '0 2px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-              <div>
-                <div style={{ fontSize: '10px', fontWeight: 700, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                  Your Profile Match Score
+          {detailInsightsTab === 'INSIGHTS' ? (
+            <>
+              {/* Dual Chart Panel: Rounded Capsule Bars + Pill-Capped Segmented Ring */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', alignItems: 'center', backgroundColor: '#F8FAFC', borderRadius: '16px', padding: '14px 12px', marginBottom: '14px' }}>
+                {/* Left: Capsule Bar Comparison Chart */}
+                <div>
+                  <div style={{ fontSize: '11px', fontWeight: 700, color: '#0F172A', marginBottom: '2px' }}>Benchmark Fit</div>
+                  <div style={{ fontSize: '10px', color: '#64748B', marginBottom: '10px' }}>You vs applicant avg</div>
+                  <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', height: '86px', gap: '6px', padding: '0 2px', borderBottom: '1px solid #E2E8F0', paddingBottom: '6px' }}>
+                    {capsuleBars.map((b) => (
+                      <div key={b.label} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', height: '100%', justifyContent: 'flex-end', gap: '4px' }}>
+                        <div style={{ width: '100%', maxWidth: '16px', height: '72px', backgroundColor: '#E2E8F0', borderRadius: '9999px', position: 'relative', overflow: 'hidden', display: 'flex', alignItems: 'flex-end' }}>
+                          <div style={{ width: '100%', height: `${b.you}%`, backgroundColor: b.color, borderRadius: '9999px', transition: 'height 0.3s ease' }} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: '4px' }}>
+                    {capsuleBars.map((b) => (
+                      <span key={b.label} style={{ flex: 1, textAlign: 'center', fontSize: '9.5px', fontWeight: 600, color: '#64748B' }}>{b.label}</span>
+                    ))}
+                  </div>
                 </div>
-                <div style={{ fontSize: '20px', fontWeight: 900, color: '#0052FF', marginTop: '2px', lineHeight: 1 }}>
-                  {selectedCampaign.eligibilityRate || 98}%
+
+                {/* Right: Pill-Capped Segmented Donut Ring */}
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                  <div style={{ position: 'relative', width: '92px', height: '92px' }}>
+                    <svg viewBox="0 0 96 96" style={{ width: '100%', height: '100%', transform: 'rotate(-90deg)' }}>
+                      <circle cx="48" cy="48" r={ringRadius} fill="none" stroke="#E2E8F0" strokeWidth="9" />
+                      {/* Segment 1: Engagement */}
+                      <circle
+                        cx="48"
+                        cy="48"
+                        r={ringRadius}
+                        fill="none"
+                        stroke="#0052FF"
+                        strokeWidth="9"
+                        strokeLinecap="round"
+                        strokeDasharray={`${seg1Len} ${ringCirc}`}
+                        strokeDashoffset="0"
+                      />
+                      {/* Segment 2: Niche */}
+                      <circle
+                        cx="48"
+                        cy="48"
+                        r={ringRadius}
+                        fill="none"
+                        stroke="#10B981"
+                        strokeWidth="9"
+                        strokeLinecap="round"
+                        strokeDasharray={`${seg2Len} ${ringCirc}`}
+                        strokeDashoffset={`${-(seg1Len + ringCirc * 0.04)}`}
+                      />
+                      {/* Segment 3: Audience */}
+                      <circle
+                        cx="48"
+                        cy="48"
+                        r={ringRadius}
+                        fill="none"
+                        stroke="#60A5FA"
+                        strokeWidth="9"
+                        strokeLinecap="round"
+                        strokeDasharray={`${seg3Len} ${ringCirc}`}
+                        strokeDashoffset={`${-(seg1Len + seg2Len + ringCirc * 0.08)}`}
+                      />
+                    </svg>
+                    <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+                      <span style={{ fontSize: '18px', fontWeight: 800, color: '#0F172A', lineHeight: 1 }}>{matchPct}%</span>
+                      <span style={{ fontSize: '9px', fontWeight: 700, color: '#64748B', marginTop: '2px' }}>MATCH</span>
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', flexWrap: 'wrap', marginTop: '8px' }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '9.5px', color: '#475569', fontWeight: 600 }}>
+                      <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#0052FF' }} />Eng
+                    </span>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '9.5px', color: '#475569', fontWeight: 600 }}>
+                      <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#10B981' }} />Niche
+                    </span>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '9.5px', color: '#475569', fontWeight: 600 }}>
+                      <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#60A5FA' }} />Geo
+                    </span>
+                  </div>
                 </div>
               </div>
-              <div style={{ textAlign: 'right' }}>
-                <span style={{ fontSize: '10.5px', fontWeight: 800, color: '#059669' }}>
-                  High Probability
-                </span>
-                <div style={{ fontSize: '10px', color: '#64748B', marginTop: '2px', fontWeight: 600 }}>
-                  Top {Math.max(2, 100 - (selectedCampaign.eligibilityRate || 95))}% tier
+
+              {/* 2x2 Minimalist Insight Tiles (Clean Light Cards) */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px', marginBottom: '12px' }}>
+                <div style={{ backgroundColor: '#F8FAFC', borderRadius: '14px', padding: '12px 14px', border: '1px solid #F1F5F9' }}>
+                  <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 500 }}>Match Score</div>
+                  <div style={{ fontSize: '20px', fontWeight: 700, color: '#0F172A', marginTop: '2px', lineHeight: 1.1 }}>{matchPct}%</div>
+                  <div style={{ fontSize: '10.5px', color: '#059669', fontWeight: 600, marginTop: '3px' }}>Top {topPct}% pool standing</div>
+                </div>
+                <div style={{ backgroundColor: '#F8FAFC', borderRadius: '14px', padding: '12px 14px', border: '1px solid #F1F5F9' }}>
+                  <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 500 }}>Engagement</div>
+                  <div style={{ fontSize: '20px', fontWeight: 700, color: '#0F172A', marginTop: '2px', lineHeight: 1.1 }}>8.7%</div>
+                  <div style={{ fontSize: '10.5px', color: '#059669', fontWeight: 600, marginTop: '3px' }}>+107% vs avg (4.2%)</div>
+                </div>
+                <div style={{ backgroundColor: '#F8FAFC', borderRadius: '14px', padding: '12px 14px', border: '1px solid #F1F5F9' }}>
+                  <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 500 }}>Niche Relevance</div>
+                  <div style={{ fontSize: '20px', fontWeight: 700, color: '#0F172A', marginTop: '2px', lineHeight: 1.1 }}>96%</div>
+                  <div style={{ fontSize: '10.5px', color: '#0052FF', fontWeight: 600, marginTop: '3px' }}>Primary niche match</div>
+                </div>
+                <div style={{ backgroundColor: '#F8FAFC', borderRadius: '14px', padding: '12px 14px', border: '1px solid #F1F5F9' }}>
+                  <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 500 }}>Audience Fit</div>
+                  <div style={{ fontSize: '20px', fontWeight: 700, color: '#0F172A', marginTop: '2px', lineHeight: 1.1 }}>84%</div>
+                  <div style={{ fontSize: '10.5px', color: '#0052FF', fontWeight: 600, marginTop: '3px' }}>{selectedCampaign.country} aligned</div>
                 </div>
               </div>
+            </>
+          ) : (
+            /* Horizontal Pill-Track Delivery Schedule View */
+            <div style={{ backgroundColor: '#F8FAFC', borderRadius: '16px', padding: '14px 12px', marginBottom: '12px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span style={{ fontSize: '11.5px', fontWeight: 700, color: '#0F172A' }}>Delivery Track</span>
+                <span style={{ fontSize: '10.5px', fontWeight: 600, color: '#0052FF' }}>{selectedCampaign.projectTimeline}</span>
+              </div>
+              {phaseTracks.map((tr) => (
+                <div key={tr.label} style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px' }}>
+                    <span style={{ fontWeight: 600, color: '#334155' }}>{tr.label}</span>
+                    <span style={{ color: '#64748B', fontSize: '10.5px' }}>{tr.sub}</span>
+                  </div>
+                  <div style={{ height: '18px', backgroundColor: '#EFF6FF', borderRadius: '9999px', position: 'relative', overflow: 'hidden' }}>
+                    <div
+                      style={{
+                        position: 'absolute',
+                        left: `${tr.startPct}%`,
+                        width: `${tr.widthPct}%`,
+                        top: '2px',
+                        bottom: '2px',
+                        borderRadius: '9999px',
+                        backgroundColor: tr.bg,
+                        color: tr.fg,
+                        fontSize: '9.5px',
+                        fontWeight: 700,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      {tr.pill}
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
+          )}
 
-            {/* Tiered Range Progress Bar */}
-            <div style={{ position: 'relative', marginTop: '10px', marginBottom: '4px' }}>
-              <div style={{ height: '7px', width: '100%', backgroundColor: '#E2E8F0', borderRadius: '5px', overflow: 'hidden', display: 'flex' }}>
-                <div style={{ width: '40%', height: '100%', backgroundColor: '#CBD5E1' }} title="Average Pool"></div>
-                <div style={{ width: '35%', height: '100%', backgroundColor: '#93C5FD' }} title="Competitive Tier"></div>
-                <div style={{ width: '25%', height: '100%', backgroundColor: '#0052FF' }} title="Your Tier (Top Match)"></div>
-              </div>
-
-              {/* Your Position Indicator Needle */}
-              <div style={{ position: 'absolute', left: `${Math.min(96, selectedCampaign.eligibilityRate || 95)}%`, top: '-4px', transform: 'translateX(-50%)', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                <div style={{ width: '15px', height: '15px', borderRadius: '50%', backgroundColor: '#0052FF', border: '2.5px solid #FFFFFF', boxShadow: '0 2px 6px rgba(0, 82, 255, 0.4)' }}></div>
-              </div>
-
-              {/* Tier Labels */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '9px', color: '#64748B', fontWeight: 700, marginTop: '6px' }}>
-                <span>Avg: 45%</span>
-                <span>75%</span>
-                <span style={{ color: '#0052FF', fontWeight: 900 }}>You: {selectedCampaign.eligibilityRate || 98}%</span>
-              </div>
-            </div>
-          </div>
-
-          {/* 3 Circular Pie / Donut Charts in Grid (Flat / No Cards) */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '4px', marginBottom: '12px', padding: '4px 0' }}>
-            {/* Chart 1: Engagement Rate */}
-            <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-              <div style={{ position: 'relative', width: '58px', height: '58px', marginBottom: '6px' }}>
-                <svg viewBox="0 0 68 68" style={{ width: '100%', height: '100%', transform: 'rotate(-90deg)' }}>
-                  <circle cx="34" cy="34" r="26" fill="none" stroke="#F1F5F9" strokeWidth="6" />
-                  <circle cx="34" cy="34" r="26" fill="none" stroke="#CBD5E1" strokeWidth="6" strokeDasharray="163.36" strokeDashoffset={`${163.36 * (1 - 0.42)}`} />
-                  <circle cx="34" cy="34" r="26" fill="none" stroke="#0052FF" strokeWidth="6" strokeLinecap="round" strokeDasharray="163.36" strokeDashoffset={`${163.36 * (1 - 0.87)}`} />
-                </svg>
-                <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-                  <span style={{ fontSize: '11px', fontWeight: 900, color: '#0F172A', lineHeight: 1 }}>8.7%</span>
-                  <span style={{ fontSize: '7.5px', color: '#0052FF', fontWeight: 800 }}>YOU</span>
-                </div>
-              </div>
-              <div style={{ fontSize: '10.5px', fontWeight: 700, color: '#0F172A', marginBottom: '2px' }}>
-                Engagement
-              </div>
-              <div style={{ fontSize: '9.5px', color: '#64748B' }}>
-                Avg: 4.2%
-              </div>
-              <div style={{ marginTop: '4px', fontSize: '9px', fontWeight: 800, color: '#059669', backgroundColor: '#ECFDF5', padding: '1px 4px', borderRadius: '3px' }}>
-                +107% vs Avg
-              </div>
-            </div>
-
-            {/* Chart 2: Niche Relevance */}
-            <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-              <div style={{ position: 'relative', width: '58px', height: '58px', marginBottom: '6px' }}>
-                <svg viewBox="0 0 68 68" style={{ width: '100%', height: '100%', transform: 'rotate(-90deg)' }}>
-                  <circle cx="34" cy="34" r="26" fill="none" stroke="#F1F5F9" strokeWidth="6" />
-                  <circle cx="34" cy="34" r="26" fill="none" stroke="#CBD5E1" strokeWidth="6" strokeDasharray="163.36" strokeDashoffset={`${163.36 * (1 - 0.68)}`} />
-                  <circle cx="34" cy="34" r="26" fill="none" stroke="#059669" strokeWidth="6" strokeLinecap="round" strokeDasharray="163.36" strokeDashoffset={`${163.36 * (1 - 0.96)}`} />
-                </svg>
-                <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-                  <span style={{ fontSize: '11px', fontWeight: 900, color: '#0F172A', lineHeight: 1 }}>96%</span>
-                  <span style={{ fontSize: '7.5px', color: '#059669', fontWeight: 800 }}>YOU</span>
-                </div>
-              </div>
-              <div style={{ fontSize: '10.5px', fontWeight: 700, color: '#0F172A', marginBottom: '2px' }}>
-                Niche Match
-              </div>
-              <div style={{ fontSize: '9.5px', color: '#64748B' }}>
-                Avg: 68%
-              </div>
-              <div style={{ marginTop: '4px', fontSize: '9px', fontWeight: 800, color: '#059669', backgroundColor: '#ECFDF5', padding: '1px 4px', borderRadius: '3px' }}>
-                Top Category
-              </div>
-            </div>
-
-            {/* Chart 3: Audience Geography */}
-            <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-              <div style={{ position: 'relative', width: '58px', height: '58px', marginBottom: '6px' }}>
-                <svg viewBox="0 0 68 68" style={{ width: '100%', height: '100%', transform: 'rotate(-90deg)' }}>
-                  <circle cx="34" cy="34" r="26" fill="none" stroke="#F1F5F9" strokeWidth="6" />
-                  <circle cx="34" cy="34" r="26" fill="none" stroke="#CBD5E1" strokeWidth="6" strokeDasharray="163.36" strokeDashoffset={`${163.36 * (1 - 0.51)}`} />
-                  <circle cx="34" cy="34" r="26" fill="none" stroke="#0052FF" strokeWidth="6" strokeLinecap="round" strokeDasharray="163.36" strokeDashoffset={`${163.36 * (1 - 0.84)}`} />
-                </svg>
-                <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-                  <span style={{ fontSize: '11px', fontWeight: 900, color: '#0F172A', lineHeight: 1 }}>84%</span>
-                  <span style={{ fontSize: '7.5px', color: '#0052FF', fontWeight: 800 }}>YOU</span>
-                </div>
-              </div>
-              <div style={{ fontSize: '10.5px', fontWeight: 700, color: '#0F172A', marginBottom: '2px' }}>
-                Audience Fit
-              </div>
-              <div style={{ fontSize: '9.5px', color: '#64748B' }}>
-                Avg: 51%
-              </div>
-              <div style={{ marginTop: '4px', fontSize: '9px', fontWeight: 800, color: '#0052FF', backgroundColor: '#EFF6FF', padding: '1px 4px', borderRadius: '3px' }}>
-                Direct Fit
-              </div>
-            </div>
-          </div>
-
-          {/* Advantage Footnote */}
-          <div style={{ marginTop: '10px', paddingTop: '8px', borderTop: '1px solid #F1F5F9', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: '#059669', fontWeight: 700 }}>
+          {/* Footnote */}
+          <div style={{ paddingTop: '10px', borderTop: '1px solid #F1F5F9', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: '#059669', fontWeight: 600 }}>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#059669" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
               <polyline points="20 6 9 17 4 12" />
             </svg>
-            <span>Based on your connected stats, your bid has high client visibility</span>
+            <span>High client visibility based on connected stats</span>
           </div>
         </div>
 
@@ -353,26 +437,34 @@ export function MarketplaceTab({
             onClick={() => setShowApplyModal(true)}
             style={{
               width: '100%',
-              padding: '12px',
+              padding: '13px 18px',
               backgroundColor: '#0052FF',
               color: '#FFFFFF',
               border: 'none',
-              borderRadius: '10px',
-              fontSize: '13.5px',
-              fontWeight: 800,
+              borderRadius: '14px',
+              fontSize: '14px',
+              fontWeight: 700,
               cursor: 'pointer',
-              boxShadow: '0 4px 12px rgba(0, 82, 255, 0.25)',
+              boxShadow: '0 4px 14px rgba(0, 82, 255, 0.25)',
               marginBottom: '10px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '8px',
             }}
           >
-            Apply to this Project →
+            <span>Apply to this Campaign</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="12 5 19 12 12 19" />
+            </svg>
           </button>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '11px', color: '#059669', fontWeight: 700, justifyContent: 'center' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '11.5px', color: '#059669', fontWeight: 600, justifyContent: 'center' }}>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#059669" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
               <polyline points="9 12 11 14 15 10" />
             </svg>
-            <span>100% Payment Protected</span>
+            <span>100% Milestone Payment Protected</span>
           </div>
         </div>
       </>
@@ -388,40 +480,38 @@ export function MarketplaceTab({
           /* FULL-PAGE ZOOM-IN PROJECT DETAIL VIEW (FREELANCER.COM STYLE)     */
           /* ================================================================ */
           <div style={{ animation: 'fadeIn 0.2s ease-in-out' }}>
-            {/* Top Navigation & Breadcrumbs Bar */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '18px', flexWrap: 'wrap', gap: '10px' }}>
+            {/* Top Navigation Bar (Circular Back Icon + Clean Project Pill) */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
                 <button
                   type="button"
                   onClick={() => setSelectedCampaign(null)}
+                  aria-label="Back to Marketplace"
                   style={{
                     backgroundColor: '#FFFFFF',
-                    border: '1px solid #CBD5E1',
-                    borderRadius: '8px',
-                    padding: '7px 14px',
+                    border: '1px solid #E2E8F0',
+                    borderRadius: '9999px',
+                    padding: '7px 14px 7px 10px',
                     fontSize: '12.5px',
-                    fontWeight: 700,
+                    fontWeight: 600,
                     color: '#0F172A',
                     cursor: 'pointer',
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '6px',
-                    boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+                    boxShadow: '0 2px 8px rgba(15, 23, 42, 0.04)',
                     transition: 'all 0.15s ease',
                   }}
-                  onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#F8FAFC')}
-                  onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#FFFFFF')}
                 >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="15 18 9 12 15 6" />
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12" />
+                    <polyline points="12 19 5 12 12 5" />
                   </svg>
-                  <span>Back to Marketplace</span>
+                  <span>Back</span>
                 </button>
 
                 <div className="tia-desktop-only" style={{ fontSize: '11.5px', fontWeight: 600, color: '#94A3B8', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <span>FREELANCER</span>
-                  <span>›</span>
-                  <span>CAMPAIGNS</span>
+                  <span>MARKETPLACE</span>
                   <span>›</span>
                   <span style={{ color: '#64748B' }}>{selectedCampaign.categories?.[0] || 'LIFESTYLE'}</span>
                   <span>›</span>
@@ -429,79 +519,83 @@ export function MarketplaceTab({
                 </div>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontSize: '11.5px', fontWeight: 600, color: '#64748B' }}>
-                  Project ID: <strong style={{ color: '#0F172A' }}>#TIA-{selectedCampaign.id?.replace('camp-', '406740') || '40674076'}</strong>
-                </span>
-              </div>
+              <span style={{ fontSize: '11px', fontWeight: 700, color: '#0052FF', backgroundColor: '#EFF6FF', padding: '5px 11px', borderRadius: '9999px' }}>
+                #TIA-{selectedCampaign.id?.replace('camp-', '406740') || '40674076'}
+              </span>
             </div>
 
-            {/* Main 2-Column Freelancer Layout */}
+            {/* Main 2-Column Layout */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '18px', alignItems: 'start' }}>
               {/* LEFT MAIN CONTENT COLUMN */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 {/* 1. Project Hero Header Card */}
                 <div className="cd-card">
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '14px', marginBottom: '14px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '14px', marginBottom: '12px' }}>
                     <div style={{ flex: '1 1 300px' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px', flexWrap: 'wrap' }}>
-                        <span style={{ backgroundColor: '#ECFDF5', border: '1px solid #A7F3D0', color: '#065F46', fontSize: '11px', fontWeight: 800, padding: '2px 8px', borderRadius: '5px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                          <span style={{ width: '5px', height: '5px', borderRadius: '50%', backgroundColor: '#059669' }}></span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px', flexWrap: 'wrap' }}>
+                        <span style={{ backgroundColor: '#DCFCE7', color: '#166534', fontSize: '11px', fontWeight: 700, padding: '4px 10px', borderRadius: '9999px', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                          <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#16A34A' }}></span>
                           Open for Applications
                         </span>
-                        <span style={{ fontSize: '11.5px', color: '#64748B', fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#64748B" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
-                            <circle cx="12" cy="12" r="10" />
-                            <polyline points="12 6 12 12 16 14" />
-                          </svg>
-                          <span>Posted {selectedCampaign.postedAt}{selectedCampaign.applyBy ? ` • Apply by ${selectedCampaign.applyBy}` : ''}</span>
+                        <span style={{ fontSize: '11.5px', color: '#64748B', fontWeight: 500 }}>
+                          Posted {selectedCampaign.postedAt}{selectedCampaign.applyBy ? ` • Apply by ${selectedCampaign.applyBy}` : ''}
                         </span>
                       </div>
-                      <h1 style={{ fontSize: '20px', fontWeight: 900, color: '#0F172A', margin: '0 0 6px 0', lineHeight: 1.3, letterSpacing: '-0.02em' }}>
+                      <h1 style={{ fontSize: '21px', fontWeight: 700, color: '#0F172A', margin: '0 0 8px 0', lineHeight: 1.25, letterSpacing: '-0.02em' }}>
                         {selectedCampaign.title}
                       </h1>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: '#64748B', flexWrap: 'wrap' }}>
-                        <span style={{ fontSize: '11px', color: '#059669', fontWeight: 800, backgroundColor: '#ECFDF5', border: '1px solid #A7F3D0', padding: '1px 6px', borderRadius: '4px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: '#475569', flexWrap: 'wrap' }}>
+                        <span style={{ fontSize: '11px', color: '#166534', fontWeight: 700, backgroundColor: '#DCFCE7', padding: '2px 8px', borderRadius: '9999px' }}>
                           ✓ Verified Client
                         </span>
-                        <span>•</span>
-                        <span>{selectedCampaign.countryFlag} {selectedCampaign.country}</span>
-                        <span>•</span>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                          {selectedCampaign.countryCode && (
+                            <img
+                              src={`https://flagcdn.com/w40/${selectedCampaign.countryCode.toLowerCase()}.png`}
+                              alt={selectedCampaign.country}
+                              style={{ width: '15px', height: '11px', objectFit: 'cover', borderRadius: '2px' }}
+                            />
+                          )}
+                          <span>{selectedCampaign.country}</span>
+                        </span>
+                        <span style={{ color: '#CBD5E1' }}>•</span>
                         <span>{selectedCampaign.language}</span>
                       </div>
                     </div>
 
-                    {/* Big Payout & Deliverables Box */}
+                    {/* Payout & Deliverables Card */}
                     <div className="cd-payout-box">
-                      <div style={{ fontSize: '26px', fontWeight: 900, color: '#0052FF', lineHeight: 1, letterSpacing: '-0.02em' }}>
+                      <div style={{ fontSize: '28px', fontWeight: 800, color: '#0052FF', lineHeight: 1, letterSpacing: '-0.025em' }}>
                         {selectedCampaign.payoutAmount}
                       </div>
-                      <div style={{ fontSize: '11.5px', color: '#64748B', fontWeight: 600, marginTop: '4px' }}>
-                        {selectedCampaign.payType || 'Fixed Pay'} (100% Protected)
+                      <div style={{ fontSize: '12px', color: '#64748B', fontWeight: 500, marginTop: '4px' }}>
+                        {selectedCampaign.payType || 'Fixed Pay'} • 100% Protected
                       </div>
-                      <div style={{ fontSize: '11.5px', color: '#0F172A', fontWeight: 700, marginTop: '3px' }}>
+                      <div style={{ fontSize: '12px', color: '#0F172A', fontWeight: 600, marginTop: '4px' }}>
                         {selectedCampaign.deliverablesSummary}
                       </div>
                     </div>
                   </div>
 
-                  {/* Quick Project Intelligence Bar */}
+                  {/* Unified Segmented KPI Strip (Inspired by Minimal Segmented Pill Bar) */}
                   <div className="cd-intel-grid">
-                    <div style={{ backgroundColor: '#F8FAFC', padding: '8px 10px', borderRadius: '8px', border: '1px solid #E2E8F0' }}>
-                      <div style={{ fontSize: '10px', color: '#64748B', fontWeight: 600 }}>Your Success Rate</div>
-                      <div style={{ fontSize: '15px', fontWeight: 900, color: '#0284C7', marginTop: '2px' }}>{selectedCampaign.eligibilityRate}%</div>
+                    <div style={{ backgroundColor: '#FFFFFF', padding: '10px 12px', borderRadius: '12px', textAlign: 'center' }}>
+                      <div style={{ fontSize: '16px', fontWeight: 700, color: '#0052FF', lineHeight: 1.2 }}>{selectedCampaign.eligibilityRate}%</div>
+                      <div style={{ fontSize: '10.5px', color: '#64748B', fontWeight: 500, marginTop: '2px' }}>Success Rate</div>
                     </div>
-                    <div style={{ backgroundColor: '#F8FAFC', padding: '8px 10px', borderRadius: '8px', border: '1px solid #E2E8F0' }}>
-                      <div style={{ fontSize: '10px', color: '#64748B', fontWeight: 600 }}>Active Applicants</div>
-                      <div style={{ fontSize: '15px', fontWeight: 900, color: '#0F172A', marginTop: '2px' }}>{selectedCampaign.creatorsApplied} Creators</div>
+                    <div style={{ backgroundColor: '#FFFFFF', padding: '10px 12px', borderRadius: '12px', textAlign: 'center' }}>
+                      <div style={{ fontSize: '16px', fontWeight: 700, color: '#0F172A', lineHeight: 1.2 }}>{selectedCampaign.creatorsApplied}</div>
+                      <div style={{ fontSize: '10.5px', color: '#64748B', fontWeight: 500, marginTop: '2px' }}>Applicants</div>
                     </div>
-                    <div style={{ backgroundColor: '#F8FAFC', padding: '8px 10px', borderRadius: '8px', border: '1px solid #E2E8F0' }}>
-                      <div style={{ fontSize: '10px', color: '#64748B', fontWeight: 600 }}>Project Timeline</div>
-                      <div style={{ fontSize: '12px', fontWeight: 800, color: '#0F172A', marginTop: '3px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{selectedCampaign.projectTimeline || 'Sep 5 – Sep 20'}</div>
+                    <div style={{ backgroundColor: '#FFFFFF', padding: '10px 12px', borderRadius: '12px', textAlign: 'center' }}>
+                      <div style={{ fontSize: '13px', fontWeight: 700, color: '#0F172A', lineHeight: 1.4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {String(selectedCampaign.projectTimeline || 'Dec 26 – Jan 11').replace(/,\s*\d{4}$/, '')}
+                      </div>
+                      <div style={{ fontSize: '10.5px', color: '#64748B', fontWeight: 500, marginTop: '2px' }}>Timeline</div>
                     </div>
-                    <div style={{ backgroundColor: '#F8FAFC', padding: '8px 10px', borderRadius: '8px', border: '1px solid #E2E8F0' }}>
-                      <div style={{ fontSize: '10px', color: '#64748B', fontWeight: 600 }}>Payment Security</div>
-                      <div style={{ fontSize: '12px', fontWeight: 800, color: '#059669', marginTop: '3px' }}>100% Protected</div>
+                    <div style={{ backgroundColor: '#FFFFFF', padding: '10px 12px', borderRadius: '12px', textAlign: 'center' }}>
+                      <div style={{ fontSize: '13px', fontWeight: 700, color: '#059669', lineHeight: 1.4 }}>100% Safe</div>
+                      <div style={{ fontSize: '10.5px', color: '#64748B', fontWeight: 500, marginTop: '2px' }}>Escrow Vault</div>
                     </div>
                   </div>
                 </div>
