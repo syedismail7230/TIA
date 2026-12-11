@@ -8,8 +8,6 @@ export const YOUTUBE_REQUIRED_SCOPES = [
 export const META_REQUIRED_SCOPES = [
   'pages_show_list',
   'pages_read_engagement',
-  'instagram_basic',
-  'instagram_manage_insights',
 ] as const;
 
 export const INSTAGRAM_DIRECT_SCOPES = [
@@ -45,15 +43,13 @@ export const SOCIAL_PROVIDER_CONFIG: Record<
     scopeDisplayNames: [
       'pages_show_list',
       'pages_read_engagement',
-      'instagram_basic',
-      'instagram_manage_insights',
     ],
   },
   instagram: {
     label: 'Instagram',
     strategy: 'oauth_facebook',
     requiredScopes: META_REQUIRED_SCOPES,
-    scopeDisplayNames: ['instagram_basic', 'instagram_manage_insights', 'pages_show_list'],
+    scopeDisplayNames: ['instagram_business_basic'],
   },
   x: {
     label: 'X (Twitter)',

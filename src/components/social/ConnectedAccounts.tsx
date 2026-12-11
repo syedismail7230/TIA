@@ -213,9 +213,8 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
       } else if (metaConnected) {
         setBannerMessage({
           type: 'success',
-          text: 'Meta (Facebook & Instagram) connected! Live analytics have been synced.',
+          text: 'Facebook Pages connected! Live analytics have been synced.',
         });
-        onStatusChange?.('Instagram', true);
         onStatusChange?.('Facebook', true);
       }
       params.delete('meta_connected');
@@ -514,7 +513,8 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
             ...prev,
             facebook: bundle.facebook,
             instagram:
-              prev.instagram?.metadata?.authSource === 'instagram_direct'
+              prev.instagram?.metadata?.authSource === 'instagram_direct' ||
+              bundle.instagram.status === 'not_connected'
                 ? prev.instagram
                 : bundle.instagram,
           }));

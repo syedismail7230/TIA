@@ -283,7 +283,9 @@ export async function getLinkedSocialProvidersForUser(
   ]);
   if (directMeta?.accessToken) {
     detected.add('facebook');
-    detected.add('instagram');
+    if (directMeta.scopes.some((s) => s.toLowerCase() === 'instagram_basic')) {
+      detected.add('instagram');
+    }
     if (!rawProviders.includes('meta_direct')) {
       rawProviders.push('meta_direct');
     }

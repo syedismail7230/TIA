@@ -640,10 +640,14 @@ export async function fetchMetaAnalytics(
     };
   }
 
+  const hasIgBasic = tokenInfo.scopes.some((s) => s.toLowerCase() === 'instagram_basic');
   const encodedToken = encodeURIComponent(tokenInfo.token);
+  const pageFields = hasIgBasic
+    ? 'id,name,username,link,access_token,picture{url},fan_count,followers_count,instagram_business_account{id,username,name,profile_picture_url,followers_count,media_count}'
+    : 'id,name,username,link,access_token,picture{url},fan_count,followers_count';
   const accountsUrl =
     `https://graph.facebook.com/v21.0/me/accounts` +
-    `?fields=id,name,username,link,access_token,picture{url},fan_count,followers_count,instagram_business_account{id,username,name,profile_picture_url,followers_count,media_count}` +
+    `?fields=${pageFields}` +
     `&access_token=${encodedToken}`;
 
   const pagesRes = await fetchJsonSafe<MetaAccountsResponse>(accountsUrl);
@@ -801,29 +805,46 @@ export async function fetchMetaAnalytics(
     },
   };
 
-  // Discover linked Instagram Business/Creator accounts across returned pages
-  const igPage = pages.find((p) => Boolean(p.instagram_business_account?.id));
+  // Discover linked Instagram Business/Creator accounts only when instagram_basic was granted
+  const igPage = hasIgBasic
+    ? pages.find((p) => Boolean(p.instagram_business_account?.id))
+    : undefined;
   const igAccount = igPage?.instagram_business_account;
 
   if (!igAccount?.id) {
     return {
       platform: 'meta',
       facebook: facebookAnalytics,
-      instagram: {
-        platform: 'instagram',
-        status: 'not_linked',
-        handle: 'Not linked to Facebook Page',
-        followers: 0,
-        totalViews: 0,
-        engagementMetrics: { engagementRate: 0 },
-        recentContent: [],
-        grantedScopes: tokenInfo.scopes,
-        requiredScopes: [...META_REQUIRED_SCOPES],
-        syncedAt,
-        errorCode: 'NO_IG_BUSINESS_LINKED',
-        errorMessage:
-          'Your Facebook Page is connected, but no Instagram Business or Creator account is linked to it. Link an Instagram Professional account to your Facebook Page to unlock Instagram analytics.',
-      },
+      instagram: hasIgBasic
+        ? {
+            platform: 'instagram',
+            status: 'not_linked',
+            handle: 'Not linked to Facebook Page',
+            followers: 0,
+            totalViews: 0,
+            engagementMetrics: { engagementRate: 0 },
+            recentContent: [],
+            grantedScopes: tokenInfo.scopes,
+            requiredScopes: [...META_REQUIRED_SCOPES],
+            syncedAt,
+            errorCode: 'NO_IG_BUSINESS_LINKED',
+            errorMessage:
+              'Your Facebook Page is connected, but no Instagram Business or Creator account is linked to it. Link an Instagram Professional account to your Facebook Page to unlock Instagram analytics.',
+          }
+        : {
+            platform: 'instagram',
+            status: 'not_connected',
+            handle: 'Not connected',
+            followers: 0,
+            totalViews: 0,
+            engagementMetrics: { engagementRate: 0 },
+            recentContent: [],
+            grantedScopes: [],
+            requiredScopes: [...INSTAGRAM_BUSINESS_REQUIRED_SCOPES],
+            syncedAt,
+            errorCode: 'NOT_CONNECTED',
+            errorMessage: 'Connect Instagram Business / Creator directly via Instagram Login.',
+          },
       pagesCount: pages.length,
       syncedAt,
     };

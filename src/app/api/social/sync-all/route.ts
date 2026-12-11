@@ -106,7 +106,7 @@ export async function POST() {
       results.facebook = fbSaved;
 
       const itemsToReport = [fbSaved];
-      if (!shouldSyncDirectIg) {
+      if (!shouldSyncDirectIg && metaSettled.value.instagram.status !== 'not_connected') {
         const igSaved = await upsertSocialAnalyticsSnapshot(
           userId,
           metaSettled.value.instagram

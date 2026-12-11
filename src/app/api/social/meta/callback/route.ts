@@ -81,13 +81,14 @@ export async function GET(request: Request) {
 
     await saveDirectMetaToken(userId, tokenBundle);
 
-    // Populate initial Facebook Page & Instagram Business analytics snapshots immediately
+    // Populate initial Facebook Page snapshot immediately (and IG only if instagram_basic granted)
     try {
       const metaBundle = await fetchMetaAnalytics(userId);
-      await Promise.all([
-        upsertSocialAnalyticsSnapshot(userId, metaBundle.facebook),
-        upsertSocialAnalyticsSnapshot(userId, metaBundle.instagram),
-      ]);
+      const writes = [upsertSocialAnalyticsSnapshot(userId, metaBundle.facebook)];
+      if (metaBundle.instagram.status !== 'not_connected') {
+        writes.push(upsertSocialAnalyticsSnapshot(userId, metaBundle.instagram));
+      }
+      await Promise.all(writes);
     } catch {
       // Non-fatal: token is saved; user can still hit Sync Analytics Now
     }
