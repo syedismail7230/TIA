@@ -22,6 +22,53 @@ import {
   GlobeIcon,
 } from './CreatorIcons';
 
+const CARD_ABSTRACT_PALETTES = [
+  {
+    cover:
+      'radial-gradient(circle at 22% 35%, rgba(214, 179, 148, 0.85) 0%, transparent 52%), radial-gradient(circle at 75% 65%, rgba(164, 118, 86, 0.9) 0%, transparent 58%), radial-gradient(circle at 45% 80%, rgba(236, 218, 200, 0.85) 0%, transparent 60%), linear-gradient(135deg, #D9C2AF 0%, #9E7458 100%)',
+    orbPrimary: '#6B7280',
+    orbSecondary: '#9CA3AF',
+  },
+  {
+    cover:
+      'radial-gradient(circle at 52% 45%, rgba(154, 48, 66, 0.82) 0%, transparent 50%), radial-gradient(circle at 22% 72%, rgba(44, 62, 74, 0.95) 0%, transparent 62%), radial-gradient(circle at 80% 30%, rgba(102, 128, 138, 0.85) 0%, transparent 55%), linear-gradient(135deg, #3D525E 0%, #1F2A33 100%)',
+    orbPrimary: '#B45309',
+    orbSecondary: '#64748B',
+  },
+  {
+    cover:
+      'radial-gradient(circle at 72% 45%, rgba(217, 155, 67, 0.92) 0%, transparent 55%), radial-gradient(circle at 20% 42%, rgba(24, 24, 27, 0.95) 0%, transparent 52%), radial-gradient(circle at 42% 58%, rgba(229, 231, 235, 0.72) 0%, transparent 48%), linear-gradient(135deg, #27272A 0%, #B47B38 100%)',
+    orbPrimary: '#15803D',
+    orbSecondary: '#4ADE80',
+  },
+  {
+    cover:
+      'radial-gradient(circle at 28% 35%, rgba(96, 165, 250, 0.85) 0%, transparent 55%), radial-gradient(circle at 78% 72%, rgba(30, 64, 175, 0.92) 0%, transparent 58%), radial-gradient(circle at 60% 25%, rgba(191, 219, 254, 0.82) 0%, transparent 50%), linear-gradient(135deg, #2563EB 0%, #1E293B 100%)',
+    orbPrimary: '#1D4ED8',
+    orbSecondary: '#93C5FD',
+  },
+  {
+    cover:
+      'radial-gradient(circle at 30% 60%, rgba(167, 139, 250, 0.82) 0%, transparent 55%), radial-gradient(circle at 74% 38%, rgba(79, 70, 229, 0.85) 0%, transparent 56%), radial-gradient(circle at 55% 78%, rgba(244, 114, 182, 0.55) 0%, transparent 55%), linear-gradient(135deg, #4338CA 0%, #312E81 100%)',
+    orbPrimary: '#4F46E5',
+    orbSecondary: '#A5B4FC',
+  },
+  {
+    cover:
+      'radial-gradient(circle at 26% 40%, rgba(110, 231, 183, 0.78) 0%, transparent 52%), radial-gradient(circle at 78% 68%, rgba(15, 118, 110, 0.92) 0%, transparent 58%), radial-gradient(circle at 50% 25%, rgba(209, 250, 229, 0.72) 0%, transparent 52%), linear-gradient(135deg, #115E59 0%, #0F172A 100%)',
+    orbPrimary: '#0F766E',
+    orbSecondary: '#5EEAD4',
+  },
+];
+
+function getAnonymousCampaignVisuals(seed: string) {
+  let hash = 0;
+  for (let i = 0; i < seed.length; i += 1) {
+    hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
+  }
+  return CARD_ABSTRACT_PALETTES[hash % CARD_ABSTRACT_PALETTES.length];
+}
+
 const renderThemeSocialIcon = (platform: string, size = 17, color = '#0F172A') => {
   switch (platform) {
     case 'INSTAGRAM':
@@ -2471,6 +2518,7 @@ export function MarketplaceTab({
                     .filter(Boolean);
                   const cardMatch = getMatchForCampaign(camp);
                   const alreadyApplied = isCampaignApplied(camp);
+                  const cardVisuals = getAnonymousCampaignVisuals(String(camp.id || cleanBrandName));
 
                   return (
                   <div
@@ -2489,27 +2537,16 @@ export function MarketplaceTab({
                       cursor: 'default',
                     }}
                   >
-                    {/* Top Cover Photo */}
+                    {/* Top Cover Mesh (non-reversible abstract gradient, no image URL in DOM) */}
                     <div
                       style={{
                         height: '132px',
                         position: 'relative',
                         backgroundColor: '#E2E8F0',
+                        backgroundImage: cardVisuals.cover,
                         overflow: 'hidden',
                       }}
                     >
-                      <img
-                        src={camp.bannerImage}
-                        alt={camp.title}
-                        style={{
-                          width: '100%',
-                          height: '100%',
-                          objectFit: 'cover',
-                          filter: 'blur(16px) saturate(1.2)',
-                          transform: 'scale(1.2)',
-                          display: 'block',
-                        }}
-                      />
 
                       {/* Top-Left Pill Badges: Verified + Best Match Side by Side */}
                       <div
@@ -2579,6 +2616,7 @@ export function MarketplaceTab({
                       {/* Brand Header Row: Logo Tile + Brand Name + Blue Tick + Dot-Separated Niches */}
                       <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
                         <div
+                          aria-hidden="true"
                           style={{
                             width: '38px',
                             height: '38px',
@@ -2588,20 +2626,18 @@ export function MarketplaceTab({
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            padding: '6px',
+                            padding: '5px',
                             flexShrink: 0,
                             overflow: 'hidden',
                           }}
                         >
-                          <img
-                            src={camp.partnerLogo}
-                            alt={cleanBrandName}
+                          <div
                             style={{
                               width: '100%',
                               height: '100%',
-                              objectFit: 'contain',
-                              filter: 'blur(2.5px)',
-                              display: 'block',
+                              borderRadius: '7px',
+                              backgroundImage: `radial-gradient(circle at 48% 50%, ${cardVisuals.orbPrimary} 0%, ${cardVisuals.orbSecondary} 48%, rgba(255,255,255,0) 76%)`,
+                              opacity: 0.72,
                             }}
                           />
                         </div>
