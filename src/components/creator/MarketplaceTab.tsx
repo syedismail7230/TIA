@@ -943,10 +943,10 @@ export function MarketplaceTab({
                       fontWeight: 500,
                       color: '#0F172A',
                       backgroundColor: '#FFFFFF',
-                      border: '1px solid #CBD5E1',
+                      border: 'none',
                       borderRadius: '8px',
                       outline: 'none',
-                      boxShadow: '0 1px 2px rgba(0, 0, 0, 0.03)',
+                      boxShadow: '0 1px 3px rgba(15, 23, 42, 0.06)',
                       transition: 'all 0.15s ease',
                     }}
                   />
@@ -986,10 +986,11 @@ export function MarketplaceTab({
                     justifyContent: 'center',
                     color: activeFiltersCount > 0 || mobileFilterOpen ? '#0052FF' : '#475569',
                     backgroundColor: activeFiltersCount > 0 || mobileFilterOpen ? '#EFF6FF' : '#FFFFFF',
-                    border: activeFiltersCount > 0 || mobileFilterOpen ? '1px solid #0052FF' : '1px solid #CBD5E1',
+                    border: 'none',
                     borderRadius: '8px',
+                    outline: 'none',
                     cursor: 'pointer',
-                    boxShadow: '0 1px 2px rgba(0, 0, 0, 0.03)',
+                    boxShadow: '0 1px 3px rgba(15, 23, 42, 0.06)',
                     transition: 'all 0.15s ease',
                     flexShrink: 0,
                   }}
@@ -1046,11 +1047,11 @@ export function MarketplaceTab({
                         fontWeight: 600,
                         color: selectedCountry !== 'ALL' ? '#0052FF' : '#334155',
                         backgroundColor: selectedCountry !== 'ALL' ? '#EFF6FF' : '#FFFFFF',
-                        border: countryDropdownOpen || selectedCountry !== 'ALL' ? '1px solid #0052FF' : '1px solid #CBD5E1',
+                        border: 'none',
                         borderRadius: '8px',
                         cursor: 'pointer',
                         outline: 'none',
-                        boxShadow: '0 1px 2px rgba(0, 0, 0, 0.03)',
+                        boxShadow: '0 1px 3px rgba(15, 23, 42, 0.06)',
                         transition: 'all 0.15s ease',
                         whiteSpace: 'nowrap',
                       }}
@@ -1183,11 +1184,11 @@ export function MarketplaceTab({
                       fontWeight: 600,
                       color: selectedCommercialType !== 'ALL' ? '#0052FF' : '#334155',
                       backgroundColor: selectedCommercialType !== 'ALL' ? '#EFF6FF' : '#FFFFFF',
-                      border: selectedCommercialType !== 'ALL' ? '1px solid #0052FF' : '1px solid #CBD5E1',
+                      border: 'none',
                       borderRadius: '8px',
                       cursor: 'pointer',
                       outline: 'none',
-                      boxShadow: '0 1px 2px rgba(0, 0, 0, 0.03)',
+                      boxShadow: '0 1px 3px rgba(15, 23, 42, 0.06)',
                     }}
                   >
                     <option value="ALL">All Deal Types</option>
@@ -1205,11 +1206,11 @@ export function MarketplaceTab({
                       fontWeight: 600,
                       color: '#334155',
                       backgroundColor: '#FFFFFF',
-                      border: '1px solid #CBD5E1',
+                      border: 'none',
                       borderRadius: '8px',
                       cursor: 'pointer',
                       outline: 'none',
-                      boxShadow: '0 1px 2px rgba(0, 0, 0, 0.03)',
+                      boxShadow: '0 1px 3px rgba(15, 23, 42, 0.06)',
                     }}
                   >
                     <option value="success_rate">Sort: Highest Match</option>
@@ -1231,11 +1232,11 @@ export function MarketplaceTab({
                       fontWeight: 700,
                       color: advancedFilterExpanded || activeAdvancedCount > 0 ? '#0052FF' : '#475569',
                       backgroundColor: advancedFilterExpanded || activeAdvancedCount > 0 ? '#EFF6FF' : '#FFFFFF',
-                      border: advancedFilterExpanded || activeAdvancedCount > 0 ? '1px solid #0052FF' : '1px solid #CBD5E1',
+                      border: 'none',
                       borderRadius: '8px',
                       cursor: 'pointer',
                       outline: 'none',
-                      boxShadow: '0 1px 2px rgba(0, 0, 0, 0.03)',
+                      boxShadow: '0 1px 3px rgba(15, 23, 42, 0.06)',
                       transition: 'all 0.15s ease',
                       whiteSpace: 'nowrap',
                     }}
@@ -1311,11 +1312,12 @@ export function MarketplaceTab({
                         fontWeight: isSelected ? 700 : 500,
                         color: isSelected ? '#0052FF' : '#475569',
                         backgroundColor: isSelected ? '#EFF6FF' : '#FFFFFF',
-                        border: isSelected ? '1px solid #0052FF' : '1px solid #E2E8F0',
+                        border: 'none',
+                        outline: 'none',
                         borderRadius: '20px',
                         cursor: 'pointer',
                         whiteSpace: 'nowrap',
-                        boxShadow: isSelected ? '0 2px 6px rgba(0, 82, 255, 0.15)' : '0 1px 2px rgba(0, 0, 0, 0.02)',
+                        boxShadow: isSelected ? '0 2px 6px rgba(0, 82, 255, 0.12)' : '0 1px 2px rgba(15, 23, 42, 0.04)',
                         transition: 'all 0.15s ease',
                       }}
                     >
@@ -1939,7 +1941,8 @@ export function MarketplaceTab({
                               fontWeight: isSelected ? 700 : 500,
                               color: isSelected ? '#0052FF' : '#64748B',
                               backgroundColor: isSelected ? '#EFF6FF' : '#F8FAFC',
-                              border: isSelected ? '1px solid #BFDBFE' : '1px solid #E2E8F0',
+                              border: 'none',
+                              outline: 'none',
                               borderRadius: '16px',
                               cursor: 'pointer',
                               transition: 'all 0.15s ease',
@@ -1994,10 +1997,10 @@ export function MarketplaceTab({
                     alignItems: 'center',
                     gap: '12px',
                     backgroundColor: '#FFFFFF',
-                    border: '1px solid #BFDBFE',
+                    border: 'none',
                     borderRadius: '12px',
                     padding: '8px 14px',
-                    boxShadow: '0 2px 8px rgba(0, 82, 255, 0.05)',
+                    boxShadow: '0 2px 8px rgba(0, 82, 255, 0.06)',
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
