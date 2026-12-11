@@ -1084,7 +1084,72 @@ export function PaymentsTab({
                   const isCreditPurchase = isFreeHash || isHashUsed || selectedInvoice.txKind === 'HASH_TOPUP' || selectedInvoice.id?.includes('cred');
                   const isPaid = selectedInvoice.status === 'PAID';
                   const creatorName = currentUser?.name || 'Creator';
-                  const creatorEmail = currentUser?.email || 'creator@example.com';
+                  const creatorEmail = currentUser?.email || 'creator@theinfluencers.agency';
+
+                  const party = isFreeHash
+                    ? {
+                        fromLabel: 'From (TIA)',
+                        fromBadge: 'TIA',
+                        fromBg: '#0F172A',
+                        fromName: "The Influencer's Agency",
+                        fromSub: 'Starter Welcome Bonus',
+                        toLabel: 'To (You)',
+                        toBadge: 'YOU',
+                        toBg: '#0052FF',
+                        toName: creatorName,
+                        toSub: creatorEmail,
+                      }
+                    : isHashUsed
+                    ? {
+                        fromLabel: 'From (You)',
+                        fromBadge: 'YOU',
+                        fromBg: '#0052FF',
+                        fromName: creatorName,
+                        fromSub: creatorEmail,
+                        toLabel: 'Used For',
+                        toBadge: '#',
+                        toBg: '#0F172A',
+                        toName: selectedInvoice.campaign || 'Campaign Pitch',
+                        toSub: 'TIA Marketplace',
+                      }
+                    : isBankVerify
+                    ? {
+                        fromLabel: 'Account Holder',
+                        fromBadge: 'YOU',
+                        fromBg: '#0052FF',
+                        fromName: creatorName,
+                        fromSub: selectedInvoice.campaign || 'Bank Account',
+                        toLabel: 'Verified By',
+                        toBadge: 'RZP',
+                        toBg: '#0F172A',
+                        toName: 'Razorpay Verification',
+                        toSub: isPaid ? '₹1.00 Auto-Refunded' : '₹1.00 Check',
+                      }
+                    : isCreditPurchase
+                    ? {
+                        fromLabel: 'From (You)',
+                        fromBadge: 'YOU',
+                        fromBg: '#0052FF',
+                        fromName: creatorName,
+                        fromSub: creatorEmail,
+                        toLabel: 'To (TIA)',
+                        toBadge: 'TIA',
+                        toBg: '#0F172A',
+                        toName: "The Influencer's Agency",
+                        toSub: 'billing@theinfluencers.agency',
+                      }
+                    : {
+                        fromLabel: 'From (Brand)',
+                        fromBadge: selectedInvoice.initials || 'BR',
+                        fromBg: selectedInvoice.logoBg || '#2563EB',
+                        fromName: selectedInvoice.billedTo || selectedInvoice.mediaName,
+                        fromSub: selectedInvoice.city || 'Verified Brand',
+                        toLabel: 'To (You)',
+                        toBadge: 'YOU',
+                        toBg: '#0052FF',
+                        toName: creatorName,
+                        toSub: creatorEmail,
+                      };
 
                   return (
                     <div
@@ -1128,7 +1193,7 @@ export function PaymentsTab({
                           {/* From Entity */}
                           <div style={{ minWidth: 0, overflow: 'hidden' }}>
                             <div style={{ fontSize: '10.5px', color: '#94A3B8', fontWeight: 700, marginBottom: '6px', textTransform: 'uppercase' }}>
-                              {isCreditPurchase ? 'From (You)' : 'From (Brand)'}
+                              {party.fromLabel}
                             </div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
                               <div
@@ -1136,7 +1201,7 @@ export function PaymentsTab({
                                   width: '32px',
                                   height: '32px',
                                   borderRadius: '8px',
-                                  backgroundColor: isCreditPurchase ? '#0052FF' : (selectedInvoice.logoBg || '#2563EB'),
+                                  backgroundColor: party.fromBg,
                                   color: '#FFFFFF',
                                   display: 'flex',
                                   alignItems: 'center',
@@ -1146,14 +1211,14 @@ export function PaymentsTab({
                                   flexShrink: 0,
                                 }}
                               >
-                                {isCreditPurchase ? <HashIcon size={15} color="#FFFFFF" /> : (selectedInvoice.initials || 'PH')}
+                                {party.fromBadge}
                               </div>
                               <div style={{ minWidth: 0, overflow: 'hidden' }}>
                                 <div style={{ fontSize: '12px', fontWeight: 700, color: '#0F172A', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                                  {isCreditPurchase ? creatorName : (selectedInvoice.billedTo || selectedInvoice.mediaName)}
+                                  {party.fromName}
                                 </div>
                                 <div style={{ fontSize: '10.5px', color: '#94A3B8', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                                  {isCreditPurchase ? creatorEmail : selectedInvoice.city || 'India'}
+                                  {party.fromSub}
                                 </div>
                               </div>
                             </div>
@@ -1162,7 +1227,7 @@ export function PaymentsTab({
                           {/* To Entity */}
                           <div style={{ minWidth: 0, overflow: 'hidden' }}>
                             <div style={{ fontSize: '10.5px', color: '#94A3B8', fontWeight: 700, marginBottom: '6px', textTransform: 'uppercase' }}>
-                              {isCreditPurchase ? 'To (TIA)' : 'To (You / Creator)'}
+                              {party.toLabel}
                             </div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
                               <div
@@ -1170,7 +1235,7 @@ export function PaymentsTab({
                                   width: '32px',
                                   height: '32px',
                                   borderRadius: '8px',
-                                  backgroundColor: isCreditPurchase ? '#0F172A' : '#0052FF',
+                                  backgroundColor: party.toBg,
                                   color: '#FFFFFF',
                                   display: 'flex',
                                   alignItems: 'center',
@@ -1180,14 +1245,14 @@ export function PaymentsTab({
                                   flexShrink: 0,
                                 }}
                               >
-                                {isCreditPurchase ? 'TIA' : 'YOU'}
+                                {party.toBadge}
                               </div>
                               <div style={{ minWidth: 0, overflow: 'hidden' }}>
                                 <div style={{ fontSize: '12px', fontWeight: 700, color: '#0F172A', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                                  {isCreditPurchase ? 'The Influencers Agency' : creatorName}
+                                  {party.toName}
                                 </div>
                                 <div style={{ fontSize: '10.5px', color: '#94A3B8', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                                  {isCreditPurchase ? 'billing@theinfluencersagency.com' : creatorEmail}
+                                  {party.toSub}
                                 </div>
                               </div>
                             </div>
