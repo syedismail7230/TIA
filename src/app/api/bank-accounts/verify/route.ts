@@ -52,8 +52,10 @@ export async function GET(request: Request) {
       return NextResponse.json({
         success: true,
         verified: false,
-        razorpayStatus: 'none',
-        bankAccount: serializeBankAccount(record),
+        razorpayStatus: record.verificationStatus === 'FAILED' ? 'failed' : 'none',
+        failureReason: record.failureReason || null,
+        bankAccount: null,
+        lastAttempt: serializeBankAccount(record),
       });
     }
 
@@ -109,6 +111,8 @@ export async function GET(request: Request) {
 
     if (recon.state === 'failed') {
       record = await updateBankAccountById(record.id, {
+        verificationStatus: 'FAILED',
+        verificationPaymentId: recon.paymentId || record.verificationPaymentId || null,
         failureReason: recon.failureReason || 'Razorpay payment failed.',
       });
       return NextResponse.json({
@@ -117,7 +121,8 @@ export async function GET(request: Request) {
         razorpayStatus: 'failed',
         paymentId: recon.paymentId || null,
         failureReason: recon.failureReason || 'Payment failed in Razorpay.',
-        bankAccount: serializeBankAccount(record),
+        bankAccount: null,
+        lastAttempt: serializeBankAccount(record),
       });
     }
 
@@ -126,7 +131,8 @@ export async function GET(request: Request) {
       verified: false,
       razorpayStatus: recon.state,
       paymentId: recon.paymentId || null,
-      bankAccount: serializeBankAccount(record),
+      bankAccount: null,
+      lastAttempt: serializeBankAccount(record),
     });
   } catch (err: any) {
     console.error('GET /api/bank-accounts/verify error:', err);

@@ -76,16 +76,20 @@ export async function GET() {
           failureReason: null,
           verifiedAt: new Date(),
         });
-      } else if (recon.state === 'failed' && recon.failureReason) {
+      } else if (recon.state === 'failed') {
         record = await updateBankAccountById(record.id, {
-          failureReason: recon.failureReason,
+          verificationStatus: 'FAILED',
+          verificationPaymentId: recon.paymentId || record.verificationPaymentId || null,
+          failureReason: recon.failureReason || 'Razorpay payment failed.',
         });
       }
     }
 
+    const isVerified = record?.verificationStatus === 'VERIFIED';
     return NextResponse.json({
       success: true,
-      bankAccount: serializeBankAccount(record),
+      bankAccount: isVerified ? serializeBankAccount(record) : null,
+      lastAttempt: !isVerified && record ? serializeBankAccount(record) : null,
     });
   } catch (err: any) {
     console.error('GET /api/bank-accounts error:', err);
@@ -128,15 +132,38 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, error: 'Enter a valid UPI ID (e.g. name@bank) or leave blank.' }, { status: 400 });
     }
 
-    // 1. Resolve Creator record in PostgreSQL and enforce 1 bank account limit
+    // 1. Resolve Creator record in PostgreSQL and enforce 1 verified bank account limit
     const creator = await resolveOrCreateCreatorForSession(session);
-    const existingBank = await findBankAccountByCreatorId(creator.id);
+    let existingBank = await findBankAccountByCreatorId(creator.id);
+
+    // If a prior unverified attempt had an order created (e.g. mobile UPI return), check if it actually succeeded first
+    if (existingBank && existingBank.verificationStatus === 'PENDING' && existingBank.verificationOrderId) {
+      const priorRecon = await reconcileVerificationByOrderId(existingBank.verificationOrderId, creator.id).catch(
+        () => ({ state: 'pending' as const }),
+      );
+      if (priorRecon.state === 'verified') {
+        existingBank = await updateBankAccountById(existingBank.id, {
+          verificationStatus: 'VERIFIED',
+          verificationMethod: 'RAZORPAY_REVERSE_PENNY_DROP',
+          verificationPaymentId: priorRecon.verification.paymentId,
+          verificationRefundId: priorRecon.verification.refundId,
+          verificationUtr: priorRecon.verification.utr,
+          verifiedVpa: priorRecon.verification.verifiedVpa,
+          upiId: existingBank.upiId || priorRecon.verification.verifiedVpa || null,
+          registeredNameFromBank: existingBank.accountHolderName,
+          failureReason: null,
+          verifiedAt: new Date(),
+        });
+      }
+    }
+
     if (existingBank && existingBank.verificationStatus === 'VERIFIED') {
       return NextResponse.json(
         {
           success: false,
           code: 'BANK_ALREADY_LINKED',
           error: 'Only 1 verified bank account can be linked per creator profile. Unlink your current bank account first to switch.',
+          bankAccount: serializeBankAccount(existingBank),
         },
         { status: 409 },
       );
@@ -207,34 +234,38 @@ export async function POST(request: Request) {
       }
 
       const updated = await updateBankAccountById(pendingRecord.id, {
-        verificationStatus: isCompletedActive ? 'VERIFIED' : 'VERIFIED',
+        verificationStatus: isCompletedActive ? 'VERIFIED' : 'PENDING',
         verificationMethod: 'RAZORPAYX_PENNY_DROP',
         razorpayContactId: xResult.contactId || null,
         razorpayFundAccountId: xResult.fundAccountId || null,
         razorpayValidationId: xResult.validationId || null,
-        registeredNameFromBank: xResult.registeredName || accountHolderName,
+        registeredNameFromBank: isCompletedActive ? (xResult.registeredName || accountHolderName) : null,
         verificationUtr: xResult.utr || null,
-        verifiedAt: new Date(),
+        verifiedAt: isCompletedActive ? new Date() : null,
       });
 
-      await logAuditEvent({
-        userId: session.id,
-        userRole: session.role,
-        action: 'BANK_ACCOUNT_VERIFIED',
-        entityType: 'CREATOR_BANK_ACCOUNT',
-        entityId: updated.id,
-        metadata: {
-          method: 'RAZORPAYX_PENNY_DROP',
-          bankName: ifscDetails.bank,
-          ifsc: ifscDetails.ifsc,
-          last4,
-        },
-      }).catch(() => {});
+      if (isCompletedActive) {
+        await logAuditEvent({
+          userId: session.id,
+          userRole: session.role,
+          action: 'BANK_ACCOUNT_VERIFIED',
+          entityType: 'CREATOR_BANK_ACCOUNT',
+          entityId: updated.id,
+          metadata: {
+            method: 'RAZORPAYX_PENNY_DROP',
+            bankName: ifscDetails.bank,
+            ifsc: ifscDetails.ifsc,
+            last4,
+          },
+        }).catch(() => {});
+      }
 
       return NextResponse.json({
         success: true,
+        verified: isCompletedActive,
         mode: 'RAZORPAYX_PENNY_DROP',
-        bankAccount: serializeBankAccount(updated),
+        bankAccount: isCompletedActive ? serializeBankAccount(updated) : null,
+        pendingAttempt: isCompletedActive ? null : serializeBankAccount(updated),
         ifscDetails,
       });
     }
@@ -254,10 +285,12 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       success: true,
+      verified: false,
       mode: 'RAZORPAY_REVERSE_PENNY_DROP',
       order,
       keyId: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || process.env.RAZORPAY_KEY_ID || '',
-      bankAccount: serializeBankAccount(updatedPending),
+      bankAccount: null,
+      pendingAttempt: serializeBankAccount(updatedPending),
       ifscDetails,
     });
   } catch (err: any) {

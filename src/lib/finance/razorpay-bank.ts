@@ -557,6 +557,7 @@ export function serializeBankAccount(record: any) {
     verificationUtr: record.verificationUtr || null,
     registeredNameFromBank: record.registeredNameFromBank || null,
     verifiedVpa: record.verifiedVpa || null,
+    failureReason: record.failureReason || null,
     verifiedAt: record.verifiedAt
       ? new Date(record.verifiedAt).toLocaleString('en-IN', {
           day: '2-digit',

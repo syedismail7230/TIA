@@ -94,11 +94,16 @@ export async function GET() {
       });
       combined.push(...txs.map(formatCreatorTransaction));
 
-      // Include ₹1 Razorpay Bank Verification / Refund transaction if initiated
+      // Include ₹1 Razorpay Bank Verification / Refund transaction only after verified completion, real payment attempt, or recorded failure
       const bank = await findBankAccountByCreatorId(creator.id);
-      if (bank && (bank.verificationOrderId || bank.verificationPaymentId)) {
+      if (
+        bank &&
+        (bank.verificationStatus === 'VERIFIED' ||
+          bank.verificationStatus === 'FAILED' ||
+          Boolean(bank.verificationPaymentId))
+      ) {
         const isVerified = bank.verificationStatus === 'VERIFIED';
-        const isFailed = !isVerified && Boolean(bank.failureReason);
+        const isFailed = !isVerified && (bank.verificationStatus === 'FAILED' || Boolean(bank.failureReason));
         const eventDate = new Date(bank.verifiedAt || bank.updatedAt || bank.createdAt || Date.now());
         const formattedEventDate = eventDate.toLocaleDateString('en-IN', {
           day: 'numeric',

@@ -765,7 +765,7 @@ export function CreatorSettingsTab({
 
                   {mobileSettingsSubPage === 'payouts' && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                      {bankAccount ? (
+                      {bankAccount && bankAccount.verified ? (
                         <div style={{ padding: '14px', backgroundColor: '#F8FAFC', borderRadius: '12px', border: '1px solid #E2E8F0' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                             <span style={{ fontSize: '13.5px', fontWeight: 800, color: '#0F172A' }}>
@@ -1432,7 +1432,7 @@ export function CreatorSettingsTab({
               {/* SUB-TAB 3: PAYOUT & TAXES */}
               {settingsActiveSubTab === 'payouts' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-                  {bankAccount ? (
+                  {bankAccount && bankAccount.verified ? (
                     <div
                       style={{
                         padding: '18px 20px',

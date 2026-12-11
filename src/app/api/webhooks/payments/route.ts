@@ -121,6 +121,8 @@ export async function POST(request: Request) {
         const bankRecord = await findBankAccountByOrderIdOrId(orderId, notes?.bankAccountId);
         if (bankRecord && bankRecord.verificationStatus !== 'VERIFIED') {
           await updateBankAccountById(bankRecord.id, {
+            verificationStatus: 'FAILED',
+            verificationPaymentId: paymentData?.id || bankRecord.verificationPaymentId || null,
             failureReason: paymentData?.error_description || paymentData?.error_reason || 'Razorpay payment failed.',
           }).catch(() => {});
         }

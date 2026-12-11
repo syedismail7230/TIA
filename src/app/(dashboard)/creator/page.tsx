@@ -1908,30 +1908,39 @@ function CreatorPortalContent() {
 
                 if (bankRes.ok) {
                   const bankData = await bankRes.json();
-                  const savedBank: CreatorBankAccount | null = bankData?.bankAccount || null;
-                  setBankAccount(savedBank);
-                  if (savedBank) {
+                  const rawSavedBank: CreatorBankAccount | null = bankData?.bankAccount || null;
+                  const verifiedBank = rawSavedBank && rawSavedBank.verified ? rawSavedBank : null;
+                  setBankAccount(verifiedBank);
+                  if (verifiedBank) {
+                    setBankVerificationError(null);
                     setBankForm({
-                      accountHolderName: savedBank.accountHolderName || finalName,
-                      bankName: savedBank.bankName || '',
+                      accountHolderName: verifiedBank.accountHolderName || finalName,
+                      bankName: verifiedBank.bankName || '',
                       accountNumber: '',
                       confirmAccountNumber: '',
-                      ifscCode: savedBank.ifscCode || '',
-                      accountType: savedBank.accountType || 'SAVINGS',
-                      upiId: savedBank.upiId || '',
-                      panNumber: savedBank.panNumber || '',
+                      ifscCode: verifiedBank.ifscCode || '',
+                      accountType: verifiedBank.accountType || 'SAVINGS',
+                      upiId: verifiedBank.upiId || '',
+                      panNumber: verifiedBank.panNumber || '',
                     });
                   } else {
+                    const lastAttempt: (CreatorBankAccount & { failureReason?: string | null }) | null =
+                      bankData?.lastAttempt || null;
                     setBankForm({
-                      accountHolderName: finalName,
-                      bankName: '',
+                      accountHolderName: lastAttempt?.accountHolderName || finalName,
+                      bankName: lastAttempt?.bankName || '',
                       accountNumber: '',
                       confirmAccountNumber: '',
-                      ifscCode: '',
-                      accountType: 'SAVINGS',
-                      upiId: '',
-                      panNumber: '',
+                      ifscCode: lastAttempt?.ifscCode || '',
+                      accountType: lastAttempt?.accountType || 'SAVINGS',
+                      upiId: lastAttempt?.upiId || '',
+                      panNumber: lastAttempt?.panNumber || '',
                     });
+                    if (lastAttempt?.failureReason) {
+                      setBankVerificationError(
+                        `Previous ₹1 verification failed: ${lastAttempt.failureReason}. You can retry below.`,
+                      );
+                    }
                   }
                 } else {
                   setBankAccount(null);
@@ -2846,11 +2855,9 @@ function CreatorPortalContent() {
       const qs = idParam ? `?bankAccountId=${encodeURIComponent(idParam)}` : '';
       const res = await fetch(`/api/bank-accounts/verify${qs}`, { cache: 'no-store' });
       const data = await res.json();
-      if (data?.bankAccount) {
+      if (data?.verified && data?.bankAccount?.verified) {
         setBankAccount(data.bankAccount);
-      }
-      await refreshCreatorPayments();
-      if (data?.verified && data?.bankAccount) {
+        await refreshCreatorPayments();
         setBankVerificationError(null);
         setBankVerificationSuccess(
           `Verified via Razorpay! ${data.bankAccount.bankName} (•••• ${data.bankAccount.accountNumberLast4}) linked & ₹1.00 auto-refund initiated.`,
@@ -2867,6 +2874,8 @@ function CreatorPortalContent() {
         });
         return true;
       }
+      setBankAccount(null);
+      await refreshCreatorPayments();
       if (data?.razorpayStatus === 'failed') {
         setBankVerificationError(
           data.failureReason || 'Razorpay blocked or declined the verification payment.',
@@ -2879,7 +2888,7 @@ function CreatorPortalContent() {
         );
         return false;
       }
-      setBankVerificationError('Verification pending — complete the refundable ₹1 Razorpay payment to link this bank.');
+      setBankVerificationError('Verification did not complete — no bank account has been linked yet. Retry the ₹1 Razorpay check below.');
       return false;
     } catch {
       setBankVerificationError('Unable to check Razorpay payment status right now.');
@@ -2955,7 +2964,15 @@ function CreatorPortalContent() {
       }
 
       // Path A: RazorpayX Penny Drop completed server-side
-      if (data.mode === 'RAZORPAYX_PENNY_DROP' && data.bankAccount) {
+      if (data.mode === 'RAZORPAYX_PENNY_DROP') {
+        if (!data.verified || !data.bankAccount?.verified) {
+          setBankAccount(null);
+          setBankVerificationError(
+            'Bank validation did not finish immediately. Please retry verification in a moment.',
+          );
+          setIsVerifyingBank(false);
+          return;
+        }
         setBankAccount(data.bankAccount);
         setBankForm((prev) => ({
           ...prev,
@@ -2985,7 +3002,8 @@ function CreatorPortalContent() {
       }
 
       // Path B: Live Razorpay Reverse Penny-Drop (₹1.00 auto-refunded verification via Razorpay Checkout)
-      if (!data.order?.id || !data.keyId) {
+      const pendingAttempt = data.pendingAttempt || data.bankAccount;
+      if (!data.order?.id || !data.keyId || !pendingAttempt?.id) {
         setBankVerificationError('Razorpay order configuration unavailable. Please retry.');
         setIsVerifyingBank(false);
         return;
@@ -3008,7 +3026,7 @@ function CreatorPortalContent() {
         name: "The Influencer's Agency",
         description: `₹1 Bank Verification — ${data.ifscDetails?.bank || bankForm.bankName} (Auto-Refunded)`,
         order_id: data.order.id,
-        ...(data.bankAccount?.razorpayCustomerId ? { customer_id: data.bankAccount.razorpayCustomerId } : {}),
+        ...(pendingAttempt?.razorpayCustomerId ? { customer_id: pendingAttempt.razorpayCustomerId } : {}),
         prefill: {
           name: bankForm.accountHolderName || resolvedCreatorName,
           email: resolvedCreatorEmail || '',
@@ -3022,8 +3040,8 @@ function CreatorPortalContent() {
         modal: {
           ondismiss: async () => {
             setIsVerifyingBank(false);
-            setBankAccount(data.bankAccount);
-            await handleSyncBankVerification(data.bankAccount.id);
+            setBankAccount(null);
+            await handleSyncBankVerification(pendingAttempt.id);
           },
         },
         handler: async (response: {
@@ -3036,14 +3054,15 @@ function CreatorPortalContent() {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
-                bankAccountId: data.bankAccount.id,
+                bankAccountId: pendingAttempt.id,
                 razorpay_order_id: response.razorpay_order_id,
                 razorpay_payment_id: response.razorpay_payment_id,
                 razorpay_signature: response.razorpay_signature,
               }),
             });
             const verifyData = await verifyRes.json();
-            if (!verifyRes.ok || !verifyData?.success) {
+            if (!verifyRes.ok || !verifyData?.success || !verifyData?.bankAccount?.verified) {
+              setBankAccount(null);
               setBankVerificationError(verifyData?.error || 'Razorpay signature verification failed.');
               setIsVerifyingBank(false);
               return;
@@ -3084,8 +3103,10 @@ function CreatorPortalContent() {
 
       const rzp = new (window as any).Razorpay(rzpOptions);
       rzp.on('payment.failed', (failResp: any) => {
+        setBankAccount(null);
         setBankVerificationError(failResp?.error?.description || 'Razorpay bank verification payment failed.');
         setIsVerifyingBank(false);
+        void handleSyncBankVerification(pendingAttempt.id);
       });
       rzp.open();
     } catch (err: any) {

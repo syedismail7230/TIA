@@ -60,5 +60,47 @@ test('encrypts and decrypts bank account numbers with AES-256-GCM without exposi
   assert.ok(serialized);
   assert.equal('accountNumberEncrypted' in serialized, false);
   assert.equal(serialized.verified, true);
+  assert.equal(serialized.failureReason, null);
   assert.equal(serialized.accountNumberLast4, '0482');
+});
+
+test('marks PENDING and FAILED bank attempts as unverified and preserves failureReason', () => {
+  const encrypted = encryptBankAccountNumber('50100482910482');
+  const masked = maskAccountNumber('50100482910482');
+
+  const pending = serializeBankAccount({
+    id: 'bank-pending',
+    creatorId: 'creator-1',
+    accountHolderName: 'Syed Ismail',
+    bankName: 'HDFC Bank',
+    accountNumberMasked: masked,
+    accountNumberLast4: '0482',
+    accountNumberEncrypted: encrypted,
+    ifscCode: 'HDFC0000128',
+    accountType: 'SAVINGS',
+    verificationStatus: 'PENDING',
+  });
+  assert.ok(pending);
+  assert.equal(pending.verified, false);
+  assert.equal(pending.verificationStatus, 'PENDING');
+  assert.equal(pending.failureReason, null);
+
+  const failed = serializeBankAccount({
+    id: 'bank-failed',
+    creatorId: 'creator-1',
+    accountHolderName: 'Syed Ismail',
+    bankName: 'HDFC Bank',
+    accountNumberMasked: masked,
+    accountNumberLast4: '0482',
+    accountNumberEncrypted: encrypted,
+    ifscCode: 'HDFC0000128',
+    accountType: 'SAVINGS',
+    verificationStatus: 'FAILED',
+    failureReason: 'Payment failed due to insufficient balance in bank account.',
+  });
+  assert.ok(failed);
+  assert.equal(failed.verified, false);
+  assert.equal(failed.verificationStatus, 'FAILED');
+  assert.equal(failed.failureReason, 'Payment failed due to insufficient balance in bank account.');
+  assert.equal('accountNumberEncrypted' in failed, false);
 });
