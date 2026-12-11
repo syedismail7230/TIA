@@ -520,7 +520,6 @@ function TiaClerkSignUpContent() {
   };
 
   const totalSteps = role === 'CREATOR' ? 3 : 2;
-  const numericStep = step === 1 ? 1 : step === 3 ? 3 : 2;
 
   if (isSignedIn && step !== 3) {
     const resolvedRole =
@@ -565,44 +564,6 @@ function TiaClerkSignUpContent() {
 
           <div className="auth-body">
             <div className="auth-step-viewport">
-              {/* Stepper Progress Bar */}
-              <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', marginBottom: '20px' }}>
-                <div style={{ display: 'flex', gap: '8px', width: role === 'CREATOR' ? '240px' : '160px' }}>
-                  <div
-                    style={{
-                      flex: 1,
-                      height: '4px',
-                      borderRadius: '9999px',
-                      background: numericStep >= 1 ? '#0052FF' : '#E2E8F0',
-                      boxShadow: numericStep === 1 ? '0 0 8px rgba(0, 82, 255, 0.35)' : 'none',
-                      transition: 'all 0.3s ease',
-                    }}
-                  />
-                  <div
-                    style={{
-                      flex: 1,
-                      height: '4px',
-                      borderRadius: '9999px',
-                      background: numericStep >= 2 ? '#0052FF' : '#E2E8F0',
-                      boxShadow: numericStep === 2 ? '0 0 8px rgba(0, 82, 255, 0.35)' : 'none',
-                      transition: 'all 0.3s ease',
-                    }}
-                  />
-                  {role === 'CREATOR' && (
-                    <div
-                      style={{
-                        flex: 1,
-                        height: '4px',
-                        borderRadius: '9999px',
-                        background: numericStep >= 3 ? '#0052FF' : '#E2E8F0',
-                        boxShadow: numericStep === 3 ? '0 0 8px rgba(0, 82, 255, 0.35)' : 'none',
-                        transition: 'all 0.3s ease',
-                      }}
-                    />
-                  )}
-                </div>
-              </div>
-
               {/* Error Message Box */}
               {error && (
                 <div className="auth-error-box" style={{ marginBottom: '16px' }}>
