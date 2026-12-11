@@ -3044,6 +3044,7 @@ function CreatorPortalContent() {
       className={`creator-portal-shell ${activeTab === 'collabs' ? 'collabs-locked-shell' : ''}`}
       style={{
         backgroundColor: '#F8FAFC',
+        isolation: 'isolate',
         minHeight: activeTab === 'collabs' ? undefined : '100vh',
         height: activeTab === 'collabs' ? '100dvh' : undefined,
         maxHeight: activeTab === 'collabs' ? '100dvh' : undefined,
@@ -3055,6 +3056,9 @@ function CreatorPortalContent() {
         paddingBottom: activeTab === 'collabs' ? 0 : '76px',
       }}
     >
+      {/* Smooth Ambient Blue Background Fade Layer */}
+      <div aria-hidden="true" className="creator-ambient-bg-fade" />
+
       {/* Design System Global Styles */}
       <style dangerouslySetInnerHTML={{
         __html: `
@@ -3076,6 +3080,49 @@ function CreatorPortalContent() {
         .upfluence-card:hover {
           transform: translateY(-3px);
           box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+        }
+
+        @keyframes tiaAmbientGlowFade {
+          0% {
+            opacity: 0.30;
+            transform: translate3d(18px, -10px, 0) scale(0.92);
+          }
+          50% {
+            opacity: 1;
+            transform: translate3d(-16px, 16px, 0) scale(1.08);
+          }
+          100% {
+            opacity: 0.30;
+            transform: translate3d(18px, -10px, 0) scale(0.92);
+          }
+        }
+
+        .creator-ambient-bg-fade {
+          position: fixed;
+          top: -30px;
+          right: -95px;
+          width: 440px;
+          height: 440px;
+          border-radius: 50%;
+          pointer-events: none;
+          z-index: -1;
+          background: radial-gradient(
+            circle,
+            rgba(37, 99, 235, 0.50) 0%,
+            rgba(96, 165, 250, 0.32) 38%,
+            rgba(219, 234, 254, 0.14) 68%,
+            rgba(248, 250, 252, 0) 100%
+          );
+          filter: blur(22px);
+          will-change: opacity, transform;
+          animation: tiaAmbientGlowFade 6.5s ease-in-out infinite;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .creator-ambient-bg-fade {
+            animation: none;
+            opacity: 0.8;
+          }
         }
 
         @keyframes slideUp {
@@ -3140,7 +3187,7 @@ function CreatorPortalContent() {
             max-width: 180px !important;
           }
           .creator-portal-shell {
-            background: radial-gradient(380px circle at 96% 185px, rgba(37, 99, 235, 0.52) 0%, rgba(96, 165, 250, 0.34) 36%, rgba(219, 234, 254, 0.16) 66%, rgba(248, 250, 252, 0) 100%), #F8FAFC !important;
+            background: #F8FAFC !important;
           }
           .creator-portal-header {
             position: relative !important;
