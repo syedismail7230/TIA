@@ -19,7 +19,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     : cleanUsername.replace(/[._-]/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
 
   const pageTitle = `${displayName} (@${cleanUsername}) • TIA Verified Creator Profile & Commercial Rates`;
-  const pageDescription = `Explore verified audience reach (615K+), YouTube & Instagram analytics, commercial rates, BotShield™ trust score, and portfolio for ${displayName} (@${cleanUsername}) on The Influencer’s Agency.`;
+  const pageDescription = isSarah
+    ? `Explore verified audience reach (615K+), YouTube & Instagram analytics, commercial rates, BotShield™ trust score, and portfolio for ${displayName} (@${cleanUsername}) on The Influencer’s Agency.`
+    : `View the verified TIA creator profile, connected channels, and brand collaboration availability for ${displayName} (@${cleanUsername}) on The Influencer’s Agency.`;
   const canonicalUrl = `https://www.theinfluencers.agency/creator/${cleanUsername}`;
 
   return {
@@ -79,22 +81,28 @@ export default function DynamicCreatorProfilePage({ params }: Props) {
       '@type': 'Person',
       name: displayName,
       alternateName: `@${cleanUsername}`,
-      jobTitle: 'Content Creator & Tech Specialist',
-      description: `Verified creator on The Influencer's Agency with 615K+ combined audience reach.`,
+      jobTitle: isSarah ? 'Content Creator & Tech Specialist' : 'Verified Content Creator',
+      description: isSarah
+        ? `Verified creator on The Influencer's Agency with 615K+ combined audience reach.`
+        : `Verified creator profile on The Influencer's Agency.`,
       image: 'https://www.theinfluencers.agency/main-logo-cropped.png',
       url: `https://www.theinfluencers.agency/creator/${cleanUsername}`,
-      sameAs: [
-        `https://www.youtube.com/@${cleanUsername}`,
-        `https://www.instagram.com/${cleanUsername}`,
-        `https://twitter.com/${cleanUsername}`,
-        `https://www.linkedin.com/in/${cleanUsername}`,
-      ],
-      aggregateRating: {
-        '@type': 'AggregateRating',
-        ratingValue: '4.9',
-        reviewCount: '48',
-        bestRating: '5.0',
-      },
+      ...(isSarah
+        ? {
+            sameAs: [
+              `https://www.youtube.com/@${cleanUsername}`,
+              `https://www.instagram.com/${cleanUsername}`,
+              `https://twitter.com/${cleanUsername}`,
+              `https://www.linkedin.com/in/${cleanUsername}`,
+            ],
+            aggregateRating: {
+              '@type': 'AggregateRating',
+              ratingValue: '4.9',
+              reviewCount: '48',
+              bestRating: '5.0',
+            },
+          }
+        : {}),
     },
   };
 

@@ -143,6 +143,7 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
 
   // Auth & Session State
   const [currentUser, setCurrentUser] = useState<any>(null);
+  const [publicProfileData, setPublicProfileData] = useState<any>(initialProfile || null);
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [isOwnerActual, setIsOwnerActual] = useState<boolean>(false);
   // View Mode: 'OWNER' | 'PUBLIC' (Allows owner to preview what public/brands see)
@@ -165,42 +166,123 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
     campaignGoals: '',
   });
 
-  // Fetch session to check ownership
+  // Fetch session ownership and public creator profile data
   useEffect(() => {
-    async function checkAuth() {
-      try {
-        const res = await fetch('/api/auth/me');
-        if (res.ok) {
-          const data = await res.json();
-          if (data?.authenticated && data?.user) {
+    let active = true;
+    async function loadProfileAndSession() {
+      const [authResult, publicResult] = await Promise.allSettled([
+        fetch('/api/auth/me'),
+        fetch(`/api/creators/${encodeURIComponent(cleanUsername)}`),
+      ]);
+
+      if (!active) return;
+
+      if (publicResult.status === 'fulfilled' && publicResult.value.ok) {
+        try {
+          const pubJson = await publicResult.value.json();
+          if (pubJson?.profile && active) {
+            setPublicProfileData(pubJson.profile);
+          }
+        } catch {}
+      }
+
+      if (authResult.status === 'fulfilled' && authResult.value.ok) {
+        try {
+          const data = await authResult.value.json();
+          if (data?.authenticated && data?.user && active) {
             setIsAuthenticated(true);
             setCurrentUser(data.user);
-            const userHandle = data.user.creatorProfile?.username || data.user.email?.split('@')[0];
-            const isSelf = userHandle === cleanUsername || cleanUsername === 'profile' || cleanUsername === 'me';
+            const normalizedTarget = cleanUsername.toLowerCase();
+            const candidates = [
+              data.user.creatorProfile?.username,
+              data.user.username,
+              data.user.email?.split('@')[0],
+            ]
+              .filter((v): v is string => typeof v === 'string' && v.trim().length > 0)
+              .map((v) => v.trim().toLowerCase());
+            const isSelf =
+              candidates.includes(normalizedTarget) ||
+              normalizedTarget === 'profile' ||
+              normalizedTarget === 'me';
             setIsOwnerActual(isSelf);
             setViewMode(isSelf ? 'OWNER' : 'PUBLIC');
             return;
           }
-        }
-      } catch (err) {
-        // Fallback for public visitors
+        } catch {}
       }
+
+      if (!active) return;
       setIsAuthenticated(false);
       setIsOwnerActual(false);
       setViewMode('PUBLIC');
     }
-    checkAuth();
+    void loadProfileAndSession();
+    return () => {
+      active = false;
+    };
   }, [cleanUsername]);
 
   const isViewingAsOwner = isOwnerActual && viewMode === 'OWNER';
   const ownerName = currentUser?.name || currentUser?.creatorProfile?.displayName;
-  const isSarah = !isViewingAsOwner && (cleanUsername === 'creator.official' || cleanUsername === 'sarahjenkins');
-  const displayName = isViewingAsOwner && ownerName
-    ? ownerName
-    : (isSarah ? 'Sarah Jenkins' : cleanUsername.replace(/[._-]/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase()));
-  const handleTag = isViewingAsOwner && (currentUser?.creatorProfile?.username || currentUser?.email)
-    ? `@${currentUser.creatorProfile?.username || currentUser.email.split('@')[0]}`
-    : `@${cleanUsername}`;
+  const isSarah =
+    !isViewingAsOwner &&
+    (cleanUsername.toLowerCase() === 'creator.official' ||
+      cleanUsername.toLowerCase() === 'sarahjenkins');
+  const displayName =
+    isViewingAsOwner && ownerName
+      ? ownerName
+      : publicProfileData?.displayName ||
+        (isSarah
+          ? 'Sarah Jenkins'
+          : cleanUsername.replace(/[._-]/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase()));
+  const handleTag =
+    isViewingAsOwner && (currentUser?.creatorProfile?.username || currentUser?.email)
+      ? `@${currentUser.creatorProfile?.username || currentUser.email.split('@')[0]}`
+      : `@${publicProfileData?.username || cleanUsername}`;
+
+  const resolvedLocation =
+    (isOwnerActual
+      ? [currentUser?.creatorProfile?.city, currentUser?.creatorProfile?.country || currentUser?.country]
+          .filter(Boolean)
+          .join(', ')
+      : '') ||
+    publicProfileData?.location ||
+    (isSarah ? 'Mumbai, Maharashtra, India' : '');
+
+  const resolvedLanguages: string[] = (() => {
+    const rawLangs = isOwnerActual ? currentUser?.creatorProfile?.languages : null;
+    if (Array.isArray(rawLangs) && rawLangs.length > 0) return rawLangs;
+    if (typeof rawLangs === 'string' && rawLangs.trim()) {
+      try {
+        const parsed = JSON.parse(rawLangs);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      } catch {
+        const split = rawLangs.split(',').map((s: string) => s.trim()).filter(Boolean);
+        if (split.length > 0) return split;
+      }
+    }
+    if (Array.isArray(publicProfileData?.languages) && publicProfileData.languages.length > 0) {
+      return publicProfileData.languages;
+    }
+    return isSarah ? ['English', 'Hindi'] : [];
+  })();
+
+  const resolvedBio =
+    (isOwnerActual && typeof currentUser?.creatorProfile?.bio === 'string' && currentUser.creatorProfile.bio.trim()
+      ? currentUser.creatorProfile.bio.trim()
+      : '') ||
+    (typeof publicProfileData?.bio === 'string' && publicProfileData.bio.trim()
+      ? publicProfileData.bio.trim()
+      : '');
+
+  const realSocials: Array<{ platform: string; followers: string }> =
+    Array.isArray(publicProfileData?.socials) && !publicProfileData?.isDemo
+      ? publicProfileData.socials
+      : [];
+
+  const resolvedTotalReach = isSarah
+    ? '615K+'
+    : publicProfileData?.stats?.totalReach || '0';
 
   const initials = displayName
     .split(' ')
@@ -888,41 +970,60 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
 
               {/* Subtitle / Tagline */}
               <div style={{ fontSize: '14.5px', fontWeight: 600, color: '#475569', marginTop: '2px' }}>
-                {isViewingAsOwner
-                  ? `${displayName} • Verified TIA Creator`
-                  : 'Tech Reviewer & AI Hardware Specialist • 615K+ Community'}
+                {isSarah
+                  ? 'Tech Reviewer & AI Hardware Specialist • 615K+ Community'
+                  : publicProfileData?.tagline || `${displayName} • Verified TIA Creator`}
               </div>
 
               {/* Location & Quick Meta Text Strip (No Cards / Boxes) */}
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '12px', fontSize: '12.5px', color: '#64748B', flexWrap: 'wrap' }}>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                  <MapPinIcon size={13} color="#0052FF" />
-                  <span>{currentUser?.country || 'India'}</span>
-                </span>
-
-                <span style={{ color: '#CBD5E1' }}>•</span>
+                {resolvedLocation && (
+                  <>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                      <MapPinIcon size={13} color="#0052FF" />
+                      <span>{resolvedLocation}</span>
+                    </span>
+                    <span style={{ color: '#CBD5E1' }}>•</span>
+                  </>
+                )}
 
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                   <VideoCameraIcon size={13} color="#0052FF" />
-                  <span>Verified Creator Hub</span>
+                  <span>Verified TIA Creator</span>
                 </span>
 
-                <span style={{ color: '#CBD5E1' }}>•</span>
-
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                  <GlobeIcon size={13} color="#0052FF" />
-                  <span>English, Hindi</span>
-                </span>
+                {resolvedLanguages.length > 0 && (
+                  <>
+                    <span style={{ color: '#CBD5E1' }}>•</span>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                      <GlobeIcon size={13} color="#0052FF" />
+                      <span>{resolvedLanguages.join(', ')}</span>
+                    </span>
+                  </>
+                )}
               </div>
 
               {/* Bio Paragraph & Total Followers Combined Metric */}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '32px', marginTop: '16px', flexWrap: 'wrap' }}>
                 {/* Bio Paragraph */}
-                <p style={{ fontSize: '14px', color: '#475569', lineHeight: 1.65, margin: 0, maxWidth: '800px', flex: 1, minWidth: '280px' }}>
-                  {currentUser?.creatorProfile?.bio ||
-                    (isViewingAsOwner
-                      ? 'Welcome to your verified creator profile on The Influencer’s Agency. Connect your official social channels to showcase audited live audience engagement, publish commercial rate cards, and receive protected milestone inquiries directly from top brands.'
-                      : 'Creating cinematic, deep-dive reviews and benchmark tests for consumer electronics, smartphones, audio gear, and emerging AI hardware tools. Known for uncompromising benchmark authenticity, prompt milestone delivery, and over 550,000+ verified cross-platform community members with consistent top-tier engagement.')}
+                <p
+                  style={{
+                    fontSize: '14px',
+                    color: resolvedBio || isSarah ? '#475569' : '#94A3B8',
+                    fontStyle: resolvedBio || isSarah || isViewingAsOwner ? 'normal' : 'italic',
+                    lineHeight: 1.65,
+                    margin: 0,
+                    maxWidth: '800px',
+                    flex: 1,
+                    minWidth: '280px',
+                  }}
+                >
+                  {resolvedBio ||
+                    (isSarah
+                      ? 'Creating cinematic, deep-dive reviews and benchmark tests for consumer electronics, smartphones, audio gear, and emerging AI hardware tools. Known for uncompromising benchmark authenticity, prompt milestone delivery, and over 550,000+ verified cross-platform community members with consistent top-tier engagement.'
+                      : isViewingAsOwner
+                      ? 'No bio added yet. Add your creator bio, niche, and social channels in Settings to showcase your work to brands.'
+                      : 'No profile bio added yet.')}
                 </p>
 
                 {/* Total Combined Followers Stat */}
@@ -940,7 +1041,7 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
                 >
                   <div>
                     <span style={{ fontSize: '48px', fontWeight: 400, color: '#0F172A', lineHeight: 1, letterSpacing: '-0.03em' }}>
-                      {isSarah ? '615K+' : '0'}
+                      {resolvedTotalReach}
                     </span>
                   </div>
                   <span style={{ fontSize: '11px', fontWeight: 600, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.06em', marginTop: '4px' }}>
@@ -1042,8 +1143,30 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
                     <span>65K Connections</span>
                   </div>
                 </>
+              ) : realSocials.length > 0 ? (
+                realSocials.map((sa, idx) => (
+                  <div
+                    key={`${sa.platform}-${idx}`}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '7px',
+                      padding: '6px 12px',
+                      backgroundColor: '#EFF6FF',
+                      border: '1px solid #BFDBFE',
+                      borderRadius: '8px',
+                      fontSize: '12.5px',
+                      fontWeight: 700,
+                      color: '#0052FF',
+                    }}
+                  >
+                    <span>{sa.platform.replace('_', ' ')}</span>
+                    <span>•</span>
+                    <span>{sa.followers}</span>
+                  </div>
+                ))
               ) : (
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
                   <span style={{ fontSize: '12.5px', color: '#64748B' }}>No live channels connected yet.</span>
                   {isViewingAsOwner && (
                     <Link
@@ -1384,13 +1507,21 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
                   TIA BotShield™ Score
                 </span>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginTop: '4px' }}>
-                  <span style={{ fontSize: '36px', fontWeight: 900, color: '#059669', letterSpacing: '-0.02em', lineHeight: 1 }}>
-                    98.4%
+                  <span style={{ fontSize: '36px', fontWeight: 900, color: isSarah || publicProfileData?.rating?.botShieldScore ? '#059669' : '#64748B', letterSpacing: '-0.02em', lineHeight: 1 }}>
+                    {isSarah
+                      ? '98.4%'
+                      : publicProfileData?.rating?.botShieldScore
+                      ? `${publicProfileData.rating.botShieldScore}%`
+                      : '—'}
                   </span>
-                  <span style={{ fontSize: '13px', fontWeight: 700, color: '#059669' }}>Authentic Human Traffic</span>
+                  <span style={{ fontSize: '13px', fontWeight: 700, color: isSarah || publicProfileData?.rating?.botShieldScore ? '#059669' : '#64748B' }}>
+                    {isSarah || publicProfileData?.rating?.botShieldScore ? 'Authentic Human Traffic' : 'Pending Channel Link'}
+                  </span>
                 </div>
                 <div style={{ fontSize: '12px', color: '#64748B', marginTop: '6px' }}>
-                  Audited weekly using Google AI & multi-platform algorithmic verification.
+                  {isSarah || realSocials.length > 0
+                    ? 'Audited weekly using multi-platform algorithmic verification.'
+                    : 'Connect social channels to run audience authenticity verification.'}
                 </div>
               </div>
 
@@ -1399,13 +1530,21 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
                   Milestone Escrow SLA
                 </span>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginTop: '4px' }}>
-                  <span style={{ fontSize: '36px', fontWeight: 900, color: '#0052FF', letterSpacing: '-0.02em', lineHeight: 1 }}>
-                    100%
+                  <span style={{ fontSize: '36px', fontWeight: 900, color: isSarah || publicProfileData?.stats?.completedCampaigns ? '#0052FF' : '#64748B', letterSpacing: '-0.02em', lineHeight: 1 }}>
+                    {isSarah
+                      ? '100%'
+                      : publicProfileData?.stats?.completedCampaigns
+                      ? '100%'
+                      : '—'}
                   </span>
-                  <span style={{ fontSize: '13px', fontWeight: 700, color: '#0052FF' }}>On-Time Completion</span>
+                  <span style={{ fontSize: '13px', fontWeight: 700, color: isSarah || publicProfileData?.stats?.completedCampaigns ? '#0052FF' : '#64748B' }}>
+                    {isSarah || publicProfileData?.stats?.completedCampaigns ? 'On-Time Completion' : 'No Deals Completed Yet'}
+                  </span>
                 </div>
                 <div style={{ fontSize: '12px', color: '#64748B', marginTop: '6px' }}>
-                  48 out of 48 brand deliverables approved without dispute.
+                  {isSarah
+                    ? '48 out of 48 brand deliverables approved without dispute.'
+                    : 'Verified SLA score updates as milestone deliverables are approved.'}
                 </div>
               </div>
 
@@ -1414,13 +1553,17 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
                   Repeat Sponsor Rate
                 </span>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginTop: '4px' }}>
-                  <span style={{ fontSize: '36px', fontWeight: 900, color: '#0F172A', letterSpacing: '-0.02em', lineHeight: 1 }}>
-                    94%
+                  <span style={{ fontSize: '36px', fontWeight: 900, color: isSarah ? '#0F172A' : '#64748B', letterSpacing: '-0.02em', lineHeight: 1 }}>
+                    {isSarah ? '94%' : publicProfileData?.stats?.repeatBrandRate || '—'}
                   </span>
-                  <span style={{ fontSize: '13px', fontWeight: 700, color: '#334155' }}>Multi-Campaign Renewals</span>
+                  <span style={{ fontSize: '13px', fontWeight: 700, color: '#334155' }}>
+                    {isSarah ? 'Multi-Campaign Renewals' : 'Pending Brand History'}
+                  </span>
                 </div>
                 <div style={{ fontSize: '12px', color: '#64748B', marginTop: '6px' }}>
-                  Brands consistently re-book within 90 days.
+                  {isSarah
+                    ? 'Brands consistently re-book within 90 days.'
+                    : 'Tracked automatically from repeat brand collaborations.'}
                 </div>
               </div>
             </div>
@@ -1497,7 +1640,7 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
                     borderRadius: '8px',
                   }}
                 >
-                  <span>⚙️ Manage Commercial Rates</span>
+                  <span>Manage Commercial Rates</span>
                 </Link>
               )}
             </div>
