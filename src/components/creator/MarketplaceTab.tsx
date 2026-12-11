@@ -175,6 +175,12 @@ export function MarketplaceTab({
   setShowApplyModal = () => {},
   displayName = 'Creator',
 }: MarketplaceTabProps) {
+  const [savedCampaignIds, setSavedCampaignIds] = React.useState<Record<string, boolean>>({});
+  const toggleSavedCampaign = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setSavedCampaignIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
   const renderProfileRanksAndApplyWidget = () => {
     if (!selectedCampaign) return null;
     return (
@@ -2198,369 +2204,435 @@ export function MarketplaceTab({
                   gap: '20px',
                 }}
               >
-                {filteredCampaigns.map((camp, cIndex) => (
+                {filteredCampaigns.map((camp, cIndex) => {
+                  const isSaved = Boolean(savedCampaignIds[camp.id]);
+                  const cleanBrandName = String(camp.brandName || '').replace(/\s*\(Verified\)\s*/i, '');
+                  const shortLang = (() => {
+                    const langMap: Record<string, string> = {
+                      English: 'EN',
+                      Italian: 'IT',
+                      Hindi: 'HI',
+                      Spanish: 'ES',
+                      French: 'FR',
+                      German: 'DE',
+                      Portuguese: 'PT',
+                      Japanese: 'JA',
+                      Korean: 'KO',
+                      Arabic: 'AR',
+                    };
+                    const parts = String(camp.language || 'English').split('/').map((s) => s.trim()).filter(Boolean);
+                    return parts.map((p) => langMap[p] || p).join(' / ');
+                  })();
+                  const shortTimeline = (() => {
+                    const raw = String(camp.projectTimeline || 'Sep 5 – Sep 25, 2026');
+                    const m = raw.match(/^([A-Za-z]+\s+\d+)\s*[–-]\s*([A-Za-z]+)\s+(\d+)(?:,\s*\d{4})?$/);
+                    if (m && m[1].startsWith(m[2])) {
+                      return `${m[1]} – ${m[3]}`;
+                    }
+                    return raw.replace(/,\s*\d{4}$/, '');
+                  })();
+                  const applyByDate = (() => {
+                    const raw = String(camp.postedAt || 'Aug 27, 2026');
+                    return raw.split('•')[0].replace(/,\s*\d{4}.*$/, '').trim();
+                  })();
+                  const deliverableItems = String(camp.deliverablesSummary || '7 Posts • 7 Stories • 7 Reels')
+                    .split('•')
+                    .map((s) => s.trim())
+                    .filter(Boolean);
+
+                  return (
                   <div
                     key={camp.id}
                     className="upfluence-card"
                     style={{
                       backgroundColor: '#FFFFFF',
-                      border: cIndex === 0 ? '1.5px solid #0052FF' : '1px solid #E2E8F0',
-                      borderRadius: '16px',
+                      border: '1px solid #E2E8F0',
+                      borderRadius: '18px',
                       position: 'relative',
                       display: 'flex',
                       flexDirection: 'column',
                       justifyContent: 'space-between',
-                      boxShadow: cIndex === 0 ? '0 4px 16px rgba(0, 82, 255, 0.10)' : '0 2px 8px rgba(0, 0, 0, 0.03)',
+                      boxShadow: '0 2px 12px rgba(15, 23, 42, 0.05)',
+                      overflow: 'hidden',
                       cursor: 'default',
                     }}
                   >
-                    {/* Top Cover Banner */}
+                    {/* Top Cover Photo */}
                     <div
                       style={{
-                        height: '140px',
+                        height: '132px',
                         position: 'relative',
-                        backgroundColor: '#CBD5E1',
-                        borderTopLeftRadius: '15px',
-                        borderTopRightRadius: '15px',
+                        backgroundColor: '#E2E8F0',
+                        overflow: 'hidden',
                       }}
                     >
-                      {/* Blurred Image Wrapper (Inner overflow hidden to maintain top corner radius) */}
-                      <div
+                      <img
+                        src={camp.bannerImage}
+                        alt={camp.title}
                         style={{
-                          position: 'absolute',
-                          inset: 0,
-                          overflow: 'hidden',
-                          borderTopLeftRadius: '15px',
-                          borderTopRightRadius: '15px',
+                          width: '100%',
+                          height: '100%',
+                          objectFit: 'cover',
+                          display: 'block',
                         }}
-                      >
-                        <div
-                          style={{
-                            position: 'absolute',
-                            top: -12,
-                            left: -12,
-                            right: -12,
-                            bottom: -12,
-                            backgroundImage: `url(${camp.bannerImage})`,
-                            backgroundSize: 'cover',
-                            backgroundPosition: 'center',
-                            filter: 'blur(16px) saturate(1.2)',
-                            transform: 'scale(1.2)',
-                          }}
-                        />
-                      </div>
+                      />
 
-                      {/* Verified Pill Badge */}
+                      {/* Top-Left Pill Badges: Verified + Best Match Side by Side */}
                       <div
-                        title={camp.commercialLabel || 'Payment verified by client'}
                         style={{
                           position: 'absolute',
                           top: '12px',
                           left: '12px',
-                          backgroundColor: 'rgba(220, 252, 231, 0.88)',
-                          backdropFilter: 'blur(8px)',
-                          WebkitBackdropFilter: 'blur(8px)',
-                          color: '#166534',
-                          padding: '5px 11px',
-                          borderRadius: '10px',
-                          fontSize: '12px',
-                          fontWeight: 600,
-                          letterSpacing: '-0.01em',
-                          boxShadow: '0 2px 8px rgba(15, 23, 42, 0.06)',
-                          zIndex: 2,
-                          display: 'inline-flex',
+                          display: 'flex',
                           alignItems: 'center',
-                          gap: '5px',
+                          gap: '6px',
+                          zIndex: 2,
                         }}
                       >
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#166534" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                          <polyline points="20 6 9 17 4 12" />
-                        </svg>
-                        <span>Verified</span>
-                      </div>
-
-                      {/* Best Match Pill Badge on Top Right for the First Card */}
-                      {cIndex === 0 && (
                         <div
+                          title={camp.commercialLabel || 'Payment verified by client'}
                           style={{
-                            position: 'absolute',
-                            top: '12px',
-                            right: '12px',
-                            backgroundColor: 'rgba(224, 231, 255, 0.88)',
+                            backgroundColor: 'rgba(220, 252, 231, 0.90)',
                             backdropFilter: 'blur(8px)',
                             WebkitBackdropFilter: 'blur(8px)',
-                            color: '#3730A3',
-                            padding: '5px 11px',
+                            color: '#166534',
+                            padding: '5px 10px',
                             borderRadius: '10px',
                             fontSize: '12px',
                             fontWeight: 600,
                             letterSpacing: '-0.01em',
                             boxShadow: '0 2px 8px rgba(15, 23, 42, 0.06)',
-                            zIndex: 2,
                             display: 'inline-flex',
                             alignItems: 'center',
                             gap: '5px',
                           }}
                         >
-                          <svg width="12" height="12" viewBox="0 0 24 24" fill="#4338CA" stroke="#4338CA" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#166534" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                            <polyline points="20 6 9 17 4 12" />
                           </svg>
-                          <span>Best Match</span>
+                          <span>Verified</span>
                         </div>
-                      )}
 
-                      {/* Smooth Rounded Avatar Box with Blurred Brand Logo */}
-                      <div
+                        {cIndex === 0 && (
+                          <div
+                            style={{
+                              backgroundColor: 'rgba(224, 231, 255, 0.90)',
+                              backdropFilter: 'blur(8px)',
+                              WebkitBackdropFilter: 'blur(8px)',
+                              color: '#3730A3',
+                              padding: '5px 10px',
+                              borderRadius: '10px',
+                              fontSize: '12px',
+                              fontWeight: 600,
+                              letterSpacing: '-0.01em',
+                              boxShadow: '0 2px 8px rgba(15, 23, 42, 0.06)',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '5px',
+                            }}
+                          >
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="#4338CA" stroke="#4338CA" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                            </svg>
+                            <span>Best Match</span>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Top-Right Circular Bookmark Button */}
+                      <button
+                        type="button"
+                        onClick={(e) => toggleSavedCampaign(camp.id, e)}
+                        aria-label={isSaved ? 'Remove bookmark' : 'Bookmark campaign'}
+                        title={isSaved ? 'Saved' : 'Save campaign'}
                         style={{
                           position: 'absolute',
-                          bottom: '-14px',
-                          left: '16px',
-                          width: '40px',
-                          height: '40px',
-                          backgroundColor: '#FFFFFF',
-                          border: '2px solid #FFFFFF',
-                          borderRadius: '10px',
-                          boxShadow: '0 4px 10px rgba(0, 0, 0, 0.08)',
-                          zIndex: 3,
-                          overflow: 'hidden',
+                          top: '12px',
+                          right: '12px',
+                          width: '32px',
+                          height: '32px',
+                          borderRadius: '50%',
+                          backgroundColor: 'rgba(255, 255, 255, 0.92)',
+                          backdropFilter: 'blur(8px)',
+                          WebkitBackdropFilter: 'blur(8px)',
+                          border: 'none',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
-                          padding: '6px',
+                          color: isSaved ? '#0052FF' : '#334155',
+                          boxShadow: '0 2px 8px rgba(15, 23, 42, 0.12)',
+                          cursor: 'pointer',
+                          zIndex: 2,
                         }}
                       >
-                        <img
-                          src={camp.partnerLogo}
-                          alt="Partner Brand Logo"
-                          style={{
-                            maxWidth: '65%',
-                            maxHeight: '65%',
-                            objectFit: 'contain',
-                            filter: 'blur(2.5px)',
-                            display: 'block',
-                          }}
-                        />
-                      </div>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill={isSaved ? '#0052FF' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+                        </svg>
+                      </button>
                     </div>
 
                     {/* Card Content Body */}
-                    <div style={{ padding: '26px 16px 16px 16px', flex: 1, display: 'flex', flexDirection: 'column' }}>
-                      {/* Row 1: Confidential Brand + Divider + Category Capsule Pills */}
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginBottom: '8px' }}>
-                        <span
+                    <div style={{ padding: '16px', flex: 1, display: 'flex', flexDirection: 'column' }}>
+                      {/* Brand Header Row: Logo Tile + Brand Name + Blue Tick + Dot-Separated Niches */}
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
+                        <div
                           style={{
-                            fontSize: '11.5px',
-                            fontWeight: 700,
-                            color: '#64748B',
+                            width: '38px',
+                            height: '38px',
+                            borderRadius: '10px',
+                            backgroundColor: '#FFFFFF',
+                            border: '1px solid #E2E8F0',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            padding: '6px',
+                            flexShrink: 0,
+                            overflow: 'hidden',
                           }}
                         >
-                          {camp.brandName}
-                        </span>
-
-                        <span style={{ width: '1px', height: '11px', backgroundColor: '#E2E8F0', margin: '0 2px' }} />
-
-                        {camp.categories.map((cat: string, idx: number) => (
-                          <span
-                            key={idx}
+                          <img
+                            src={camp.partnerLogo}
+                            alt={cleanBrandName}
                             style={{
-                              fontSize: '11px',
-                              fontWeight: 600,
-                              color: '#334155',
-                              backgroundColor: '#F8FAFC',
-                              border: '1px solid #E2E8F0',
-                              padding: '3px 10px',
-                              borderRadius: '20px',
+                              width: '100%',
+                              height: '100%',
+                              objectFit: 'contain',
+                              display: 'block',
                             }}
-                          >
-                            {cat}
-                          </span>
-                        ))}
+                          />
+                        </div>
+
+                        <div style={{ minWidth: 0, flex: 1 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                            <span
+                              style={{
+                                fontSize: '13.5px',
+                                fontWeight: 700,
+                                color: '#0F172A',
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                whiteSpace: 'nowrap',
+                              }}
+                            >
+                              {cleanBrandName}
+                            </span>
+                            <BlueCheckBadge size={14} title="Verified Brand" />
+                          </div>
+                          <div style={{ fontSize: '12px', color: '#64748B', fontWeight: 500, marginTop: '2px' }}>
+                            {(camp.categories || []).join(' · ')}
+                          </div>
+                        </div>
                       </div>
 
-                      {/* Middle Section: Left (Title + Status) & Right (Pricing + Requirements Details) */}
+                      {/* Title + Timestamp (Left) & Payout + Pay Type (Right) */}
                       <div
                         style={{
                           display: 'flex',
                           justifyContent: 'space-between',
                           alignItems: 'flex-start',
                           gap: '12px',
-                          marginBottom: '14px',
+                          marginBottom: '12px',
                         }}
                       >
-                        {/* Left: Campaign Name + Eligibility */}
                         <div style={{ flex: 1, minWidth: 0 }}>
-                          {/* Title + "New" Sparkle Capsule Badge */}
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', flexWrap: 'wrap' }}>
-                            <span
-                              style={{
-                                fontSize: '13.5px',
-                                fontWeight: 700,
-                                color: '#0F172A',
-                              }}
-                            >
-                              {camp.title}
-                            </span>
-
-                            {/* Posted Time & Date (Clean, Borderless Text) */}
-                            <span
-                              style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '4px',
-                                fontSize: '11px',
-                                fontWeight: 500,
-                                color: '#94A3B8',
-                              }}
-                            >
-                              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                <circle cx="12" cy="12" r="10" />
-                                <polyline points="12 6 12 12 16 14" />
-                              </svg>
-                              <span>{camp.postedAt || 'Aug 27, 2026 • 2:30 PM'}</span>
-                            </span>
-                          </div>
-
-                          {/* Status Badge */}
                           <div
                             style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '6px',
-                              color: '#059669',
-                              fontSize: '12px',
+                              fontSize: '15.5px',
                               fontWeight: 700,
+                              color: '#0F172A',
+                              lineHeight: 1.3,
+                              marginBottom: '4px',
                             }}
                           >
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#059669" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                              <polyline points="22 4 12 14.01 9 11.01" />
-                            </svg>
-                            <span>You are eligible</span>
+                            {camp.title}
+                          </div>
+                          <div style={{ fontSize: '12px', color: '#64748B', fontWeight: 400 }}>
+                            {camp.postedAt || 'Aug 27, 2026 • 2:30 PM'}
                           </div>
                         </div>
 
-                        {/* Right: Pricing & Requirements Details */}
                         <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                          <div style={{ fontSize: '24px', fontWeight: 800, color: '#0F172A', lineHeight: 1.1, letterSpacing: '-0.02em' }}>
+                          <div style={{ fontSize: '21px', fontWeight: 800, color: '#0F172A', lineHeight: 1.1, letterSpacing: '-0.02em' }}>
                             {camp.payoutAmount}
                           </div>
-                          <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 500, marginTop: '3px' }}>
-                            {camp.payType || 'Fixed Pay'}
-                          </div>
-                          <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 500, marginTop: '2px', whiteSpace: 'nowrap' }}>
-                            {camp.deliverablesSummary || '7 Posts • 7 Stories • 7 Reels'}
+                          <div style={{ fontSize: '11.5px', color: '#64748B', fontWeight: 500, marginTop: '3px' }}>
+                            {String(camp.payType || 'Fixed Pay').replace('Fixed Pay', 'Fixed pay')}
                           </div>
                         </div>
                       </div>
 
-                      {/* Row 4: Clean Metadata List */}
+                      {/* Deliverables Row + Eligible Status */}
                       <div
                         style={{
-                          borderTop: '1px solid #F1F5F9',
-                          paddingTop: '12px',
-                          marginTop: 'auto',
                           display: 'flex',
-                          flexDirection: 'column',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
                           gap: '8px',
-                          fontSize: '12px',
+                          flexWrap: 'wrap',
+                          paddingBottom: '12px',
+                          borderBottom: '1px solid #F1F5F9',
                         }}
                       >
-                        {/* Profile Success Rate */}
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                          <span style={{ color: '#94A3B8' }}>Your profile success rate</span>
-                          <span style={{ fontWeight: 700, color: '#0F172A' }}>
-                            {camp.eligibilityRate}%
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', fontSize: '12px', color: '#475569', fontWeight: 500 }}>
+                          {deliverableItems.map((item, idx) => {
+                            const lower = item.toLowerCase();
+                            return (
+                              <React.Fragment key={`${item}-${idx}`}>
+                                {idx > 0 && <span style={{ color: '#CBD5E1' }}>·</span>}
+                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                                  {lower.includes('stori') ? (
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#64748B" strokeWidth="1.9" strokeDasharray="3 2.5" strokeLinecap="round">
+                                      <circle cx="12" cy="12" r="9" />
+                                    </svg>
+                                  ) : lower.includes('reel') || lower.includes('video') || lower.includes('short') ? (
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#64748B" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                                      <rect x="2" y="4" width="20" height="16" rx="3" />
+                                      <polygon points="10 9 15 12 10 15 10 9" />
+                                    </svg>
+                                  ) : (
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#64748B" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                                      <rect x="3" y="3" width="18" height="18" rx="3" />
+                                      <circle cx="8.5" cy="8.5" r="1.5" />
+                                      <polyline points="21 15 16 10 5 21" />
+                                    </svg>
+                                  )}
+                                  <span>{item}</span>
+                                </span>
+                              </React.Fragment>
+                            );
+                          })}
+                        </div>
+
+                        <div
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                            color: '#16A34A',
+                            fontSize: '12px',
+                            fontWeight: 600,
+                            whiteSpace: 'nowrap',
+                          }}
+                        >
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#16A34A" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                            <polyline points="20 6 9 17 4 12" />
+                          </svg>
+                          <span>Eligible</span>
+                        </div>
+                      </div>
+
+                      {/* Compact 2-Row Metadata Strip */}
+                      <div style={{ paddingTop: '12px', marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: '7px', fontSize: '12px', color: '#475569' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                          <img
+                            src={`https://flagcdn.com/w40/${camp.countryCode.toLowerCase()}.png`}
+                            alt={camp.country}
+                            style={{
+                              width: '15px',
+                              height: '11px',
+                              objectFit: 'cover',
+                              borderRadius: '2px',
+                              display: 'block',
+                            }}
+                          />
+                          <span style={{ fontWeight: 500, color: '#334155' }}>
+                            {camp.country} · {shortLang}
+                          </span>
+                          <span style={{ color: '#CBD5E1' }}>•</span>
+                          <span style={{ fontWeight: 500, color: '#334155' }}>
+                            {camp.eligibilityRate}% success rate
                           </span>
                         </div>
 
-                        {/* Language */}
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                          <span style={{ color: '#94A3B8' }}>Language</span>
-                          <span style={{ fontWeight: 600, color: '#0F172A' }}>{camp.language}</span>
-                        </div>
-
-                        {/* Country Flag & Full Name */}
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                          <span style={{ color: '#94A3B8' }}>Country</span>
-                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                            <img
-                              src={`https://flagcdn.com/w40/${camp.countryCode.toLowerCase()}.png`}
-                              alt={camp.country}
-                              style={{
-                                width: '16px',
-                                height: '11px',
-                                objectFit: 'cover',
-                                borderRadius: '2px',
-                                display: 'block',
-                              }}
-                            />
-                            <span style={{ fontWeight: 600, color: '#0F172A' }}>
-                              {camp.country}
-                            </span>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', minWidth: 0, flexWrap: 'wrap' }}>
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#64748B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                              <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                              <line x1="16" y1="2" x2="16" y2="6" />
+                              <line x1="8" y1="2" x2="8" y2="6" />
+                              <line x1="3" y1="10" x2="21" y2="10" />
+                            </svg>
+                            <span>{shortTimeline}</span>
+                            <span style={{ color: '#CBD5E1' }}>•</span>
+                            <span>Apply by {applyByDate}</span>
                           </div>
-                        </div>
 
-                        {/* Project Timeline */}
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                          <span style={{ color: '#94A3B8' }}>Project timeline</span>
-                          <span style={{ fontWeight: 600, color: '#0F172A' }}>
-                            {camp.projectTimeline || 'Sep 1 – Sep 15, 2026'}
-                          </span>
-                        </div>
-
-                        {/* Socials - No Card Box, Clean Theme Icons */}
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                          <span style={{ color: '#94A3B8' }}>Socials</span>
-                          <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-                            {camp.socials.map((s: string) => renderThemeSocialIcon(s))}
+                          <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexShrink: 0 }}>
+                            {camp.socials.map((s: string) => renderThemeSocialIcon(s, 15, '#475569'))}
                           </div>
                         </div>
                       </div>
 
-                      {/* Apply to Campaign Action Button */}
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleApply(camp);
-                        }}
-                        style={{
-                          marginTop: '16px',
-                          width: '100%',
-                          padding: '10px 16px',
-                          backgroundColor: '#0052FF',
-                          color: '#FFFFFF',
-                          border: 'none',
-                          borderRadius: '10px',
-                          fontSize: '13px',
-                          fontWeight: 700,
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          gap: '6px',
-                          boxShadow: '0 2px 8px rgba(0, 82, 255, 0.18)',
-                          transition: 'all 0.15s ease',
-                        }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.backgroundColor = '#0045D8';
-                          e.currentTarget.style.transform = 'translateY(-1px)';
-                          e.currentTarget.style.boxShadow = '0 4px 12px rgba(0, 82, 255, 0.28)';
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.backgroundColor = '#0052FF';
-                          e.currentTarget.style.transform = 'translateY(0)';
-                          e.currentTarget.style.boxShadow = '0 2px 8px rgba(0, 82, 255, 0.18)';
-                        }}
-                      >
-                        <span>Apply to Campaign</span>
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                          <polyline points="9 18 15 12 9 6" />
-                        </svg>
-                      </button>
+                      {/* Bottom CTA Row: Apply — 1 Hash → + Bookmark Button */}
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '14px' }}>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleApply(camp);
+                          }}
+                          style={{
+                            flex: 1,
+                            padding: '11px 16px',
+                            backgroundColor: '#0052FF',
+                            color: '#FFFFFF',
+                            border: 'none',
+                            borderRadius: '11px',
+                            fontSize: '13.5px',
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: '6px',
+                            boxShadow: '0 2px 10px rgba(0, 82, 255, 0.20)',
+                            transition: 'all 0.15s ease',
+                          }}
+                          onMouseEnter={(e) => {
+                            e.currentTarget.style.backgroundColor = '#0045D8';
+                            e.currentTarget.style.transform = 'translateY(-1px)';
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.backgroundColor = '#0052FF';
+                            e.currentTarget.style.transform = 'translateY(0)';
+                          }}
+                        >
+                          <span>Apply — 1 Hash</span>
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                            <line x1="5" y1="12" x2="19" y2="12" />
+                            <polyline points="12 5 19 12 12 19" />
+                          </svg>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={(e) => toggleSavedCampaign(camp.id, e)}
+                          aria-label={isSaved ? 'Remove bookmark' : 'Bookmark campaign'}
+                          title={isSaved ? 'Saved' : 'Save campaign'}
+                          style={{
+                            width: '42px',
+                            height: '42px',
+                            borderRadius: '11px',
+                            border: isSaved ? '1px solid #BFDBFE' : '1px solid #E2E8F0',
+                            backgroundColor: isSaved ? '#EFF6FF' : '#FFFFFF',
+                            color: isSaved ? '#0052FF' : '#0F172A',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            cursor: 'pointer',
+                            flexShrink: 0,
+                            transition: 'all 0.15s ease',
+                          }}
+                        >
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill={isSaved ? '#0052FF' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+                          </svg>
+                        </button>
+                      </div>
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
