@@ -91,7 +91,7 @@ export function PaymentsTab({
     [setStoreSliderCredits, storeSliderCredits],
   );
 
-  const dialRadius = 86;
+  const dialRadius = 84;
   const dialCircumference = 2 * Math.PI * dialRadius;
   const dialProgress = Math.max(1, Math.min(100, storeSliderCredits)) / 100;
   const dialTheta = -Math.PI / 2 + dialProgress * Math.PI * 2;
@@ -289,7 +289,7 @@ export function PaymentsTab({
                           r={dialRadius}
                           fill="none"
                           stroke="#93C5FD"
-                          strokeWidth="22"
+                          strokeWidth="28"
                           strokeOpacity="0.72"
                         />
 
@@ -300,7 +300,7 @@ export function PaymentsTab({
                           r={dialRadius}
                           fill="none"
                           stroke="#0052FF"
-                          strokeWidth="22"
+                          strokeWidth="28"
                           strokeLinecap="round"
                           strokeDasharray={dialCircumference}
                           strokeDashoffset={dialCircumference * (1 - dialProgress)}
@@ -311,10 +311,10 @@ export function PaymentsTab({
                         <circle
                           cx={dialThumbX}
                           cy={dialThumbY}
-                          r="16.5"
+                          r="20"
                           fill="#FFFFFF"
                           stroke="#0052FF"
-                          strokeWidth="3.5"
+                          strokeWidth="4"
                           filter="url(#hashDialThumbShadow)"
                         />
                       </svg>
@@ -323,19 +323,19 @@ export function PaymentsTab({
                       <div
                         style={{
                           position: 'absolute',
-                          inset: '46px',
+                          inset: '52px',
                           borderRadius: '999px',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
-                          gap: '8px',
+                          gap: '6px',
                           pointerEvents: 'none',
                         }}
                       >
-                        <HashIcon size={26} color="#0052FF" />
+                        <HashIcon size={22} color="#0052FF" />
                         <span
                           style={{
-                            fontSize: '34px',
+                            fontSize: '25px',
                             fontWeight: 800,
                             color: '#0052FF',
                             letterSpacing: '-0.03em',
