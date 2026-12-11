@@ -4100,85 +4100,82 @@ function CreatorPortalContent() {
             style={{
               backgroundColor: '#FFFFFF',
               width: '100%',
-              maxWidth: '560px',
+              maxWidth: '520px',
               maxHeight: '90vh',
               overflowY: 'auto',
-              borderRadius: '20px',
-              padding: '24px',
-              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
-              border: '1px solid #E2E8F0',
+              borderRadius: '24px',
+              padding: '28px 24px 24px',
+              boxShadow: '0 24px 48px -12px rgba(15, 23, 42, 0.18)',
+              border: '1px solid #F1F5F9',
               position: 'relative',
             }}
           >
             {/* Modal Body: Either Confirmation Screen or Place Bid Form */}
             {bidSubmittedSuccess ? (
-              <div style={{ textAlign: 'center', padding: '6px 4px' }}>
-                {/* SVG Success Checkmark Icon */}
+              <div style={{ textAlign: 'center', padding: '4px 2px 0' }}>
+                {/* Subtle Soft Checkmark Halo */}
                 <div
                   style={{
                     width: '60px',
                     height: '60px',
                     borderRadius: '50%',
-                    backgroundColor: '#ECFDF5',
+                    background: 'radial-gradient(circle, rgba(16, 185, 129, 0.11) 0%, rgba(16, 185, 129, 0.04) 68%, rgba(16, 185, 129, 0) 100%)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    margin: '0 auto 16px auto',
+                    margin: '0 auto 14px auto',
                   }}
                 >
-                  <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#059669" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#059669" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
                 </div>
 
-                <h2 style={{ fontSize: '20px', fontWeight: 900, color: '#0F172A', margin: '0 0 6px 0' }}>
+                <h2 style={{ fontSize: '20px', fontWeight: 800, color: '#0F172A', letterSpacing: '-0.02em', margin: '0 0 6px 0' }}>
                   Bid Placed Successfully!
                 </h2>
 
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#059669', fontSize: '13px', fontWeight: 700, margin: '0 0 20px 0' }}>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#059669" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                  <span>1 Application Hash Deducted</span>
+                <div style={{ color: '#059669', fontSize: '13px', fontWeight: 600, margin: '0 0 22px 0' }}>
+                  1 Application Hash Deducted
                 </div>
 
-                {/* Flat Clean Key-Value List (No Card Container) */}
+                {/* Clean Summary Key-Value Rows */}
                 <div
                   style={{
                     textAlign: 'left',
-                    marginBottom: '20px',
-                    borderTop: '1px solid #E2E8F0',
-                    borderBottom: '1px solid #E2E8F0',
-                    padding: '6px 0',
+                    marginBottom: '22px',
+                    borderTop: '1px solid #F1F5F9',
+                    borderBottom: '1px solid #F1F5F9',
+                    padding: '4px 0',
                   }}
                 >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', fontSize: '13px', borderBottom: '1px solid #F1F5F9' }}>
-                    <span style={{ color: '#64748B' }}>Campaign</span>
-                    <span style={{ color: '#0F172A', fontWeight: 700, maxWidth: '280px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{selectedCampaign.title}</span>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '16px', padding: '12px 0', fontSize: '13px', borderBottom: '1px solid #F1F5F9' }}>
+                    <span style={{ color: '#64748B', flexShrink: 0 }}>Campaign</span>
+                    <span style={{ color: '#0F172A', fontWeight: 500, textAlign: 'right', maxWidth: '280px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{selectedCampaign.title}</span>
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', fontSize: '13px', borderBottom: '1px solid #F1F5F9' }}>
-                    <span style={{ color: '#64748B' }}>Brand Client</span>
-                    <span style={{ color: '#0F172A', fontWeight: 700 }}>{selectedCampaign.brandName}</span>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px', padding: '12px 0', fontSize: '13px', borderBottom: '1px solid #F1F5F9' }}>
+                    <span style={{ color: '#64748B', flexShrink: 0 }}>Brand Client</span>
+                    <span style={{ color: '#0F172A', fontWeight: 500, textAlign: 'right', lineHeight: 1.4 }}>{selectedCampaign.brandName}</span>
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', fontSize: '13px', borderBottom: '1px solid #F1F5F9' }}>
-                    <span style={{ color: '#64748B' }}>Your Proposed Rate</span>
-                    <span style={{ color: '#0052FF', fontWeight: 900 }}>{selectedCampaign.currencySymbol || '$'}{bidAmount || selectedCampaign.payoutAmount?.replace(/[^0-9]/g, '') || '45000'} {selectedCampaign.currencyCode || 'INR'}</span>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '16px', padding: '12px 0', fontSize: '13px', borderBottom: '1px solid #F1F5F9' }}>
+                    <span style={{ color: '#64748B', flexShrink: 0 }}>Your Proposed Rate</span>
+                    <span style={{ color: '#0052FF', fontWeight: 800, textAlign: 'right' }}>{selectedCampaign.currencySymbol || '$'}{bidAmount || selectedCampaign.payoutAmount?.replace(/[^0-9]/g, '') || '45000'} {selectedCampaign.currencyCode || 'INR'}</span>
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', fontSize: '13px', borderBottom: '1px solid #F1F5F9' }}>
-                    <span style={{ color: '#64748B' }}>Delivery Time</span>
-                    <span style={{ color: '#0F172A', fontWeight: 700 }}>{bidDays || '14'} Days</span>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '16px', padding: '12px 0', fontSize: '13px', borderBottom: '1px solid #F1F5F9' }}>
+                    <span style={{ color: '#64748B', flexShrink: 0 }}>Delivery Time</span>
+                    <span style={{ color: '#0F172A', fontWeight: 700, textAlign: 'right' }}>{bidDays || '14'} Days</span>
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', fontSize: '13px' }}>
-                    <span style={{ color: '#64748B' }}>Remaining Balance</span>
-                    <span style={{ color: applyCredits > 0 ? '#059669' : '#D97706', fontWeight: 800 }}>{applyCredits} Available Hash{applyCredits === 1 ? '' : 'es'}</span>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '16px', padding: '12px 0', fontSize: '13px' }}>
+                    <span style={{ color: '#64748B', flexShrink: 0 }}>Remaining Balance</span>
+                    <span style={{ color: '#0F172A', fontWeight: 700, textAlign: 'right' }}>{applyCredits} Available Hash{applyCredits === 1 ? '' : 'es'}</span>
                   </div>
                 </div>
 
-                <p style={{ fontSize: '12px', color: '#64748B', lineHeight: 1.45, marginBottom: '20px' }}>
-                  The brand manager has received your verified bid and proposal. Track their response and milestones under your <strong>Collabs</strong> messenger tab.
+                <p style={{ fontSize: '12px', color: '#64748B', lineHeight: 1.5, margin: '0 0 22px 0' }}>
+                  The brand manager has received your verified bid and proposal. Track their response and milestones under your <strong style={{ color: '#475569' }}>Collabs</strong> messenger tab.
                 </p>
 
-                <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
                   <button
                     type="button"
                     onClick={() => {
@@ -4188,24 +4185,25 @@ function CreatorPortalContent() {
                       handleTabChange('collabs');
                     }}
                     style={{
-                      flex: '1 1 200px',
+                      flex: 1,
                       backgroundColor: '#0052FF',
                       color: '#FFFFFF',
                       border: 'none',
-                      borderRadius: '10px',
-                      padding: '13px 20px',
+                      borderRadius: '14px',
+                      padding: '13px 18px',
                       fontSize: '13.5px',
-                      fontWeight: 800,
+                      fontWeight: 700,
                       cursor: 'pointer',
-                      boxShadow: '0 4px 14px rgba(0, 82, 255, 0.25)',
-                      display: 'flex',
+                      boxShadow: '0 6px 18px rgba(0, 82, 255, 0.24)',
+                      display: 'inline-flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       gap: '6px',
+                      whiteSpace: 'nowrap',
                     }}
                   >
                     <span>View in Collabs &amp; Messages</span>
-                    <span>→</span>
+                    <span aria-hidden="true">→</span>
                   </button>
 
                   <button
@@ -4216,14 +4214,15 @@ function CreatorPortalContent() {
                       setSelectedCampaign(null);
                     }}
                     style={{
-                      padding: '13px 20px',
-                      backgroundColor: '#F1F5F9',
-                      color: '#334155',
+                      padding: '13px 22px',
+                      backgroundColor: '#F4F6F9',
+                      color: '#0F172A',
                       border: 'none',
-                      borderRadius: '10px',
-                      fontSize: '13px',
+                      borderRadius: '14px',
+                      fontSize: '13.5px',
                       fontWeight: 700,
                       cursor: 'pointer',
+                      flexShrink: 0,
                     }}
                   >
                     Done
