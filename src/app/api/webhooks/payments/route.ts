@@ -6,6 +6,7 @@ import { NextResponse } from 'next/server';
 import prisma from '@/lib/db/prisma';
 import { PaymentService } from '@/lib/services/payment.service';
 import { verifyWebhookSignature } from '@/lib/finance/razorpay';
+import { updateBankAccountByValidationId } from '@/lib/finance/bank-repo';
 
 export const dynamic = 'force-dynamic';
 
@@ -94,15 +95,12 @@ export async function POST(request: Request) {
       const validationId = valEntity?.id;
       if (validationId) {
         const active = eventType === 'fund_account.validation.completed' && valEntity?.results?.account_status === 'active';
-        await prisma.creatorBankAccount.updateMany({
-          where: { razorpayValidationId: validationId },
-          data: {
-            verificationStatus: active ? 'VERIFIED' : 'FAILED',
-            registeredNameFromBank: valEntity?.results?.registered_name || undefined,
-            verificationUtr: valEntity?.utr || undefined,
-            verifiedAt: active ? new Date() : null,
-            failureReason: active ? null : (valEntity?.results?.account_status || 'Validation failed'),
-          },
+        await updateBankAccountByValidationId(validationId, {
+          verificationStatus: active ? 'VERIFIED' : 'FAILED',
+          registeredNameFromBank: valEntity?.results?.registered_name || undefined,
+          verificationUtr: valEntity?.utr || undefined,
+          verifiedAt: active ? new Date() : null,
+          failureReason: active ? null : (valEntity?.results?.account_status || 'Validation failed'),
         }).catch(() => {});
       }
     }

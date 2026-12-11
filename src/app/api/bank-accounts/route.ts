@@ -15,6 +15,12 @@ import {
   validatePanFormat,
   validateUpiFormat,
 } from '@/lib/finance/razorpay-bank';
+import {
+  deleteBankAccountByCreatorId,
+  findBankAccountByCreatorId,
+  updateBankAccountById,
+  upsertBankAccount,
+} from '@/lib/finance/bank-repo';
 
 export const dynamic = 'force-dynamic';
 
@@ -51,9 +57,7 @@ export async function GET() {
       return NextResponse.json({ success: true, bankAccount: null });
     }
 
-    const record = await prisma.creatorBankAccount.findUnique({
-      where: { creatorId: creator.id },
-    });
+    const record = await findBankAccountByCreatorId(creator.id);
 
     return NextResponse.json({
       success: true,
@@ -118,43 +122,22 @@ export async function POST(request: Request) {
     const encrypted = encryptBankAccountNumber(accountNumber);
 
     // 4. Persist pending bank account record in PostgreSQL
-    const pendingRecord = await prisma.creatorBankAccount.upsert({
-      where: { creatorId: creator.id },
-      update: {
-        accountHolderName,
-        bankName: ifscDetails.bank,
-        branchName: ifscDetails.branch || null,
-        branchCity: ifscDetails.city || null,
-        branchState: ifscDetails.state || null,
-        accountNumberMasked: masked,
-        accountNumberLast4: last4,
-        accountNumberEncrypted: encrypted,
-        ifscCode: ifscDetails.ifsc,
-        accountType,
-        upiId: upiId || null,
-        panNumber,
-        verificationStatus: 'PENDING',
-        razorpayCustomerId: razorpayCustomerId || undefined,
-        failureReason: null,
-        verifiedAt: null,
-      },
-      create: {
-        creatorId: creator.id,
-        accountHolderName,
-        bankName: ifscDetails.bank,
-        branchName: ifscDetails.branch || null,
-        branchCity: ifscDetails.city || null,
-        branchState: ifscDetails.state || null,
-        accountNumberMasked: masked,
-        accountNumberLast4: last4,
-        accountNumberEncrypted: encrypted,
-        ifscCode: ifscDetails.ifsc,
-        accountType,
-        upiId: upiId || null,
-        panNumber,
-        verificationStatus: 'PENDING',
-        razorpayCustomerId: razorpayCustomerId || null,
-      },
+    const pendingRecord = await upsertBankAccount({
+      creatorId: creator.id,
+      accountHolderName,
+      bankName: ifscDetails.bank,
+      branchName: ifscDetails.branch || null,
+      branchCity: ifscDetails.city || null,
+      branchState: ifscDetails.state || null,
+      accountNumberMasked: masked,
+      accountNumberLast4: last4,
+      accountNumberEncrypted: encrypted,
+      ifscCode: ifscDetails.ifsc,
+      accountType,
+      upiId: upiId || null,
+      panNumber,
+      verificationStatus: 'PENDING',
+      razorpayCustomerId: razorpayCustomerId || null,
     });
 
     // 5. Try RazorpayX Penny Drop if merchant has RazorpayX enabled
@@ -174,16 +157,13 @@ export async function POST(request: Request) {
         xResult.validationStatus === 'failed' || xResult.accountStatus === 'invalid';
 
       if (isFailed) {
-        await prisma.creatorBankAccount.update({
-          where: { id: pendingRecord.id },
-          data: {
-            verificationStatus: 'FAILED',
-            verificationMethod: 'RAZORPAYX_PENNY_DROP',
-            razorpayContactId: xResult.contactId || null,
-            razorpayFundAccountId: xResult.fundAccountId || null,
-            razorpayValidationId: xResult.validationId || null,
-            failureReason: 'Bank rejected penny-drop validation. Check account number and IFSC.',
-          },
+        await updateBankAccountById(pendingRecord.id, {
+          verificationStatus: 'FAILED',
+          verificationMethod: 'RAZORPAYX_PENNY_DROP',
+          razorpayContactId: xResult.contactId || null,
+          razorpayFundAccountId: xResult.fundAccountId || null,
+          razorpayValidationId: xResult.validationId || null,
+          failureReason: 'Bank rejected penny-drop validation. Check account number and IFSC.',
         });
         return NextResponse.json(
           { success: false, error: 'Bank rejected account validation. Please verify your account number and IFSC.' },
@@ -191,18 +171,15 @@ export async function POST(request: Request) {
         );
       }
 
-      const updated = await prisma.creatorBankAccount.update({
-        where: { id: pendingRecord.id },
-        data: {
-          verificationStatus: isCompletedActive ? 'VERIFIED' : 'VERIFIED',
-          verificationMethod: 'RAZORPAYX_PENNY_DROP',
-          razorpayContactId: xResult.contactId || null,
-          razorpayFundAccountId: xResult.fundAccountId || null,
-          razorpayValidationId: xResult.validationId || null,
-          registeredNameFromBank: xResult.registeredName || accountHolderName,
-          verificationUtr: xResult.utr || null,
-          verifiedAt: new Date(),
-        },
+      const updated = await updateBankAccountById(pendingRecord.id, {
+        verificationStatus: isCompletedActive ? 'VERIFIED' : 'VERIFIED',
+        verificationMethod: 'RAZORPAYX_PENNY_DROP',
+        razorpayContactId: xResult.contactId || null,
+        razorpayFundAccountId: xResult.fundAccountId || null,
+        razorpayValidationId: xResult.validationId || null,
+        registeredNameFromBank: xResult.registeredName || accountHolderName,
+        verificationUtr: xResult.utr || null,
+        verifiedAt: new Date(),
       });
 
       await logAuditEvent({
@@ -235,12 +212,9 @@ export async function POST(request: Request) {
       last4,
     });
 
-    const updatedPending = await prisma.creatorBankAccount.update({
-      where: { id: pendingRecord.id },
-      data: {
-        verificationMethod: 'RAZORPAY_REVERSE_PENNY_DROP',
-        verificationOrderId: order.id,
-      },
+    const updatedPending = await updateBankAccountById(pendingRecord.id, {
+      verificationMethod: 'RAZORPAY_REVERSE_PENNY_DROP',
+      verificationOrderId: order.id,
     });
 
     return NextResponse.json({
@@ -274,9 +248,7 @@ export async function DELETE() {
       return NextResponse.json({ success: true });
     }
 
-    await prisma.creatorBankAccount.deleteMany({
-      where: { creatorId: creator.id },
-    });
+    await deleteBankAccountByCreatorId(creator.id);
 
     return NextResponse.json({ success: true });
   } catch (err: any) {

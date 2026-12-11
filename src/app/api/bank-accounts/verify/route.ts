@@ -6,6 +6,10 @@ import {
   serializeBankAccount,
   verifyAndRefundReversePennyDrop,
 } from '@/lib/finance/razorpay-bank';
+import {
+  findBankAccountByIdAndCreator,
+  updateBankAccountById,
+} from '@/lib/finance/bank-repo';
 
 export const dynamic = 'force-dynamic';
 
@@ -38,12 +42,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, error: 'Creator profile not found' }, { status: 404 });
     }
 
-    const record = await prisma.creatorBankAccount.findFirst({
-      where: {
-        id: bankAccountId,
-        creatorId: creator.id,
-      },
-    });
+    const record = await findBankAccountByIdAndCreator(bankAccountId, creator.id);
     if (!record) {
       return NextResponse.json({ success: false, error: 'Bank account record not found' }, { status: 404 });
     }
@@ -59,21 +58,18 @@ export async function POST(request: Request) {
       creatorId: creator.id,
     });
 
-    const updated = await prisma.creatorBankAccount.update({
-      where: { id: record.id },
-      data: {
-        verificationStatus: 'VERIFIED',
-        verificationMethod: 'RAZORPAY_REVERSE_PENNY_DROP',
-        verificationOrderId: razorpay_order_id,
-        verificationPaymentId: verification.paymentId,
-        verificationRefundId: verification.refundId,
-        verificationUtr: verification.utr,
-        verifiedVpa: verification.verifiedVpa,
-        upiId: record.upiId || verification.verifiedVpa || null,
-        registeredNameFromBank: record.accountHolderName,
-        failureReason: null,
-        verifiedAt: new Date(),
-      },
+    const updated = await updateBankAccountById(record.id, {
+      verificationStatus: 'VERIFIED',
+      verificationMethod: 'RAZORPAY_REVERSE_PENNY_DROP',
+      verificationOrderId: razorpay_order_id,
+      verificationPaymentId: verification.paymentId,
+      verificationRefundId: verification.refundId,
+      verificationUtr: verification.utr,
+      verifiedVpa: verification.verifiedVpa,
+      upiId: record.upiId || verification.verifiedVpa || null,
+      registeredNameFromBank: record.accountHolderName,
+      failureReason: null,
+      verifiedAt: new Date(),
     });
 
     await prisma.notification

@@ -3,6 +3,7 @@ import prisma from '@/lib/db/prisma';
 import { getCurrentUser } from '@/lib/auth/session';
 import { logAuditEvent } from '@/lib/audit/logger';
 import { dispatchPayoutToVerifiedBank } from '@/lib/finance/razorpay-bank';
+import { findBankAccountByCreatorId } from '@/lib/finance/bank-repo';
 
 export const dynamic = 'force-dynamic';
 
@@ -105,13 +106,12 @@ export async function POST(request: Request) {
 
     const creator = await prisma.creator.findFirst({
       where: { userId: session.id },
-      include: { bankAccount: true },
     });
     if (!creator) {
       return NextResponse.json({ success: false, error: 'Creator profile not found' }, { status: 404 });
     }
 
-    const bank = creator.bankAccount;
+    const bank = await findBankAccountByCreatorId(creator.id);
     if (!bank || bank.verificationStatus !== 'VERIFIED') {
       return NextResponse.json(
         {
@@ -195,10 +195,14 @@ export async function POST(request: Request) {
         payoutMethod: dispatch.payoutMethod,
         destinationDetails: destinationJson,
         referenceNumber: dispatch.referenceNumber,
-        razorpayPayoutId: dispatch.razorpayPayoutId,
         disbursedAt: dispatch.status === 'DISBURSED' ? now : null,
       },
     });
+    if (dispatch.razorpayPayoutId) {
+      await prisma.$executeRaw`
+        UPDATE "PayoutRecord" SET "razorpayPayoutId" = ${dispatch.razorpayPayoutId} WHERE "id" = ${payoutRecord.id}
+      `.catch(() => {});
+    }
 
     const updatedTx = await prisma.transaction.update({
       where: { id: dbTx.id },
