@@ -10,18 +10,14 @@ export function HashIcon({ size = 14, color = 'currentColor' }: { size?: number;
       width={size}
       height={size}
       viewBox="0 0 24 24"
-      fill="none"
-      stroke={color}
-      strokeWidth="2.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      fill={color}
       style={{ flexShrink: 0, display: 'inline-block' }}
       aria-hidden="true"
     >
-      <line x1="4" y1="9" x2="20" y2="9" />
-      <line x1="4" y1="15" x2="20" y2="15" />
-      <line x1="10" y1="3" x2="8" y2="21" />
-      <line x1="16" y1="3" x2="14" y2="21" />
+      <rect x="5" y="1" width="4" height="22" />
+      <rect x="15" y="1" width="4" height="22" />
+      <rect x="1" y="5" width="22" height="4" />
+      <rect x="1" y="15" width="22" height="4" />
     </svg>
   );
 }
