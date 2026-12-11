@@ -301,11 +301,13 @@ export async function getStoredSocialSnapshots(
   }
 }
 
-export async function clearStoredMetaSnapshots(clerkUserId: string): Promise<void> {
+export async function clearStoredPlatformSnapshot(
+  clerkUserId: string,
+  platform: SupportedSocialProvider
+): Promise<void> {
   const existingMap = fallbackMemoryStore.get(clerkUserId);
   if (existingMap) {
-    delete existingMap.facebook;
-    delete existingMap.instagram;
+    delete existingMap[platform];
   }
 
   try {
@@ -317,11 +319,18 @@ export async function clearStoredMetaSnapshots(clerkUserId: string): Promise<voi
     await prisma.socialAccount.updateMany({
       where: {
         creatorId: dbUser.creatorProfile.id,
-        platform: { in: ['FACEBOOK', 'INSTAGRAM'] },
+        platform: PLATFORM_TO_DB[platform],
       },
       data: { connectionStatus: 'DISCONNECTED' },
     });
   } catch {
     // Non-fatal fallback
   }
+}
+
+export async function clearStoredMetaSnapshots(clerkUserId: string): Promise<void> {
+  await Promise.all([
+    clearStoredPlatformSnapshot(clerkUserId, 'facebook'),
+    clearStoredPlatformSnapshot(clerkUserId, 'instagram'),
+  ]);
 }

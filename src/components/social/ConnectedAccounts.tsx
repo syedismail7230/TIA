@@ -71,7 +71,7 @@ const PLATFORM_CARDS: Array<{
   {
     key: 'instagram',
     title: 'Instagram Business / Creator',
-    subtitle: 'Discovered via Meta (Facebook Page linked IG Professional)',
+    subtitle: 'Direct Instagram Login (no Facebook account required) or Meta Page link',
     legacyToastKey: 'Instagram',
     strategy: 'oauth_facebook',
     requiredScopes: META_REQUIRED_SCOPES,
@@ -184,19 +184,32 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
     [user?.externalAccounts]
   );
 
-  // Surface Meta direct OAuth callback feedback and clean URL query params
+  // Surface Meta / Instagram direct OAuth callback feedback and clean URL query params
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
     const metaConnected = params.get('meta_connected');
     const metaError = params.get('meta_error');
+    const igConnected = params.get('ig_connected');
+    const igError = params.get('ig_error');
 
-    if (metaConnected || metaError) {
-      if (metaError) {
+    if (metaConnected || metaError || igConnected || igError) {
+      if (igError) {
+        setBannerMessage({
+          type: 'error',
+          text: `Instagram connection failed: ${igError}`,
+        });
+      } else if (metaError) {
         setBannerMessage({
           type: 'error',
           text: `Meta connection failed: ${metaError}`,
         });
+      } else if (igConnected) {
+        setBannerMessage({
+          type: 'success',
+          text: 'Instagram Business / Creator connected! Live analytics have been synced.',
+        });
+        onStatusChange?.('Instagram', true);
       } else if (metaConnected) {
         setBannerMessage({
           type: 'success',
@@ -207,6 +220,8 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
       }
       params.delete('meta_connected');
       params.delete('meta_error');
+      params.delete('ig_connected');
+      params.delete('ig_error');
       const nextQuery = params.toString();
       const nextUrl = `${window.location.pathname}${nextQuery ? `?${nextQuery}` : ''}${window.location.hash}`;
       window.history.replaceState({}, '', nextUrl);
@@ -250,7 +265,7 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
     return window.location.href;
   }, []);
 
-  const getDirectMetaConnectUrl = useCallback(
+  const getDirectOAuthConnectUrl = useCallback(
     (platform: 'facebook' | 'instagram', reauthorize = false) => {
       const returnTo =
         typeof window === 'undefined'
@@ -258,13 +273,14 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
           : window.location.pathname.startsWith('/creator')
             ? '/creator?tab=social-media'
             : `${window.location.pathname}${window.location.search}`;
-      const params = new URLSearchParams({
-        platform,
-        returnTo,
-      });
+      const params = new URLSearchParams({ returnTo });
       if (reauthorize) {
         params.set('reauthorize', '1');
       }
+      if (platform === 'instagram') {
+        return `/api/social/instagram/connect?${params.toString()}`;
+      }
+      params.set('platform', 'facebook');
       return `/api/social/meta/connect?${params.toString()}`;
     },
     []
@@ -282,7 +298,7 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
     if (platform === 'facebook' || platform === 'instagram') {
       setConnectingPlatform(platform);
       setBannerMessage(null);
-      window.location.href = getDirectMetaConnectUrl(platform, false);
+      window.location.href = getDirectOAuthConnectUrl(platform, false);
       return;
     }
 
@@ -352,7 +368,7 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
     setBannerMessage(null);
 
     if (platform === 'facebook' || platform === 'instagram') {
-      window.location.href = getDirectMetaConnectUrl(platform, true);
+      window.location.href = getDirectOAuthConnectUrl(platform, true);
       return;
     }
 
@@ -400,29 +416,52 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
     }
   };
 
-  const handleDisconnectMeta = async () => {
-    setSyncingPlatform('instagram');
+  const handleDisconnectPlatform = async (
+    platform: 'facebook' | 'instagram',
+    isDirectIg: boolean
+  ) => {
+    setSyncingPlatform(platform);
     setBannerMessage(null);
     try {
-      const res = await fetch('/api/social/meta/disconnect', { method: 'POST' });
-      if (!res.ok) {
-        throw new Error('Unable to disconnect Meta connection.');
+      if (platform === 'instagram' && isDirectIg) {
+        const res = await fetch('/api/social/instagram/disconnect', { method: 'POST' });
+        if (!res.ok) {
+          throw new Error('Unable to disconnect Instagram account.');
+        }
+        setSnapshots((prev) => {
+          const next = { ...prev };
+          delete next.instagram;
+          return next;
+        });
+        setLinkedProviders((prev) => prev.filter((p) => p !== 'instagram'));
+        onStatusChange?.('Instagram', false);
+        setBannerMessage({
+          type: 'info',
+          text: 'Instagram Business / Creator disconnected.',
+        });
+      } else {
+        const res = await fetch('/api/social/meta/disconnect', { method: 'POST' });
+        if (!res.ok) {
+          throw new Error('Unable to disconnect Meta connection.');
+        }
+        setSnapshots((prev) => {
+          const next = { ...prev };
+          delete next.facebook;
+          if (!isDirectIg) {
+            delete next.instagram;
+          }
+          return next;
+        });
+        setLinkedProviders((prev) => prev.filter((p) => p !== 'facebook' && p !== 'instagram'));
+        onStatusChange?.('Facebook', false);
+        if (!isDirectIg) {
+          onStatusChange?.('Instagram', false);
+        }
+        setBannerMessage({
+          type: 'info',
+          text: 'Meta Facebook connection disconnected.',
+        });
       }
-      setSnapshots((prev) => {
-        const next = { ...prev };
-        delete next.facebook;
-        delete next.instagram;
-        return next;
-      });
-      setLinkedProviders((prev) =>
-        prev.filter((p) => p !== 'facebook' && p !== 'instagram')
-      );
-      onStatusChange?.('Instagram', false);
-      onStatusChange?.('Facebook', false);
-      setBannerMessage({
-        type: 'info',
-        text: 'Meta (Facebook & Instagram) disconnected.',
-      });
     } catch (err) {
       setBannerMessage({
         type: 'error',
@@ -450,7 +489,22 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
         } else {
           setBannerMessage({ type: 'success', text: 'YouTube analytics synced.' });
         }
-      } else if (platform === 'facebook' || platform === 'instagram') {
+      } else if (platform === 'instagram') {
+        const res = await fetch('/api/social/instagram/analytics', { cache: 'no-store' });
+        const data = (await res.json()) as NormalizedSocialAnalytics;
+        setSnapshots((prev) => ({ ...prev, instagram: data }));
+        onStatusChange?.('Instagram', data.status === 'connected');
+        if (data.errorMessage) {
+          setBannerMessage({ type: 'info', text: data.errorMessage });
+        } else if (data.warning) {
+          setBannerMessage({ type: 'info', text: data.warning });
+        } else {
+          setBannerMessage({
+            type: 'success',
+            text: 'Instagram analytics synced.',
+          });
+        }
+      } else if (platform === 'facebook') {
         const res = await fetch('/api/social/meta/analytics', { cache: 'no-store' });
         const bundle = (await res.json()) as MetaAnalyticsBundle & {
           errorMessage?: string;
@@ -459,20 +513,19 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
           setSnapshots((prev) => ({
             ...prev,
             facebook: bundle.facebook,
-            instagram: bundle.instagram,
+            instagram:
+              prev.instagram?.metadata?.authSource === 'instagram_direct'
+                ? prev.instagram
+                : bundle.instagram,
           }));
-          onStatusChange?.('Instagram', bundle.instagram.status === 'connected');
-          const msg =
-            bundle.instagram.errorMessage ||
-            bundle.facebook.errorMessage ||
-            bundle.instagram.warning ||
-            bundle.facebook.warning;
+          onStatusChange?.('Facebook', bundle.facebook.status === 'connected');
+          const msg = bundle.facebook.errorMessage || bundle.facebook.warning;
           if (msg) {
             setBannerMessage({ type: 'info', text: msg });
           } else {
             setBannerMessage({
               type: 'success',
-              text: 'Meta (Facebook & Instagram) analytics synced.',
+              text: 'Facebook Pages analytics synced.',
             });
           }
         } else if (bundle.errorMessage) {
@@ -655,6 +708,9 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
             );
             const snapshot = snapshots[card.key];
             const isMetaPlatform = card.key === 'facebook' || card.key === 'instagram';
+            const isDirectIg =
+              card.key === 'instagram' &&
+              snapshot?.metadata?.authSource === 'instagram_direct';
             const isDirectMetaLinked =
               isMetaPlatform &&
               (linkedProviders.includes(card.key) ||
@@ -666,8 +722,11 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
             const approvedScopes = parseScopesString(linkedAccount?.approvedScopes);
             const effectiveScopes =
               approvedScopes.length > 0 ? approvedScopes : snapshot?.grantedScopes ?? [];
+            const effectiveRequiredScopes = isDirectIg
+              ? (['instagram_business_basic'] as const)
+              : card.requiredScopes;
             const missingRequired = hasConnection
-              ? !hasAllRequiredScopes(effectiveScopes, card.requiredScopes)
+              ? !hasAllRequiredScopes(effectiveScopes, effectiveRequiredScopes)
               : false;
 
             const needsReauth =
@@ -870,10 +929,10 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
                             : 'Sync Analytics Now'}
                         </button>
 
-                        {isDirectMetaLinked && (
+                        {isDirectMetaLinked && (card.key === 'facebook' || card.key === 'instagram') && (
                           <button
                             type="button"
-                            onClick={handleDisconnectMeta}
+                            onClick={() => handleDisconnectPlatform(card.key as 'facebook' | 'instagram', isDirectIg)}
                             disabled={syncingPlatform !== null}
                             style={{
                               padding: '7px 10px',

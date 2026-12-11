@@ -8,6 +8,11 @@ import {
   sanitizeMetaReturnPath,
   verifySignedMetaOAuthState,
 } from '../../src/lib/social/meta-oauth';
+import {
+  buildInstagramAuthorizeUrl,
+  createSignedInstagramOAuthState,
+  verifySignedInstagramOAuthState,
+} from '../../src/lib/social/instagram-oauth';
 
 test('buildMetaAuthorizeUrl requests only Instagram/Page scopes and never email', () => {
   process.env.META_APP_ID = '1612758976868633';
@@ -62,4 +67,32 @@ test('signed Meta OAuth state validates HMAC + nonce and blocks open redirects',
 
   assert.throws(() => verifySignedMetaOAuthState(`${stateToken}tampered`, nonce));
   assert.throws(() => verifySignedMetaOAuthState(stateToken, 'wrong_nonce'));
+});
+
+test('buildInstagramAuthorizeUrl targets instagram.com with instagram_business_basic and no Facebook requirement', () => {
+  process.env.INSTAGRAM_CLIENT_ID = '1697244028052808';
+  const { stateToken, nonce } = createSignedInstagramOAuthState({
+    userId: 'user_ig_only',
+    returnTo: '/creator?tab=social-media',
+  });
+
+  const urlStr = buildInstagramAuthorizeUrl({
+    redirectUri: 'https://www.theinfluencers.agency/api/social/instagram/callback',
+    stateToken,
+  });
+
+  const url = new URL(urlStr);
+  assert.equal(url.origin, 'https://www.instagram.com');
+  assert.equal(url.pathname, '/oauth/authorize');
+  assert.equal(url.searchParams.get('client_id'), '1697244028052808');
+  assert.equal(url.searchParams.get('enable_fb_login'), '0');
+  assert.equal(
+    url.searchParams.get('redirect_uri'),
+    'https://www.theinfluencers.agency/api/social/instagram/callback'
+  );
+  assert.equal(url.searchParams.get('scope'), 'instagram_business_basic');
+
+  const verified = verifySignedInstagramOAuthState(stateToken, nonce);
+  assert.equal(verified.userId, 'user_ig_only');
+  assert.equal(verified.platform, 'instagram');
 });

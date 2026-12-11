@@ -5,10 +5,12 @@ import {
   SocialTokenError,
 } from '@/lib/social/clerk-tokens';
 import {
+  fetchDirectInstagramAnalytics,
   fetchMetaAnalytics,
   fetchXAnalytics,
   fetchYouTubeAnalytics,
 } from '@/lib/social/fetchers';
+import { getStoredDirectInstagramToken } from '@/lib/social/instagram-oauth';
 import {
   getStoredSocialSnapshots,
   upsertSocialAnalyticsSnapshot,
@@ -51,17 +53,23 @@ export async function GET() {
 export async function POST() {
   try {
     const userId = await requireAuthenticatedClerkUserId();
-    const { providers } = await getLinkedSocialProvidersForUser(userId);
+    const { providers, rawProviders } = await getLinkedSocialProvidersForUser(userId);
     const syncedAt = new Date().toISOString();
 
     const shouldSyncYouTube = providers.includes('youtube');
+    const hasDirectIg =
+      rawProviders.includes('instagram_direct') ||
+      Boolean((await getStoredDirectInstagramToken(userId))?.accessToken);
     const shouldSyncMeta =
-      providers.includes('facebook') || providers.includes('instagram');
+      providers.includes('facebook') ||
+      (!hasDirectIg && providers.includes('instagram'));
+    const shouldSyncDirectIg = hasDirectIg;
     const shouldSyncX = providers.includes('x');
 
-    const [ytSettled, metaSettled, xSettled] = await Promise.allSettled([
+    const [ytSettled, metaSettled, igSettled, xSettled] = await Promise.allSettled([
       shouldSyncYouTube ? fetchYouTubeAnalytics(userId) : Promise.resolve(null),
       shouldSyncMeta ? fetchMetaAnalytics(userId) : Promise.resolve(null),
+      shouldSyncDirectIg ? fetchDirectInstagramAnalytics(userId) : Promise.resolve(null),
       shouldSyncX ? fetchXAnalytics(userId) : Promise.resolve(null),
     ]);
 
@@ -91,14 +99,23 @@ export async function POST() {
     }
 
     if (metaSettled.status === 'fulfilled' && metaSettled.value) {
-      const [fbSaved, igSaved] = await Promise.all([
-        upsertSocialAnalyticsSnapshot(userId, metaSettled.value.facebook),
-        upsertSocialAnalyticsSnapshot(userId, metaSettled.value.instagram),
-      ]);
+      const fbSaved = await upsertSocialAnalyticsSnapshot(
+        userId,
+        metaSettled.value.facebook
+      );
       results.facebook = fbSaved;
-      results.instagram = igSaved;
 
-      for (const item of [fbSaved, igSaved]) {
+      const itemsToReport = [fbSaved];
+      if (!shouldSyncDirectIg) {
+        const igSaved = await upsertSocialAnalyticsSnapshot(
+          userId,
+          metaSettled.value.instagram
+        );
+        results.instagram = igSaved;
+        itemsToReport.push(igSaved);
+      }
+
+      for (const item of itemsToReport) {
         if (item.errorCode && item.status !== 'connected') {
           errors.push({
             platform: item.platform,
@@ -116,6 +133,28 @@ export async function POST() {
           metaSettled.reason instanceof Error
             ? metaSettled.reason.message
             : 'Meta sync failed.',
+      });
+    }
+
+    if (igSettled.status === 'fulfilled' && igSettled.value) {
+      const igSaved = await upsertSocialAnalyticsSnapshot(userId, igSettled.value);
+      results.instagram = igSaved;
+      if (igSaved.errorCode && igSaved.status !== 'connected') {
+        errors.push({
+          platform: 'instagram',
+          code: igSaved.errorCode,
+          message: igSaved.errorMessage || 'Instagram sync warning.',
+          needsReauthorization: igSaved.status === 'needs_reauthorization',
+        });
+      }
+    } else if (igSettled.status === 'rejected') {
+      errors.push({
+        platform: 'instagram',
+        code: 'SYNC_FAILED',
+        message:
+          igSettled.reason instanceof Error
+            ? igSettled.reason.message
+            : 'Instagram sync failed.',
       });
     }
 

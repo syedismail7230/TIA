@@ -114,12 +114,14 @@ function TiaClerkSignUpContent() {
 
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
-      const metaErr = params.get('meta_error');
-      const metaOk = params.get('meta_connected');
+      const metaErr = params.get('ig_error') || params.get('meta_error');
+      const metaOk = params.get('ig_connected') || params.get('meta_connected');
       if (metaErr) {
         setError(`Instagram & Facebook connection failed: ${metaErr}`);
       }
       if (metaErr || metaOk) {
+        params.delete('ig_error');
+        params.delete('ig_connected');
         params.delete('meta_error');
         params.delete('meta_connected');
         const qs = params.toString();
@@ -539,7 +541,7 @@ function TiaClerkSignUpContent() {
       setError('');
       setConnectingPlatform('instagram');
       const returnTo = encodeURIComponent('/register?role=CREATOR&step=3');
-      window.location.href = `/api/social/meta/connect?platform=instagram&returnTo=${returnTo}`;
+      window.location.href = `/api/social/instagram/connect?returnTo=${returnTo}`;
       return;
     }
 

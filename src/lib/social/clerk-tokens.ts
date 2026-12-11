@@ -6,6 +6,7 @@ import {
   matchesSocialPlatform,
 } from './scopes';
 import { getStoredDirectMetaToken } from './meta-oauth';
+import { getStoredDirectInstagramToken } from './instagram-oauth';
 import type { SupportedSocialProvider } from './types';
 
 export class SocialTokenError extends Error {
@@ -66,7 +67,21 @@ export async function getClerkOAuthToken(params: {
   logicalPlatform: SupportedSocialProvider;
   requiredScopes?: readonly string[];
 }): Promise<ClerkOAuthTokenResult> {
-  // Check TIA direct Meta OAuth token first for Facebook / Instagram
+  // Check TIA direct Instagram Login token first when resolving Instagram
+  if (params.logicalPlatform === 'instagram') {
+    const directIg = await getStoredDirectInstagramToken(params.userId);
+    if (directIg?.accessToken) {
+      return {
+        userId: params.userId,
+        provider: 'instagram' as OAuthProvider,
+        token: directIg.accessToken,
+        scopes: directIg.scopes,
+        externalAccountId: directIg.accountId || `instagram_direct_${params.userId}`,
+      };
+    }
+  }
+
+  // Check TIA direct Meta OAuth token for Facebook / Page-linked Instagram
   if (params.logicalPlatform === 'facebook' || params.logicalPlatform === 'instagram') {
     const directMeta = await getStoredDirectMetaToken(params.userId);
     if (directMeta?.accessToken) {
@@ -262,12 +277,21 @@ export async function getLinkedSocialProvidersForUser(
     }
   }
 
-  const directMeta = await getStoredDirectMetaToken(userId, user);
+  const [directMeta, directIg] = await Promise.all([
+    getStoredDirectMetaToken(userId, user),
+    getStoredDirectInstagramToken(userId, user),
+  ]);
   if (directMeta?.accessToken) {
     detected.add('facebook');
     detected.add('instagram');
     if (!rawProviders.includes('meta_direct')) {
       rawProviders.push('meta_direct');
+    }
+  }
+  if (directIg?.accessToken) {
+    detected.add('instagram');
+    if (!rawProviders.includes('instagram_direct')) {
+      rawProviders.push('instagram_direct');
     }
   }
 

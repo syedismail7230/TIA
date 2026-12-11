@@ -1,6 +1,10 @@
 import type { OAuthProvider } from '@clerk/shared/types';
 import { getClerkOAuthToken, SocialTokenError } from './clerk-tokens';
 import {
+  getStoredDirectInstagramToken,
+  INSTAGRAM_BUSINESS_REQUIRED_SCOPES,
+} from './instagram-oauth';
+import {
   META_REQUIRED_SCOPES,
   X_REQUIRED_SCOPES,
   YOUTUBE_REQUIRED_SCOPES,
@@ -448,6 +452,168 @@ interface MetaIgMediaResponse {
   error?: { message?: string; code?: number };
 }
 
+interface InstagramDirectMeResponse {
+  id?: string;
+  user_id?: string;
+  username?: string;
+  name?: string;
+  profile_picture_url?: string;
+  followers_count?: number;
+  follows_count?: number;
+  media_count?: number;
+  error?: { message?: string; code?: number };
+}
+
+function mapInstagramMediaItems(
+  items: NonNullable<MetaIgMediaResponse['data']>,
+  followers: number,
+  syncedAt: string
+): NormalizedContentItem[] {
+  return items.map((m) => {
+    const likes = toInt(m.like_count);
+    const comments = toInt(m.comments_count);
+    const er =
+      followers > 0
+        ? Number((((likes + comments) / followers) * 100).toFixed(2))
+        : 0;
+    return {
+      id: m.id,
+      platform: 'instagram',
+      title: (m.caption || `Instagram ${m.media_type || 'Post'}`).slice(0, 120),
+      url: m.permalink,
+      thumbnailUrl: m.thumbnail_url || m.media_url,
+      publishedAt: m.timestamp || syncedAt,
+      views: 0,
+      likes,
+      comments,
+      shares: 0,
+      engagementRate: er,
+      mediaType: m.media_type || 'POST',
+    };
+  });
+}
+
+export async function fetchDirectInstagramAnalytics(
+  userId: string
+): Promise<NormalizedSocialAnalytics> {
+  const syncedAt = new Date().toISOString();
+  const directIg = await getStoredDirectInstagramToken(userId);
+
+  // If no standalone Instagram Login token exists, fall back to Meta Page-linked IG discovery
+  if (!directIg?.accessToken) {
+    const bundle = await fetchMetaAnalytics(userId);
+    return bundle.instagram;
+  }
+
+  const encodedToken = encodeURIComponent(directIg.accessToken);
+  const meUrl =
+    `https://graph.instagram.com/v21.0/me` +
+    `?fields=id,user_id,username,name,profile_picture_url,followers_count,follows_count,media_count` +
+    `&access_token=${encodedToken}`;
+
+  const meRes = await fetchJsonSafe<InstagramDirectMeResponse>(meUrl);
+
+  if (!meRes.ok || meRes.data?.error || (!meRes.data?.id && !meRes.data?.user_id)) {
+    const msg =
+      meRes.data?.error?.message ||
+      meRes.rawText ||
+      'Unable to query Instagram Graph API.';
+    const isPermError =
+      meRes.status === 401 ||
+      meRes.status === 403 ||
+      meRes.data?.error?.code === 190 ||
+      meRes.data?.error?.code === 200 ||
+      /permission|oauth|scope|access token/i.test(msg);
+
+    return {
+      platform: 'instagram',
+      status: isPermError ? 'needs_reauthorization' : 'error',
+      handle: directIg.accountName || 'Instagram connected',
+      followers: 0,
+      totalViews: 0,
+      engagementMetrics: { engagementRate: 0 },
+      recentContent: [],
+      grantedScopes: directIg.scopes,
+      requiredScopes: [...INSTAGRAM_BUSINESS_REQUIRED_SCOPES],
+      syncedAt,
+      errorCode: isPermError ? 'MISSING_SCOPES' : `IG_${meRes.status}`,
+      errorMessage: msg,
+    };
+  }
+
+  const igProfile = meRes.data;
+  const igUserId = igProfile.user_id || igProfile.id || directIg.accountId || 'me';
+  const followers = toInt(igProfile.followers_count);
+
+  const mediaUrl =
+    `https://graph.instagram.com/v21.0/me/media` +
+    `?fields=id,caption,like_count,comments_count,media_type,permalink,thumbnail_url,media_url,timestamp` +
+    `&limit=10&access_token=${encodedToken}`;
+
+  const hasInsightsScope = directIg.scopes.some((s) =>
+    s.toLowerCase().includes('manage_insights')
+  );
+  const sinceUnix = Math.floor((Date.now() - 28 * 86_400_000) / 1000);
+  const untilUnix = Math.floor(Date.now() / 1000);
+
+  const [mediaRes, insightsRes] = await Promise.all([
+    fetchJsonSafe<MetaIgMediaResponse>(mediaUrl),
+    hasInsightsScope
+      ? fetchJsonSafe<MetaIgInsightsResponse>(
+          `https://graph.instagram.com/v21.0/${encodeURIComponent(
+            igUserId
+          )}/insights?metric=reach&period=day&since=${sinceUnix}&until=${untilUnix}&access_token=${encodedToken}`
+        )
+      : Promise.resolve(null),
+  ]);
+
+  let reach30d = 0;
+  if (insightsRes?.ok && insightsRes.data?.data) {
+    const reachMetric = insightsRes.data.data.find((m) => m.name === 'reach');
+    if (reachMetric?.values) {
+      reach30d = reachMetric.values.reduce((sum, v) => sum + toInt(v.value), 0);
+    }
+  }
+
+  let igMedia: NormalizedContentItem[] = [];
+  let igWarning: string | undefined;
+  if (mediaRes.ok && mediaRes.data?.data) {
+    igMedia = mapInstagramMediaItems(mediaRes.data.data, followers, syncedAt);
+  } else if (mediaRes.data?.error) {
+    igWarning = mediaRes.data.error.message;
+  }
+
+  return {
+    platform: 'instagram',
+    status: 'connected',
+    accountId: igUserId,
+    handle: igProfile.username ? `@${igProfile.username}` : igUserId,
+    displayName: igProfile.name,
+    profileUrl: igProfile.username
+      ? `https://www.instagram.com/${igProfile.username}/`
+      : undefined,
+    profileImageUrl: igProfile.profile_picture_url,
+    followers,
+    totalViews: reach30d || followers,
+    contentCount: toInt(igProfile.media_count) || igMedia.length,
+    engagementMetrics: {
+      engagementRate: computeContentEngagementRate(igMedia, followers),
+      likes: igMedia.reduce((s, item) => s + item.likes, 0),
+      comments: igMedia.reduce((s, item) => s + item.comments, 0),
+      reach30d: reach30d || undefined,
+    },
+    recentContent: igMedia,
+    grantedScopes: directIg.scopes,
+    requiredScopes: [...INSTAGRAM_BUSINESS_REQUIRED_SCOPES],
+    syncedAt,
+    warning: igWarning,
+    metadata: {
+      authSource: 'instagram_direct',
+      followsCount: toInt(igProfile.follows_count),
+    },
+  };
+}
+
 export async function fetchMetaAnalytics(
   userId: string
 ): Promise<MetaAnalyticsBundle> {
@@ -708,28 +874,7 @@ export async function fetchMetaAnalytics(
   const igFollowers = toInt(igAccount.followers_count);
 
   if (mediaRes.ok && mediaRes.data?.data) {
-    igMedia = mediaRes.data.data.map((m) => {
-      const likes = toInt(m.like_count);
-      const comments = toInt(m.comments_count);
-      const er =
-        igFollowers > 0
-          ? Number((((likes + comments) / igFollowers) * 100).toFixed(2))
-          : 0;
-      return {
-        id: m.id,
-        platform: 'instagram',
-        title: (m.caption || `Instagram ${m.media_type || 'Post'}`).slice(0, 120),
-        url: m.permalink,
-        thumbnailUrl: m.thumbnail_url || m.media_url,
-        publishedAt: m.timestamp || syncedAt,
-        views: 0,
-        likes,
-        comments,
-        shares: 0,
-        engagementRate: er,
-        mediaType: m.media_type || 'POST',
-      };
-    });
+    igMedia = mapInstagramMediaItems(mediaRes.data.data, igFollowers, syncedAt);
   } else if (mediaRes.data?.error && !igWarning) {
     igWarning = mediaRes.data.error.message;
   }
