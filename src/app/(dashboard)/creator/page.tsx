@@ -3012,21 +3012,21 @@ function CreatorPortalContent() {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  width: '38px',
-                  height: '38px',
-                  borderRadius: '50%',
+                  width: '40px',
+                  height: '40px',
+                  borderRadius: '12px',
                   border: 'none',
-                  backgroundColor: notificationsDropdownOpen ? '#EFF6FF' : 'transparent',
+                  backgroundColor: notificationsDropdownOpen ? '#EFF6FF' : '#F8FAFC',
                   color: unreadNotificationsCount > 0 || notificationsDropdownOpen ? '#0052FF' : '#475569',
                   cursor: 'pointer',
                   outline: 'none',
                   transition: 'all 0.15s ease',
                 }}
                 onMouseEnter={(e) => {
-                  if (!notificationsDropdownOpen) e.currentTarget.style.backgroundColor = '#F1F5F9';
+                  if (!notificationsDropdownOpen) e.currentTarget.style.backgroundColor = '#EFF6FF';
                 }}
                 onMouseLeave={(e) => {
-                  if (!notificationsDropdownOpen) e.currentTarget.style.backgroundColor = 'transparent';
+                  if (!notificationsDropdownOpen) e.currentTarget.style.backgroundColor = '#F8FAFC';
                 }}
               >
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
@@ -3934,24 +3934,27 @@ function CreatorPortalContent() {
       </main>
 
       {/* Fixed Mobile Bottom Navigation Bar */}
-      <nav className="portal-mobile-bottom-nav">
+      <nav className="portal-mobile-bottom-nav" aria-label="Primary">
         {navTabs.map((tab) => {
           const isActive = activeTab === tab.id;
+          const label =
+            tab.id === 'settings'
+              ? 'Profile'
+              : tab.label === 'Social Media'
+                ? 'Socials'
+                : tab.label;
           return (
             <button
               key={tab.id}
               type="button"
               onClick={() => handleTabChange(tab.id)}
+              aria-label={label}
+              title={label}
               className={`portal-bottom-nav-item ${isActive ? 'active' : ''}`}
             >
-              <div>{tab.id === 'settings' ? <ProfileIcon size={17} /> : tab.icon}</div>
-              <span>
-                {tab.id === 'settings'
-                  ? 'Profile'
-                  : tab.label === 'Social Media'
-                    ? 'Socials'
-                    : tab.label}
-              </span>
+              <div className="portal-bottom-nav-icon">
+                {tab.id === 'settings' ? <ProfileIcon size={20} /> : React.cloneElement(tab.icon as React.ReactElement<any>, { size: 20 })}
+              </div>
             </button>
           );
         })}

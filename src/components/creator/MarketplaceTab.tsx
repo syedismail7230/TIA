@@ -880,6 +880,17 @@ export function MarketplaceTab({
                 .tia-filter-btn-mobile {
                   display: inline-flex !important;
                 }
+                .tia-greeting-row {
+                  gap: 12px !important;
+                  margin-bottom: 14px !important;
+                }
+                .tia-hashes-bar {
+                  width: 100% !important;
+                  justify-content: space-between !important;
+                  padding: 10px 14px !important;
+                  border-radius: 14px !important;
+                  box-sizing: border-box !important;
+                }
               }
               @media (min-width: 769px) {
                 .tia-filter-desktop-group {
@@ -897,10 +908,97 @@ export function MarketplaceTab({
               }
             `}</style>
 
+            {/* Dynamic Time-Aware Personalized Greeting Header + Low Hashes Buy Bar */}
+            <div className="tia-greeting-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', flexWrap: 'wrap', gap: '14px' }}>
+              <div>
+                <h3 style={{ fontSize: '21px', fontWeight: 900, color: '#0F172A', margin: '0 0 3px 0', letterSpacing: '-0.02em' }}>
+                  {dynamicGreeting.title}
+                </h3>
+                <p style={{ fontSize: '13.5px', color: '#64748B', margin: 0, fontWeight: 500, lineHeight: 1.45 }}>
+                  {dynamicGreeting.subtitle}
+                </p>
+              </div>
+
+              {/* Buy Hash Bar: Visible when application hashes are low (<= 1) */}
+              {applyCredits <= 1 && (
+                <div
+                  className="tia-hashes-bar"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '12px',
+                    backgroundColor: '#FFFFFF',
+                    border: 'none',
+                    borderRadius: '12px',
+                    padding: '8px 14px',
+                    boxShadow: '0 2px 8px rgba(0, 82, 255, 0.06)',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <div
+                      style={{
+                        width: '26px',
+                        height: '26px',
+                        borderRadius: '8px',
+                        backgroundColor: '#EFF6FF',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: '#0052FF',
+                      }}
+                    >
+                      <HashIcon size={13} color="#0052FF" />
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center' }}>
+                      <span style={{ fontSize: '12.5px', fontWeight: 800, color: applyCredits === 0 ? '#DC2626' : '#1E40AF' }}>
+                        {applyCredits === 0 ? '0 Hashes Left' : '1 Hash Remaining'}
+                      </span>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab('payments');
+                      setShowCreditsStoreView(true);
+                      router.replace('/creator?tab=payments');
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    style={{
+                      backgroundColor: '#0052FF',
+                      color: '#FFFFFF',
+                      border: 'none',
+                      borderRadius: '9999px',
+                      padding: '7px 15px',
+                      fontSize: '12px',
+                      fontWeight: 800,
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '5px',
+                      boxShadow: '0 2px 8px rgba(0, 82, 255, 0.25)',
+                      transition: 'all 0.15s ease',
+                      whiteSpace: 'nowrap',
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = '#0040D6';
+                      e.currentTarget.style.transform = 'translateY(-1px)';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = '#0052FF';
+                      e.currentTarget.style.transform = 'none';
+                    }}
+                  >
+                    <span>+ Buy Hash</span>
+                  </button>
+                </div>
+              )}
+            </div>
+
             {/* Search, Filter & Sort Toolbar (Clean, Responsive) */}
             <div
               style={{
-                marginBottom: '20px',
+                marginBottom: '18px',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '10px',
@@ -1998,92 +2096,6 @@ export function MarketplaceTab({
                     }}
                   >
                     View Results ({filteredCampaigns.length})
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {/* Dynamic Time-Aware Personalized Greeting Header + Low Credits Buy Button */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px', flexWrap: 'wrap', gap: '14px' }}>
-              <div>
-                <h3 style={{ fontSize: '22px', fontWeight: 900, color: '#0F172A', margin: '0 0 4px 0', letterSpacing: '-0.02em' }}>
-                  {dynamicGreeting.title}
-                </h3>
-                <p style={{ fontSize: '14.5px', color: '#64748B', margin: 0, fontWeight: 500, lineHeight: 1.45 }}>
-                  {dynamicGreeting.subtitle}
-                </p>
-              </div>
-
-              {/* Buy Credit Button in this row: Visible ONLY when application credits are low (<= 1) */}
-              {applyCredits <= 1 && (
-                <div
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '12px',
-                    backgroundColor: '#FFFFFF',
-                    border: 'none',
-                    borderRadius: '12px',
-                    padding: '8px 14px',
-                    boxShadow: '0 2px 8px rgba(0, 82, 255, 0.06)',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <div
-                      style={{
-                        width: '24px',
-                        height: '24px',
-                        borderRadius: '6px',
-                        backgroundColor: '#EFF6FF',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        color: '#0052FF',
-                      }}
-                    >
-                      <HashIcon size={13} color="#0052FF" />
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center' }}>
-                      <span style={{ fontSize: '12.5px', fontWeight: 800, color: applyCredits === 0 ? '#DC2626' : '#1E40AF' }}>
-                        {applyCredits === 0 ? '0 Hashes Left' : '1 Hash Remaining'}
-                      </span>
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveTab('payments');
-                      setShowCreditsStoreView(true);
-                      router.replace('/creator?tab=payments');
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    style={{
-                      backgroundColor: '#0052FF',
-                      color: '#FFFFFF',
-                      border: 'none',
-                      borderRadius: '8px',
-                      padding: '6px 14px',
-                      fontSize: '12px',
-                      fontWeight: 800,
-                      cursor: 'pointer',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '5px',
-                      boxShadow: '0 2px 6px rgba(0, 82, 255, 0.28)',
-                      transition: 'all 0.15s ease',
-                      whiteSpace: 'nowrap',
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.backgroundColor = '#0040D6';
-                      e.currentTarget.style.transform = 'translateY(-1px)';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.backgroundColor = '#0052FF';
-                      e.currentTarget.style.transform = 'none';
-                    }}
-                  >
-                    <span>+ Buy Hash</span>
                   </button>
                 </div>
               )}
