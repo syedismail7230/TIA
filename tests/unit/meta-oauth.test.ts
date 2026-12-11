@@ -32,10 +32,7 @@ test('buildMetaAuthorizeUrl requests only Instagram/Page scopes and never email'
   assert.equal(url.searchParams.get('auth_type'), 'rerequest');
 
   const scopes = (url.searchParams.get('scope') || '').split(',');
-  assert.deepEqual(scopes, [
-    'pages_show_list',
-    'pages_read_engagement',
-  ]);
+  assert.deepEqual(scopes, ['pages_show_list']);
   assert.equal(scopes.includes('email'), false);
 });
 

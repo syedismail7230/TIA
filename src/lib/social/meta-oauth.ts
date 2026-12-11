@@ -84,6 +84,18 @@ export function verifySignedMetaOAuthState(
   };
 }
 
+export function getRequestedMetaScopes(): string[] {
+  const configured = process.env.META_OAUTH_SCOPES?.trim();
+  if (configured) {
+    const parsed = configured
+      .split(/[\s,]+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (parsed.length > 0) return parsed;
+  }
+  return [...META_REQUIRED_SCOPES];
+}
+
 export function buildMetaAuthorizeUrl(params: {
   redirectUri: string;
   stateToken: string;
@@ -99,7 +111,7 @@ export function buildMetaAuthorizeUrl(params: {
   url.searchParams.set('redirect_uri', params.redirectUri);
   url.searchParams.set('state', params.stateToken);
   url.searchParams.set('response_type', 'code');
-  url.searchParams.set('scope', META_REQUIRED_SCOPES.join(','));
+  url.searchParams.set('scope', getRequestedMetaScopes().join(','));
   if (params.reauthorize) {
     url.searchParams.set('auth_type', 'rerequest');
   }

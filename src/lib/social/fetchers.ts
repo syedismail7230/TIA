@@ -735,42 +735,47 @@ export async function fetchMetaAnalytics(
   );
   const pageToken = primaryPage.access_token || tokenInfo.token;
 
+  const hasReadEngagement = tokenInfo.scopes.some(
+    (s) => s.toLowerCase() === 'pages_read_engagement'
+  );
   let fbPosts: NormalizedContentItem[] = [];
   let fbWarning: string | undefined;
 
-  const fbPostsRes = await fetchJsonSafe<MetaPagePostsResponse>(
-    `https://graph.facebook.com/v21.0/${encodeURIComponent(
-      primaryPage.id
-    )}/posts?fields=id,message,created_time,permalink_url,shares,likes.summary(true),comments.summary(true)&limit=6&access_token=${encodeURIComponent(
-      pageToken
-    )}`
-  );
+  if (hasReadEngagement) {
+    const fbPostsRes = await fetchJsonSafe<MetaPagePostsResponse>(
+      `https://graph.facebook.com/v21.0/${encodeURIComponent(
+        primaryPage.id
+      )}/posts?fields=id,message,created_time,permalink_url,shares,likes.summary(true),comments.summary(true)&limit=6&access_token=${encodeURIComponent(
+        pageToken
+      )}`
+    );
 
-  if (fbPostsRes.ok && fbPostsRes.data?.data) {
-    fbPosts = fbPostsRes.data.data.map((post) => {
-      const likes = toInt(post.likes?.summary?.total_count);
-      const comments = toInt(post.comments?.summary?.total_count);
-      const shares = toInt(post.shares?.count);
-      const er =
-        fbFollowers > 0
-          ? Number((((likes + comments + shares) / fbFollowers) * 100).toFixed(2))
-          : 0;
-      return {
-        id: post.id,
-        platform: 'facebook',
-        title: (post.message || 'Facebook Page Post').slice(0, 120),
-        url: post.permalink_url,
-        publishedAt: post.created_time || syncedAt,
-        views: 0,
-        likes,
-        comments,
-        shares,
-        engagementRate: er,
-        mediaType: 'POST',
-      };
-    });
-  } else if (!fbPostsRes.ok) {
-    fbWarning = 'Facebook Page posts require pages_read_engagement approval.';
+    if (fbPostsRes.ok && fbPostsRes.data?.data) {
+      fbPosts = fbPostsRes.data.data.map((post) => {
+        const likes = toInt(post.likes?.summary?.total_count);
+        const comments = toInt(post.comments?.summary?.total_count);
+        const shares = toInt(post.shares?.count);
+        const er =
+          fbFollowers > 0
+            ? Number((((likes + comments + shares) / fbFollowers) * 100).toFixed(2))
+            : 0;
+        return {
+          id: post.id,
+          platform: 'facebook',
+          title: (post.message || 'Facebook Page Post').slice(0, 120),
+          url: post.permalink_url,
+          publishedAt: post.created_time || syncedAt,
+          views: 0,
+          likes,
+          comments,
+          shares,
+          engagementRate: er,
+          mediaType: 'POST',
+        };
+      });
+    } else if (!fbPostsRes.ok) {
+      fbWarning = 'Facebook Page posts require pages_read_engagement approval.';
+    }
   }
 
   const facebookAnalytics: NormalizedSocialAnalytics = {

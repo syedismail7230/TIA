@@ -7,7 +7,6 @@ export const YOUTUBE_REQUIRED_SCOPES = [
 
 export const META_REQUIRED_SCOPES = [
   'pages_show_list',
-  'pages_read_engagement',
 ] as const;
 
 export const INSTAGRAM_DIRECT_SCOPES = [
@@ -42,7 +41,6 @@ export const SOCIAL_PROVIDER_CONFIG: Record<
     requiredScopes: META_REQUIRED_SCOPES,
     scopeDisplayNames: [
       'pages_show_list',
-      'pages_read_engagement',
     ],
   },
   instagram: {
