@@ -40,6 +40,15 @@ interface BankAccountPageProps {
   onUnlinkBank: () => void;
 }
 
+function toCleanTitleCase(text: string): string {
+  return text
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
+
 export function BankAccountPage({
   bankAccount,
   bankForm,
@@ -278,39 +287,79 @@ export function BankAccountPage({
               </div>
             </div>
 
-            {/* Live RBI / Razorpay IFSC Verification Box */}
+            {/* Live RBI / Razorpay IFSC Verification Pill */}
             {(ifscLoading || ifscLookup || ifscError || bankForm.bankName) && (
               <div
                 style={{
-                  backgroundColor: ifscError ? '#FEF2F2' : '#EFF6FF',
-                  border: `1px solid ${ifscError ? '#FECACA' : '#BFDBFE'}`,
+                  backgroundColor: ifscError ? '#FEF2F2' : '#F8FAFC',
                   borderRadius: '14px',
                   padding: '12px 14px',
                   fontSize: '12.5px',
-                  color: ifscError ? '#B91C1C' : '#1E3A8A',
+                  color: ifscError ? '#B91C1C' : '#0F172A',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '12px',
                 }}
               >
                 {ifscLoading ? (
-                  <span>Verifying IFSC against RBI &amp; Razorpay Directory...</span>
+                  <span style={{ color: '#64748B', fontWeight: 500 }}>Looking up bank branch...</span>
                 ) : ifscError ? (
-                  <span>{ifscError}</span>
+                  <span style={{ fontWeight: 600 }}>{ifscError}</span>
                 ) : ifscLookup ? (
-                  <div>
-                    <div style={{ fontWeight: 800, color: '#0052FF', fontSize: '13.5px' }}>{ifscLookup.bank}</div>
-                    <div style={{ fontSize: '12px', color: '#334155', marginTop: '3px' }}>
-                      Branch: {ifscLookup.branch}
-                      {ifscLookup.city ? `, ${ifscLookup.city}` : ''}
-                      {ifscLookup.state ? `, ${ifscLookup.state}` : ''}
+                  <>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+                      <div
+                        style={{
+                          width: '32px',
+                          height: '32px',
+                          borderRadius: '10px',
+                          backgroundColor: '#FFFFFF',
+                          color: '#0052FF',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          flexShrink: 0,
+                          boxShadow: '0 1px 3px rgba(15, 23, 42, 0.06)',
+                        }}
+                      >
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <line x1="3" y1="22" x2="21" y2="22" />
+                          <line x1="6" y1="18" x2="6" y2="11" />
+                          <line x1="10" y1="18" x2="10" y2="11" />
+                          <line x1="14" y1="18" x2="14" y2="11" />
+                          <line x1="18" y1="18" x2="18" y2="11" />
+                          <polygon points="12 2 20 7 4 7" />
+                        </svg>
+                      </div>
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontWeight: 700, color: '#0F172A', fontSize: '13.5px', lineHeight: 1.25 }}>
+                          {ifscLookup.bank}
+                        </div>
+                        <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          {[ifscLookup.branch, ifscLookup.city, ifscLookup.state]
+                            .filter(Boolean)
+                            .map((part) => toCleanTitleCase(part))
+                            .join(', ')}
+                        </div>
+                      </div>
                     </div>
-                    <div style={{ fontSize: '11px', color: '#059669', fontWeight: 700, marginTop: '4px' }}>
-                      Rails:{' '}
-                      {[ifscLookup.imps && 'IMPS', ifscLookup.neft && 'NEFT', ifscLookup.rtgs && 'RTGS', ifscLookup.upi && 'UPI']
-                        .filter(Boolean)
-                        .join(' • ')}
-                    </div>
-                  </div>
+                    <span
+                      style={{
+                        backgroundColor: '#ECFDF5',
+                        color: '#059669',
+                        fontSize: '11px',
+                        fontWeight: 700,
+                        padding: '4px 9px',
+                        borderRadius: '999px',
+                        flexShrink: 0,
+                      }}
+                    >
+                      Verified
+                    </span>
+                  </>
                 ) : (
-                  <div style={{ fontWeight: 700, color: '#0F172A' }}>Bank: {bankForm.bankName}</div>
+                  <div style={{ fontWeight: 600, color: '#0F172A' }}>{bankForm.bankName}</div>
                 )}
               </div>
             )}
