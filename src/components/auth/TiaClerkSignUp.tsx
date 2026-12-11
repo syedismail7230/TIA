@@ -103,6 +103,65 @@ function TiaClerkSignUpContent() {
 
   // Step 3: Real Clerk External Accounts
   const [connectingPlatform, setConnectingPlatform] = useState<string | null>(null);
+  const [directMetaConnected, setDirectMetaConnected] = useState<{
+    handle: string;
+    audience: string;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!isSignedIn || step !== 3) return;
+    let active = true;
+
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const metaErr = params.get('meta_error');
+      const metaOk = params.get('meta_connected');
+      if (metaErr) {
+        setError(`Instagram & Facebook connection failed: ${metaErr}`);
+      }
+      if (metaErr || metaOk) {
+        params.delete('meta_error');
+        params.delete('meta_connected');
+        const qs = params.toString();
+        window.history.replaceState(
+          {},
+          '',
+          `${window.location.pathname}${qs ? `?${qs}` : ''}`
+        );
+      }
+    }
+
+    (async () => {
+      try {
+        const res = await fetch('/api/social/sync-all', { cache: 'no-store' });
+        if (!res.ok || !active) return;
+        const data = await res.json();
+        const ig = data?.results?.instagram;
+        const fb = data?.results?.facebook;
+        const providers: string[] = Array.isArray(data?.linkedProviders)
+          ? data.linkedProviders
+          : [];
+        if (
+          providers.includes('instagram') ||
+          providers.includes('facebook') ||
+          ig?.status === 'connected' ||
+          fb?.status === 'connected'
+        ) {
+          const followers = ig?.followers ?? fb?.followers ?? 0;
+          setDirectMetaConnected({
+            handle: ig?.handle || fb?.handle || 'Meta Connected',
+            audience: followers > 0 ? `${followers.toLocaleString()} followers` : 'Connected',
+          });
+        }
+      } catch {
+        // Non-fatal hydration
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [isSignedIn, step]);
 
   const connectedSocials = useMemo(() => {
     const accounts = user?.externalAccounts ?? [];
@@ -122,12 +181,22 @@ function TiaClerkSignUpContent() {
         engagement: '',
       };
     };
+    const clerkIg = findBy((p) => p.includes('instagram') || p.includes('facebook'));
     return {
-      instagram: findBy((p) => p.includes('instagram') || p.includes('facebook')),
+      instagram:
+        clerkIg ||
+        (directMetaConnected
+          ? {
+              handle: directMetaConnected.handle,
+              verified: true,
+              audience: directMetaConnected.audience,
+              engagement: '',
+            }
+          : null),
       youtube: findBy((p) => p.includes('google') || p.includes('youtube')),
       twitter: findBy((p) => p === 'x' || p === 'oauth_x' || p.includes('twitter')),
     };
-  }, [user?.externalAccounts]);
+  }, [user?.externalAccounts, directMetaConnected]);
 
   const isBusy = submitting || (clerk.loaded && fetchStatus === 'fetching');
   const isValidEmail = (val: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.trim());
@@ -466,8 +535,16 @@ function TiaClerkSignUpContent() {
       return;
     }
 
+    if (platform === 'instagram') {
+      setError('');
+      setConnectingPlatform('instagram');
+      const returnTo = encodeURIComponent('/register?role=CREATOR&step=3');
+      window.location.href = `/api/social/meta/connect?platform=instagram&returnTo=${returnTo}`;
+      return;
+    }
+
     const providerKey =
-      platform === 'youtube' ? 'youtube' : platform === 'instagram' ? 'instagram' : 'x';
+      platform === 'youtube' ? 'youtube' : 'x';
     const cfg = SOCIAL_PROVIDER_CONFIG[providerKey];
 
     setError('');

@@ -300,3 +300,28 @@ export async function getStoredSocialSnapshots(
     return { ...memorySnapshots };
   }
 }
+
+export async function clearStoredMetaSnapshots(clerkUserId: string): Promise<void> {
+  const existingMap = fallbackMemoryStore.get(clerkUserId);
+  if (existingMap) {
+    delete existingMap.facebook;
+    delete existingMap.instagram;
+  }
+
+  try {
+    const client = await clerkClient();
+    const clerkUser = await client.users.getUser(clerkUserId);
+    const dbUser = await syncClerkUserToPrisma(clerkUser);
+    if (!dbUser?.creatorProfile?.id) return;
+
+    await prisma.socialAccount.updateMany({
+      where: {
+        creatorId: dbUser.creatorProfile.id,
+        platform: { in: ['FACEBOOK', 'INSTAGRAM'] },
+      },
+      data: { connectionStatus: 'DISCONNECTED' },
+    });
+  } catch {
+    // Non-fatal fallback
+  }
+}

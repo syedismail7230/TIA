@@ -5,6 +5,7 @@ import {
   isVerifiedExternalAccount,
   matchesSocialPlatform,
 } from './scopes';
+import { getStoredDirectMetaToken } from './meta-oauth';
 import type { SupportedSocialProvider } from './types';
 
 export class SocialTokenError extends Error {
@@ -65,6 +66,38 @@ export async function getClerkOAuthToken(params: {
   logicalPlatform: SupportedSocialProvider;
   requiredScopes?: readonly string[];
 }): Promise<ClerkOAuthTokenResult> {
+  // Check TIA direct Meta OAuth token first for Facebook / Instagram
+  if (params.logicalPlatform === 'facebook' || params.logicalPlatform === 'instagram') {
+    const directMeta = await getStoredDirectMetaToken(params.userId);
+    if (directMeta?.accessToken) {
+      const grantedScopes = directMeta.scopes;
+      if (
+        params.requiredScopes &&
+        params.requiredScopes.length > 0 &&
+        grantedScopes.length > 0
+      ) {
+        const missing = getMissingScopes(grantedScopes, params.requiredScopes);
+        if (missing.length > 0) {
+          throw new SocialTokenError({
+            message: `Missing required analytics permissions (${missing.join(', ')}). Please reauthorize access.`,
+            code: 'MISSING_SCOPES',
+            status: 403,
+            provider: params.logicalPlatform,
+            missingScopes: missing,
+          });
+        }
+      }
+
+      return {
+        userId: params.userId,
+        provider: 'facebook' as OAuthProvider,
+        token: directMeta.accessToken,
+        scopes: grantedScopes,
+        externalAccountId: directMeta.metaUserId || `meta_direct_${params.userId}`,
+      };
+    }
+  }
+
   const client = await clerkClient();
 
   // Deduplicate canonical provider names without triggering oauth_ deprecation warnings
@@ -226,6 +259,15 @@ export async function getLinkedSocialProvidersForUser(
       detected.add('instagram');
     } else if (provider === 'x' || provider === 'oauth_x' || provider.includes('twitter')) {
       detected.add('x');
+    }
+  }
+
+  const directMeta = await getStoredDirectMetaToken(userId, user);
+  if (directMeta?.accessToken) {
+    detected.add('facebook');
+    detected.add('instagram');
+    if (!rawProviders.includes('meta_direct')) {
+      rawProviders.push('meta_direct');
     }
   }
 
