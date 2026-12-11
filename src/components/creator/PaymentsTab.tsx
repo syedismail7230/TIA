@@ -109,12 +109,15 @@ export function PaymentsTab({
             return matchesSearch;
           });
 
-          // Dynamic metric totals
-          const totalInvoicedGross = payments.reduce((acc, curr) => acc + (curr.grossAmount || 0), 0);
-          const totalPaidGross = payments.filter((p) => p.status === 'PAID').reduce((acc, curr) => acc + (curr.grossAmount || 0), 0);
-          const totalUnpaidGross = payments.filter((p) => p.status === 'UNCLAIMED').reduce((acc, curr) => acc + (curr.grossAmount || 0), 0);
-          const paidCount = payments.filter((p) => p.status === 'PAID').length;
-          const unpaidCount = payments.filter((p) => p.status === 'UNCLAIMED').length;
+          // Dynamic metric totals (computed over real campaign payouts only so ₹1 bank verification & starter hash credits don't skew earnings)
+          const payoutTransactions = payments.filter(
+            (p) => (!p.txKind || p.txKind === 'PAYOUT') && !String(p.id || '').includes('cred'),
+          );
+          const totalInvoicedGross = payoutTransactions.reduce((acc, curr) => acc + (curr.grossAmount || 0), 0);
+          const totalPaidGross = payoutTransactions.filter((p) => p.status === 'PAID').reduce((acc, curr) => acc + (curr.grossAmount || 0), 0);
+          const totalUnpaidGross = payoutTransactions.filter((p) => p.status === 'UNCLAIMED').reduce((acc, curr) => acc + (curr.grossAmount || 0), 0);
+          const paidCount = payoutTransactions.filter((p) => p.status === 'PAID').length;
+          const unpaidCount = payoutTransactions.filter((p) => p.status === 'UNCLAIMED').length;
 
           // Pricing calculation helper for Buy Credits view
           const getCreditPricing = (qty: number) => {
@@ -937,14 +940,14 @@ export function PaymentsTab({
                                       fontWeight: 700,
                                       padding: '3px 10px',
                                       borderRadius: '9999px',
-                                      backgroundColor: isPaid ? '#ECFDF5' : '#FFF7ED',
-                                      color: isPaid ? '#059669' : '#EA580C',
+                                      backgroundColor: invoice.failureReason ? '#FEF2F2' : isPaid ? '#ECFDF5' : '#FFF7ED',
+                                      color: invoice.failureReason ? '#DC2626' : isPaid ? '#059669' : '#EA580C',
                                     }}
                                   >
-                                    {isPaid ? 'Paid' : 'Pending'}
+                                    {invoice.statusLabel || (isPaid ? 'Paid' : 'Pending')}
                                   </span>
                                 </td>
-                                <td style={{ padding: '12px', textAlign: 'right', fontWeight: 700, color: isPaid ? '#059669' : '#0F172A' }}>
+                                <td style={{ padding: '12px', textAlign: 'right', fontWeight: 700, color: invoice.txKind === 'FREE_HASH' ? '#0052FF' : isPaid ? '#059669' : '#0F172A' }}>
                                   {hideBalances ? '••••' : (invoice.priceFormatted || invoice.amount)}
                                 </td>
                               </tr>
@@ -974,7 +977,9 @@ export function PaymentsTab({
                       filteredInvoices.map((invoice) => {
                         const isSelected = selectedInvoice?.id === invoice.id;
                         const isPaid = invoice.status === 'PAID';
-                        const isCredit = invoice.id?.includes('cred');
+                        const isFreeHash = invoice.txKind === 'FREE_HASH';
+                        const isBankVerify = invoice.txKind === 'BANK_VERIFICATION';
+                        const isCredit = isFreeHash || invoice.txKind === 'HASH_TOPUP' || invoice.id?.includes('cred');
 
                         return (
                           <div
@@ -1002,8 +1007,8 @@ export function PaymentsTab({
                                   width: '40px',
                                   height: '40px',
                                   borderRadius: '50%',
-                                  backgroundColor: isCredit ? '#EFF6FF' : (invoice.logoBg || '#EFF6FF'),
-                                  color: isCredit ? '#0052FF' : '#FFFFFF',
+                                  backgroundColor: isCredit || isBankVerify ? '#EFF6FF' : (invoice.logoBg || '#EFF6FF'),
+                                  color: isCredit || isBankVerify ? '#0052FF' : '#FFFFFF',
                                   display: 'flex',
                                   alignItems: 'center',
                                   justifyContent: 'center',
@@ -1012,7 +1017,20 @@ export function PaymentsTab({
                                   flexShrink: 0,
                                 }}
                               >
-                                {isCredit ? <HashIcon size={16} color="#0052FF" /> : (invoice.initials || 'PH')}
+                                {isCredit ? (
+                                  <HashIcon size={16} color="#0052FF" />
+                                ) : isBankVerify ? (
+                                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0052FF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <line x1="3" y1="22" x2="21" y2="22" />
+                                    <line x1="6" y1="18" x2="6" y2="11" />
+                                    <line x1="10" y1="18" x2="10" y2="11" />
+                                    <line x1="14" y1="18" x2="14" y2="11" />
+                                    <line x1="18" y1="18" x2="18" y2="11" />
+                                    <polygon points="12 2 20 7 4 7" />
+                                  </svg>
+                                ) : (
+                                  invoice.initials || 'PH'
+                                )}
                               </div>
                               <div style={{ minWidth: 0, flex: 1 }}>
                                 <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#0F172A', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -1025,8 +1043,8 @@ export function PaymentsTab({
                             </div>
 
                             <div style={{ textAlign: 'right', flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '3px' }}>
-                              <div style={{ fontSize: '14px', fontWeight: 700, color: isCredit ? '#0F172A' : isPaid ? '#059669' : '#0F172A' }}>
-                                {hideBalances ? '••••' : `${isPaid && !isCredit ? '+' : ''}${invoice.priceFormatted || invoice.amount}`}
+                              <div style={{ fontSize: '14px', fontWeight: 700, color: isFreeHash ? '#0052FF' : isCredit || isBankVerify ? '#0F172A' : isPaid ? '#059669' : '#0F172A' }}>
+                                {hideBalances ? '••••' : `${isPaid && !isCredit && !isBankVerify ? '+' : ''}${invoice.priceFormatted || invoice.amount}`}
                               </div>
                               <span
                                 style={{
@@ -1034,11 +1052,11 @@ export function PaymentsTab({
                                   fontWeight: 700,
                                   padding: '2px 8px',
                                   borderRadius: '9999px',
-                                  backgroundColor: isPaid ? '#ECFDF5' : '#FFF7ED',
-                                  color: isPaid ? '#059669' : '#D97706',
+                                  backgroundColor: invoice.failureReason ? '#FEF2F2' : isPaid ? '#ECFDF5' : '#FFF7ED',
+                                  color: invoice.failureReason ? '#DC2626' : isPaid ? '#059669' : '#D97706',
                                 }}
                               >
-                                {isPaid ? 'Paid' : 'Pending'}
+                                {invoice.statusLabel || (isPaid ? 'Paid' : 'Pending')}
                               </span>
                             </div>
                           </div>
@@ -1050,7 +1068,9 @@ export function PaymentsTab({
 
                 {/* RIGHT COLUMN: TRANSACTION DETAILS INSPECTOR PANEL (DESKTOP RIGHT / MOBILE BOTTOM SHEET) */}
                 {invoiceDetailOpen && selectedInvoice && (() => {
-                  const isCreditPurchase = selectedInvoice.id?.includes('cred');
+                  const isFreeHash = selectedInvoice.txKind === 'FREE_HASH';
+                  const isBankVerify = selectedInvoice.txKind === 'BANK_VERIFICATION';
+                  const isCreditPurchase = isFreeHash || selectedInvoice.txKind === 'HASH_TOPUP' || selectedInvoice.id?.includes('cred');
                   const isPaid = selectedInvoice.status === 'PAID';
                   const creatorName = currentUser?.name || 'Creator';
                   const creatorEmail = currentUser?.email || 'creator@example.com';
@@ -1230,21 +1250,21 @@ export function PaymentsTab({
                           {/* Summary Lines */}
                           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', borderTop: '1px solid #E2E8F0', paddingTop: '10px', fontSize: '11.5px' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', color: '#64748B' }}>
-                              <span>Gross Contract Total</span>
+                              <span>{isFreeHash ? 'Credit Bonus' : isBankVerify ? 'Verification Charge' : 'Gross Total'}</span>
                               <span style={{ fontWeight: 600, color: '#0F172A' }}>{selectedInvoice.priceFormatted || selectedInvoice.amount}</span>
                             </div>
-                            {!isCreditPurchase && (
+                            {!isCreditPurchase && !isBankVerify && (
                               <>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', color: '#64748B' }}>
                                   <span>TIA Platform Fee (5% Commission)</span>
                                   <span style={{ fontWeight: 600, color: '#EA580C' }}>
-                                    -₹{(selectedInvoice.platformFee || ((selectedInvoice.grossAmount || 0) * 0.05) || 1250).toLocaleString('en-IN')}.00
+                                    -₹{(selectedInvoice.platformFee || ((selectedInvoice.grossAmount || 0) * 0.05) || 0).toLocaleString('en-IN')}.00
                                   </span>
                                 </div>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', color: '#64748B' }}>
                                   <span>TDS Deducted (1% Sec 194J)</span>
                                   <span style={{ fontWeight: 600, color: '#DC2626' }}>
-                                    -₹{(selectedInvoice.tdsDeduction || ((selectedInvoice.grossAmount || 0) * 0.01) || 250).toLocaleString('en-IN')}.00
+                                    -₹{(selectedInvoice.tdsDeduction || ((selectedInvoice.grossAmount || 0) * 0.01) || 0).toLocaleString('en-IN')}.00
                                   </span>
                                 </div>
                               </>
@@ -1252,21 +1272,21 @@ export function PaymentsTab({
                             <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid #E2E8F0', paddingTop: '8px', marginTop: '2px', fontSize: '13px' }}>
                               <div>
                                 <span style={{ fontWeight: 800, color: '#0F172A' }}>
-                                  {isCreditPurchase ? 'Total Paid' : 'Net Disbursed by TIA'}
+                                  {isFreeHash ? 'Starter Grant' : isBankVerify ? (isPaid ? 'Refund Status' : 'Status') : isCreditPurchase ? 'Total Paid' : 'Net Disbursed by TIA'}
                                 </span>
-                                {!isCreditPurchase && (
+                                {!isCreditPurchase && !isBankVerify && (
                                   <div style={{ fontSize: '10.5px', color: '#64748B', fontWeight: 500 }}>Direct to Bank Account</div>
                                 )}
                               </div>
                               <span style={{ fontWeight: 900, color: '#0052FF' }}>
-                                ₹{(selectedInvoice.netAmount || 23500).toLocaleString('en-IN')}.00
+                                {isFreeHash ? '+1 Hash (₹0)' : isBankVerify ? (isPaid ? '₹1.00 Refunded' : selectedInvoice.statusLabel || 'Pending') : `₹${(selectedInvoice.netAmount || 0).toLocaleString('en-IN')}.00`}
                               </span>
                             </div>
                           </div>
                         </div>
 
                         {/* Verified Banner for Paid Tx */}
-                        {isPaid && (
+                        {isPaid && !isFreeHash && !isBankVerify && (
                           <div
                             style={{
                               backgroundColor: '#ECFDF5',
@@ -1298,17 +1318,80 @@ export function PaymentsTab({
                             </div>
                             <div>
                               <div style={{ fontSize: '12px', fontWeight: 800, color: '#065F46' }}>
-                                Claim Verified & Disbursed
+                                {isCreditPurchase ? 'Hash Purchase Confirmed' : 'Claim Verified & Disbursed'}
                               </div>
                               <div style={{ fontSize: '10.5px', color: '#047857', marginTop: '1px' }}>
-                                Credited to {selectedInvoice.bankName || bankAccount?.bankName || 'Verified Bank'} (•••• {selectedInvoice.accountLast4 || bankAccount?.accountNumberLast4 || bankAccount?.accountNumber?.slice(-4) || '----'}){selectedInvoice.utrNumber ? ` • Ref: ${selectedInvoice.utrNumber}` : ''}
+                                {isCreditPurchase
+                                  ? `Added to creator balance${selectedInvoice.utrNumber ? ` • Ref: ${selectedInvoice.utrNumber}` : ''}`
+                                  : `Credited to ${selectedInvoice.bankName || bankAccount?.bankName || 'Verified Bank'} (•••• ${selectedInvoice.accountLast4 || bankAccount?.accountNumberLast4 || bankAccount?.accountNumber?.slice(-4) || '----'})${selectedInvoice.utrNumber ? ` • Ref: ${selectedInvoice.utrNumber}` : ''}`}
                               </div>
                             </div>
                           </div>
                         )}
 
+                        {isBankVerify && (
+                          <div
+                            style={{
+                              backgroundColor: selectedInvoice.failureReason ? '#FEF2F2' : isPaid ? '#ECFDF5' : '#FFF7ED',
+                              border: `1px solid ${selectedInvoice.failureReason ? '#FECACA' : isPaid ? '#A7F3D0' : '#FED7AA'}`,
+                              borderRadius: '12px',
+                              padding: '12px 14px',
+                              marginBottom: '14px',
+                              fontSize: '12px',
+                              color: selectedInvoice.failureReason ? '#B91C1C' : isPaid ? '#065F46' : '#9A3412',
+                            }}
+                          >
+                            <div style={{ fontWeight: 800 }}>
+                              {isPaid
+                                ? 'Bank Account Verified & ₹1 Refund Initiated'
+                                : selectedInvoice.failureReason || 'Awaiting Razorpay Payment Confirmation'}
+                            </div>
+                            {selectedInvoice.utrNumber && (
+                              <div style={{ fontSize: '11px', marginTop: '3px', fontFamily: 'monospace' }}>
+                                Razorpay Ref: {selectedInvoice.utrNumber}
+                              </div>
+                            )}
+                          </div>
+                        )}
+
                         {/* Bottom Primary Action Button */}
-                        {!isPaid ? (
+                        {isBankVerify ? (
+                          <button
+                            type="button"
+                            onClick={() => setShowBankModal(true)}
+                            style={{
+                              width: '100%',
+                              padding: '12px',
+                              backgroundColor: isPaid ? '#F8FAFC' : '#0052FF',
+                              color: isPaid ? '#0F172A' : '#FFFFFF',
+                              border: isPaid ? '1px solid #CBD5E1' : 'none',
+                              borderRadius: '12px',
+                              fontSize: '12.5px',
+                              fontWeight: 800,
+                              cursor: 'pointer',
+                            }}
+                          >
+                            {isPaid ? 'View Linked Bank Account →' : 'Check / Complete Bank Verification →'}
+                          </button>
+                        ) : isFreeHash ? (
+                          <button
+                            type="button"
+                            onClick={() => setShowCreditsStoreView(true)}
+                            style={{
+                              width: '100%',
+                              padding: '12px',
+                              backgroundColor: '#EFF6FF',
+                              color: '#0052FF',
+                              border: 'none',
+                              borderRadius: '12px',
+                              fontSize: '12.5px',
+                              fontWeight: 800,
+                              cursor: 'pointer',
+                            }}
+                          >
+                            Get More Application Hashes →
+                          </button>
+                        ) : !isPaid ? (
                           <button
                             type="button"
                             disabled={isClaimingPayoutId === selectedInvoice.id}

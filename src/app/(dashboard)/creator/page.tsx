@@ -2167,6 +2167,7 @@ function CreatorPortalContent() {
           setPayments((prev) => [
             {
               id: `tx-cred-${Date.now()}`,
+              txKind: 'HASH_TOPUP',
               invoiceCode: txnCode,
               mediaName: 'TIA Application Hashes Top-up',
               initials: '#',
@@ -2754,6 +2755,18 @@ function CreatorPortalContent() {
     }
   }, [showBankModal]);
 
+  const refreshCreatorPayments = async () => {
+    try {
+      const payoutsRes = await fetch('/api/payments/payout', { cache: 'no-store' });
+      if (payoutsRes.ok) {
+        const payoutsData = await payoutsRes.json();
+        if (Array.isArray(payoutsData?.transactions)) {
+          setPayments(payoutsData.transactions);
+        }
+      }
+    } catch {}
+  };
+
   const handleSyncBankVerification = async (targetBankId?: string) => {
     const idParam = targetBankId || bankAccount?.id;
     setIsSyncingBank(true);
@@ -2764,6 +2777,7 @@ function CreatorPortalContent() {
       if (data?.bankAccount) {
         setBankAccount(data.bankAccount);
       }
+      await refreshCreatorPayments();
       if (data?.verified && data?.bankAccount) {
         setBankVerificationError(null);
         setBankVerificationSuccess(
@@ -2821,6 +2835,7 @@ function CreatorPortalContent() {
         }));
         setIfscLookup(null);
         setBankVerificationSuccess(null);
+        await refreshCreatorPayments();
       } else {
         setBankVerificationError('Unable to unlink bank account. Please try again.');
       }
@@ -2963,6 +2978,7 @@ function CreatorPortalContent() {
             }
 
             setBankAccount(verifyData.bankAccount);
+            await refreshCreatorPayments();
             setBankForm((prev) => ({
               ...prev,
               bankName: verifyData.bankAccount.bankName,

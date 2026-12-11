@@ -21,18 +21,26 @@ function formatCreatorTransaction(tx: any) {
     } catch {}
   }
 
+  const formattedDate = new Date(tx.createdAt).toLocaleDateString('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
+
   return {
     id: tx.id,
+    txKind: 'PAYOUT',
+    invoiceCode: tx.invoice?.invoiceNumber || `TXN-${tx.id.slice(0, 6).toUpperCase()}`,
     campaign: tx.campaign?.title || 'Brand Collaboration',
     mediaName: tx.organization?.name || 'Verified Brand Partner',
     mediaType: 'Campaign Payout',
-    date: new Date(tx.createdAt).toLocaleDateString('en-IN', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-    }),
+    initials: (tx.organization?.name || 'BP').slice(0, 2).toUpperCase(),
+    logoBg: '#0052FF',
+    date: formattedDate,
+    authorizedAt: formattedDate,
     rawDate: new Date(tx.createdAt).getTime(),
     amount: `₹${grossRupees.toLocaleString('en-IN')}`,
+    priceFormatted: `₹${grossRupees.toLocaleString('en-IN')}`,
     grossAmount: grossRupees,
     platformFee: feeRupees,
     tdsDeduction: tdsRupees,
@@ -69,24 +77,148 @@ export async function GET() {
     const creator = await prisma.creator.findFirst({
       where: { userId: session.id },
     });
-    if (!creator) {
-      return NextResponse.json({ success: true, transactions: [] });
+
+    const combined: any[] = [];
+
+    if (creator) {
+      const txs = await prisma.transaction.findMany({
+        where: { creatorId: creator.id },
+        orderBy: { createdAt: 'desc' },
+        include: {
+          organization: { select: { name: true } },
+          campaign: { select: { title: true } },
+          payoutRecord: true,
+          invoice: { select: { invoiceNumber: true } },
+        },
+      });
+      combined.push(...txs.map(formatCreatorTransaction));
+
+      // Include ₹1 Razorpay Bank Verification / Refund transaction if initiated
+      const bank = await findBankAccountByCreatorId(creator.id);
+      if (bank && (bank.verificationOrderId || bank.verificationPaymentId)) {
+        const isVerified = bank.verificationStatus === 'VERIFIED';
+        const isFailed = !isVerified && Boolean(bank.failureReason);
+        const eventDate = new Date(bank.verifiedAt || bank.updatedAt || bank.createdAt || Date.now());
+        const formattedEventDate = eventDate.toLocaleDateString('en-IN', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+        });
+
+        combined.push({
+          id: `tx-bank-${bank.id}`,
+          txKind: 'BANK_VERIFICATION',
+          invoiceCode: (bank.verificationPaymentId || bank.verificationOrderId || 'BNK-01')
+            .slice(-8)
+            .toUpperCase(),
+          mediaName: isVerified ? 'Bank Verification & Refund' : 'Bank Verification Check',
+          campaign: `${bank.bankName} (•••• ${bank.accountNumberLast4})`,
+          deliverableDesc: isVerified
+            ? '₹1.00 Razorpay Reverse Penny-Drop Check (Auto-Refunded)'
+            : bank.failureReason || '₹1.00 Razorpay Reverse Penny-Drop Authentication',
+          billedTo: `${bank.bankName} (${bank.ifscCode})`,
+          city: bank.branchCity || 'India',
+          authorizedAt: formattedEventDate,
+          dueDate: isVerified ? 'Auto-Refunded' : isFailed ? 'Retry Needed' : 'Awaiting Payment',
+          rawDate: eventDate.getTime(),
+          amount: '₹1.00',
+          priceFormatted: '₹1.00',
+          grossAmount: 1,
+          platformFee: 0,
+          tdsDeduction: 0,
+          netAmount: 1,
+          status: isVerified ? 'PAID' : 'UNCLAIMED',
+          statusLabel: isVerified ? 'Verified · Refunded' : isFailed ? 'Failed' : 'Pending',
+          failureReason: bank.failureReason || null,
+          utrNumber: bank.verificationUtr || bank.verificationPaymentId || bank.verificationOrderId || null,
+          verificationRefundId: bank.verificationRefundId || null,
+          bankName: bank.bankName,
+          accountLast4: bank.accountNumberLast4,
+          currency: 'INR (₹ Indian Rupee)',
+        });
+      }
     }
 
-    const txs = await prisma.transaction.findMany({
-      where: { creatorId: creator.id },
-      orderBy: { createdAt: 'desc' },
-      include: {
-        organization: { select: { name: true } },
-        campaign: { select: { title: true } },
-        payoutRecord: true,
-        invoice: { select: { invoiceNumber: true } },
-      },
+    // Include Razorpay Hash Top-up purchases persisted in Wallet ledger
+    try {
+      const wallet = await prisma.wallet.findUnique({
+        where: { ownerId: session.id },
+        include: {
+          ledgerEntries: {
+            where: { type: 'DEPOSIT' },
+            orderBy: { createdAt: 'desc' },
+          },
+        },
+      });
+      if (wallet?.ledgerEntries?.length) {
+        for (const entry of wallet.ledgerEntries) {
+          const rupees = Math.round((entry.amount || 0) / 100);
+          const d = new Date(entry.createdAt);
+          const dateLabel = d.toLocaleDateString('en-IN', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+          });
+          combined.push({
+            id: `tx-cred-${entry.id}`,
+            txKind: 'HASH_TOPUP',
+            invoiceCode: `HASH-${entry.id.slice(0, 6).toUpperCase()}`,
+            mediaName: 'Application Hashes Top-up',
+            campaign: entry.description || 'Application Hash Pack Purchase',
+            deliverableDesc: 'Verified Razorpay Hash Credit Purchase',
+            billedTo: "The Influencer's Agency",
+            authorizedAt: dateLabel,
+            dueDate: 'Instant Credit',
+            rawDate: d.getTime(),
+            amount: `₹${rupees.toLocaleString('en-IN')}.00`,
+            priceFormatted: `₹${rupees.toLocaleString('en-IN')}.00`,
+            grossAmount: rupees,
+            platformFee: 0,
+            tdsDeduction: 0,
+            netAmount: rupees,
+            status: 'PAID',
+            statusLabel: 'Paid',
+            utrNumber: entry.referenceId || null,
+            currency: 'INR (₹ Indian Rupee)',
+          });
+        }
+      }
+    } catch {}
+
+    // Always include the complimentary starter Free Welcome Hash Credit
+    const starterDate = new Date(creator?.createdAt || Date.now());
+    const starterDateLabel = starterDate.toLocaleDateString('en-IN', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
     });
+    combined.push({
+      id: `tx-free-hash-${creator?.id || session.id}`,
+      txKind: 'FREE_HASH',
+      invoiceCode: 'FREE-HASH-01',
+      mediaName: 'Free Welcome Hash Credit',
+      campaign: '+1 Application Hash (Starter Credit)',
+      deliverableDesc: 'Complimentary 1x Campaign Pitch Hash credited on account creation',
+      billedTo: "The Influencer's Agency",
+      authorizedAt: starterDateLabel,
+      dueDate: 'Credited on Sign Up',
+      rawDate: starterDate.getTime(),
+      amount: '+1 Hash',
+      priceFormatted: '+1 Hash',
+      grossAmount: 0,
+      platformFee: 0,
+      tdsDeduction: 0,
+      netAmount: 0,
+      status: 'PAID',
+      statusLabel: 'Credited',
+      currency: 'HASH (Platform Credit)',
+    });
+
+    combined.sort((a, b) => (b.rawDate || 0) - (a.rawDate || 0));
 
     return NextResponse.json({
       success: true,
-      transactions: txs.map(formatCreatorTransaction),
+      transactions: combined,
     });
   } catch (err: any) {
     console.error('GET /api/payments/payout error:', err);
