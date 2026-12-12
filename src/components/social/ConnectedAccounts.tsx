@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useReverification, useUser } from '@clerk/nextjs';
 import {
   AlertCircle,
@@ -196,6 +196,13 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
     type: 'info' | 'error' | 'success';
     text: string;
   } | null>(null);
+  const autoSyncTriggeredRef = useRef(false);
+  const snapshotsRef = useRef(snapshots);
+  snapshotsRef.current = snapshots;
+  const linkedProvidersRef = useRef(linkedProviders);
+  linkedProvidersRef.current = linkedProviders;
+  const syncingPlatformRef = useRef(syncingPlatform);
+  syncingPlatformRef.current = syncingPlatform;
 
   const externalAccounts = useMemo(
     () => (user?.externalAccounts ?? []) as unknown as ExternalAccountLike[],
@@ -245,22 +252,97 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
     }
   }, [onStatusChange]);
 
-  // Hydrate previously persisted analytics snapshots on mount
+  const runSyncAll = useCallback(async (options?: { silent?: boolean }) => {
+    const silent = options?.silent ?? false;
+    setSyncingPlatform('all');
+    if (!silent) {
+      setBannerMessage(null);
+    }
+
+    try {
+      const res = await fetch('/api/social/sync-all', {
+        method: 'POST',
+        cache: 'no-store',
+      });
+      const data = (await res.json()) as SyncAllResult & { errorMessage?: string };
+
+      if (data.results) {
+        setSnapshots((prev) => ({ ...prev, ...data.results }));
+      }
+      if (Array.isArray(data.linkedProviders)) {
+        setLinkedProviders(data.linkedProviders);
+      }
+
+      if (data.errorMessage) {
+        setBannerMessage({ type: 'error', text: data.errorMessage });
+      } else if (data.errors && data.errors.length > 0) {
+        setBannerMessage({
+          type: 'info',
+          text: `Sync finished with ${data.errors.length} notice(s): ${data.errors
+            .map((e) => `${e.platform}: ${e.message}`)
+            .join(' | ')}`,
+        });
+      } else if (!silent) {
+        if ((data.linkedProviders ?? []).length === 0) {
+          setBannerMessage({
+            type: 'info',
+            text: 'No social OAuth accounts linked yet. Connect Instagram Business or Facebook below.',
+          });
+        } else {
+          setBannerMessage({
+            type: 'success',
+            text: `Synced analytics for ${data.linkedProviders.join(', ')}.`,
+          });
+        }
+      }
+    } catch (err) {
+      if (!silent) {
+        setBannerMessage({
+          type: 'error',
+          text: err instanceof Error ? err.message : 'Failed to sync connected accounts.',
+        });
+      }
+    } finally {
+      setSyncingPlatform(null);
+    }
+  }, []);
+
+  // Hydrate previously persisted analytics snapshots on mount, then auto-sync fresh metrics in background
   useEffect(() => {
     if (!isLoaded || !isSignedIn) return;
     let cancelled = false;
 
-    async function loadStored() {
+    async function loadStoredAndAutoSync() {
       try {
         const res = await fetch('/api/social/sync-all', { cache: 'no-store' });
         if (!res.ok) return;
         const data = (await res.json()) as SyncAllResult;
-        if (!cancelled) {
-          if (data?.results) {
-            setSnapshots(data.results);
-          }
-          if (Array.isArray(data?.linkedProviders)) {
-            setLinkedProviders(data.linkedProviders);
+        if (cancelled) return;
+
+        if (data?.results) {
+          setSnapshots(data.results);
+        }
+        const providers = Array.isArray(data?.linkedProviders) ? data.linkedProviders : [];
+        if (Array.isArray(data?.linkedProviders)) {
+          setLinkedProviders(providers);
+        }
+
+        const activeProviders = providers.filter(
+          (p) => !PLATFORM_CARDS.find((card) => card.key === p)?.comingSoon
+        );
+
+        if (activeProviders.length > 0 && !autoSyncTriggeredRef.current) {
+          const now = Date.now();
+          const hasStaleOrMissing = activeProviders.some((p) => {
+            const snap = data.results?.[p];
+            if (!snap?.syncedAt) return true;
+            return now - new Date(snap.syncedAt).getTime() > 60 * 1000;
+          });
+          if (hasStaleOrMissing) {
+            autoSyncTriggeredRef.current = true;
+            void runSyncAll({ silent: true });
+          } else {
+            autoSyncTriggeredRef.current = true;
           }
         }
       } catch {
@@ -268,11 +350,48 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
       }
     }
 
-    loadStored();
+    loadStoredAndAutoSync();
     return () => {
       cancelled = true;
     };
-  }, [isLoaded, isSignedIn]);
+  }, [isLoaded, isSignedIn, runSyncAll]);
+
+  // Periodically auto-sync while active channels are connected and the tab is visible
+  useEffect(() => {
+    if (!isLoaded || !isSignedIn) return;
+
+    const maybeAutoSync = () => {
+      if (syncingPlatformRef.current !== null) return;
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      const active = linkedProvidersRef.current.filter(
+        (p) => !PLATFORM_CARDS.find((card) => card.key === p)?.comingSoon
+      );
+      if (active.length === 0) return;
+
+      const now = Date.now();
+      const needsRefresh = active.some((p) => {
+        const snap = snapshotsRef.current[p];
+        if (!snap?.syncedAt) return true;
+        return now - new Date(snap.syncedAt).getTime() > 2 * 60 * 1000;
+      });
+      if (needsRefresh) {
+        void runSyncAll({ silent: true });
+      }
+    };
+
+    const intervalId = window.setInterval(maybeAutoSync, 120 * 1000);
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        maybeAutoSync();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [isLoaded, isSignedIn, runSyncAll]);
 
   const getRedirectUrl = useCallback(() => {
     if (typeof window === 'undefined') return '/creator?tab=social-media';
@@ -353,8 +472,9 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
       onStatusChange?.(cfg.label, true);
       setBannerMessage({
         type: 'success',
-        text: `${cfg.label} account linked! Click "Sync Analytics Now" to fetch metrics.`,
+        text: `${cfg.label} account linked! Syncing live metrics...`,
       });
+      void handleSyncPlatform(platform, true);
     } catch (err) {
       if ((err as { code?: string })?.code === 'reverification_cancelled') {
         setBannerMessage({
@@ -413,8 +533,9 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
       await user?.reload();
       setBannerMessage({
         type: 'success',
-        text: `${SOCIAL_PROVIDER_CONFIG[platform].label} permissions updated. You can sync analytics now.`,
+        text: `${SOCIAL_PROVIDER_CONFIG[platform].label} permissions updated. Syncing live metrics...`,
       });
+      void handleSyncPlatform(platform, true);
     } catch (err) {
       if ((err as { code?: string })?.code === 'reverification_cancelled') {
         setBannerMessage({
@@ -489,9 +610,11 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
     }
   };
 
-  const handleSyncPlatform = async (platform: PlatformKey) => {
+  const handleSyncPlatform = async (platform: PlatformKey, silent = false) => {
     setSyncingPlatform(platform);
-    setBannerMessage(null);
+    if (!silent) {
+      setBannerMessage(null);
+    }
 
     try {
       if (platform === 'youtube') {
@@ -503,7 +626,7 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
           setBannerMessage({ type: 'error', text: data.errorMessage });
         } else if (data.warning) {
           setBannerMessage({ type: 'info', text: data.warning });
-        } else {
+        } else if (!silent) {
           setBannerMessage({ type: 'success', text: 'YouTube analytics synced.' });
         }
       } else if (platform === 'instagram') {
@@ -515,7 +638,7 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
           setBannerMessage({ type: 'info', text: data.errorMessage });
         } else if (data.warning) {
           setBannerMessage({ type: 'info', text: data.warning });
-        } else {
+        } else if (!silent) {
           setBannerMessage({
             type: 'success',
             text: 'Instagram analytics synced.',
@@ -540,7 +663,7 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
           const msg = bundle.facebook.errorMessage || bundle.facebook.warning;
           if (msg) {
             setBannerMessage({ type: 'info', text: msg });
-          } else {
+          } else if (!silent) {
             setBannerMessage({
               type: 'success',
               text: 'Facebook Pages analytics synced.',
@@ -557,63 +680,17 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
           setBannerMessage({ type: 'error', text: data.errorMessage });
         } else if (data.warning) {
           setBannerMessage({ type: 'info', text: data.warning });
-        } else {
+        } else if (!silent) {
           setBannerMessage({ type: 'success', text: 'X analytics synced.' });
         }
       }
     } catch (err) {
-      setBannerMessage({
-        type: 'error',
-        text: err instanceof Error ? err.message : 'Network error while syncing analytics.',
-      });
-    } finally {
-      setSyncingPlatform(null);
-    }
-  };
-
-  const handleSyncAll = async () => {
-    setSyncingPlatform('all');
-    setBannerMessage(null);
-
-    try {
-      const res = await fetch('/api/social/sync-all', {
-        method: 'POST',
-        cache: 'no-store',
-      });
-      const data = (await res.json()) as SyncAllResult & { errorMessage?: string };
-
-      if (data.results) {
-        setSnapshots((prev) => ({ ...prev, ...data.results }));
-      }
-      if (Array.isArray(data.linkedProviders)) {
-        setLinkedProviders(data.linkedProviders);
-      }
-
-      if (data.errorMessage) {
-        setBannerMessage({ type: 'error', text: data.errorMessage });
-      } else if (data.errors && data.errors.length > 0) {
+      if (!silent) {
         setBannerMessage({
-          type: 'info',
-          text: `Sync finished with ${data.errors.length} notice(s): ${data.errors
-            .map((e) => `${e.platform}: ${e.message}`)
-            .join(' | ')}`,
-        });
-      } else if ((data.linkedProviders ?? []).length === 0) {
-        setBannerMessage({
-          type: 'info',
-          text: 'No social OAuth accounts linked yet. Connect Instagram Business or Facebook below.',
-        });
-      } else {
-        setBannerMessage({
-          type: 'success',
-          text: `Synced analytics for ${data.linkedProviders.join(', ')}.`,
+          type: 'error',
+          text: err instanceof Error ? err.message : 'Network error while syncing analytics.',
         });
       }
-    } catch (err) {
-      setBannerMessage({
-        type: 'error',
-        text: err instanceof Error ? err.message : 'Failed to run Sync All.',
-      });
     } finally {
       setSyncingPlatform(null);
     }
@@ -635,8 +712,11 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
     hasSnapshot: boolean
   ) => {
     setSelectedInsightsPlatform(platform);
-    if (hasConnection && !hasSnapshot && syncingPlatform === null) {
-      void handleSyncPlatform(platform);
+    const snap = snapshots[platform];
+    const isStale =
+      !snap?.syncedAt || Date.now() - new Date(snap.syncedAt).getTime() > 30 * 1000;
+    if (hasConnection && (!hasSnapshot || isStale) && syncingPlatform === null) {
+      void handleSyncPlatform(platform, true);
     }
   };
 
@@ -749,29 +829,36 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
           </button>
 
           {hasConnection && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-              <button
-                type="button"
-                onClick={() => handleSyncPlatform(selectedCard.key)}
-                disabled={syncingPlatform !== null}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  padding: '8px 16px',
-                  backgroundColor: '#0052FF',
-                  color: '#FFFFFF',
-                  border: 'none',
-                  borderRadius: '9999px',
-                  fontSize: '12.5px',
-                  fontWeight: 700,
-                  cursor: syncingPlatform !== null ? 'not-allowed' : 'pointer',
-                  boxShadow: '0 4px 12px rgba(0, 82, 255, 0.2)',
-                }}
-              >
-                <RefreshCw size={13} strokeWidth={2.3} />
-                <span>{syncingPlatform === selectedCard.key ? 'Syncing Insights...' : 'Refresh Insights'}</span>
-              </button>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+              {(syncingPlatform === selectedCard.key || syncingPlatform === 'all') ? (
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    color: '#0052FF',
+                  }}
+                >
+                  <RefreshCw size={13} strokeWidth={2.2} className="animate-spin" />
+                  <span>Syncing live insights...</span>
+                </span>
+              ) : (
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    color: '#15803D',
+                  }}
+                >
+                  <CheckCircle2 size={14} strokeWidth={2.2} />
+                  <span>Auto-sync active</span>
+                </span>
+              )}
 
               {isDirectMetaLinked && (selectedCard.key === 'facebook' || selectedCard.key === 'instagram') && (
                 <button
@@ -1201,7 +1288,7 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
 
               {recentItems.length === 0 ? (
                 <div style={{ fontSize: '12.5px', color: '#64748B', padding: '12px 0' }}>
-                  No recent posts returned yet for this account. Click <strong>Refresh Insights</strong> above to pull the latest media metrics.
+                  No recent posts returned yet for this account. Insights sync automatically once posts are published.
                 </div>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -1341,29 +1428,39 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={handleSyncAll}
-            disabled={!isLoaded || !isSignedIn || syncingPlatform !== null}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '7px',
-              padding: '9px 18px',
-              backgroundColor: syncingPlatform === 'all' ? '#93C5FD' : '#0052FF',
-              color: '#FFFFFF',
-              border: 'none',
-              borderRadius: '9999px',
-              fontSize: '12.5px',
-              fontWeight: 700,
-              cursor: !isLoaded || !isSignedIn || syncingPlatform !== null ? 'not-allowed' : 'pointer',
-              boxShadow: '0 4px 12px rgba(0, 82, 255, 0.2)',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            <RefreshCw size={13} strokeWidth={2.3} />
-            <span>{syncingPlatform === 'all' ? 'Syncing...' : 'Sync All'}</span>
-          </button>
+          {syncingPlatform !== null ? (
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                fontSize: '12px',
+                fontWeight: 600,
+                color: '#0052FF',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <RefreshCw size={13} strokeWidth={2.2} className="animate-spin" />
+              <span>Syncing live metrics...</span>
+            </span>
+          ) : linkedProviders.some(
+              (p) => !PLATFORM_CARDS.find((card) => card.key === p)?.comingSoon
+            ) ? (
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                fontSize: '12px',
+                fontWeight: 600,
+                color: '#15803D',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <CheckCircle2 size={14} strokeWidth={2.2} />
+              <span>Auto-sync active</span>
+            </span>
+          ) : null}
         </div>
 
         {/* Inline Status Notice (clean text + icon, no heavy card) */}
@@ -1605,28 +1702,6 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
                           >
                             <span>View Insights</span>
                             <ChevronRight size={13} strokeWidth={2.4} />
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => handleSyncPlatform(card.key)}
-                            disabled={syncingPlatform !== null}
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '6px',
-                              padding: '7px 14px',
-                              backgroundColor: '#F8FAFC',
-                              color: '#0F172A',
-                              border: '1px solid #E2E8F0',
-                              borderRadius: '9999px',
-                              fontSize: '12px',
-                              fontWeight: 700,
-                              cursor: syncingPlatform !== null ? 'not-allowed' : 'pointer',
-                            }}
-                          >
-                            <RefreshCw size={12} strokeWidth={2.2} />
-                            <span>{syncingPlatform === card.key ? 'Syncing...' : 'Sync'}</span>
                           </button>
 
                           {isDirectMetaLinked && (card.key === 'facebook' || card.key === 'instagram') && (
