@@ -9,12 +9,13 @@ import { CreatorSpotlightSection } from '@/components/home/CreatorSpotlightSecti
 import { BusinessBentoSection } from '@/components/home/BusinessBentoSection';
 import { HomeFaqSection } from '@/components/home/HomeFaqSection';
 import { HomeHeroCta, HomeMobileStickyCta } from '@/components/home/HomeHeroCta';
+import { HeroKoalaStage } from '@/components/home/HeroKoalaStage';
 
 export default function HomePage() {
   return (
     <div style={{ backgroundColor: '#FFFFFF', minHeight: '100vh', overflowX: 'hidden', position: 'relative' }}>
       {/* Hero Section with Responsive Full-Bleed Atmospheric Background */}
-      <section className="hero-section" style={{
+      <section className="hero-section" data-koala-zone="true" style={{
         position: 'relative',
         width: '100%',
         margin: '0 auto',
@@ -87,19 +88,7 @@ export default function HomePage() {
               alignItems: 'center',
               position: 'relative',
             }}>
-              <img
-                src="/hero.png"
-                alt="The Influencer's Agency Hero Graphic"
-                className="hero-graphic-img"
-                style={{
-                  width: '100%',
-                  height: 'auto',
-                  maxHeight: '840px',
-                  objectFit: 'contain',
-                  display: 'block',
-                  filter: 'drop-shadow(0 24px 48px rgba(0, 82, 255, 0.20))',
-                }}
-              />
+              <HeroKoalaStage />
             </div>
           </div>
         </div>

@@ -410,11 +410,11 @@ table {
   .hero-image-wrapper {
     position: relative !important;
     width: 100% !important;
-    height: 420px !important;
+    height: auto !important;
     display: flex !important;
     justify-content: center !important;
     align-items: center !important;
-    overflow: hidden !important;
+    overflow: visible !important;
   }
 
   .hero-graphic-img {
