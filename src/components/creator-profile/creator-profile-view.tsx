@@ -232,7 +232,7 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
           if (pubJson?.profile && active) {
             setPublicProfileData(pubJson.profile);
           }
-        } catch {}
+        } catch { }
       }
 
       if (authResult.status === 'fulfilled' && authResult.value.ok) {
@@ -257,7 +257,7 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
             setViewMode(isSelf ? 'OWNER' : 'PUBLIC');
             return;
           }
-        } catch {}
+        } catch { }
       }
 
       if (!active) return;
@@ -281,9 +281,9 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
     isViewingAsOwner && ownerName
       ? ownerName
       : publicProfileData?.displayName ||
-        (isSarah
-          ? 'Sarah Jenkins'
-          : cleanUsername.replace(/[._-]/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase()));
+      (isSarah
+        ? 'Sarah Jenkins'
+        : cleanUsername.replace(/[._-]/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase()));
   const handleTag =
     isViewingAsOwner && (currentUser?.creatorProfile?.username || currentUser?.email)
       ? `@${currentUser.creatorProfile?.username || currentUser.email.split('@')[0]}`
@@ -292,8 +292,8 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
   const resolvedLocation =
     (isOwnerActual
       ? [currentUser?.creatorProfile?.city, currentUser?.creatorProfile?.country || currentUser?.country]
-          .filter(Boolean)
-          .join(', ')
+        .filter(Boolean)
+        .join(', ')
       : '') ||
     publicProfileData?.location ||
     (isSarah ? 'Mumbai, Maharashtra, India' : '');
@@ -361,8 +361,8 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
     sanitizeAvatarUrl(
       (isOwnerActual &&
         (currentUser?.avatarUrl || currentUser?.imageUrl || currentUser?.creatorProfile?.avatarUrl)) ||
-        publicProfileData?.avatarUrl ||
-        (isSarah ? '/profile.png' : '')
+      publicProfileData?.avatarUrl ||
+      (isSarah ? '/profile.png' : '')
     ) || '';
 
   const openQuickEditModal = () => {
@@ -421,33 +421,33 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
       setCurrentUser((prev: any) =>
         prev
           ? {
-              ...prev,
-              name: nextDisplayName || prev.name,
-              phone: quickEditForm.phone.trim() || prev.phone,
-              creatorProfile: {
-                ...(prev.creatorProfile || {}),
-                ...(data?.creator || {}),
-                displayName: nextDisplayName || prev.creatorProfile?.displayName,
-                phone: quickEditForm.phone.trim(),
-                city: quickEditForm.city.trim(),
-                country: quickEditForm.country.trim(),
-                languages: langsArray,
-                bio: quickEditForm.bio.trim(),
-                categories: quickEditForm.categories,
-              },
-            }
+            ...prev,
+            name: nextDisplayName || prev.name,
+            phone: quickEditForm.phone.trim() || prev.phone,
+            creatorProfile: {
+              ...(prev.creatorProfile || {}),
+              ...(data?.creator || {}),
+              displayName: nextDisplayName || prev.creatorProfile?.displayName,
+              phone: quickEditForm.phone.trim(),
+              city: quickEditForm.city.trim(),
+              country: quickEditForm.country.trim(),
+              languages: langsArray,
+              bio: quickEditForm.bio.trim(),
+              categories: quickEditForm.categories,
+            },
+          }
           : prev
       );
       setPublicProfileData((prev: any) =>
         prev
           ? {
-              ...prev,
-              displayName: nextDisplayName || prev.displayName,
-              location: nextLocation || prev.location,
-              languages: langsArray,
-              bio: quickEditForm.bio.trim(),
-              nicheTags: quickEditForm.categories,
-            }
+            ...prev,
+            displayName: nextDisplayName || prev.displayName,
+            location: nextLocation || prev.location,
+            languages: langsArray,
+            bio: quickEditForm.bio.trim(),
+            nicheTags: quickEditForm.categories,
+          }
           : prev
       );
       setShowQuickEditModal(false);
@@ -672,7 +672,7 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
         typeof rc.deliverableRates === 'string'
           ? JSON.parse(rc.deliverableRates)
           : rc.deliverableRates || {};
-    } catch {}
+    } catch { }
     return {
       startingPrice: typeof rc.startingPrice === 'number' ? Math.round(rc.startingPrice / 100) : null,
       deliverables,
@@ -787,9 +787,10 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
         paddingBottom: '88px',
       }}
     >
-      
+
       {/* Design System Scoped CSS */}
-      <style dangerouslySetInnerHTML={{ __html: `
+      <style dangerouslySetInnerHTML={{
+        __html: `
         .profile-container {
           max-width: 1080px;
           margin: 0 auto;
@@ -1424,11 +1425,11 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
                 <div className="profile-socials-grid">
                   {(isSarah
                     ? [
-                        { platform: 'YOUTUBE', handle: handleTag, followers: '185K', engagementRate: '5.8%' },
-                        { platform: 'INSTAGRAM', handle: handleTag, followers: '320K', engagementRate: '4.2%' },
-                        { platform: 'X_TWITTER', handle: handleTag, followers: '45K', engagementRate: '6.1%' },
-                        { platform: 'LINKEDIN', handle: handleTag, followers: '65K', engagementRate: '7.4%' },
-                      ]
+                      { platform: 'YOUTUBE', handle: handleTag, followers: '185K', engagementRate: '5.8%' },
+                      { platform: 'INSTAGRAM', handle: handleTag, followers: '320K', engagementRate: '4.2%' },
+                      { platform: 'X_TWITTER', handle: handleTag, followers: '45K', engagementRate: '6.1%' },
+                      { platform: 'LINKEDIN', handle: handleTag, followers: '65K', engagementRate: '7.4%' },
+                    ]
                     : realSocials
                   ).map((sa, idx) => {
                     const cfg = getSocialCardConfig(sa.platform);
@@ -1581,8 +1582,8 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
                     {resolvedRateCardObj?.startingPrice
                       ? `₹${(resolvedRateCardObj.startingPrice / 1000).toFixed(0)}K`
                       : isSarah
-                      ? '₹20K'
-                      : `${resolvedChannelCount}`}
+                        ? '₹20K'
+                        : `${resolvedChannelCount}`}
                   </div>
                   <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '3px' }}>
                     {resolvedRateCardObj?.startingPrice || isSarah ? 'Min Budget' : 'Linked Apps'}
@@ -1754,9 +1755,9 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
                 { key: 'handle', label: 'Creator Handle', value: handleTag, icon: <AtSign size={15} color="#0052FF" />, copyable: true },
                 ...(isViewingAsOwner
                   ? [
-                      { key: 'phone', label: 'Phone Number', value: resolvedPhone || 'Add phone number', icon: <Phone size={15} color="#0052FF" />, editable: true },
-                      { key: 'email', label: 'Email', value: resolvedEmail || 'Verified via TIA', icon: <Mail size={15} color="#0052FF" />, editable: false },
-                    ]
+                    { key: 'phone', label: 'Phone Number', value: resolvedPhone || 'Add phone number', icon: <Phone size={15} color="#0052FF" />, editable: true },
+                    { key: 'email', label: 'Email', value: resolvedEmail || 'Verified via TIA', icon: <Mail size={15} color="#0052FF" />, editable: false },
+                  ]
                   : []),
                 {
                   key: 'location',
@@ -1933,110 +1934,110 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
                 )}
               </div>
             ) : (
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))',
-                gap: '20px',
-              }}
-            >
-              {filteredProjects.map((project) => (
-                <div
-                  key={project.id}
-                  style={{
-                    backgroundColor: '#FFFFFF',
-                    borderRadius: '16px',
-                    border: '1px solid #E2E8F0',
-                    overflow: 'hidden',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    transition: 'all 0.2s ease',
-                    boxShadow: '0 1px 3px rgba(0, 0, 0, 0.02)',
-                  }}
-                >
-                  {/* Thumbnail Banner */}
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))',
+                  gap: '20px',
+                }}
+              >
+                {filteredProjects.map((project) => (
                   <div
+                    key={project.id}
                     style={{
-                      height: '160px',
-                      width: '100%',
-                      backgroundImage: `url(${project.thumbnail})`,
-                      backgroundSize: 'cover',
-                      backgroundPosition: 'center',
-                      position: 'relative',
+                      backgroundColor: '#FFFFFF',
+                      borderRadius: '16px',
+                      border: '1px solid #E2E8F0',
+                      overflow: 'hidden',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      transition: 'all 0.2s ease',
+                      boxShadow: '0 1px 3px rgba(0, 0, 0, 0.02)',
                     }}
                   >
+                    {/* Thumbnail Banner */}
                     <div
                       style={{
-                        position: 'absolute',
-                        top: '12px',
-                        left: '12px',
-                        backgroundColor: 'rgba(15, 23, 42, 0.85)',
-                        backdropFilter: 'blur(8px)',
-                        color: '#FFFFFF',
-                        fontSize: '11px',
-                        fontWeight: 800,
-                        padding: '4px 8px',
-                        borderRadius: '6px',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '5px',
+                        height: '160px',
+                        width: '100%',
+                        backgroundImage: `url(${project.thumbnail})`,
+                        backgroundSize: 'cover',
+                        backgroundPosition: 'center',
+                        position: 'relative',
                       }}
                     >
-                      <ShieldCheckIcon size={13} color="#10B981" />
-                      <span>{project.verifiedProof}</span>
+                      <div
+                        style={{
+                          position: 'absolute',
+                          top: '12px',
+                          left: '12px',
+                          backgroundColor: 'rgba(15, 23, 42, 0.85)',
+                          backdropFilter: 'blur(8px)',
+                          color: '#FFFFFF',
+                          fontSize: '11px',
+                          fontWeight: 800,
+                          padding: '4px 8px',
+                          borderRadius: '6px',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '5px',
+                        }}
+                      >
+                        <ShieldCheckIcon size={13} color="#10B981" />
+                        <span>{project.verifiedProof}</span>
+                      </div>
+
+                      <div
+                        style={{
+                          position: 'absolute',
+                          bottom: '12px',
+                          right: '12px',
+                          backgroundColor: '#FFFFFF',
+                          color: '#0F172A',
+                          fontSize: '11px',
+                          fontWeight: 800,
+                          padding: '3px 8px',
+                          borderRadius: '6px',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '3px',
+                        }}
+                      >
+                        <StarIcon size={12} color="#F59E0B" />
+                        <span>{project.rating}</span>
+                      </div>
                     </div>
 
-                    <div
-                      style={{
-                        position: 'absolute',
-                        bottom: '12px',
-                        right: '12px',
-                        backgroundColor: '#FFFFFF',
-                        color: '#0F172A',
-                        fontSize: '11px',
-                        fontWeight: 800,
-                        padding: '3px 8px',
-                        borderRadius: '6px',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '3px',
-                      }}
-                    >
-                      <StarIcon size={12} color="#F59E0B" />
-                      <span>{project.rating}</span>
+                    {/* Content Body */}
+                    <div style={{ padding: '18px', display: 'flex', flexDirection: 'column', flex: 1, gap: '12px' }}>
+                      <div>
+                        <div style={{ fontSize: '12px', fontWeight: 700, color: '#0052FF', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                          {project.brand}
+                        </div>
+                        <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#0F172A', margin: '4px 0 0 0', lineHeight: 1.3 }}>
+                          {project.campaign}
+                        </h3>
+                      </div>
+
+                      <div style={{ fontSize: '12.5px', color: '#475569', backgroundColor: '#F8FAFC', padding: '8px 10px', borderRadius: '8px' }}>
+                        <span style={{ fontWeight: 700, color: '#334155' }}>Deliverable:</span> {project.deliverable}
+                      </div>
+
+                      {/* Stats Metric Strip */}
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px', paddingTop: '8px', borderTop: '1px solid #F1F5F9' }}>
+                        <div>
+                          <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 600 }}>Total Verified Reach</div>
+                          <div style={{ fontSize: '13.5px', fontWeight: 800, color: '#0F172A', marginTop: '2px' }}>{project.reach}</div>
+                        </div>
+                        <div>
+                          <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 600 }}>Engagement Rate</div>
+                          <div style={{ fontSize: '13.5px', fontWeight: 800, color: '#059669', marginTop: '2px' }}>{project.engagement}</div>
+                        </div>
+                      </div>
                     </div>
                   </div>
-
-                  {/* Content Body */}
-                  <div style={{ padding: '18px', display: 'flex', flexDirection: 'column', flex: 1, gap: '12px' }}>
-                    <div>
-                      <div style={{ fontSize: '12px', fontWeight: 700, color: '#0052FF', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                        {project.brand}
-                      </div>
-                      <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#0F172A', margin: '4px 0 0 0', lineHeight: 1.3 }}>
-                        {project.campaign}
-                      </h3>
-                    </div>
-
-                    <div style={{ fontSize: '12.5px', color: '#475569', backgroundColor: '#F8FAFC', padding: '8px 10px', borderRadius: '8px' }}>
-                      <span style={{ fontWeight: 700, color: '#334155' }}>Deliverable:</span> {project.deliverable}
-                    </div>
-
-                    {/* Stats Metric Strip */}
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px', paddingTop: '8px', borderTop: '1px solid #F1F5F9' }}>
-                      <div>
-                        <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 600 }}>Total Verified Reach</div>
-                        <div style={{ fontSize: '13.5px', fontWeight: 800, color: '#0F172A', marginTop: '2px' }}>{project.reach}</div>
-                      </div>
-                      <div>
-                        <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 600 }}>Engagement Rate</div>
-                        <div style={{ fontSize: '13.5px', fontWeight: 800, color: '#059669', marginTop: '2px' }}>{project.engagement}</div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
             )}
           </div>
         )}
@@ -2068,8 +2069,8 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
                     {isSarah
                       ? '98.4%'
                       : publicProfileData?.rating?.botShieldScore
-                      ? `${publicProfileData.rating.botShieldScore}%`
-                      : '—'}
+                        ? `${publicProfileData.rating.botShieldScore}%`
+                        : '—'}
                   </span>
                   <span style={{ fontSize: '13px', fontWeight: 700, color: isSarah || publicProfileData?.rating?.botShieldScore ? '#059669' : '#64748B' }}>
                     {isSarah || publicProfileData?.rating?.botShieldScore ? 'Authentic Human Traffic' : 'Pending Channel Link'}
@@ -2091,8 +2092,8 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
                     {isSarah
                       ? '100%'
                       : publicProfileData?.stats?.completedCampaigns
-                      ? '100%'
-                      : '—'}
+                        ? '100%'
+                        : '—'}
                   </span>
                   <span style={{ fontSize: '13px', fontWeight: 700, color: isSarah || publicProfileData?.stats?.completedCampaigns ? '#0052FF' : '#64748B' }}>
                     {isSarah || publicProfileData?.stats?.completedCampaigns ? 'On-Time Completion' : 'No Deals Completed Yet'}
@@ -2125,41 +2126,31 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
               </div>
             </div>
 
-            {/* Credibility Safeguards Strip */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
+            {/* Factual Account & Workflow Summary Strip */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '14px' }}>
               <div style={{ backgroundColor: '#FFFFFF', padding: '20px', borderRadius: '14px', border: '1px solid #E2E8F0' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
-                  <ShieldCheckIcon size={18} color="#059669" />
-                  <h4 style={{ margin: 0, fontSize: '14.5px', fontWeight: 800, color: '#0F172A' }}>
-                    TIA Smart Escrow Guarantee
+                  <ShieldCheckIcon size={18} color="#0052FF" />
+                  <h4 style={{ margin: 0, fontSize: '14.5px', fontWeight: 700, color: '#0F172A' }}>
+                    Synced Channel Metrics
                   </h4>
                 </div>
-                <p style={{ margin: 0, fontSize: '13px', color: '#64748B', lineHeight: 1.5 }}>
-                  Brand deposits are locked in secure ICICI nodal escrow and disbursed only upon verified delivery and draft milestone approval.
+                <p style={{ margin: 0, fontSize: '13px', color: '#64748B', lineHeight: 1.55 }}>
+                  {isSarah || realSocials.length > 0
+                    ? `${resolvedChannelCount} social channel${resolvedChannelCount === 1 ? '' : 's'} connected to display live audience size and engagement metrics.`
+                    : 'No social channels connected yet. Metrics update automatically once a creator links YouTube, Instagram, Facebook, or X.'}
                 </p>
               </div>
 
               <div style={{ backgroundColor: '#FFFFFF', padding: '20px', borderRadius: '14px', border: '1px solid #E2E8F0' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
-                  <IdBadgeIcon size={18} color="#0052FF" />
-                  <h4 style={{ margin: 0, fontSize: '14.5px', fontWeight: 800, color: '#0F172A' }}>
-                    Government KYC & Tax Verified
+                  <Briefcase size={17} color="#0052FF" />
+                  <h4 style={{ margin: 0, fontSize: '14.5px', fontWeight: 700, color: '#0F172A' }}>
+                    Milestone Workflow
                   </h4>
                 </div>
-                <p style={{ margin: 0, fontSize: '13px', color: '#64748B', lineHeight: 1.5 }}>
-                  Aadhaar, PAN, and GST verification completed. Ready for compliant corporate invoices and TDS credit processing.
-                </p>
-              </div>
-
-              <div style={{ backgroundColor: '#FFFFFF', padding: '20px', borderRadius: '14px', border: '1px solid #E2E8F0' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
-                  <ScaleIcon size={18} color="#16A34A" />
-                  <h4 style={{ margin: 0, fontSize: '14.5px', fontWeight: 800, color: '#0F172A' }}>
-                    ASCI Legal Compliance
-                  </h4>
-                </div>
-                <p style={{ margin: 0, fontSize: '13px', color: '#64748B', lineHeight: 1.5 }}>
-                  All deliverables adhere strictly to ASCI guidelines, including standard #Ad and #Collab disclosures on Indian social channels.
+                <p style={{ margin: 0, fontSize: '13px', color: '#64748B', lineHeight: 1.55 }}>
+                  Campaign briefs, deliverables, and Razorpay milestone payouts are managed inside the TIA collaboration workspace upon brand approval.
                 </p>
               </div>
             </div>
@@ -2257,124 +2248,124 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
                 )}
               </div>
             ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(270px, 1fr))', gap: '20px' }}>
-              {commercialPackages.map((pkg) => (
-                <div
-                  key={pkg.id}
-                  style={{
-                    backgroundColor: '#FFFFFF',
-                    borderRadius: '16px',
-                    border: pkg.popular ? '2px solid #0052FF' : '1px solid #E2E8F0',
-                    padding: '24px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
-                    position: 'relative',
-                    boxShadow: pkg.popular ? '0 8px 24px rgba(0, 82, 255, 0.08)' : '0 1px 3px rgba(0, 0, 0, 0.02)',
-                  }}
-                >
-                  {pkg.popular && (
-                    <div
-                      style={{
-                        position: 'absolute',
-                        top: '-11px',
-                        left: '20px',
-                        backgroundColor: '#0052FF',
-                        color: '#FFFFFF',
-                        fontSize: '10.5px',
-                        fontWeight: 800,
-                        padding: '2px 10px',
-                        borderRadius: '20px',
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.04em',
-                      }}
-                    >
-                      Most Booked
-                    </div>
-                  )}
-
-                  <div>
-                    <div style={{ fontSize: '12px', fontWeight: 700, color: '#64748B' }}>{pkg.platform}</div>
-                    <h4 style={{ margin: '4px 0 0 0', fontSize: '16px', fontWeight: 800, color: '#0F172A' }}>
-                      {pkg.title}
-                    </h4>
-                    <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>{pkg.duration}</div>
-
-                    <div style={{ margin: '16px 0', display: 'flex', alignItems: 'baseline', gap: '4px' }}>
-                      <span style={{ fontSize: '26px', fontWeight: 900, color: '#0F172A' }}>{pkg.price}</span>
-                      <span style={{ fontSize: '12px', color: '#64748B', fontWeight: 600 }}>+ GST</span>
-                    </div>
-
-                    <p style={{ fontSize: '12.5px', color: '#475569', lineHeight: 1.5, margin: 0 }}>
-                      {pkg.description}
-                    </p>
-
-                    <div style={{ margin: '16px 0', borderTop: '1px solid #F1F5F9', paddingTop: '14px' }}>
-                      <span style={{ fontSize: '11px', fontWeight: 800, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                        Includes:
-                      </span>
-                      <ul style={{ margin: '8px 0 0 0', paddingLeft: '18px', fontSize: '12px', color: '#334155', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                        {pkg.features.map((f, idx) => (
-                          <li key={idx}>{f}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-
-                  <div style={{ borderTop: '1px solid #F1F5F9', paddingTop: '14px', marginTop: '8px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '11.5px', color: '#64748B', marginBottom: '12px' }}>
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                        <ClockIcon size={12} color="#0052FF" />
-                        <span>{pkg.deliveryTime}</span>
-                      </span>
-                      <span>{pkg.revisions}</span>
-                    </div>
-
-                    {!isViewingAsOwner ? (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSelectedPackageForInquiry(pkg.title);
-                          setShowInquiryModal(true);
-                        }}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(270px, 1fr))', gap: '20px' }}>
+                {commercialPackages.map((pkg) => (
+                  <div
+                    key={pkg.id}
+                    style={{
+                      backgroundColor: '#FFFFFF',
+                      borderRadius: '16px',
+                      border: pkg.popular ? '2px solid #0052FF' : '1px solid #E2E8F0',
+                      padding: '24px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'space-between',
+                      position: 'relative',
+                      boxShadow: pkg.popular ? '0 8px 24px rgba(0, 82, 255, 0.08)' : '0 1px 3px rgba(0, 0, 0, 0.02)',
+                    }}
+                  >
+                    {pkg.popular && (
+                      <div
                         style={{
-                          width: '100%',
-                          padding: '10px 0',
-                          backgroundColor: pkg.popular ? '#0052FF' : '#F1F5F9',
-                          color: pkg.popular ? '#FFFFFF' : '#0F172A',
-                          border: 'none',
-                          borderRadius: '8px',
-                          fontSize: '13px',
-                          fontWeight: 700,
-                          cursor: 'pointer',
-                          transition: 'all 0.15s ease',
+                          position: 'absolute',
+                          top: '-11px',
+                          left: '20px',
+                          backgroundColor: '#0052FF',
+                          color: '#FFFFFF',
+                          fontSize: '10.5px',
+                          fontWeight: 800,
+                          padding: '2px 10px',
+                          borderRadius: '20px',
+                          textTransform: 'uppercase',
+                          letterSpacing: '0.04em',
                         }}
                       >
-                        Book {pkg.title.split(' ')[0]}
-                      </button>
-                    ) : (
-                      <Link
-                        href="/creator?tab=rate-card"
-                        style={{
-                          display: 'block',
-                          textAlign: 'center',
-                          padding: '8px 0',
-                          backgroundColor: '#F8FAFC',
-                          color: '#475569',
-                          borderRadius: '8px',
-                          fontSize: '12px',
-                          fontWeight: 700,
-                          textDecoration: 'none',
-                          border: '1px solid #E2E8F0',
-                        }}
-                      >
-                        Edit Package
-                      </Link>
+                        Most Booked
+                      </div>
                     )}
+
+                    <div>
+                      <div style={{ fontSize: '12px', fontWeight: 700, color: '#64748B' }}>{pkg.platform}</div>
+                      <h4 style={{ margin: '4px 0 0 0', fontSize: '16px', fontWeight: 800, color: '#0F172A' }}>
+                        {pkg.title}
+                      </h4>
+                      <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>{pkg.duration}</div>
+
+                      <div style={{ margin: '16px 0', display: 'flex', alignItems: 'baseline', gap: '4px' }}>
+                        <span style={{ fontSize: '26px', fontWeight: 900, color: '#0F172A' }}>{pkg.price}</span>
+                        <span style={{ fontSize: '12px', color: '#64748B', fontWeight: 600 }}>+ GST</span>
+                      </div>
+
+                      <p style={{ fontSize: '12.5px', color: '#475569', lineHeight: 1.5, margin: 0 }}>
+                        {pkg.description}
+                      </p>
+
+                      <div style={{ margin: '16px 0', borderTop: '1px solid #F1F5F9', paddingTop: '14px' }}>
+                        <span style={{ fontSize: '11px', fontWeight: 800, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                          Includes:
+                        </span>
+                        <ul style={{ margin: '8px 0 0 0', paddingLeft: '18px', fontSize: '12px', color: '#334155', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                          {pkg.features.map((f, idx) => (
+                            <li key={idx}>{f}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+
+                    <div style={{ borderTop: '1px solid #F1F5F9', paddingTop: '14px', marginTop: '8px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '11.5px', color: '#64748B', marginBottom: '12px' }}>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                          <ClockIcon size={12} color="#0052FF" />
+                          <span>{pkg.deliveryTime}</span>
+                        </span>
+                        <span>{pkg.revisions}</span>
+                      </div>
+
+                      {!isViewingAsOwner ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedPackageForInquiry(pkg.title);
+                            setShowInquiryModal(true);
+                          }}
+                          style={{
+                            width: '100%',
+                            padding: '10px 0',
+                            backgroundColor: pkg.popular ? '#0052FF' : '#F1F5F9',
+                            color: pkg.popular ? '#FFFFFF' : '#0F172A',
+                            border: 'none',
+                            borderRadius: '8px',
+                            fontSize: '13px',
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                            transition: 'all 0.15s ease',
+                          }}
+                        >
+                          Book {pkg.title.split(' ')[0]}
+                        </button>
+                      ) : (
+                        <Link
+                          href="/creator?tab=rate-card"
+                          style={{
+                            display: 'block',
+                            textAlign: 'center',
+                            padding: '8px 0',
+                            backgroundColor: '#F8FAFC',
+                            color: '#475569',
+                            borderRadius: '8px',
+                            fontSize: '12px',
+                            fontWeight: 700,
+                            textDecoration: 'none',
+                            border: '1px solid #E2E8F0',
+                          }}
+                        >
+                          Edit Package
+                        </Link>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
             )}
           </div>
         )}
@@ -2430,65 +2421,65 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
                 </div>
               </div>
             ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              {[
-                {
-                  brand: 'Head of Growth • Boat Lifestyle Audio',
-                  text: 'Sarah delivered exceptionally polished benchmark videos. The audio graphs were crystal clear and drove an immediate 28% spike in Amazon store traffic during our launch weekend. 100% on-time milestone delivery.',
-                  rating: 5,
-                  date: 'August 2026',
-                  deliverable: 'Airdopes Pro ANC Launch',
-                },
-                {
-                  brand: 'Senior Brand Manager • OnePlus India',
-                  text: 'Hands down one of the most reliable and thorough tech creators in India. The raw benchmark accuracy builds tremendous trust with consumers. Our marketing team has already re-booked for Q4 flagship launch.',
-                  rating: 5,
-                  date: 'July 2026',
-                  deliverable: '13 Pro Camera Tech Review',
-                },
-                {
-                  brand: 'Marketing Lead • Cult.fit',
-                  text: 'High energy, authentic lifestyle framing, and stellar audience engagement. Community comments were organically asking for our app discount codes. Great collaborator.',
-                  rating: 5,
-                  date: 'June 2026',
-                  deliverable: 'Transformation Series Reels',
-                },
-              ].map((rev, idx) => (
-                <div
-                  key={idx}
-                  style={{
-                    backgroundColor: '#FFFFFF',
-                    borderRadius: '14px',
-                    border: '1px solid #E2E8F0',
-                    padding: '20px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '10px',
-                  }}
-                >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '2px' }}>
-                        {[...Array(rev.rating)].map((_, i) => (
-                          <StarIcon key={i} size={14} color="#F59E0B" />
-                        ))}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                {[
+                  {
+                    brand: 'Head of Growth • Boat Lifestyle Audio',
+                    text: 'Sarah delivered exceptionally polished benchmark videos. The audio graphs were crystal clear and drove an immediate 28% spike in Amazon store traffic during our launch weekend. 100% on-time milestone delivery.',
+                    rating: 5,
+                    date: 'August 2026',
+                    deliverable: 'Airdopes Pro ANC Launch',
+                  },
+                  {
+                    brand: 'Senior Brand Manager • OnePlus India',
+                    text: 'Hands down one of the most reliable and thorough tech creators in India. The raw benchmark accuracy builds tremendous trust with consumers. Our marketing team has already re-booked for Q4 flagship launch.',
+                    rating: 5,
+                    date: 'July 2026',
+                    deliverable: '13 Pro Camera Tech Review',
+                  },
+                  {
+                    brand: 'Marketing Lead • Cult.fit',
+                    text: 'High energy, authentic lifestyle framing, and stellar audience engagement. Community comments were organically asking for our app discount codes. Great collaborator.',
+                    rating: 5,
+                    date: 'June 2026',
+                    deliverable: 'Transformation Series Reels',
+                  },
+                ].map((rev, idx) => (
+                  <div
+                    key={idx}
+                    style={{
+                      backgroundColor: '#FFFFFF',
+                      borderRadius: '14px',
+                      border: '1px solid #E2E8F0',
+                      padding: '20px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '10px',
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '2px' }}>
+                          {[...Array(rev.rating)].map((_, i) => (
+                            <StarIcon key={i} size={14} color="#F59E0B" />
+                          ))}
+                        </div>
+                        <span style={{ fontSize: '13.5px', fontWeight: 800, color: '#0F172A' }}>{rev.brand}</span>
                       </div>
-                      <span style={{ fontSize: '13.5px', fontWeight: 800, color: '#0F172A' }}>{rev.brand}</span>
+                      <span style={{ fontSize: '12px', color: '#64748B' }}>{rev.date}</span>
                     </div>
-                    <span style={{ fontSize: '12px', color: '#64748B' }}>{rev.date}</span>
-                  </div>
 
-                  <p style={{ margin: 0, fontSize: '13.5px', color: '#475569', lineHeight: 1.6 }}>
-                    &ldquo;{rev.text}&rdquo;
-                  </p>
+                    <p style={{ margin: 0, fontSize: '13.5px', color: '#475569', lineHeight: 1.6 }}>
+                      &ldquo;{rev.text}&rdquo;
+                    </p>
 
-                  <div style={{ fontSize: '12px', color: '#0052FF', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                    <ShieldCheckIcon size={13} color="#0052FF" />
-                    <span>Verified Milestone: {rev.deliverable}</span>
+                    <div style={{ fontSize: '12px', color: '#0052FF', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                      <ShieldCheckIcon size={13} color="#0052FF" />
+                      <span>Verified Milestone: {rev.deliverable}</span>
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
             )}
           </div>
         )}
