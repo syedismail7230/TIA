@@ -26,6 +26,7 @@ import { CollabsTab } from '@/components/creator/CollabsTab';
 import { PaymentsTab } from '@/components/creator/PaymentsTab';
 import { BankAccountPage } from '@/components/creator/BankAccountPage';
 import { MarketplaceTab } from '@/components/creator/MarketplaceTab';
+import { sanitizeAvatarUrl } from '@/lib/auth/avatar';
 import {
   evaluateCampaignBatch,
   type CampaignMatchAnalysis,
@@ -1939,7 +1940,7 @@ function CreatorPortalContent() {
         }
 
         // Seed cached DB social accounts immediately before sync-all completes
-        setCustomAvatarUrl(user.avatarUrl || '');
+        setCustomAvatarUrl(sanitizeAvatarUrl(user.avatarUrl) || '');
         const realSocialMap = new Map<string, any>();
         const dbSocials = Array.isArray(cProfile?.socialAccounts) ? cProfile.socialAccounts : [];
         for (const acc of dbSocials) {

@@ -1,6 +1,7 @@
 import type { User as ClerkUser } from '@clerk/nextjs/server';
 import prisma from '@/lib/db/prisma';
 import { hashPassword } from '@/lib/auth/password';
+import { isClerkDefaultAvatar, sanitizeAvatarUrl } from '@/lib/auth/avatar';
 import crypto from 'crypto';
 
 const ALLOWED_PUBLIC_ROLES = new Set(['CREATOR', 'BRAND_ADMIN', 'BRAND_USER']);
@@ -84,13 +85,20 @@ export async function syncClerkUserToPrisma(clerkUser: ClerkUser) {
       });
     }
 
+    const realClerkAvatar = clerkUser.hasImage ? sanitizeAvatarUrl(clerkUser.imageUrl) || null : null;
+
     if (existing) {
-      if ((isVerified && !existing.emailVerified) || (!existing.avatarUrl && clerkUser.imageUrl)) {
+      const hasStaleDefaultAvatar = isClerkDefaultAvatar(existing.avatarUrl);
+      if ((isVerified && !existing.emailVerified) || (!existing.avatarUrl && realClerkAvatar) || hasStaleDefaultAvatar) {
         existing = await prisma.user.update({
           where: { id: existing.id },
           data: {
             ...(isVerified && !existing.emailVerified ? { emailVerified: true } : {}),
-            ...(!existing.avatarUrl && clerkUser.imageUrl ? { avatarUrl: clerkUser.imageUrl } : {}),
+            ...(hasStaleDefaultAvatar
+              ? { avatarUrl: realClerkAvatar }
+              : !existing.avatarUrl && realClerkAvatar
+                ? { avatarUrl: realClerkAvatar }
+                : {}),
             ...(!existing.phone && primaryPhone ? { phone: primaryPhone } : {}),
           },
           include: includeRelations,
@@ -113,7 +121,7 @@ export async function syncClerkUserToPrisma(clerkUser: ClerkUser) {
           emailVerified: isVerified,
           country: 'India',
           phone: primaryPhone,
-          avatarUrl: clerkUser.imageUrl || null,
+          avatarUrl: realClerkAvatar,
         },
       });
 

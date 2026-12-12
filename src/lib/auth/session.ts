@@ -4,6 +4,7 @@ import { cookies } from 'next/headers';
 import { auth, currentUser } from '@clerk/nextjs/server';
 import prisma from '@/lib/db/prisma';
 import { syncClerkUserToPrisma, extractClerkUserRole } from '@/lib/auth/clerk-sync';
+import { sanitizeAvatarUrl } from '@/lib/auth/avatar';
 
 const clerkToDbIdCache = new Map<string, string>();
 function rememberClerkToDbMapping(clerkId: string, dbId: string) {
@@ -227,7 +228,7 @@ const resolveCurrentUser = cache(async (minimal: boolean): Promise<CurrentUserRe
             name: impersonatedUser.name,
             phone: impersonatedUser.phone || impersonatedUser.creatorProfile?.phone || '',
             role: impersonatedUser.role,
-            avatarUrl: impersonatedUser.avatarUrl || undefined,
+            avatarUrl: sanitizeAvatarUrl(impersonatedUser.avatarUrl),
             country: impersonatedUser.country || undefined,
             creatorId: impersonatedUser.creatorProfile?.id,
             organizationId: impersonatedUser.orgMemberships?.[0]?.organizationId,
@@ -311,7 +312,7 @@ const resolveCurrentUser = cache(async (minimal: boolean): Promise<CurrentUserRe
         name: dbUser.name,
         phone: dbUser.phone || dbUser.creatorProfile?.phone || '',
         role: dbUser.role,
-        avatarUrl: dbUser.avatarUrl || undefined,
+        avatarUrl: sanitizeAvatarUrl(dbUser.avatarUrl),
         country: dbUser.country || undefined,
         creatorId: userCreatorId,
         organizationId: userOrgId,
@@ -365,7 +366,9 @@ const resolveCurrentUser = cache(async (minimal: boolean): Promise<CurrentUserRe
         name: resolvedName,
         phone: userPhone,
         role: resolvedRole,
-        avatarUrl: syncedUser.avatarUrl || clerkUser.imageUrl || undefined,
+        avatarUrl:
+          sanitizeAvatarUrl(syncedUser.avatarUrl) ||
+          (clerkUser.hasImage ? sanitizeAvatarUrl(clerkUser.imageUrl) : undefined),
         country: syncedUser.country || undefined,
         creatorId: userCreatorId,
         organizationId: userOrgId,
@@ -383,7 +386,7 @@ const resolveCurrentUser = cache(async (minimal: boolean): Promise<CurrentUserRe
       name: resolvedName,
       phone: clerkUser.primaryPhoneNumber?.phoneNumber || '',
       role: resolvedRole,
-      avatarUrl: clerkUser.imageUrl || undefined,
+      avatarUrl: clerkUser.hasImage ? sanitizeAvatarUrl(clerkUser.imageUrl) : undefined,
       creatorId: fallbackCreatorId,
       organizationId: fallbackOrgId,
       creatorProfile:

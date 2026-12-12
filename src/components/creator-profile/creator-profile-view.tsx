@@ -20,6 +20,7 @@ import {
   X,
 } from 'lucide-react';
 import { BlueCheckBadge } from '@/components/ui/blue-check-badge';
+import { sanitizeAvatarUrl } from '@/lib/auth/avatar';
 
 // ============================================================================
 // THEMED SVG ICONS (NO RAW EMOJIS - STRICT BRAND SYSTEM)
@@ -333,9 +334,11 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
       : '100%';
 
   const ownerAvatarSrc =
-    (isOwnerActual && (currentUser?.imageUrl || currentUser?.creatorProfile?.avatarUrl)) ||
-    publicProfileData?.avatarUrl ||
-    (isSarah ? '/profile.png' : '');
+    sanitizeAvatarUrl(
+      (isOwnerActual && (currentUser?.imageUrl || currentUser?.creatorProfile?.avatarUrl)) ||
+        publicProfileData?.avatarUrl ||
+        (isSarah ? '/profile.png' : '')
+    ) || '';
 
   const openQuickEditModal = () => {
     setQuickEditForm({
@@ -998,11 +1001,7 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
               width: '88px',
               height: '88px',
               borderRadius: '50%',
-              background: ownerAvatarSrc
-                ? '#EFF6FF'
-                : 'linear-gradient(135deg, #0052FF 0%, #2563EB 100%)',
-              border: '3px solid #FFFFFF',
-              boxShadow: '0 10px 28px rgba(0, 82, 255, 0.22)',
+              background: ownerAvatarSrc ? 'transparent' : '#0052FF',
               overflow: 'hidden',
               cursor: 'default',
               display: 'flex',

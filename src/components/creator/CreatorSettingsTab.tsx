@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { CreatorSettingsProfile, CreatorSettingsRates, CreatorBankAccount } from './types';
 import { HashIcon } from './CreatorIcons';
+import { sanitizeAvatarUrl } from '@/lib/auth/avatar';
 
 const getSettingsSvgIcon = (id: string | null, size = 18, color = '#0052FF') => {
   switch (id) {
@@ -152,6 +153,8 @@ export function CreatorSettingsTab({
     e.target.value = '';
   };
 
+  const effectiveAvatarUrl = sanitizeAvatarUrl(customAvatarUrl) || '';
+
   const displayInitials = (settingsProfile.displayName || 'Creator')
     .split(/\s+/)
     .map((w) => w[0])
@@ -280,9 +283,7 @@ export function CreatorSettingsTab({
                         width: '78px',
                         height: '78px',
                         borderRadius: '50%',
-                        background: customAvatarUrl
-                          ? '#EFF6FF'
-                          : 'linear-gradient(135deg, #0052FF 0%, #2563EB 100%)',
+                        background: effectiveAvatarUrl ? 'transparent' : '#0052FF',
                         color: '#FFFFFF',
                         display: 'flex',
                         alignItems: 'center',
@@ -290,15 +291,13 @@ export function CreatorSettingsTab({
                         fontSize: '23px',
                         fontWeight: 700,
                         letterSpacing: '-0.02em',
-                        boxShadow: '0 8px 24px rgba(0, 82, 255, 0.18)',
-                        border: '3px solid #FFFFFF',
                         cursor: 'pointer',
                       }}
                     >
                       <div style={{ width: '100%', height: '100%', borderRadius: '50%', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        {customAvatarUrl ? (
+                        {effectiveAvatarUrl ? (
                           <img
-                            src={customAvatarUrl}
+                            src={effectiveAvatarUrl}
                             alt={settingsProfile.displayName}
                             style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                           />
@@ -608,8 +607,7 @@ export function CreatorSettingsTab({
                             width: '56px',
                             height: '56px',
                             borderRadius: '14px',
-                            backgroundColor: customAvatarUrl ? '#EFF6FF' : '#0052FF',
-                            border: '2px solid #BFDBFE',
+                            backgroundColor: effectiveAvatarUrl ? 'transparent' : '#0052FF',
                             overflow: 'hidden',
                             display: 'flex',
                             alignItems: 'center',
@@ -620,9 +618,9 @@ export function CreatorSettingsTab({
                             fontSize: '18px',
                           }}
                         >
-                          {customAvatarUrl ? (
+                          {effectiveAvatarUrl ? (
                             <img
-                              src={customAvatarUrl}
+                              src={effectiveAvatarUrl}
                               alt="Creator Avatar"
                               style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                             />
@@ -1136,20 +1134,19 @@ export function CreatorSettingsTab({
                         width: '60px',
                         height: '60px',
                         borderRadius: '16px',
-                        backgroundColor: customAvatarUrl ? '#EFF6FF' : '#0052FF',
-                        border: '2px solid #BFDBFE',
+                        backgroundColor: effectiveAvatarUrl ? 'transparent' : '#0052FF',
                         overflow: 'hidden',
                         display: 'flex',
-                        alignItems: customAvatarUrl ? 'flex-end' : 'center',
+                        alignItems: 'center',
                         justifyContent: 'center',
                         flexShrink: 0,
                       }}
                     >
-                      {customAvatarUrl ? (
+                      {effectiveAvatarUrl ? (
                         <img
-                          src={customAvatarUrl}
+                          src={effectiveAvatarUrl}
                           alt="Creator Avatar"
-                          style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'bottom center' }}
+                          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                         />
                       ) : (
                         <div
