@@ -19,6 +19,7 @@ export default function SSOCallbackPage() {
         <AuthenticateWithRedirectCallback
           signInUrl="/login"
           signUpUrl="/register"
+          continueSignUpUrl="/register"
           signInFallbackRedirectUrl="/creator"
           signUpFallbackRedirectUrl="/creator"
         />
