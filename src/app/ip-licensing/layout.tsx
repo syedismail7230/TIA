@@ -12,6 +12,11 @@ export const metadata: Metadata = {
     description:
       'Clear commercial licensing terms, advertising permissions, and creator intellectual property safeguards.',
     url: 'https://www.theinfluencers.agency/ip-licensing',
+    images: [{ url: 'https://www.theinfluencers.agency/webview.png', width: 1920, height: 1080 }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://www.theinfluencers.agency/webview.png'],
   },
 };
 

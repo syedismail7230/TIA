@@ -38,10 +38,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: 'profile',
       images: [
         {
-          url: 'https://www.theinfluencers.agency/banner.png',
-          width: 851,
-          height: 315,
-          alt: `${displayName} - TIA Verified Creator Cover Banner`,
+          url: 'https://www.theinfluencers.agency/webview.png',
+          width: 1920,
+          height: 1080,
+          alt: `${displayName} (@${cleanUsername}) — The Influencer's Agency Creator Profile`,
         },
       ],
     },
@@ -49,7 +49,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       card: 'summary_large_image',
       title: `${displayName} (@${cleanUsername}) • TIA Creator`,
       description: pageDescription,
-      images: ['https://www.theinfluencers.agency/banner.png'],
+      images: ['https://www.theinfluencers.agency/webview.png'],
       creator: `@${cleanUsername}`,
     },
     robots: {

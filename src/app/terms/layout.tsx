@@ -12,6 +12,11 @@ export const metadata: Metadata = {
     description:
       'Official Master Services Agreement governing brand partnerships, creator engagements, and marketplace conduct.',
     url: 'https://www.theinfluencers.agency/terms',
+    images: [{ url: 'https://www.theinfluencers.agency/webview.png', width: 1920, height: 1080 }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://www.theinfluencers.agency/webview.png'],
   },
 };
 

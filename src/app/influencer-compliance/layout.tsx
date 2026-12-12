@@ -12,6 +12,11 @@ export const metadata: Metadata = {
     description:
       'Standardized promotional disclosures, regulatory transparency, and legal protections for digital creator advertising.',
     url: 'https://www.theinfluencers.agency/influencer-compliance',
+    images: [{ url: 'https://www.theinfluencers.agency/webview.png', width: 1920, height: 1080 }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://www.theinfluencers.agency/webview.png'],
   },
 };
 

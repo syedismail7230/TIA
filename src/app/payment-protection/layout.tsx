@@ -12,6 +12,18 @@ export const metadata: Metadata = {
     description:
       'Guaranteed milestone budget protection and irrevocable payout release protocols safeguarding brands and creators from payment asymmetry.',
     url: 'https://www.theinfluencers.agency/payment-protection',
+    images: [
+      {
+        url: 'https://www.theinfluencers.agency/webview.png',
+        width: 1920,
+        height: 1080,
+        alt: "The Influencer's Agency — Milestone Payment Protection",
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['https://www.theinfluencers.agency/webview.png'],
   },
 };
 

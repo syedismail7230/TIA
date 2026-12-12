@@ -17,9 +17,9 @@ export function JsonLd() {
           url: 'https://www.theinfluencers.agency/main-logo-cropped.png',
           caption: "The Influencer's Agency Logo",
         },
-        image: 'https://www.theinfluencers.agency/main-logo-cropped.png',
+        image: 'https://www.theinfluencers.agency/webview.png',
         description:
-          'The premier global creator intelligence platform and milestone campaign marketplace. Eliminates information asymmetry and opaque 30% agency cuts with a deterministic 5% platform fee, automated contract execution, BotShield™ trust scoring, and 100% upfront milestone payment protection.',
+          'Verified influencer marketplace & brand sponsorship platform helping creators increase earnings through direct Instagram & YouTube brand deals with 5% flat fees, BotShield™ authenticity verification, and protected milestone payouts.',
         foundingDate: '2024',
         sameAs: [
           'https://www.instagram.com/theinfluencersagency',
@@ -42,7 +42,9 @@ export function JsonLd() {
         },
         knowsAbout: [
           'Influencer Marketing',
-          'Creator Economy',
+          'Brand Deals for Creators',
+          'Paid Brand Sponsorships',
+          'UGC Creator Marketplace',
           'Milestone Payment Protection',
           'BotShield Audience Authenticity',
           'Influencer Fraud Detection',
@@ -52,7 +54,6 @@ export function JsonLd() {
           'Social Media Analytics',
           'YouTube Creator Sponsorships',
           'Instagram Influencer Marketing',
-          'LinkedIn Thought Leadership',
         ],
       },
 

@@ -1,25 +1,32 @@
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: "About The Influencer's Agency (TIA) — Mission, Leadership & Creator Economy Vision",
+  title: "About The Influencer's Agency (TIA) — Brand Deals, Creator Earnings & Transparent 5% Fees",
   description:
-    'Learn about The Influencer’s Agency (TIA), our mission to eliminate middleman markups, 100% milestone payment protection, BotShield™ creator intelligence, and leadership.',
+    'Learn how The Influencer’s Agency (TIA) helps creators increase brand deal earnings and lets brands hire verified Instagram & YouTube influencers with 5% flat fees and protected payouts.',
   alternates: {
     canonical: 'https://www.theinfluencers.agency/about',
   },
   openGraph: {
     title: "About The Influencer's Agency (TIA)",
     description:
-      'The premier global creator intelligence platform replacing traditional 30% agency margins with an open 5% fee and guaranteed milestone payment protection.',
+      'Direct creator brand deals & verified influencer hiring replacing 30% agency markups with a 5% flat fee and milestone payment protection.',
     url: 'https://www.theinfluencers.agency/about',
     images: [
       {
-        url: 'https://www.theinfluencers.agency/main-logo-cropped.png',
-        width: 1200,
-        height: 630,
-        alt: "The Influencer's Agency Mission & Leadership",
+        url: 'https://www.theinfluencers.agency/webview.png',
+        width: 1920,
+        height: 1080,
+        alt: "The Influencer's Agency — Increase your earnings as an Influencer",
       },
     ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: "About The Influencer's Agency (TIA)",
+    description:
+      'Increase your earnings as an influencer with direct brand deals and protected payouts.',
+    images: ['https://www.theinfluencers.agency/webview.png'],
   },
 };
 
