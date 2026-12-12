@@ -10,7 +10,9 @@ import {
   Info,
   Landmark,
   LogOut,
+  Minus,
   Pencil,
+  Plus,
   ShieldCheck,
   User,
 } from 'lucide-react';
@@ -134,6 +136,15 @@ export function CreatorSettingsTab({
   onLogout,
 }: CreatorSettingsTabProps) {
   const avatarFileInputRef = React.useRef<HTMLInputElement>(null);
+  const [focusedRateKey, setFocusedRateKey] = React.useState<string | null>(null);
+  const [pulsedRateKey, setPulsedRateKey] = React.useState<string | null>(null);
+  const pulseTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const triggerRatePulse = (key: string) => {
+    setPulsedRateKey(key);
+    if (pulseTimerRef.current) clearTimeout(pulseTimerRef.current);
+    pulseTimerRef.current = setTimeout(() => setPulsedRateKey(null), 320);
+  };
 
   const handleAvatarFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -307,6 +318,91 @@ export function CreatorSettingsTab({
     },
   ] as const;
 
+  const formatInrDigits = (amount: number) => {
+    const safe = Number.isFinite(amount) ? Math.max(0, Math.round(amount)) : 0;
+    return safe.toLocaleString('en-IN');
+  };
+
+  const renderRateCapsuleInput = ({
+    fieldKey,
+    ariaLabel,
+    value,
+    onChange,
+    compact = false,
+  }: {
+    fieldKey: string;
+    ariaLabel: string;
+    value: number;
+    onChange: (nextValue: number) => void;
+    compact?: boolean;
+  }) => {
+    const isFocused = focusedRateKey === fieldKey;
+    const isPulsed = pulsedRateKey === fieldKey;
+    const numericVal = Number.isFinite(value) ? Math.max(0, value) : 0;
+    const stepSize = numericVal >= 10000 ? 1000 : 500;
+
+    const handleStep = (delta: number) => {
+      const next = Math.max(0, numericVal + delta);
+      onChange(next);
+      triggerRatePulse(fieldKey);
+    };
+
+    return (
+      <div
+        className={`tia-rate-capsule ${isFocused ? 'is-focused' : ''} ${isPulsed ? 'is-pulsed' : ''}`}
+        style={{
+          width: compact ? '138px' : '158px',
+          flexShrink: 0,
+        }}
+      >
+        <span className="tia-rate-currency-chip" aria-hidden="true">
+          ₹
+        </span>
+
+        <input
+          type="text"
+          inputMode="numeric"
+          aria-label={ariaLabel}
+          value={isFocused ? (numericVal === 0 ? '' : String(numericVal)) : formatInrDigits(numericVal)}
+          placeholder="0"
+          onFocus={() => setFocusedRateKey(fieldKey)}
+          onBlur={() => setFocusedRateKey((prev) => (prev === fieldKey ? null : prev))}
+          onChange={(e) => {
+            const digitsOnly = e.target.value.replace(/[^0-9]/g, '');
+            onChange(digitsOnly ? Number(digitsOnly) : 0);
+          }}
+          className="tia-rate-number-input"
+          style={{
+            fontSize: compact ? '13px' : '13.5px',
+          }}
+        />
+
+        <div className="tia-rate-stepper">
+          <button
+            type="button"
+            aria-label={`Increase ${ariaLabel}`}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => handleStep(stepSize)}
+            className="tia-rate-step-btn"
+          >
+            <Plus size={10} strokeWidth={2.8} />
+          </button>
+          <button
+            type="button"
+            aria-label={`Decrease ${ariaLabel}`}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => handleStep(-stepSize)}
+            className="tia-rate-step-btn"
+          >
+            <Minus size={10} strokeWidth={2.8} />
+          </button>
+        </div>
+
+        <span className="tia-rate-focus-bar" aria-hidden="true" />
+      </div>
+    );
+  };
+
   const renderCommercialRatesSection = (compact = false) => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: compact ? '14px' : '18px' }}>
       {/* Payout & Tax Disclosure */}
@@ -342,10 +438,11 @@ export function CreatorSettingsTab({
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: '12px',
-          padding: compact ? '12px 14px' : '14px 16px',
+          padding: compact ? '12px 12px' : '14px 16px',
           backgroundColor: '#F8FAFC',
-          border: '1px solid #E2E8F0',
+          border: focusedRateKey === 'minCollabBudget' ? '1px solid #BFDBFE' : '1px solid #E2E8F0',
           borderRadius: '14px',
+          transition: 'border-color 0.2s ease, background-color 0.2s ease',
         }}
       >
         <div style={{ minWidth: 0 }}>
@@ -356,49 +453,13 @@ export function CreatorSettingsTab({
             Briefs below this amount are auto-filtered
           </div>
         </div>
-        <div
-          style={{
-            position: 'relative',
-            width: compact ? '112px' : '136px',
-            flexShrink: 0,
-          }}
-        >
-          <span
-            style={{
-              position: 'absolute',
-              left: '11px',
-              top: '50%',
-              transform: 'translateY(-50%)',
-              fontSize: '12.5px',
-              fontWeight: 700,
-              color: '#64748B',
-              pointerEvents: 'none',
-            }}
-          >
-            ₹
-          </span>
-          <input
-            type="number"
-            min={0}
-            aria-label="Minimum Campaign Budget in INR"
-            value={settingsRates.minCollabBudget}
-            onChange={(e) => setSettingsRates({ ...settingsRates, minCollabBudget: Number(e.target.value) })}
-            style={{
-              width: '100%',
-              padding: '8px 10px 8px 24px',
-              borderRadius: '10px',
-              border: '1px solid #CBD5E1',
-              backgroundColor: '#FFFFFF',
-              fontSize: '13.5px',
-              color: '#0F172A',
-              fontWeight: 700,
-              textAlign: 'right',
-              fontVariantNumeric: 'tabular-nums',
-              outline: 'none',
-              boxSizing: 'border-box',
-            }}
-          />
-        </div>
+        {renderRateCapsuleInput({
+          fieldKey: 'minCollabBudget',
+          ariaLabel: 'Minimum Campaign Budget in INR',
+          value: settingsRates.minCollabBudget,
+          onChange: (nextVal) => setSettingsRates({ ...settingsRates, minCollabBudget: nextVal }),
+          compact,
+        })}
       </div>
 
       {/* Deliverable Rate List */}
@@ -436,101 +497,79 @@ export function CreatorSettingsTab({
             overflow: 'hidden',
           }}
         >
-          {deliverableRateItems.map((item, idx) => (
-            <div
-              key={item.key}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '12px',
-                padding: compact ? '11px 12px' : '12px 16px',
-                borderBottom:
-                  idx < deliverableRateItems.length - 1 ? '1px solid #F1F5F9' : 'none',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '11px', minWidth: 0, flex: 1 }}>
-                <div
-                  style={{
-                    width: '34px',
-                    height: '34px',
-                    borderRadius: '10px',
-                    backgroundColor: item.iconBg,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0,
-                  }}
-                >
-                  {item.icon}
-                </div>
-                <div style={{ minWidth: 0 }}>
-                  <div
-                    style={{
-                      fontSize: compact ? '13px' : '13.5px',
-                      fontWeight: 600,
-                      color: '#0F172A',
-                      lineHeight: 1.25,
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                    }}
-                  >
-                    {item.title}
-                  </div>
-                  <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '1px' }}>
-                    {item.platform}
-                  </div>
-                </div>
-              </div>
+          {deliverableRateItems.map((item, idx) => {
+            const rawRate = Number((settingsRates as any)[item.key]) || 0;
+            const netPayout = Math.round(rawRate * 0.94);
+            const isRowActive = focusedRateKey === item.key || pulsedRateKey === item.key;
 
+            return (
               <div
+                key={item.key}
                 style={{
-                  position: 'relative',
-                  width: compact ? '106px' : '128px',
-                  flexShrink: 0,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '10px',
+                  padding: compact ? '11px 12px' : '12px 16px',
+                  backgroundColor: isRowActive ? '#F8FAFF' : '#FFFFFF',
+                  borderBottom:
+                    idx < deliverableRateItems.length - 1 ? '1px solid #F1F5F9' : 'none',
+                  transition: 'background-color 0.22s ease',
                 }}
               >
-                <span
-                  style={{
-                    position: 'absolute',
-                    left: '10px',
-                    top: '50%',
-                    transform: 'translateY(-50%)',
-                    fontSize: '12px',
-                    fontWeight: 700,
-                    color: '#64748B',
-                    pointerEvents: 'none',
-                  }}
-                >
-                  ₹
-                </span>
-                <input
-                  type="number"
-                  min={0}
-                  aria-label={`${item.platform} ${item.title} rate in INR`}
-                  value={(settingsRates as any)[item.key]}
-                  onChange={(e) =>
-                    setSettingsRates({ ...settingsRates, [item.key]: Number(e.target.value) })
-                  }
-                  style={{
-                    width: '100%',
-                    padding: compact ? '7px 9px 7px 22px' : '8px 10px 8px 24px',
-                    borderRadius: '10px',
-                    border: '1px solid #E2E8F0',
-                    backgroundColor: '#F8FAFC',
-                    fontSize: '13.5px',
-                    color: '#0F172A',
-                    fontWeight: 700,
-                    textAlign: 'right',
-                    fontVariantNumeric: 'tabular-nums',
-                    outline: 'none',
-                    boxSizing: 'border-box',
-                  }}
-                />
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0, flex: 1 }}>
+                  <div
+                    style={{
+                      width: '34px',
+                      height: '34px',
+                      borderRadius: '10px',
+                      backgroundColor: item.iconBg,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                      transform: isRowActive ? 'scale(1.06)' : 'scale(1)',
+                      transition: 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)',
+                    }}
+                  >
+                    {item.icon}
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <div
+                      style={{
+                        fontSize: compact ? '13px' : '13.5px',
+                        fontWeight: 600,
+                        color: '#0F172A',
+                        lineHeight: 1.25,
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      }}
+                    >
+                      {item.title}
+                    </div>
+                    <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '1px', display: 'flex', alignItems: 'center', gap: '5px', flexWrap: 'wrap' }}>
+                      <span>{item.platform}</span>
+                      {isRowActive && (
+                        <span className="tia-net-payout-badge">
+                          · Net ₹{formatInrDigits(netPayout)}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {renderRateCapsuleInput({
+                  fieldKey: item.key,
+                  ariaLabel: `${item.platform} ${item.title} rate in INR`,
+                  value: rawRate,
+                  onChange: (nextVal) =>
+                    setSettingsRates({ ...settingsRates, [item.key]: nextVal }),
+                  compact,
+                })}
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </div>
@@ -538,6 +577,129 @@ export function CreatorSettingsTab({
 
   return (
     <>
+      <style>{`
+        .tia-rate-capsule {
+          position: relative;
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          padding: 4px 5px 4px 5px;
+          border-radius: 12px;
+          background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFF 100%);
+          border: 1px solid #DCE6F7;
+          box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+          overflow: hidden;
+          transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                      border-color 0.22s ease,
+                      box-shadow 0.24s ease,
+                      background 0.22s ease;
+        }
+        .tia-rate-capsule:hover {
+          border-color: #93C5FD;
+          box-shadow: 0 4px 12px rgba(0, 82, 255, 0.08);
+        }
+        .tia-rate-capsule.is-focused {
+          background: #FFFFFF;
+          border-color: #0052FF;
+          transform: translateY(-1px) scale(1.02);
+          box-shadow: 0 8px 20px rgba(0, 82, 255, 0.14), 0 0 0 3px rgba(0, 82, 255, 0.12);
+        }
+        .tia-rate-capsule.is-pulsed {
+          animation: tiaRatePulse 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .tia-rate-currency-chip {
+          width: 24px;
+          height: 24px;
+          border-radius: 7px;
+          background-color: #EFF6FF;
+          color: #0052FF;
+          font-size: 12px;
+          font-weight: 800;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+          transition: background-color 0.22s ease, color 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .tia-rate-capsule.is-focused .tia-rate-currency-chip {
+          background-color: #0052FF;
+          color: #FFFFFF;
+          transform: scale(1.06);
+          box-shadow: 0 2px 8px rgba(0, 82, 255, 0.3);
+        }
+        .tia-rate-number-input {
+          width: 100%;
+          min-width: 0;
+          border: none;
+          background: transparent;
+          color: #0F172A;
+          font-weight: 700;
+          text-align: right;
+          font-variant-numeric: tabular-nums;
+          letter-spacing: -0.02em;
+          outline: none;
+          padding: 2px 0;
+        }
+        .tia-rate-stepper {
+          display: flex;
+          flex-direction: column;
+          gap: 1px;
+          padding-left: 4px;
+          border-left: 1px solid #E2E8F0;
+          flex-shrink: 0;
+        }
+        .tia-rate-step-btn {
+          width: 18px;
+          height: 13px;
+          padding: 0;
+          border: none;
+          border-radius: 4px;
+          background: transparent;
+          color: #64748B;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+        }
+        .tia-rate-step-btn:hover {
+          background-color: #EFF6FF;
+          color: #0052FF;
+        }
+        .tia-rate-step-btn:active {
+          transform: scale(0.86);
+          background-color: #DBEAFE;
+        }
+        .tia-rate-focus-bar {
+          position: absolute;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          height: 2px;
+          background: linear-gradient(90deg, #0052FF 0%, #38BDF8 100%);
+          transform: scaleX(0);
+          transform-origin: center;
+          transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+          pointer-events: none;
+        }
+        .tia-rate-capsule.is-focused .tia-rate-focus-bar {
+          transform: scaleX(1);
+        }
+        .tia-net-payout-badge {
+          color: #0052FF;
+          font-weight: 600;
+          animation: tiaNetSlideIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @keyframes tiaRatePulse {
+          0% { transform: scale(1); }
+          45% { transform: scale(1.035); box-shadow: 0 6px 18px rgba(0, 82, 255, 0.2); }
+          100% { transform: scale(1); }
+        }
+        @keyframes tiaNetSlideIn {
+          from { opacity: 0; transform: translateY(3px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+      `}</style>
       <input
         ref={avatarFileInputRef}
         type="file"
