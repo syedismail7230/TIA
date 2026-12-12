@@ -2208,7 +2208,7 @@ function CreatorPortalContent() {
         currency: data.order.currency || 'INR',
         name: "The Influencer's Agency",
         description: `${count} Application Hashes Pack (₹99/hash)`,
-        image: '/main-logo-cropped.png',
+        image: 'https://www.theinfluencers.agency/main-logo-cropped.png',
         order_id: data.order.id,
         handler: async function (response: any) {
           let verifyData: any = null;
@@ -3067,6 +3067,7 @@ function CreatorPortalContent() {
         amount: data.order.amount,
         currency: data.order.currency || 'INR',
         name: "The Influencer's Agency",
+        image: 'https://www.theinfluencers.agency/main-logo-cropped.png',
         description: `₹1 Bank Verification — ${data.ifscDetails?.bank || bankForm.bankName} (Auto-Refunded)`,
         order_id: data.order.id,
         ...(pendingAttempt?.razorpayCustomerId ? { customer_id: pendingAttempt.razorpayCustomerId } : {}),
