@@ -6,7 +6,6 @@ import {
   AlertCircle,
   ArrowLeft,
   BarChart3,
-  Calendar,
   CheckCircle2,
   ChevronRight,
   Clock,
@@ -1385,90 +1384,31 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
 
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-        {/* Top Channel Header Bar (inspired by mobile insights navigation) */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: '12px',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <button
-              type="button"
-              onClick={() => setSelectedInsightsPlatform(null)}
-              aria-label="Back to Social Channels"
-              style={{
-                width: '38px',
-                height: '38px',
-                borderRadius: '9999px',
-                backgroundColor: '#FFFFFF',
-                border: '1px solid #E2E8F0',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#0F172A',
-                cursor: 'pointer',
-                boxShadow: '0 2px 8px rgba(15, 23, 42, 0.04)',
-                flexShrink: 0,
-              }}
-            >
-              <ArrowLeft size={16} strokeWidth={2.2} />
-            </button>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#0F172A', margin: 0, letterSpacing: '-0.02em' }}>
-                  {snapshot?.displayName || selectedCard.title}
-                </h2>
-                {isConnected ? (
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11.5px', fontWeight: 700, color: '#15803D' }}>
-                    <CheckCircle2 size={13} strokeWidth={2.4} />
-                    <span>Connected</span>
-                  </span>
-                ) : hasConnection ? (
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11.5px', fontWeight: 700, color: '#D97706' }}>
-                    <AlertCircle size={13} />
-                    <span>{isNotLinkedPageOrIg ? 'Setup required' : 'Permissions needed'}</span>
-                  </span>
-                ) : (
-                  <span style={{ fontSize: '11.5px', fontWeight: 600, color: '#64748B' }}>Not linked</span>
-                )}
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginTop: '2px', fontSize: '12px', color: '#64748B' }}>
-                {connectedHandle ? (
-                  <span style={{ color: '#0052FF', fontWeight: 700 }}>
-                    {connectedHandle.startsWith('@') || connectedHandle.includes(' ')
-                      ? connectedHandle
-                      : `@${connectedHandle}`}
-                  </span>
-                ) : (
-                  <span>{selectedCard.subtitle}</span>
-                )}
-                {snapshot?.profileUrl && (
-                  <a
-                    href={snapshot.profileUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      color: '#475569',
-                      textDecoration: 'none',
-                      fontWeight: 600,
-                    }}
-                  >
-                    <span>Profile</span>
-                    <ExternalLink size={11} />
-                  </a>
-                )}
-              </div>
-            </div>
-          </div>
+        {/* Top Back Navigation */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
+          <button
+            type="button"
+            onClick={() => setSelectedInsightsPlatform(null)}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '7px',
+              backgroundColor: '#FFFFFF',
+              border: '1px solid #E2E8F0',
+              borderRadius: '9999px',
+              padding: '8px 16px',
+              fontSize: '12.5px',
+              fontWeight: 700,
+              color: '#0F172A',
+              cursor: 'pointer',
+              boxShadow: '0 2px 8px rgba(15, 23, 42, 0.04)',
+            }}
+          >
+            <ArrowLeft size={14} strokeWidth={2.3} />
+            <span>Back to Social Channels</span>
+          </button>
 
-          {hasConnection ? (
+          {hasConnection && (
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
               {(syncingPlatform === selectedCard.key || syncingPlatform === 'all') ? (
                 <span
@@ -1482,7 +1422,7 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
                   }}
                 >
                   <RefreshCw size={13} strokeWidth={2.2} className="animate-spin" />
-                  <span>Syncing insights...</span>
+                  <span>Syncing live insights...</span>
                 </span>
               ) : (
                 <span
@@ -1512,7 +1452,7 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
                   }}
                   disabled={syncingPlatform !== null}
                   style={{
-                    padding: '7px 14px',
+                    padding: '8px 14px',
                     backgroundColor: '#FFFFFF',
                     color: '#DC2626',
                     border: '1px solid #FECACA',
@@ -1526,159 +1466,253 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
                 </button>
               )}
             </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => handleConnect(selectedCard.key)}
-              disabled={connectingPlatform !== null}
-              style={{
-                padding: '8px 18px',
-                backgroundColor: '#0052FF',
-                color: '#FFFFFF',
-                border: 'none',
-                borderRadius: '9999px',
-                fontSize: '12.5px',
-                fontWeight: 700,
-                cursor: connectingPlatform !== null ? 'not-allowed' : 'pointer',
-                boxShadow: '0 4px 12px rgba(0, 82, 255, 0.2)',
-              }}
-            >
-              {connectingPlatform === selectedCard.key ? 'Connecting...' : `Connect ${selectedCard.title}`}
-            </button>
           )}
         </div>
 
-        {/* Period Pill + Profile Thumbnail Row */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
-          <span
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '7px',
-              backgroundColor: '#FFFFFF',
-              border: '1px solid #F1F5F9',
-              borderRadius: '9999px',
-              padding: '6px 14px',
-              fontSize: '12px',
-              fontWeight: 600,
-              color: '#475569',
-              boxShadow: '0 2px 8px rgba(15, 23, 42, 0.03)',
-            }}
-          >
-            <Calendar size={13} color="#0052FF" />
-            <span>Last 30 Days</span>
-          </span>
-
-          {snapshot?.syncedAt && (
-            <span style={{ fontSize: '11.5px', color: '#64748B', fontWeight: 600 }}>
-              Synced {new Date(snapshot.syncedAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
-            </span>
-          )}
-        </div>
-
-        {/* Warnings / Scope Reauth Callout */}
-        {hasConnection && (snapshot?.warning || snapshot?.errorMessage || needsReauth) && (
+        {/* Profile Overview Card (clean previous layout) */}
+        {!hasConnection ? (
           <div
             style={{
               backgroundColor: '#FFFFFF',
-              borderRadius: '18px',
-              padding: '14px 18px',
-              border: '1px solid #FDE68A',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '10px',
-              flexWrap: 'wrap',
-              fontSize: '12.5px',
-              color: snapshot?.status === 'error' ? '#DC2626' : '#B45309',
-              fontWeight: 600,
+              borderRadius: '22px',
+              border: '1px solid rgba(241, 245, 249, 0.95)',
+              padding: '22px',
+              boxShadow: '0 6px 24px rgba(15, 23, 42, 0.04)',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
-              <AlertCircle size={15} style={{ flexShrink: 0 }} />
-              <span>
-                {snapshot?.errorMessage ||
-                  snapshot?.warning ||
-                  'Additional analytics permissions are needed for full insights.'}
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={() =>
-                handleReauthorize(selectedCard.key, linkedAccount, selectedCard.requiredScopes)
-              }
-              disabled={connectingPlatform !== null}
-              style={{
-                padding: '6px 14px',
-                backgroundColor: '#FFFBEB',
-                color: '#B45309',
-                border: '1px solid #FDE68A',
-                borderRadius: '9999px',
-                fontSize: '12px',
-                fontWeight: 700,
-                cursor: 'pointer',
-              }}
-            >
-              {connectingPlatform === selectedCard.key ? 'Redirecting...' : 'Grant Access'}
-            </button>
-          </div>
-        )}
-
-        {/* Unconnected Insights Prompt (no fake metrics or fake charts) */}
-        {!hasConnection ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', paddingTop: '6px' }}>
-            <div style={{ fontSize: '13.5px', color: '#475569', lineHeight: 1.55 }}>
-              Connect your <strong>{selectedCard.title}</strong> account to stream verified real-time insights:
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '14px' }}>
-              {[
-                { label: 'Verified Followers', sub: 'Real-time audience count', icon: <Users size={15} color="#0052FF" /> },
-                { label: '30-Day Reach & Views', sub: 'Organic reach benchmark', icon: <Eye size={15} color="#0052FF" /> },
-                { label: 'Engagement Rate', sub: 'Likes, comments & ER%', icon: <TrendingUp size={15} color="#0052FF" /> },
-                { label: 'Post-by-Post Analytics', sub: 'Reels, posts & carousels', icon: <BarChart3 size={15} color="#0052FF" /> },
-              ].map((feat) => (
-                <div
-                  key={feat.label}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'flex-start',
-                    gap: '10px',
-                    padding: '6px 0',
-                  }}
-                >
-                  <div style={{ marginTop: '2px', flexShrink: 0 }}>{feat.icon}</div>
-                  <div>
-                    <div style={{ fontSize: '13px', fontWeight: 700, color: '#0F172A' }}>{feat.label}</div>
-                    <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>{feat.sub}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div>
-              <button
-                type="button"
-                onClick={() => handleConnect(selectedCard.key)}
-                disabled={connectingPlatform !== null}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '14px', minWidth: 0 }}>
+              <div
                 style={{
-                  padding: '10px 24px',
-                  backgroundColor: '#0052FF',
-                  color: '#FFFFFF',
-                  border: 'none',
-                  borderRadius: '9999px',
-                  fontSize: '13px',
-                  fontWeight: 700,
-                  cursor: connectingPlatform !== null ? 'not-allowed' : 'pointer',
-                  boxShadow: '0 4px 14px rgba(0, 82, 255, 0.22)',
+                  width: '54px',
+                  height: '54px',
+                  borderRadius: '16px',
+                  backgroundColor: selectedCard.accentBg,
+                  color: selectedCard.accentColor,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
                 }}
               >
-                {connectingPlatform === selectedCard.key
-                  ? 'Connecting...'
-                  : `Connect ${selectedCard.title}`}
-              </button>
+                {renderPlatformIcon(selectedCard.key)}
+              </div>
+
+              <div style={{ minWidth: 0 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                  <h2 style={{ fontSize: '19px', fontWeight: 800, color: '#0F172A', margin: 0, letterSpacing: '-0.02em' }}>
+                    {selectedCard.title}
+                  </h2>
+                  <span style={{ fontSize: '12px', fontWeight: 600, color: '#64748B' }}>Not linked</span>
+                </div>
+                <div style={{ fontSize: '12.5px', color: '#64748B', marginTop: '3px' }}>
+                  {selectedCard.subtitle}
+                </div>
+              </div>
+            </div>
+
+            <div style={{ marginTop: '20px', paddingTop: '18px', borderTop: '1px solid #F1F5F9', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <div style={{ fontSize: '13px', color: '#475569', lineHeight: 1.55 }}>
+                Connect your <strong>{selectedCard.title}</strong> account to unlock complete verified insights for brands and higher campaign match scores:
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '12px' }}>
+                {[
+                  { label: 'Verified Followers', sub: 'Real-time audience count', icon: <Users size={15} color="#0052FF" /> },
+                  { label: '30-Day Reach & Views', sub: 'Organic reach benchmark', icon: <Eye size={15} color="#0052FF" /> },
+                  { label: 'Engagement Rate', sub: 'Likes, comments & ER%', icon: <TrendingUp size={15} color="#0052FF" /> },
+                  { label: 'Post-by-Post Analytics', sub: 'Reels, posts & carousels', icon: <BarChart3 size={15} color="#0052FF" /> },
+                ].map((feat) => (
+                  <div
+                    key={feat.label}
+                    style={{
+                      padding: '12px 14px',
+                      borderRadius: '14px',
+                      border: '1px solid #F1F5F9',
+                      backgroundColor: '#F8FAFC',
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      gap: '10px',
+                    }}
+                  >
+                    <div style={{ marginTop: '2px', flexShrink: 0 }}>{feat.icon}</div>
+                    <div>
+                      <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#0F172A' }}>{feat.label}</div>
+                      <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '2px' }}>{feat.sub}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div>
+                <button
+                  type="button"
+                  onClick={() => handleConnect(selectedCard.key)}
+                  disabled={connectingPlatform !== null}
+                  style={{
+                    padding: '10px 24px',
+                    backgroundColor: '#0052FF',
+                    color: '#FFFFFF',
+                    border: 'none',
+                    borderRadius: '9999px',
+                    fontSize: '13px',
+                    fontWeight: 700,
+                    cursor: connectingPlatform !== null ? 'not-allowed' : 'pointer',
+                    boxShadow: '0 4px 14px rgba(0, 82, 255, 0.22)',
+                  }}
+                >
+                  {connectingPlatform === selectedCard.key
+                    ? 'Connecting...'
+                    : `Connect ${selectedCard.title}`}
+                </button>
+              </div>
             </div>
           </div>
         ) : (
           <>
+            {/* Connected Profile Header Card */}
+            <div
+              style={{
+                backgroundColor: '#FFFFFF',
+                borderRadius: '22px',
+                border: '1px solid rgba(241, 245, 249, 0.95)',
+                padding: '20px 22px',
+                boxShadow: '0 6px 24px rgba(15, 23, 42, 0.04)',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '14px', minWidth: 0 }}>
+                  {snapshot?.profileImageUrl ? (
+                    <img
+                      src={snapshot.profileImageUrl}
+                      alt={snapshot.displayName || selectedCard.title}
+                      style={{
+                        width: '54px',
+                        height: '54px',
+                        borderRadius: '16px',
+                        objectFit: 'cover',
+                        border: '1px solid #E2E8F0',
+                        flexShrink: 0,
+                      }}
+                    />
+                  ) : (
+                    <div
+                      style={{
+                        width: '54px',
+                        height: '54px',
+                        borderRadius: '16px',
+                        backgroundColor: selectedCard.accentBg,
+                        color: selectedCard.accentColor,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                      }}
+                    >
+                      {renderPlatformIcon(selectedCard.key)}
+                    </div>
+                  )}
+
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                      <h2 style={{ fontSize: '19px', fontWeight: 800, color: '#0F172A', margin: 0, letterSpacing: '-0.02em' }}>
+                        {snapshot?.displayName || selectedCard.title}
+                      </h2>
+                      {isConnected ? (
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '12px', fontWeight: 700, color: '#059669' }}>
+                          <CheckCircle2 size={14} strokeWidth={2.4} />
+                          <span>Connected</span>
+                        </span>
+                      ) : (
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '12px', fontWeight: 700, color: '#D97706' }}>
+                          <AlertCircle size={14} />
+                          <span>{isNotLinkedPageOrIg ? 'Setup required' : 'Permissions needed'}</span>
+                        </span>
+                      )}
+                    </div>
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginTop: '3px', fontSize: '12.5px', color: '#64748B' }}>
+                      {connectedHandle && (
+                        <span style={{ color: '#0052FF', fontWeight: 700 }}>
+                          {connectedHandle.startsWith('@') || connectedHandle.includes(' ')
+                            ? connectedHandle
+                            : `@${connectedHandle}`}
+                        </span>
+                      )}
+                      {snapshot?.profileUrl && (
+                        <a
+                          href={snapshot.profileUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                            color: '#475569',
+                            textDecoration: 'none',
+                            fontWeight: 600,
+                          }}
+                        >
+                          <span>Open profile</span>
+                          <ExternalLink size={12} />
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {snapshot?.syncedAt && (
+                  <span style={{ fontSize: '11.5px', color: '#64748B', fontWeight: 600 }}>
+                    Synced {new Date(snapshot.syncedAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                  </span>
+                )}
+              </div>
+
+              {/* Warnings / Scope Reauth Callout */}
+              {(snapshot?.warning || snapshot?.errorMessage || needsReauth) && (
+                <div
+                  style={{
+                    marginTop: '16px',
+                    paddingTop: '14px',
+                    borderTop: '1px solid #F1F5F9',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '10px',
+                    flexWrap: 'wrap',
+                    fontSize: '12.5px',
+                    color: snapshot?.status === 'error' ? '#DC2626' : '#B45309',
+                    fontWeight: 600,
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
+                    <AlertCircle size={15} style={{ flexShrink: 0 }} />
+                    <span>
+                      {snapshot?.errorMessage ||
+                        snapshot?.warning ||
+                        'Additional analytics permissions are needed for full insights.'}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleReauthorize(selectedCard.key, linkedAccount, selectedCard.requiredScopes)
+                    }
+                    disabled={connectingPlatform !== null}
+                    style={{
+                      padding: '6px 14px',
+                      backgroundColor: '#FFFBEB',
+                      color: '#B45309',
+                      border: '1px solid #FDE68A',
+                      borderRadius: '9999px',
+                      fontSize: '12px',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {connectingPlatform === selectedCard.key ? 'Redirecting...' : 'Grant Access'}
+                  </button>
+                </div>
+              )}
+            </div>
+
             {!snapshot && syncingPlatform === selectedCard.key && (
               <div
                 style={{
