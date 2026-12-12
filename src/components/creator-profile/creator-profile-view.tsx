@@ -1186,24 +1186,8 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
                   </div>
                 </div>
 
-                {/* Verified & Niche Pills */}
+                {/* Niche Pills */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '14px', flexWrap: 'wrap' }}>
-                  <span
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      padding: '4px 10px',
-                      borderRadius: '9999px',
-                      backgroundColor: '#0052FF',
-                      color: '#FFFFFF',
-                      fontSize: '10.5px',
-                      fontWeight: 700,
-                      letterSpacing: '0.04em',
-                    }}
-                  >
-                    VERIFIED CREATOR
-                  </span>
                   {(resolvedCategories.length > 0 ? resolvedCategories : ['Creator']).slice(0, 5).map((tag) => (
                     <span
                       key={tag}
