@@ -10,9 +10,7 @@ import {
   Info,
   Landmark,
   LogOut,
-  Minus,
   Pencil,
-  Plus,
   ShieldCheck,
   User,
 } from 'lucide-react';
@@ -137,14 +135,6 @@ export function CreatorSettingsTab({
 }: CreatorSettingsTabProps) {
   const avatarFileInputRef = React.useRef<HTMLInputElement>(null);
   const [focusedRateKey, setFocusedRateKey] = React.useState<string | null>(null);
-  const [pulsedRateKey, setPulsedRateKey] = React.useState<string | null>(null);
-  const pulseTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const triggerRatePulse = (key: string) => {
-    setPulsedRateKey(key);
-    if (pulseTimerRef.current) clearTimeout(pulseTimerRef.current);
-    pulseTimerRef.current = setTimeout(() => setPulsedRateKey(null), 320);
-  };
 
   const handleAvatarFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -337,21 +327,13 @@ export function CreatorSettingsTab({
     compact?: boolean;
   }) => {
     const isFocused = focusedRateKey === fieldKey;
-    const isPulsed = pulsedRateKey === fieldKey;
     const numericVal = Number.isFinite(value) ? Math.max(0, value) : 0;
-    const stepSize = numericVal >= 10000 ? 1000 : 500;
-
-    const handleStep = (delta: number) => {
-      const next = Math.max(0, numericVal + delta);
-      onChange(next);
-      triggerRatePulse(fieldKey);
-    };
 
     return (
       <div
-        className={`tia-rate-capsule ${isFocused ? 'is-focused' : ''} ${isPulsed ? 'is-pulsed' : ''}`}
+        className={`tia-rate-capsule ${isFocused ? 'is-focused' : ''}`}
         style={{
-          width: compact ? '138px' : '158px',
+          width: compact ? '114px' : '132px',
           flexShrink: 0,
         }}
       >
@@ -373,30 +355,9 @@ export function CreatorSettingsTab({
           }}
           className="tia-rate-number-input"
           style={{
-            fontSize: compact ? '13px' : '13.5px',
+            fontSize: compact ? '13.5px' : '14px',
           }}
         />
-
-        <div className="tia-rate-stepper">
-          <button
-            type="button"
-            aria-label={`Increase ${ariaLabel}`}
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={() => handleStep(stepSize)}
-            className="tia-rate-step-btn"
-          >
-            <Plus size={10} strokeWidth={2.8} />
-          </button>
-          <button
-            type="button"
-            aria-label={`Decrease ${ariaLabel}`}
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={() => handleStep(-stepSize)}
-            className="tia-rate-step-btn"
-          >
-            <Minus size={10} strokeWidth={2.8} />
-          </button>
-        </div>
 
         <span className="tia-rate-focus-bar" aria-hidden="true" />
       </div>
@@ -500,7 +461,7 @@ export function CreatorSettingsTab({
           {deliverableRateItems.map((item, idx) => {
             const rawRate = Number((settingsRates as any)[item.key]) || 0;
             const netPayout = Math.round(rawRate * 0.94);
-            const isRowActive = focusedRateKey === item.key || pulsedRateKey === item.key;
+            const isRowActive = focusedRateKey === item.key;
 
             return (
               <div
@@ -583,35 +544,29 @@ export function CreatorSettingsTab({
           display: flex;
           align-items: center;
           gap: 6px;
-          padding: 4px 5px 4px 5px;
+          padding: 5px 10px 5px 5px;
           border-radius: 12px;
-          background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFF 100%);
-          border: 1px solid #DCE6F7;
-          box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+          background: #F1F5FF;
+          border: none;
+          outline: none;
           overflow: hidden;
           transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-                      border-color 0.22s ease,
                       box-shadow 0.24s ease,
                       background 0.22s ease;
         }
         .tia-rate-capsule:hover {
-          border-color: #93C5FD;
-          box-shadow: 0 4px 12px rgba(0, 82, 255, 0.08);
+          background: #E8F0FE;
         }
         .tia-rate-capsule.is-focused {
           background: #FFFFFF;
-          border-color: #0052FF;
           transform: translateY(-1px) scale(1.02);
-          box-shadow: 0 8px 20px rgba(0, 82, 255, 0.14), 0 0 0 3px rgba(0, 82, 255, 0.12);
-        }
-        .tia-rate-capsule.is-pulsed {
-          animation: tiaRatePulse 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+          box-shadow: 0 8px 20px rgba(0, 82, 255, 0.1);
         }
         .tia-rate-currency-chip {
           width: 24px;
           height: 24px;
-          border-radius: 7px;
-          background-color: #EFF6FF;
+          border-radius: 8px;
+          background-color: #FFFFFF;
           color: #0052FF;
           font-size: 12px;
           font-weight: 800;
@@ -625,57 +580,33 @@ export function CreatorSettingsTab({
           background-color: #0052FF;
           color: #FFFFFF;
           transform: scale(1.06);
-          box-shadow: 0 2px 8px rgba(0, 82, 255, 0.3);
         }
         .tia-rate-number-input {
           width: 100%;
           min-width: 0;
-          border: none;
+          border: none !important;
           background: transparent;
           color: #0F172A;
           font-weight: 700;
           text-align: right;
           font-variant-numeric: tabular-nums;
           letter-spacing: -0.02em;
-          outline: none;
+          outline: none !important;
+          box-shadow: none !important;
           padding: 2px 0;
         }
-        .tia-rate-stepper {
-          display: flex;
-          flex-direction: column;
-          gap: 1px;
-          padding-left: 4px;
-          border-left: 1px solid #E2E8F0;
-          flex-shrink: 0;
-        }
-        .tia-rate-step-btn {
-          width: 18px;
-          height: 13px;
-          padding: 0;
-          border: none;
-          border-radius: 4px;
-          background: transparent;
-          color: #64748B;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          cursor: pointer;
-          transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
-        }
-        .tia-rate-step-btn:hover {
-          background-color: #EFF6FF;
-          color: #0052FF;
-        }
-        .tia-rate-step-btn:active {
-          transform: scale(0.86);
-          background-color: #DBEAFE;
+        .tia-rate-number-input:focus,
+        .tia-rate-number-input:focus-visible {
+          outline: none !important;
+          border: none !important;
+          box-shadow: none !important;
         }
         .tia-rate-focus-bar {
           position: absolute;
           left: 0;
           right: 0;
           bottom: 0;
-          height: 2px;
+          height: 2.5px;
           background: linear-gradient(90deg, #0052FF 0%, #38BDF8 100%);
           transform: scaleX(0);
           transform-origin: center;
@@ -689,11 +620,6 @@ export function CreatorSettingsTab({
           color: #0052FF;
           font-weight: 600;
           animation: tiaNetSlideIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        @keyframes tiaRatePulse {
-          0% { transform: scale(1); }
-          45% { transform: scale(1.035); box-shadow: 0 6px 18px rgba(0, 82, 255, 0.2); }
-          100% { transform: scale(1); }
         }
         @keyframes tiaNetSlideIn {
           from { opacity: 0; transform: translateY(3px); }
