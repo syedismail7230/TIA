@@ -5,7 +5,9 @@ import { useReverification, useUser } from '@clerk/nextjs';
 import {
   AlertCircle,
   ArrowLeft,
+  ArrowUpRight,
   BarChart3,
+  Calendar,
   CheckCircle2,
   ChevronRight,
   Clock,
@@ -34,6 +36,7 @@ import {
 import type {
   ClerkStrategyName,
   MetaAnalyticsBundle,
+  NormalizedContentItem,
   NormalizedSocialAnalytics,
   SupportedSocialProvider,
   SyncAllResult,
@@ -112,6 +115,381 @@ function formatCompactNumber(val: number): string {
   if (val >= 1_000_000) return `${(val / 1_000_000).toFixed(1)}M`;
   if (val >= 1_000) return `${(val / 1_000).toFixed(1)}K`;
   return String(Math.round(val));
+}
+
+function buildSmoothSvgPath(pts: Array<{ x: number; y: number }>): string {
+  if (pts.length === 0) return '';
+  if (pts.length === 1) return `M ${pts[0].x},${pts[0].y}`;
+  let d = `M ${pts[0].x.toFixed(1)},${pts[0].y.toFixed(1)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i === 0 ? i : i - 1];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[i + 2 < pts.length ? i + 2 : i + 1];
+    const cp1x = p1.x + (p2.x - p0.x) / 6;
+    const cp1y = p1.y + (p2.y - p0.y) / 6;
+    const cp2x = p2.x - (p3.x - p1.x) / 6;
+    const cp2y = p2.y - (p3.y - p1.y) / 6;
+    d += ` C ${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${p2.x.toFixed(1)},${p2.y.toFixed(1)}`;
+  }
+  return d;
+}
+
+function AudienceBarMiniChart({
+  connected,
+  heights,
+}: {
+  connected: boolean;
+  heights?: [number, number, number, number];
+}) {
+  const barHeights = heights ?? [38, 52, 64, 92];
+  const maxVal = Math.max(...barHeights, 1);
+  return (
+    <div
+      style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(4, 1fr)',
+        alignItems: 'end',
+        gap: '8px',
+        height: '58px',
+        marginTop: '14px',
+      }}
+      aria-hidden="true"
+    >
+      {barHeights.map((h, idx) => {
+        const isPrimary = idx === barHeights.length - 1;
+        const pct = Math.max(24, Math.round((h / maxVal) * 100));
+        return (
+          <div
+            key={idx}
+            style={{
+              height: `${pct}%`,
+              borderRadius: '8px',
+              backgroundColor: isPrimary
+                ? connected
+                  ? '#0052FF'
+                  : '#93C5FD'
+                : '#E2E8F0',
+              transition: 'height 0.3s ease',
+            }}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+function EngagementGaugeArc({
+  rate,
+  connected,
+}: {
+  rate: number;
+  connected: boolean;
+}) {
+  const fillPct = connected ? Math.max(10, Math.min(100, (rate / 8) * 100)) : 28;
+  return (
+    <div style={{ marginTop: '10px', display: 'flex', justifyContent: 'center' }} aria-hidden="true">
+      <svg width="116" height="62" viewBox="0 0 120 68" style={{ overflow: 'visible' }}>
+        <path
+          d="M 14 58 A 46 46 0 0 1 106 58"
+          fill="none"
+          stroke="#E2E8F0"
+          strokeWidth="13"
+          strokeLinecap="round"
+          pathLength={100}
+        />
+        <path
+          d="M 14 58 A 46 46 0 0 1 106 58"
+          fill="none"
+          stroke={connected ? '#0052FF' : '#93C5FD'}
+          strokeWidth="13"
+          strokeLinecap="round"
+          pathLength={100}
+          strokeDasharray={`${fillPct.toFixed(1)} 100`}
+        />
+      </svg>
+    </div>
+  );
+}
+
+function MomentumAreaSparkline({
+  values,
+  gradientId,
+  badgeText,
+  muted = false,
+}: {
+  values: number[];
+  gradientId: string;
+  badgeText?: string;
+  muted?: boolean;
+}) {
+  const series =
+    values.length >= 2
+      ? values
+      : muted
+        ? [18, 22, 19, 26, 23, 30]
+        : [14, 24, 20, 32, 28, 36];
+  const minVal = Math.min(...series);
+  const maxVal = Math.max(...series);
+  const span = Math.max(maxVal - minVal, 1);
+
+  const width = 176;
+  const height = 64;
+  const padX = 8;
+  const padTop = 18;
+  const padBottom = 8;
+
+  const pts = series.map((v, idx) => ({
+    x: padX + (idx / (series.length - 1)) * (width - padX * 2),
+    y: padTop + (1 - (v - minVal) / span) * (height - padTop - padBottom),
+  }));
+
+  const linePath = buildSmoothSvgPath(pts);
+  const areaPath = `${linePath} L ${pts[pts.length - 1].x.toFixed(1)},${height} L ${pts[0].x.toFixed(1)},${height} Z`;
+
+  let peakIdx = pts.length - 1;
+  pts.forEach((p, idx) => {
+    if (p.y < pts[peakIdx].y) peakIdx = idx;
+  });
+  const peak = pts[peakIdx];
+  const strokeColor = muted ? '#93C5FD' : '#0052FF';
+
+  return (
+    <svg width="176" height="64" viewBox={`0 0 ${width} ${height}`} style={{ overflow: 'visible', flexShrink: 0 }}>
+      <defs>
+        <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={strokeColor} stopOpacity={muted ? '0.18' : '0.26'} />
+          <stop offset="100%" stopColor={strokeColor} stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path d={areaPath} fill={`url(#${gradientId})`} />
+      <path d={linePath} fill="none" stroke={strokeColor} strokeWidth="2.4" strokeLinecap="round" />
+      <circle cx={peak.x} cy={peak.y} r="3.5" fill={strokeColor} stroke="#FFFFFF" strokeWidth="1.5" />
+      {badgeText && (
+        <g transform={`translate(${Math.max(26, Math.min(width - 28, peak.x))}, ${Math.max(10, peak.y - 12)})`}>
+          <rect x="-24" y="-9" width="48" height="17" rx="8.5" fill="#0F172A" />
+          <text
+            x="0"
+            y="2.5"
+            textAnchor="middle"
+            fill="#FFFFFF"
+            fontSize="9"
+            fontWeight="700"
+            fontFamily="inherit"
+          >
+            {badgeText}
+          </text>
+        </g>
+      )}
+    </svg>
+  );
+}
+
+function PerformanceCorrelationChart({
+  items,
+  viewsLabel,
+}: {
+  items: NormalizedContentItem[];
+  viewsLabel: string;
+}) {
+  const chronological = useMemo(() => [...items].slice(0, 7).reverse(), [items]);
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+
+  if (chronological.length < 2) {
+    return null;
+  }
+
+  const primaryVals = chronological.map((item) =>
+    Math.max(0, item.views > 0 ? item.views : item.likes + item.comments + item.shares)
+  );
+  const secondaryVals = chronological.map((item) => Math.max(0, item.engagementRate || 0));
+
+  const maxPrimary = Math.max(...primaryVals, 1);
+  const maxSecondary = Math.max(...secondaryVals, 1);
+
+  const width = 420;
+  const height = 148;
+  const padLeft = 36;
+  const padRight = 14;
+  const padTop = 26;
+  const padBottom = 26;
+  const innerW = width - padLeft - padRight;
+  const innerH = height - padTop - padBottom;
+
+  const primaryPts = primaryVals.map((v, i) => ({
+    x: padLeft + (i / (chronological.length - 1)) * innerW,
+    y: padTop + (1 - v / maxPrimary) * innerH,
+  }));
+  const secondaryPts = secondaryVals.map((v, i) => ({
+    x: padLeft + (i / (chronological.length - 1)) * innerW,
+    y: padTop + (1 - v / maxSecondary) * innerH,
+  }));
+
+  let defaultIdx = 0;
+  primaryVals.forEach((v, idx) => {
+    if (v >= primaryVals[defaultIdx]) defaultIdx = idx;
+  });
+  const activeIdx = selectedIndex !== null && chronological[selectedIndex] ? selectedIndex : defaultIdx;
+  const activePt = primaryPts[activeIdx];
+  const activeItem = chronological[activeIdx];
+  const activeStatText =
+    activeItem.views > 0
+      ? `${formatCompactNumber(activeItem.views)} · ${activeItem.engagementRate.toFixed(1)}%`
+      : `${formatCompactNumber(activeItem.likes + activeItem.comments)} · ${activeItem.engagementRate.toFixed(1)}%`;
+
+  const primaryLine = buildSmoothSvgPath(primaryPts);
+  const primaryArea = `${primaryLine} L ${primaryPts[primaryPts.length - 1].x.toFixed(1)},${height - padBottom} L ${primaryPts[0].x.toFixed(1)},${height - padBottom} Z`;
+  const secondaryLine = buildSmoothSvgPath(secondaryPts);
+
+  return (
+    <div
+      style={{
+        backgroundColor: '#F8FAFC',
+        borderRadius: '18px',
+        padding: '16px 18px',
+        border: '1px solid #F1F5F9',
+      }}
+    >
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
+        <div style={{ fontSize: '14px', fontWeight: 800, color: '#0F172A', letterSpacing: '-0.01em' }}>
+          Performance Correlation
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', fontSize: '11px', fontWeight: 600, color: '#64748B' }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+            <span style={{ width: '7px', height: '7px', borderRadius: '999px', backgroundColor: '#0052FF' }} />
+            <span>{viewsLabel}</span>
+          </span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+            <span style={{ width: '7px', height: '7px', borderRadius: '999px', backgroundColor: '#94A3B8' }} />
+            <span>Engagement %</span>
+          </span>
+        </div>
+      </div>
+
+      <svg viewBox={`0 0 ${width} ${height}`} style={{ width: '100%', height: 'auto', overflow: 'visible' }}>
+        <defs>
+          <linearGradient id="tiaCorrGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#0052FF" stopOpacity="0.22" />
+            <stop offset="100%" stopColor="#0052FF" stopOpacity="0.01" />
+          </linearGradient>
+        </defs>
+
+        {[0, 0.5, 1].map((step) => {
+          const y = padTop + step * innerH;
+          const labelVal = Math.round((1 - step) * maxPrimary);
+          return (
+            <g key={step}>
+              <line x1={padLeft} y1={y} x2={width - padRight} y2={y} stroke="#E2E8F0" strokeDasharray="3 3" strokeWidth="1" />
+              <text x={padLeft - 6} y={y + 3} textAnchor="end" fill="#94A3B8" fontSize="9.5" fontWeight="600">
+                {formatCompactNumber(labelVal)}
+              </text>
+            </g>
+          );
+        })}
+
+        <path d={secondaryLine} fill="none" stroke="#CBD5E1" strokeWidth="1.7" strokeLinecap="round" />
+        <path d={primaryArea} fill="url(#tiaCorrGrad)" />
+        <path d={primaryLine} fill="none" stroke="#0052FF" strokeWidth="2.5" strokeLinecap="round" />
+
+        {primaryPts.map((pt, idx) => (
+          <g
+            key={chronological[idx].id}
+            style={{ cursor: 'pointer' }}
+            onClick={() => setSelectedIndex(idx)}
+            onMouseEnter={() => setSelectedIndex(idx)}
+          >
+            <circle cx={pt.x} cy={pt.y} r="10" fill="transparent" />
+            <circle
+              cx={pt.x}
+              cy={pt.y}
+              r={idx === activeIdx ? '4.5' : '2.8'}
+              fill={idx === activeIdx ? '#0052FF' : '#93C5FD'}
+              stroke="#FFFFFF"
+              strokeWidth="1.5"
+            />
+            <text
+              x={pt.x}
+              y={height - 6}
+              textAnchor="middle"
+              fill={idx === activeIdx ? '#0F172A' : '#94A3B8'}
+              fontSize="9.5"
+              fontWeight={idx === activeIdx ? '700' : '600'}
+            >
+              {new Date(chronological[idx].publishedAt).toLocaleDateString('en-IN', {
+                day: 'numeric',
+                month: 'short',
+              })}
+            </text>
+          </g>
+        ))}
+
+        <g transform={`translate(${Math.max(padLeft + 44, Math.min(width - 52, activePt.x))}, ${Math.max(12, activePt.y - 16)})`}>
+          <rect x="-42" y="-10" width="84" height="19" rx="9.5" fill="#0F172A" />
+          <text
+            x="0"
+            y="2.5"
+            textAnchor="middle"
+            fill="#FFFFFF"
+            fontSize="9.5"
+            fontWeight="700"
+          >
+            {activeStatText}
+          </text>
+        </g>
+      </svg>
+    </div>
+  );
+}
+
+function ContentMixDonutChart({
+  rows,
+  total,
+}: {
+  rows: Array<{ label: string; count: number }>;
+  total: number;
+}) {
+  const palette = ['#0052FF', '#3B82F6', '#93C5FD', '#CBD5E1'];
+  let cumulative = 0;
+
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
+      <svg width="78" height="78" viewBox="0 0 42 42" style={{ flexShrink: 0, transform: 'rotate(-90deg)' }}>
+        <circle cx="21" cy="21" r="15.9155" fill="transparent" stroke="#F1F5F9" strokeWidth="6.5" />
+        {rows.map((row, idx) => {
+          const pct = total > 0 ? (row.count / total) * 100 : 0;
+          const offset = cumulative;
+          cumulative += pct;
+          return (
+            <circle
+              key={row.label}
+              cx="21"
+              cy="21"
+              r="15.9155"
+              fill="transparent"
+              stroke={palette[idx % palette.length]}
+              strokeWidth="6.5"
+              strokeDasharray={`${pct.toFixed(2)} ${(100 - pct).toFixed(2)}`}
+              strokeDashoffset={`-${offset.toFixed(2)}`}
+            />
+          );
+        })}
+      </svg>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', flex: 1, minWidth: '120px' }}>
+        {rows.map((row, idx) => {
+          const pct = total > 0 ? Math.round((row.count / total) * 100) : 0;
+          return (
+            <div key={row.label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px', color: '#475569' }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontWeight: 600 }}>
+                <span style={{ width: '8px', height: '8px', borderRadius: '999px', backgroundColor: palette[idx % palette.length] }} />
+                <span>{row.label}</span>
+              </span>
+              <span style={{ fontWeight: 800, color: '#0F172A' }}>{pct}%</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
 }
 
 function parseScopesString(raw?: string): string[] {
@@ -780,6 +1158,16 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
       recentItems.length > 0 ? Math.round(derivedTotalLikes / recentItems.length) : 0;
     const avgCommentsPerPost =
       recentItems.length > 0 ? Math.round(derivedTotalComments / recentItems.length) : 0;
+    const totalInteractions = derivedTotalLikes + derivedTotalComments + derivedTotalShares;
+    const heroReach =
+      snapshot?.engagementMetrics.reach30d ??
+      snapshot?.engagementMetrics.impressions30d ??
+      snapshot?.totalViews ??
+      0;
+    const channelMomentumSeries = [...recentItems]
+      .slice(0, 7)
+      .reverse()
+      .map((item) => (item.views > 0 ? item.views : item.likes + item.comments + item.shares));
 
     // Content format breakdown by mediaType
     const formatGroups = recentItems.reduce<
@@ -804,31 +1192,90 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
 
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-        {/* Top Back Navigation */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
-          <button
-            type="button"
-            onClick={() => setSelectedInsightsPlatform(null)}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '7px',
-              backgroundColor: '#FFFFFF',
-              border: '1px solid #E2E8F0',
-              borderRadius: '9999px',
-              padding: '8px 16px',
-              fontSize: '12.5px',
-              fontWeight: 700,
-              color: '#0F172A',
-              cursor: 'pointer',
-              boxShadow: '0 2px 8px rgba(15, 23, 42, 0.04)',
-            }}
-          >
-            <ArrowLeft size={14} strokeWidth={2.3} />
-            <span>Back to Social Channels</span>
-          </button>
+        {/* Top Channel Header Bar (inspired by mobile insights navigation) */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '12px',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <button
+              type="button"
+              onClick={() => setSelectedInsightsPlatform(null)}
+              aria-label="Back to Social Channels"
+              style={{
+                width: '38px',
+                height: '38px',
+                borderRadius: '9999px',
+                backgroundColor: '#FFFFFF',
+                border: '1px solid #E2E8F0',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#0F172A',
+                cursor: 'pointer',
+                boxShadow: '0 2px 8px rgba(15, 23, 42, 0.04)',
+                flexShrink: 0,
+              }}
+            >
+              <ArrowLeft size={16} strokeWidth={2.2} />
+            </button>
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#0F172A', margin: 0, letterSpacing: '-0.02em' }}>
+                  {snapshot?.displayName || selectedCard.title}
+                </h2>
+                {isConnected ? (
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11.5px', fontWeight: 700, color: '#15803D' }}>
+                    <CheckCircle2 size={13} strokeWidth={2.4} />
+                    <span>Connected</span>
+                  </span>
+                ) : hasConnection ? (
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11.5px', fontWeight: 700, color: '#D97706' }}>
+                    <AlertCircle size={13} />
+                    <span>{isNotLinkedPageOrIg ? 'Setup required' : 'Permissions needed'}</span>
+                  </span>
+                ) : (
+                  <span style={{ fontSize: '11.5px', fontWeight: 600, color: '#64748B' }}>Not linked</span>
+                )}
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginTop: '2px', fontSize: '12px', color: '#64748B' }}>
+                {connectedHandle ? (
+                  <span style={{ color: '#0052FF', fontWeight: 700 }}>
+                    {connectedHandle.startsWith('@') || connectedHandle.includes(' ')
+                      ? connectedHandle
+                      : `@${connectedHandle}`}
+                  </span>
+                ) : (
+                  <span>{selectedCard.subtitle}</span>
+                )}
+                {snapshot?.profileUrl && (
+                  <a
+                    href={snapshot.profileUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                      color: '#475569',
+                      textDecoration: 'none',
+                      fontWeight: 600,
+                    }}
+                  >
+                    <span>Profile</span>
+                    <ExternalLink size={11} />
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
 
-          {hasConnection && (
+          {hasConnection ? (
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
               {(syncingPlatform === selectedCard.key || syncingPlatform === 'all') ? (
                 <span
@@ -842,7 +1289,7 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
                   }}
                 >
                   <RefreshCw size={13} strokeWidth={2.2} className="animate-spin" />
-                  <span>Syncing live insights...</span>
+                  <span>Syncing insights...</span>
                 </span>
               ) : (
                 <span
@@ -872,7 +1319,7 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
                   }}
                   disabled={syncingPlatform !== null}
                   style={{
-                    padding: '8px 14px',
+                    padding: '7px 14px',
                     backgroundColor: '#FFFFFF',
                     color: '#DC2626',
                     border: '1px solid #FECACA',
@@ -886,111 +1333,180 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
                 </button>
               )}
             </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => handleConnect(selectedCard.key)}
+              disabled={connectingPlatform !== null}
+              style={{
+                padding: '8px 18px',
+                backgroundColor: '#0052FF',
+                color: '#FFFFFF',
+                border: 'none',
+                borderRadius: '9999px',
+                fontSize: '12.5px',
+                fontWeight: 700,
+                cursor: connectingPlatform !== null ? 'not-allowed' : 'pointer',
+                boxShadow: '0 4px 12px rgba(0, 82, 255, 0.2)',
+              }}
+            >
+              {connectingPlatform === selectedCard.key ? 'Connecting...' : `Connect ${selectedCard.title}`}
+            </button>
           )}
         </div>
 
-        {/* Profile Overview Card */}
-        <div
-          style={{
-            backgroundColor: '#FFFFFF',
-            borderRadius: '22px',
-            border: '1px solid rgba(241, 245, 249, 0.95)',
-            padding: '22px',
-            boxShadow: '0 6px 24px rgba(15, 23, 42, 0.04)',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '14px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '14px', minWidth: 0 }}>
-              {snapshot?.profileImageUrl ? (
-                <img
-                  src={snapshot.profileImageUrl}
-                  alt={snapshot.displayName || selectedCard.title}
-                  style={{
-                    width: '54px',
-                    height: '54px',
-                    borderRadius: '16px',
-                    objectFit: 'cover',
-                    border: '1px solid #E2E8F0',
-                    flexShrink: 0,
-                  }}
-                />
-              ) : (
+        {/* Period Pill + Profile Thumbnail Row */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
+          <span
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '7px',
+              backgroundColor: '#FFFFFF',
+              border: '1px solid #F1F5F9',
+              borderRadius: '9999px',
+              padding: '6px 14px',
+              fontSize: '12px',
+              fontWeight: 600,
+              color: '#475569',
+              boxShadow: '0 2px 8px rgba(15, 23, 42, 0.03)',
+            }}
+          >
+            <Calendar size={13} color="#0052FF" />
+            <span>Last 30 Days</span>
+          </span>
+
+          {snapshot?.syncedAt && (
+            <span style={{ fontSize: '11.5px', color: '#64748B', fontWeight: 600 }}>
+              Synced {new Date(snapshot.syncedAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+            </span>
+          )}
+        </div>
+
+        {/* Warnings / Scope Reauth Callout */}
+        {hasConnection && (snapshot?.warning || snapshot?.errorMessage || needsReauth) && (
+          <div
+            style={{
+              backgroundColor: '#FFFFFF',
+              borderRadius: '18px',
+              padding: '14px 18px',
+              border: '1px solid #FDE68A',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '10px',
+              flexWrap: 'wrap',
+              fontSize: '12.5px',
+              color: snapshot?.status === 'error' ? '#DC2626' : '#B45309',
+              fontWeight: 600,
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
+              <AlertCircle size={15} style={{ flexShrink: 0 }} />
+              <span>
+                {snapshot?.errorMessage ||
+                  snapshot?.warning ||
+                  'Additional analytics permissions are needed for full insights.'}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                handleReauthorize(selectedCard.key, linkedAccount, selectedCard.requiredScopes)
+              }
+              disabled={connectingPlatform !== null}
+              style={{
+                padding: '6px 14px',
+                backgroundColor: '#FFFBEB',
+                color: '#B45309',
+                border: '1px solid #FDE68A',
+                borderRadius: '9999px',
+                fontSize: '12px',
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
+              {connectingPlatform === selectedCard.key ? 'Redirecting...' : 'Grant Access'}
+            </button>
+          </div>
+        )}
+
+        {/* Unconnected Insights Preview (styled consistently with pulse cards) */}
+        {!hasConnection ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            {/* Top Momentum Preview Card */}
+            <div
+              style={{
+                backgroundColor: '#FFFFFF',
+                borderRadius: '22px',
+                border: '1px solid rgba(241, 245, 249, 0.95)',
+                padding: '20px 22px',
+                boxShadow: '0 6px 24px rgba(15, 23, 42, 0.04)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '16px',
+                flexWrap: 'wrap',
+              }}
+            >
+              <div style={{ minWidth: '180px', flex: 1 }}>
+                <div style={{ fontSize: '12.5px', fontWeight: 600, color: '#64748B' }}>
+                  Reach momentum
+                </div>
+                <div style={{ fontSize: '28px', fontWeight: 800, color: '#0F172A', marginTop: '4px', letterSpacing: '-0.03em' }}>
+                  Unlock Insights
+                </div>
+                <div style={{ fontSize: '12px', color: '#64748B', marginTop: '4px', lineHeight: 1.45 }}>
+                  Connect your {selectedCard.title} account to stream verified followers, 30-day reach, and post velocity.
+                </div>
+              </div>
+              <MomentumAreaSparkline
+                values={[22, 30, 26, 38, 34, 48]}
+                gradientId={`preview-grad-${selectedCard.key}`}
+                muted
+              />
+            </div>
+
+            {/* 3-Column Metric Preview Row */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '12px' }}>
+              {[
+                { label: 'Followers', val: '—', icon: <Users size={13} color="#0052FF" /> },
+                { label: 'Interactions', val: '—', icon: <Heart size={13} color="#0052FF" /> },
+                { label: 'Posts', val: '—', icon: <BarChart3 size={13} color="#0052FF" /> },
+              ].map((stat) => (
                 <div
+                  key={stat.label}
                   style={{
-                    width: '54px',
-                    height: '54px',
-                    borderRadius: '16px',
-                    backgroundColor: selectedCard.accentBg,
-                    color: selectedCard.accentColor,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0,
+                    backgroundColor: '#FFFFFF',
+                    borderRadius: '18px',
+                    padding: '16px',
+                    border: '1px solid rgba(241, 245, 249, 0.95)',
+                    boxShadow: '0 4px 16px rgba(15, 23, 42, 0.03)',
                   }}
                 >
-                  {renderPlatformIcon(selectedCard.key)}
+                  <div style={{ fontSize: '20px', fontWeight: 800, color: '#94A3B8' }}>{stat.val}</div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '12px', color: '#64748B', fontWeight: 600, marginTop: '4px' }}>
+                    {stat.icon}
+                    <span>{stat.label}</span>
+                  </div>
                 </div>
-              )}
-
-              <div style={{ minWidth: 0 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                  <h2 style={{ fontSize: '19px', fontWeight: 800, color: '#0F172A', margin: 0, letterSpacing: '-0.02em' }}>
-                    {snapshot?.displayName || selectedCard.title}
-                  </h2>
-                  {isConnected ? (
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '12px', fontWeight: 700, color: '#059669' }}>
-                      <CheckCircle2 size={14} strokeWidth={2.4} />
-                      <span>Connected</span>
-                    </span>
-                  ) : hasConnection ? (
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '12px', fontWeight: 700, color: '#D97706' }}>
-                      <AlertCircle size={14} />
-                      <span>{isNotLinkedPageOrIg ? 'Setup required' : 'Permissions needed'}</span>
-                    </span>
-                  ) : (
-                    <span style={{ fontSize: '12px', fontWeight: 600, color: '#64748B' }}>Not linked</span>
-                  )}
-                </div>
-
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginTop: '3px', fontSize: '12.5px', color: '#64748B' }}>
-                  {connectedHandle && (
-                    <span style={{ color: '#0052FF', fontWeight: 700 }}>
-                      {connectedHandle.startsWith('@') || connectedHandle.includes(' ')
-                        ? connectedHandle
-                        : `@${connectedHandle}`}
-                    </span>
-                  )}
-                  {snapshot?.profileUrl && (
-                    <a
-                      href={snapshot.profileUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '4px',
-                        color: '#475569',
-                        textDecoration: 'none',
-                        fontWeight: 600,
-                      }}
-                    >
-                      <span>Open profile</span>
-                      <ExternalLink size={12} />
-                    </a>
-                  )}
-                  {!hasConnection && <span>{selectedCard.subtitle}</span>}
-                </div>
-              </div>
+              ))}
             </div>
-          </div>
 
-          {/* Unconnected CTA Preview */}
-          {!hasConnection ? (
-            <div style={{ marginTop: '20px', paddingTop: '18px', borderTop: '1px solid #F1F5F9', display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              <div style={{ fontSize: '13px', color: '#475569', lineHeight: 1.55 }}>
-                Connect your <strong>{selectedCard.title}</strong> account to unlock complete verified insights for brands and higher campaign match scores:
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '12px' }}>
+            {/* Unlock Features & CTA Card */}
+            <div
+              style={{
+                backgroundColor: '#FFFFFF',
+                borderRadius: '22px',
+                border: '1px solid rgba(241, 245, 249, 0.95)',
+                padding: '20px 22px',
+                boxShadow: '0 6px 24px rgba(15, 23, 42, 0.04)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '16px',
+              }}
+            >
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))', gap: '12px' }}>
                 {[
                   { label: 'Verified Followers', sub: 'Real-time audience count', icon: <Users size={15} color="#0052FF" /> },
                   { label: '30-Day Reach & Views', sub: 'Organic reach benchmark', icon: <Eye size={15} color="#0052FF" /> },
@@ -1002,7 +1518,6 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
                     style={{
                       padding: '12px 14px',
                       borderRadius: '14px',
-                      border: '1px solid #F1F5F9',
                       backgroundColor: '#F8FAFC',
                       display: 'flex',
                       alignItems: 'flex-start',
@@ -1040,430 +1555,533 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
                 </button>
               </div>
             </div>
-          ) : (
-            <>
-              {/* Syncing indicator if fetching fresh insights */}
-              {!snapshot && syncingPlatform === selectedCard.key && (
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
-                    gap: '12px',
-                    marginTop: '18px',
-                    paddingTop: '18px',
-                    borderTop: '1px solid #F1F5F9',
-                  }}
-                >
-                  <Skeleton width="100%" height="64px" borderRadius="14px" />
-                  <Skeleton width="100%" height="64px" borderRadius="14px" />
-                  <Skeleton width="100%" height="64px" borderRadius="14px" />
-                  <Skeleton width="100%" height="64px" borderRadius="14px" />
-                </div>
-              )}
-
-              {/* Warnings / Scope Reauth Callout */}
-              {(snapshot?.warning || snapshot?.errorMessage || needsReauth) && (
-                <div
-                  style={{
-                    marginTop: '16px',
-                    paddingTop: '14px',
-                    borderTop: '1px solid #F1F5F9',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: '10px',
-                    flexWrap: 'wrap',
-                    fontSize: '12.5px',
-                    color: snapshot?.status === 'error' ? '#DC2626' : '#B45309',
-                    fontWeight: 600,
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
-                    <AlertCircle size={15} style={{ flexShrink: 0 }} />
-                    <span>
-                      {snapshot?.errorMessage ||
-                        snapshot?.warning ||
-                        'Additional analytics permissions are needed for full insights.'}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleReauthorize(selectedCard.key, linkedAccount, selectedCard.requiredScopes)
-                    }
-                    disabled={connectingPlatform !== null}
-                    style={{
-                      padding: '6px 14px',
-                      backgroundColor: '#FFFBEB',
-                      color: '#B45309',
-                      border: '1px solid #FDE68A',
-                      borderRadius: '9999px',
-                      fontSize: '12px',
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {connectingPlatform === selectedCard.key ? 'Redirecting...' : 'Grant Access'}
-                  </button>
-                </div>
-              )}
-
-              {/* Primary KPI Grid */}
-              {snapshot && (
-                <>
-                  <div
-                    style={{
-                      display: 'grid',
-                      gridTemplateColumns: 'repeat(auto-fit, minmax(135px, 1fr))',
-                      gap: '12px',
-                      marginTop: '18px',
-                      paddingTop: '18px',
-                      borderTop: '1px solid #F1F5F9',
-                    }}
-                  >
-                    <div style={{ padding: '12px 14px', borderRadius: '14px', backgroundColor: '#F8FAFC' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11.5px', color: '#64748B', fontWeight: 600 }}>
-                        <Users size={13} color="#0052FF" />
-                        <span>{selectedCard.key === 'youtube' ? 'Subscribers' : 'Followers'}</span>
-                      </div>
-                      <div style={{ fontSize: '20px', fontWeight: 800, color: '#0F172A', marginTop: '4px', letterSpacing: '-0.02em' }}>
-                        {formatCompactNumber(snapshot.followers)}
-                      </div>
-                    </div>
-
-                    <div style={{ padding: '12px 14px', borderRadius: '14px', backgroundColor: '#F8FAFC' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11.5px', color: '#64748B', fontWeight: 600 }}>
-                        <Eye size={13} color="#0052FF" />
-                        <span>{selectedCard.key === 'instagram' ? '30d Reach' : 'Impressions / Views'}</span>
-                      </div>
-                      <div style={{ fontSize: '20px', fontWeight: 800, color: '#0F172A', marginTop: '4px', letterSpacing: '-0.02em' }}>
-                        {formatCompactNumber(
-                          snapshot.engagementMetrics.reach30d ??
-                            snapshot.engagementMetrics.impressions30d ??
-                            snapshot.totalViews
-                        )}
-                      </div>
-                    </div>
-
-                    <div style={{ padding: '12px 14px', borderRadius: '14px', backgroundColor: '#EFF6FF' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11.5px', color: '#1E40AF', fontWeight: 700 }}>
-                        <TrendingUp size={13} color="#0052FF" />
-                        <span>Engagement Rate</span>
-                      </div>
-                      <div style={{ fontSize: '20px', fontWeight: 800, color: '#0052FF', marginTop: '4px', letterSpacing: '-0.02em' }}>
-                        {snapshot.engagementMetrics.engagementRate.toFixed(2)}%
-                      </div>
-                    </div>
-
-                    <div style={{ padding: '12px 14px', borderRadius: '14px', backgroundColor: '#F8FAFC' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11.5px', color: '#64748B', fontWeight: 600 }}>
-                        <BarChart3 size={13} color="#0052FF" />
-                        <span>Published Posts</span>
-                      </div>
-                      <div style={{ fontSize: '20px', fontWeight: 800, color: '#0F172A', marginTop: '4px', letterSpacing: '-0.02em' }}>
-                        {snapshot.contentCount ?? recentItems.length}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Secondary Engagement Breakdown */}
-                  <div
-                    style={{
-                      display: 'grid',
-                      gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))',
-                      gap: '12px',
-                      marginTop: '14px',
-                      paddingTop: '14px',
-                      borderTop: '1px solid #F1F5F9',
-                    }}
-                  >
-                    <div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '11px', color: '#64748B', fontWeight: 600 }}>
-                        <Heart size={12} color="#DB2777" />
-                        <span>Total Likes</span>
-                      </div>
-                      <div style={{ fontSize: '15px', fontWeight: 800, color: '#0F172A', marginTop: '2px' }}>
-                        {formatCompactNumber(derivedTotalLikes)}
-                      </div>
-                    </div>
-
-                    <div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '11px', color: '#64748B', fontWeight: 600 }}>
-                        <MessageCircle size={12} color="#0052FF" />
-                        <span>Total Comments</span>
-                      </div>
-                      <div style={{ fontSize: '15px', fontWeight: 800, color: '#0F172A', marginTop: '2px' }}>
-                        {formatCompactNumber(derivedTotalComments)}
-                      </div>
-                    </div>
-
-                    <div>
-                      <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 600 }}>
-                        Avg Likes / Post
-                      </div>
-                      <div style={{ fontSize: '15px', fontWeight: 800, color: '#0F172A', marginTop: '2px' }}>
-                        {formatCompactNumber(avgLikesPerPost)}
-                      </div>
-                    </div>
-
-                    <div>
-                      <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 600 }}>
-                        Avg Comments / Post
-                      </div>
-                      <div style={{ fontSize: '15px', fontWeight: 800, color: '#0F172A', marginTop: '2px' }}>
-                        {formatCompactNumber(avgCommentsPerPost)}
-                      </div>
-                    </div>
-
-                    {derivedTotalShares > 0 && (
-                      <div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '11px', color: '#64748B', fontWeight: 600 }}>
-                          <Share2 size={12} color="#059669" />
-                          <span>Total Shares</span>
-                        </div>
-                        <div style={{ fontSize: '15px', fontWeight: 800, color: '#0F172A', marginTop: '2px' }}>
-                          {formatCompactNumber(derivedTotalShares)}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </>
-              )}
-            </>
-          )}
-        </div>
-
-        {/* Content Format Breakdown + Post Performance */}
-        {snapshot && hasConnection && (
-          <div
-            style={{
-              backgroundColor: '#FFFFFF',
-              borderRadius: '22px',
-              border: '1px solid rgba(241, 245, 249, 0.95)',
-              padding: '22px',
-              boxShadow: '0 6px 24px rgba(15, 23, 42, 0.04)',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '18px',
-            }}
-          >
-            {formatRows.length > 0 && (
-              <div>
-                <h3 style={{ fontSize: '14.5px', fontWeight: 800, color: '#0F172A', margin: '0 0 12px 0' }}>
-                  Content Format Breakdown
-                </h3>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '12px' }}>
-                  {formatRows.map((row) => {
-                    const avgEr = row.count > 0 ? row.erSum / row.count : 0;
-                    const sharePct = Math.round((row.count / recentItems.length) * 100);
-                    return (
-                      <div key={row.label} style={{ padding: '10px 12px', borderRadius: '14px', backgroundColor: '#F8FAFC' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', fontWeight: 700, color: '#0F172A' }}>
-                          <span>{row.label}</span>
-                          <span style={{ color: '#0052FF' }}>{avgEr.toFixed(2)}% ER</span>
-                        </div>
-                        <div style={{ width: '100%', height: '6px', backgroundColor: '#E2E8F0', borderRadius: '999px', marginTop: '8px', overflow: 'hidden' }}>
-                          <div style={{ width: `${sharePct}%`, height: '100%', backgroundColor: '#0052FF', borderRadius: '999px' }} />
-                        </div>
-                        <div style={{ fontSize: '11px', color: '#64748B', marginTop: '6px', fontWeight: 600 }}>
-                          {row.count} {row.count === 1 ? 'post' : 'posts'} ({sharePct}%)
-                          {row.viewsSum > 0 ? ` · ${formatCompactNumber(row.viewsSum)} views` : ''}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
+          </div>
+        ) : (
+          <>
+            {!snapshot && syncingPlatform === selectedCard.key && (
+              <div
+                style={{
+                  backgroundColor: '#FFFFFF',
+                  borderRadius: '22px',
+                  padding: '22px',
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
+                  gap: '12px',
+                }}
+              >
+                <Skeleton width="100%" height="64px" borderRadius="14px" />
+                <Skeleton width="100%" height="64px" borderRadius="14px" />
+                <Skeleton width="100%" height="64px" borderRadius="14px" />
               </div>
             )}
 
-            <div style={{ borderTop: formatRows.length > 0 ? '1px solid #F1F5F9' : 'none', paddingTop: formatRows.length > 0 ? '16px' : 0 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
-                <h3 style={{ fontSize: '14.5px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
-                  Post &amp; Reel Performance ({recentItems.length})
-                </h3>
-                <span style={{ fontSize: '11.5px', color: '#64748B', fontWeight: 600 }}>
-                  Synced {new Date(snapshot.syncedAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
-                </span>
-              </div>
-
-              {recentItems.length === 0 ? (
-                <div style={{ fontSize: '12.5px', color: '#64748B', padding: '12px 0' }}>
-                  No recent posts returned yet for this account. Insights sync automatically once posts are published.
-                </div>
-              ) : (
-                <div style={{ display: 'flex', flexDirection: 'column' }}>
-                  {recentItems.map((item, idx) => (
-                    <div
-                      key={`${item.platform}-${item.id}`}
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        gap: '12px',
-                        padding: '12px 0',
-                        borderBottom: idx < recentItems.length - 1 ? '1px solid #F1F5F9' : 'none',
-                        flexWrap: 'wrap',
-                      }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: '200px', flex: 1 }}>
-                        {item.thumbnailUrl && (
-                          <img
-                            src={item.thumbnailUrl}
-                            alt={item.title}
-                            style={{ width: '44px', height: '44px', borderRadius: '10px', objectFit: 'cover', flexShrink: 0, border: '1px solid #E2E8F0' }}
-                          />
-                        )}
-                        <div style={{ minWidth: 0, flex: 1 }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                            <span style={{ fontSize: '10.5px', fontWeight: 700, color: '#0052FF', textTransform: 'uppercase' }}>
-                              {item.mediaType || 'Post'}
-                            </span>
-                            <span style={{ color: '#CBD5E1' }}>•</span>
-                            <span style={{ fontSize: '11px', color: '#64748B' }}>
-                              {new Date(item.publishedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
-                            </span>
-                          </div>
-                          {item.url ? (
-                            <a
-                              href={item.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '5px',
-                                fontSize: '13px',
-                                fontWeight: 600,
-                                color: '#0F172A',
-                                textDecoration: 'none',
-                                marginTop: '2px',
-                                maxWidth: '100%',
-                              }}
-                            >
-                              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.title}</span>
-                              <ExternalLink size={12} color="#94A3B8" style={{ flexShrink: 0 }} />
-                            </a>
-                          ) : (
-                            <div style={{ fontSize: '13px', fontWeight: 600, color: '#0F172A', marginTop: '2px' }}>
-                              {item.title}
-                            </div>
-                          )}
-                        </div>
+            {snapshot && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                {/* Hero Momentum Card */}
+                <div
+                  style={{
+                    backgroundColor: '#FFFFFF',
+                    borderRadius: '22px',
+                    border: '1px solid rgba(241, 245, 249, 0.95)',
+                    padding: '20px 22px',
+                    boxShadow: '0 6px 24px rgba(15, 23, 42, 0.04)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '16px',
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '14px', minWidth: '200px', flex: 1 }}>
+                    {snapshot.profileImageUrl ? (
+                      <img
+                        src={snapshot.profileImageUrl}
+                        alt={snapshot.displayName || selectedCard.title}
+                        style={{
+                          width: '52px',
+                          height: '52px',
+                          borderRadius: '16px',
+                          objectFit: 'cover',
+                          border: '1px solid #E2E8F0',
+                          flexShrink: 0,
+                        }}
+                      />
+                    ) : (
+                      <div
+                        style={{
+                          width: '52px',
+                          height: '52px',
+                          borderRadius: '16px',
+                          backgroundColor: selectedCard.accentBg,
+                          color: selectedCard.accentColor,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          flexShrink: 0,
+                        }}
+                      >
+                        {renderPlatformIcon(selectedCard.key)}
                       </div>
-
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '14px', fontSize: '12px', color: '#475569', fontWeight: 600, flexWrap: 'wrap' }}>
-                        {item.views > 0 && <span>{formatCompactNumber(item.views)} views</span>}
-                        <span>{formatCompactNumber(item.likes)} likes</span>
-                        <span>{formatCompactNumber(item.comments)} comments</span>
-                        {item.shares > 0 && <span>{formatCompactNumber(item.shares)} shares</span>}
-                        <span style={{ color: '#0052FF', fontWeight: 800 }}>{item.engagementRate}% ER</span>
+                    )}
+                    <div>
+                      <div style={{ fontSize: '12px', fontWeight: 600, color: '#64748B' }}>
+                        {selectedCard.key === 'instagram' ? '30d reach momentum' : 'Channel reach & views'}
+                      </div>
+                      <div style={{ fontSize: '28px', fontWeight: 800, color: '#0F172A', marginTop: '2px', letterSpacing: '-0.03em' }}>
+                        {formatCompactNumber(heroReach)}
+                      </div>
+                      <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>
+                        Real-time verified media velocity ·{' '}
+                        <span style={{ color: '#0052FF', fontWeight: 700 }}>
+                          {snapshot.engagementMetrics.engagementRate.toFixed(2)}% ER
+                        </span>
                       </div>
                     </div>
-                  ))}
-                </div>
-              )}
-            </div>
+                  </div>
 
-            {/* Connection & Scope Metadata Footer */}
-            <div
-              style={{
-                borderTop: '1px solid #F1F5F9',
-                paddingTop: '12px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                flexWrap: 'wrap',
-                gap: '8px',
-                fontSize: '11.5px',
-                color: '#64748B',
-              }}
-            >
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                <ShieldCheck size={14} color="#059669" />
-                <span>
-                  {isDirectIg ? 'Direct Instagram Business Login' : 'Meta Graph API v21.0'}
-                  {effectiveScopes.length > 0 ? ` · Scopes: ${effectiveScopes.join(', ')}` : ''}
-                </span>
-              </span>
-              {snapshot.accountId && (
-                <span style={{ fontFamily: 'monospace', fontSize: '11px' }}>ID: {snapshot.accountId}</span>
-              )}
-            </div>
-          </div>
+                  <MomentumAreaSparkline
+                    values={channelMomentumSeries}
+                    gradientId={`channel-mom-${selectedCard.key}`}
+                    badgeText={`${snapshot.engagementMetrics.engagementRate.toFixed(1)}% ER`}
+                  />
+                </div>
+
+                {/* 3-Column Compact KPI Strip */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '12px' }}>
+                  <div
+                    style={{
+                      backgroundColor: '#FFFFFF',
+                      borderRadius: '18px',
+                      padding: '16px 18px',
+                      border: '1px solid rgba(241, 245, 249, 0.95)',
+                      boxShadow: '0 4px 16px rgba(15, 23, 42, 0.03)',
+                    }}
+                  >
+                    <div style={{ fontSize: '22px', fontWeight: 800, color: '#0F172A', letterSpacing: '-0.02em' }}>
+                      {formatCompactNumber(snapshot.followers)}
+                    </div>
+                    <div style={{ fontSize: '12px', color: '#64748B', fontWeight: 600, marginTop: '3px' }}>
+                      {selectedCard.key === 'youtube' ? 'Subscribers' : 'Followers'}
+                    </div>
+                  </div>
+
+                  <div
+                    style={{
+                      backgroundColor: '#FFFFFF',
+                      borderRadius: '18px',
+                      padding: '16px 18px',
+                      border: '1px solid rgba(241, 245, 249, 0.95)',
+                      boxShadow: '0 4px 16px rgba(15, 23, 42, 0.03)',
+                    }}
+                  >
+                    <div style={{ fontSize: '22px', fontWeight: 800, color: '#0F172A', letterSpacing: '-0.02em' }}>
+                      {formatCompactNumber(totalInteractions)}
+                    </div>
+                    <div style={{ fontSize: '12px', color: '#64748B', fontWeight: 600, marginTop: '3px' }}>
+                      Interactions
+                    </div>
+                  </div>
+
+                  <div
+                    style={{
+                      backgroundColor: '#FFFFFF',
+                      borderRadius: '18px',
+                      padding: '16px 18px',
+                      border: '1px solid rgba(241, 245, 249, 0.95)',
+                      boxShadow: '0 4px 16px rgba(15, 23, 42, 0.03)',
+                    }}
+                  >
+                    <div style={{ fontSize: '22px', fontWeight: 800, color: '#0F172A', letterSpacing: '-0.02em' }}>
+                      {snapshot.contentCount ?? recentItems.length}
+                    </div>
+                    <div style={{ fontSize: '12px', color: '#64748B', fontWeight: 600, marginTop: '3px' }}>
+                      Posts
+                    </div>
+                  </div>
+                </div>
+
+                {/* Performance Correlation + Content Mix Card */}
+                <div
+                  style={{
+                    backgroundColor: '#FFFFFF',
+                    borderRadius: '22px',
+                    border: '1px solid rgba(241, 245, 249, 0.95)',
+                    padding: '20px 22px',
+                    boxShadow: '0 6px 24px rgba(15, 23, 42, 0.04)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '16px',
+                  }}
+                >
+                  {recentItems.length >= 2 && (
+                    <PerformanceCorrelationChart
+                      items={recentItems}
+                      viewsLabel={selectedCard.key === 'instagram' ? 'Views / Reach' : 'Views'}
+                    />
+                  )}
+
+                  {/* Secondary Engagement Summary + Format Donut */}
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px' }}>
+                    <div style={{ padding: '14px 16px', borderRadius: '16px', backgroundColor: '#F8FAFC' }}>
+                      <div style={{ fontSize: '12.5px', fontWeight: 800, color: '#0F172A', marginBottom: '10px' }}>
+                        Engagement Breakdown
+                      </div>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '10px' }}>
+                        <div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '11px', color: '#64748B', fontWeight: 600 }}>
+                            <Heart size={11} color="#DB2777" />
+                            <span>Likes</span>
+                          </div>
+                          <div style={{ fontSize: '15px', fontWeight: 800, color: '#0F172A', marginTop: '2px' }}>
+                            {formatCompactNumber(derivedTotalLikes)}
+                          </div>
+                        </div>
+                        <div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '11px', color: '#64748B', fontWeight: 600 }}>
+                            <MessageCircle size={11} color="#0052FF" />
+                            <span>Comments</span>
+                          </div>
+                          <div style={{ fontSize: '15px', fontWeight: 800, color: '#0F172A', marginTop: '2px' }}>
+                            {formatCompactNumber(derivedTotalComments)}
+                          </div>
+                        </div>
+                        <div>
+                          <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 600 }}>Avg Likes / Post</div>
+                          <div style={{ fontSize: '14px', fontWeight: 800, color: '#0F172A', marginTop: '2px' }}>
+                            {formatCompactNumber(avgLikesPerPost)}
+                          </div>
+                        </div>
+                        <div>
+                          <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 600 }}>
+                            {derivedTotalShares > 0 ? 'Shares' : 'Avg Comments'}
+                          </div>
+                          <div style={{ fontSize: '14px', fontWeight: 800, color: '#0F172A', marginTop: '2px' }}>
+                            {formatCompactNumber(derivedTotalShares > 0 ? derivedTotalShares : avgCommentsPerPost)}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {formatRows.length > 0 && (
+                      <div style={{ padding: '14px 16px', borderRadius: '16px', backgroundColor: '#F8FAFC' }}>
+                        <div style={{ fontSize: '12.5px', fontWeight: 800, color: '#0F172A', marginBottom: '10px' }}>
+                          Content Format Mix
+                        </div>
+                        <ContentMixDonutChart rows={formatRows} total={recentItems.length} />
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Post & Reel Performance Feed */}
+                  <div style={{ borderTop: '1px solid #F1F5F9', paddingTop: '14px' }}>
+                    <h3 style={{ fontSize: '14px', fontWeight: 800, color: '#0F172A', margin: '0 0 10px 0' }}>
+                      Post &amp; Reel Performance ({recentItems.length})
+                    </h3>
+
+                    {recentItems.length === 0 ? (
+                      <div style={{ fontSize: '12.5px', color: '#64748B', padding: '8px 0' }}>
+                        No recent posts returned yet for this account. Insights sync automatically once posts are published.
+                      </div>
+                    ) : (
+                      <div style={{ display: 'flex', flexDirection: 'column' }}>
+                        {recentItems.map((item, idx) => (
+                          <div
+                            key={`${item.platform}-${item.id}`}
+                            style={{
+                              display: 'flex',
+                              justifyContent: 'space-between',
+                              alignItems: 'center',
+                              gap: '12px',
+                              padding: '11px 0',
+                              borderBottom: idx < recentItems.length - 1 ? '1px solid #F1F5F9' : 'none',
+                              flexWrap: 'wrap',
+                            }}
+                          >
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: '200px', flex: 1 }}>
+                              {item.thumbnailUrl && (
+                                <img
+                                  src={item.thumbnailUrl}
+                                  alt={item.title}
+                                  style={{ width: '42px', height: '42px', borderRadius: '10px', objectFit: 'cover', flexShrink: 0, border: '1px solid #E2E8F0' }}
+                                />
+                              )}
+                              <div style={{ minWidth: 0, flex: 1 }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                                  <span style={{ fontSize: '10.5px', fontWeight: 700, color: '#0052FF', textTransform: 'uppercase' }}>
+                                    {item.mediaType || 'Post'}
+                                  </span>
+                                  <span style={{ color: '#CBD5E1' }}>•</span>
+                                  <span style={{ fontSize: '11px', color: '#64748B' }}>
+                                    {new Date(item.publishedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                                  </span>
+                                </div>
+                                {item.url ? (
+                                  <a
+                                    href={item.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    style={{
+                                      display: 'inline-flex',
+                                      alignItems: 'center',
+                                      gap: '5px',
+                                      fontSize: '13px',
+                                      fontWeight: 600,
+                                      color: '#0F172A',
+                                      textDecoration: 'none',
+                                      marginTop: '2px',
+                                      maxWidth: '100%',
+                                    }}
+                                  >
+                                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.title}</span>
+                                    <ExternalLink size={12} color="#94A3B8" style={{ flexShrink: 0 }} />
+                                  </a>
+                                ) : (
+                                  <div style={{ fontSize: '13px', fontWeight: 600, color: '#0F172A', marginTop: '2px' }}>
+                                    {item.title}
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', fontSize: '12px', color: '#475569', fontWeight: 600, flexWrap: 'wrap' }}>
+                              {item.views > 0 && <span>{formatCompactNumber(item.views)} views</span>}
+                              <span>{formatCompactNumber(item.likes)} likes</span>
+                              <span>{formatCompactNumber(item.comments)} comments</span>
+                              {item.shares > 0 && <span>{formatCompactNumber(item.shares)} shares</span>}
+                              <span style={{ color: '#0052FF', fontWeight: 800 }}>{item.engagementRate}% ER</span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Connection & Scope Metadata Footer */}
+                  <div
+                    style={{
+                      borderTop: '1px solid #F1F5F9',
+                      paddingTop: '12px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      flexWrap: 'wrap',
+                      gap: '8px',
+                      fontSize: '11.5px',
+                      color: '#64748B',
+                    }}
+                  >
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                      <ShieldCheck size={14} color="#059669" />
+                      <span>
+                        {isDirectIg ? 'Direct Instagram Business Login' : 'Meta Graph API v21.0'}
+                        {effectiveScopes.length > 0 ? ` · Scopes: ${effectiveScopes.join(', ')}` : ''}
+                      </span>
+                    </span>
+                    {snapshot.accountId && (
+                      <span style={{ fontFamily: 'monospace', fontSize: '11px' }}>ID: {snapshot.accountId}</span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+          </>
         )}
       </div>
     );
   }
 
+  const activePlatformKeys: PlatformKey[] = ['instagram', 'facebook'];
+  const activeSnapshots = activePlatformKeys
+    .map((key) => snapshots[key])
+    .filter((snap): snap is NormalizedSocialAnalytics => Boolean(snap && (snap.status === 'connected' || snap.followers > 0)));
+  const hasAnyConnectedChannel =
+    activeSnapshots.length > 0 ||
+    linkedProviders.some((p) => !PLATFORM_CARDS.find((card) => card.key === p)?.comingSoon);
+  const totalPulseAudience = activeSnapshots.reduce((sum, s) => sum + (s.followers || 0), 0);
+  const totalPulseReach = activeSnapshots.reduce(
+    (sum, s) => sum + (s.engagementMetrics.reach30d ?? s.engagementMetrics.impressions30d ?? s.totalViews ?? 0),
+    0
+  );
+  const avgPulseEr =
+    activeSnapshots.length > 0
+      ? activeSnapshots.reduce((sum, s) => sum + (s.engagementMetrics.engagementRate || 0), 0) / activeSnapshots.length
+      : 0;
+  const pulseSparkValues = [...recentFeed]
+    .reverse()
+    .map((item) => (item.views > 0 ? item.views : item.likes + item.comments + item.shares));
+  const igFollowers = snapshots.instagram?.followers ?? 0;
+  const fbFollowers = snapshots.facebook?.followers ?? 0;
+  const audienceBars: [number, number, number, number] = hasAnyConnectedChannel
+    ? [
+        Math.max(12, Math.round(totalPulseAudience * 0.28)),
+        Math.max(18, fbFollowers || Math.round(totalPulseAudience * 0.45)),
+        Math.max(20, igFollowers || Math.round(totalPulseAudience * 0.65)),
+        Math.max(24, totalPulseAudience),
+      ]
+    : [28, 42, 54, 78];
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-      {/* Clean Header Row */}
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      {/* Hero Pulse Container (inspired by "Your daily social media pulse") */}
       <div
         style={{
           backgroundColor: '#FFFFFF',
-          borderRadius: '22px',
+          borderRadius: '24px',
           border: '1px solid rgba(241, 245, 249, 0.95)',
           padding: '20px 22px',
-          boxShadow: '0 6px 24px rgba(15, 23, 42, 0.04)',
+          boxShadow: '0 8px 28px rgba(15, 23, 42, 0.04)',
           display: 'flex',
           flexDirection: 'column',
-          gap: '16px',
+          gap: '14px',
         }}
       >
         <div
           style={{
             display: 'flex',
             justifyContent: 'space-between',
-            alignItems: 'center',
+            alignItems: 'flex-start',
             flexWrap: 'wrap',
-            gap: '12px',
+            gap: '10px',
           }}
         >
-          <div style={{ minWidth: '220px', flex: 1 }}>
-            <h2 style={{ fontSize: '19px', fontWeight: 800, color: '#0F172A', margin: 0, letterSpacing: '-0.02em' }}>
-              Social Channels
+          <div style={{ minWidth: '210px', flex: 1 }}>
+            <h2 style={{ fontSize: '21px', fontWeight: 800, color: '#0F172A', margin: 0, letterSpacing: '-0.03em', lineHeight: 1.2 }}>
+              Your social media pulse
             </h2>
-            <p style={{ fontSize: '13px', color: '#64748B', margin: '4px 0 0 0', lineHeight: 1.45 }}>
-              Connect Instagram or Facebook Pages to verify live reach and unlock campaign matching.
+            <p style={{ fontSize: '12.5px', color: '#64748B', margin: '4px 0 0 0', lineHeight: 1.45 }}>
+              Live reach, engagement &amp; audience signals verified across your channels.
             </p>
           </div>
 
-          {syncingPlatform !== null ? (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
             <span
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '6px',
-                fontSize: '12px',
+                padding: '5px 12px',
+                borderRadius: '9999px',
+                backgroundColor: '#F8FAFC',
+                border: '1px solid #F1F5F9',
+                fontSize: '11.5px',
                 fontWeight: 600,
-                color: '#0052FF',
-                whiteSpace: 'nowrap',
+                color: '#475569',
               }}
             >
-              <RefreshCw size={13} strokeWidth={2.2} className="animate-spin" />
-              <span>Syncing live metrics...</span>
+              <Calendar size={12} color="#0052FF" />
+              <span>30d Live</span>
             </span>
-          ) : linkedProviders.some(
-              (p) => !PLATFORM_CARDS.find((card) => card.key === p)?.comingSoon
-            ) ? (
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                fontSize: '12px',
-                fontWeight: 600,
-                color: '#15803D',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              <CheckCircle2 size={14} strokeWidth={2.2} />
-              <span>Auto-sync active</span>
-            </span>
-          ) : null}
+
+            {syncingPlatform !== null ? (
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  color: '#0052FF',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                <RefreshCw size={12} strokeWidth={2.2} className="animate-spin" />
+                <span>Syncing...</span>
+              </span>
+            ) : hasAnyConnectedChannel ? (
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  color: '#15803D',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                <CheckCircle2 size={13} strokeWidth={2.2} />
+                <span>Auto-sync active</span>
+              </span>
+            ) : null}
+          </div>
         </div>
 
-        {/* Inline Status Notice (clean text + icon, no heavy card) */}
+        {/* 2-Column Visual Pulse Cards */}
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))',
+            gap: '12px',
+          }}
+        >
+          <div
+            style={{
+              backgroundColor: '#F8FAFC',
+              borderRadius: '18px',
+              padding: '15px 16px',
+              border: '1px solid #F1F5F9',
+            }}
+          >
+            <div style={{ fontSize: '12px', fontWeight: 600, color: '#64748B' }}>Total audience</div>
+            <div style={{ fontSize: '23px', fontWeight: 800, color: '#0F172A', marginTop: '3px', letterSpacing: '-0.02em' }}>
+              {hasAnyConnectedChannel ? formatCompactNumber(totalPulseAudience) : '—'}
+            </div>
+            <AudienceBarMiniChart connected={hasAnyConnectedChannel} heights={audienceBars} />
+          </div>
+
+          <div
+            style={{
+              backgroundColor: '#F8FAFC',
+              borderRadius: '18px',
+              padding: '15px 16px',
+              border: '1px solid #F1F5F9',
+            }}
+          >
+            <div style={{ fontSize: '12px', fontWeight: 600, color: '#64748B' }}>Avg. engagement</div>
+            <div style={{ fontSize: '23px', fontWeight: 800, color: hasAnyConnectedChannel ? '#0052FF' : '#0F172A', marginTop: '3px', letterSpacing: '-0.02em' }}>
+              {hasAnyConnectedChannel ? `${avgPulseEr.toFixed(1)}%` : '—'}
+            </div>
+            <EngagementGaugeArc rate={avgPulseEr} connected={hasAnyConnectedChannel} />
+          </div>
+        </div>
+
+        {/* Activity & Reach Momentum Bento Card */}
+        <div
+          style={{
+            backgroundColor: '#F8FAFC',
+            borderRadius: '18px',
+            padding: '15px 18px',
+            border: '1px solid #F1F5F9',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '14px',
+            flexWrap: 'wrap',
+          }}
+        >
+          <div style={{ minWidth: '170px', flex: 1 }}>
+            <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#0F172A' }}>
+              Activity analytics
+            </div>
+            <div style={{ fontSize: '24px', fontWeight: 800, color: '#0F172A', marginTop: '4px', letterSpacing: '-0.03em' }}>
+              {hasAnyConnectedChannel ? formatCompactNumber(totalPulseReach) : 'Ready to sync'}
+            </div>
+            <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '3px', lineHeight: 1.4 }}>
+              {hasAnyConnectedChannel
+                ? 'Combined verified reach & media impressions'
+                : 'Connect Instagram or Facebook below to stream live insights'}
+            </div>
+          </div>
+
+          <MomentumAreaSparkline
+            values={pulseSparkValues}
+            gradientId="pulse-overview-spark"
+            badgeText={hasAnyConnectedChannel ? `${avgPulseEr.toFixed(1)}% ER` : undefined}
+            muted={!hasAnyConnectedChannel}
+          />
+        </div>
+
+        {/* Inline Status Notice */}
         {bannerMessage && (
           <div
             style={{
@@ -1489,162 +2107,178 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
             <span>{bannerMessage.text}</span>
           </div>
         )}
+      </div>
 
-        {!isLoaded ? (
-          <SocialAccountsSkeleton count={3} />
-        ) : !isSignedIn ? (
-          <div style={{ fontSize: '13px', color: '#64748B', padding: '8px 0' }}>
-            Sign in with your TIA creator account to connect social channels.
-          </div>
-        ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            {PLATFORM_CARDS.map((card) => {
-              const linkedAccount = findExternalAccountForPlatform(
-                externalAccounts,
-                card.key
-              );
-              const snapshot = snapshots[card.key];
-              const isMetaPlatform = card.key === 'facebook' || card.key === 'instagram';
-              const isDirectIg =
-                card.key === 'instagram' &&
-                snapshot?.metadata?.authSource === 'instagram_direct';
-              const isDirectMetaLinked =
-                isMetaPlatform &&
-                (linkedProviders.includes(card.key) ||
-                  snapshot?.status === 'connected' ||
-                  snapshot?.status === 'needs_reauthorization' ||
-                  snapshot?.status === 'not_linked');
-              const hasConnection = card.comingSoon ? false : Boolean(linkedAccount) || isDirectMetaLinked;
+      {/* Platform Channels Grid */}
+      {!isLoaded ? (
+        <SocialAccountsSkeleton count={3} />
+      ) : !isSignedIn ? (
+        <div
+          style={{
+            backgroundColor: '#FFFFFF',
+            borderRadius: '20px',
+            padding: '18px 20px',
+            fontSize: '13px',
+            color: '#64748B',
+            border: '1px solid rgba(241, 245, 249, 0.95)',
+          }}
+        >
+          Sign in with your TIA creator account to connect social channels.
+        </div>
+      ) : (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '12px' }}>
+          {PLATFORM_CARDS.map((card) => {
+            const linkedAccount = findExternalAccountForPlatform(externalAccounts, card.key);
+            const snapshot = snapshots[card.key];
+            const isMetaPlatform = card.key === 'facebook' || card.key === 'instagram';
+            const isDirectIg =
+              card.key === 'instagram' &&
+              snapshot?.metadata?.authSource === 'instagram_direct';
+            const isDirectMetaLinked =
+              isMetaPlatform &&
+              (linkedProviders.includes(card.key) ||
+                snapshot?.status === 'connected' ||
+                snapshot?.status === 'needs_reauthorization' ||
+                snapshot?.status === 'not_linked');
+            const hasConnection = card.comingSoon ? false : Boolean(linkedAccount) || isDirectMetaLinked;
 
-              const approvedScopes = parseScopesString(linkedAccount?.approvedScopes);
-              const effectiveScopes =
-                approvedScopes.length > 0 ? approvedScopes : snapshot?.grantedScopes ?? [];
-              const effectiveRequiredScopes = isDirectIg
-                ? (['instagram_business_basic'] as const)
-                : card.requiredScopes;
-              const missingRequired = hasConnection
-                ? !hasAllRequiredScopes(effectiveScopes, effectiveRequiredScopes)
-                : false;
+            const approvedScopes = parseScopesString(linkedAccount?.approvedScopes);
+            const effectiveScopes =
+              approvedScopes.length > 0 ? approvedScopes : snapshot?.grantedScopes ?? [];
+            const effectiveRequiredScopes = isDirectIg
+              ? (['instagram_business_basic'] as const)
+              : card.requiredScopes;
+            const missingRequired = hasConnection
+              ? !hasAllRequiredScopes(effectiveScopes, effectiveRequiredScopes)
+              : false;
 
-              const needsReauth =
-                hasConnection &&
-                (snapshot?.status === 'needs_reauthorization' ||
-                  (effectiveScopes.length > 0 && missingRequired));
+            const needsReauth =
+              hasConnection &&
+              (snapshot?.status === 'needs_reauthorization' ||
+                (effectiveScopes.length > 0 && missingRequired));
 
-              const isNotLinkedPageOrIg = snapshot?.status === 'not_linked';
-              const isConnected = hasConnection && !needsReauth && !isNotLinkedPageOrIg;
+            const isNotLinkedPageOrIg = snapshot?.status === 'not_linked';
+            const isConnected = hasConnection && !needsReauth && !isNotLinkedPageOrIg;
 
-              const connectedHandle = card.comingSoon
-                ? null
-                : snapshot?.handle && snapshot.handle !== 'Not connected'
-                  ? snapshot.handle
-                  : linkedAccount?.username || linkedAccount?.emailAddress || null;
+            const connectedHandle = card.comingSoon
+              ? null
+              : snapshot?.handle && snapshot.handle !== 'Not connected'
+                ? snapshot.handle
+                : linkedAccount?.username || linkedAccount?.emailAddress || null;
 
-              return (
-                <div
-                  key={card.key}
-                  onClick={() => {
-                    if (!card.comingSoon) {
-                      openChannelInsights(card.key, hasConnection, Boolean(snapshot));
-                    }
-                  }}
-                  style={{
-                    borderRadius: '18px',
-                    border: isConnected ? '1px solid #DBEAFE' : '1px solid #F1F5F9',
-                    padding: '16px 18px',
-                    backgroundColor: '#FFFFFF',
-                    boxShadow: '0 2px 12px rgba(15, 23, 42, 0.03)',
-                    opacity: card.comingSoon ? 0.78 : 1,
-                    cursor: card.comingSoon ? 'default' : 'pointer',
-                  }}
-                >
-                  <div
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      flexWrap: 'wrap',
-                      gap: '12px',
-                    }}
-                  >
-                    {/* Left: Brand Icon + Channel Title & Clean Inline Status */}
-                    <div style={{ display: 'flex', gap: '14px', alignItems: 'center', flex: '1 1 230px', minWidth: 0 }}>
-                      <div
-                        style={{
-                          width: '44px',
-                          height: '44px',
-                          borderRadius: '14px',
-                          backgroundColor: card.accentBg,
-                          color: card.accentColor,
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          flexShrink: 0,
-                        }}
-                      >
-                        {renderPlatformIcon(card.key)}
-                      </div>
-
-                      <div style={{ minWidth: 0, flex: 1 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                          <span style={{ fontSize: '15px', fontWeight: 700, color: '#0F172A', letterSpacing: '-0.01em' }}>
-                            {card.title}
+            return (
+              <div
+                key={card.key}
+                onClick={() => {
+                  if (!card.comingSoon) {
+                    openChannelInsights(card.key, hasConnection, Boolean(snapshot));
+                  }
+                }}
+                style={{
+                  borderRadius: '20px',
+                  border: isConnected ? '1px solid #DBEAFE' : '1px solid rgba(241, 245, 249, 0.95)',
+                  padding: '18px',
+                  backgroundColor: '#FFFFFF',
+                  boxShadow: '0 6px 20px rgba(15, 23, 42, 0.035)',
+                  opacity: card.comingSoon ? 0.72 : 1,
+                  cursor: card.comingSoon ? 'default' : 'pointer',
+                  gridColumn: card.comingSoon ? '1 / -1' : undefined,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  gap: '14px',
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px' }}>
+                  <div style={{ display: 'flex', gap: '12px', alignItems: 'center', minWidth: 0 }}>
+                    <div
+                      style={{
+                        width: '42px',
+                        height: '42px',
+                        borderRadius: '13px',
+                        backgroundColor: card.accentBg,
+                        color: card.accentColor,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                      }}
+                    >
+                      {renderPlatformIcon(card.key)}
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '7px', flexWrap: 'wrap' }}>
+                        <span style={{ fontSize: '15px', fontWeight: 800, color: '#0F172A', letterSpacing: '-0.01em' }}>
+                          {card.title}
+                        </span>
+                        {card.comingSoon ? (
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11.5px', fontWeight: 600, color: '#64748B' }}>
+                            <Clock size={12} />
+                            <span>Coming soon</span>
                           </span>
-                          {card.comingSoon ? (
-                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11.5px', fontWeight: 600, color: '#64748B' }}>
-                              <Clock size={12} />
-                              <span>Coming soon</span>
-                            </span>
-                          ) : !hasConnection ? (
-                            <span style={{ fontSize: '11.5px', fontWeight: 600, color: '#94A3B8' }}>
-                              Not linked
-                            </span>
-                          ) : isNotLinkedPageOrIg || needsReauth ? (
-                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11.5px', fontWeight: 700, color: '#D97706' }}>
-                              <AlertCircle size={13} />
-                              <span>{isNotLinkedPageOrIg ? 'Setup required' : 'Permissions needed'}</span>
-                            </span>
-                          ) : (
-                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11.5px', fontWeight: 700, color: '#059669' }}>
-                              <CheckCircle2 size={13} strokeWidth={2.4} />
-                              <span>Connected</span>
-                            </span>
-                          )}
-                        </div>
-
-                        <div style={{ fontSize: '12px', color: '#64748B', marginTop: '3px', lineHeight: 1.4 }}>
-                          {hasConnection && connectedHandle ? (
-                            <>
-                              <span style={{ color: '#0F172A', fontWeight: 600 }}>
-                                {connectedHandle.startsWith('@') || connectedHandle.includes(' ')
-                                  ? connectedHandle
-                                  : `@${connectedHandle}`}
-                              </span>
-                              <span> · {card.subtitle}</span>
-                            </>
-                          ) : (
-                            card.subtitle
-                          )}
-                        </div>
+                        ) : !hasConnection ? (
+                          <span style={{ fontSize: '11.5px', fontWeight: 600, color: '#94A3B8' }}>
+                            Not linked
+                          </span>
+                        ) : isNotLinkedPageOrIg || needsReauth ? (
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11.5px', fontWeight: 700, color: '#D97706' }}>
+                            <AlertCircle size={12} />
+                            <span>{isNotLinkedPageOrIg ? 'Setup required' : 'Permissions needed'}</span>
+                          </span>
+                        ) : (
+                          <span style={{ fontSize: '11.5px', fontWeight: 700, color: '#15803D' }}>
+                            Linked
+                          </span>
+                        )}
+                      </div>
+                      <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {hasConnection && connectedHandle ? (
+                          <span style={{ color: '#0052FF', fontWeight: 700 }}>
+                            {connectedHandle.startsWith('@') || connectedHandle.includes(' ')
+                              ? connectedHandle
+                              : `@${connectedHandle}`}
+                          </span>
+                        ) : card.comingSoon ? (
+                          'Launching once API verification completes'
+                        ) : (
+                          card.subtitle
+                        )}
                       </div>
                     </div>
+                  </div>
 
-                    {/* Right: Clean Pill Actions */}
-                    <div
-                      onClick={(e) => e.stopPropagation()}
-                      style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}
+                  {!card.comingSoon && (
+                    <span
+                      style={{
+                        width: '30px',
+                        height: '30px',
+                        borderRadius: '9999px',
+                        backgroundColor: '#F8FAFC',
+                        color: '#0F172A',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                      }}
+                      aria-hidden="true"
                     >
-                      {card.comingSoon ? (
-                        <span style={{ fontSize: '11.5px', fontWeight: 600, color: '#94A3B8' }}>
-                          Pending approval
-                        </span>
-                      ) : !hasConnection ? (
+                      <ArrowUpRight size={15} strokeWidth={2.2} />
+                    </span>
+                  )}
+                </div>
+
+                {/* Card Body Metrics or Connect Action */}
+                {!card.comingSoon && (
+                  <div onClick={(e) => e.stopPropagation()} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                    {!hasConnection ? (
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+                        <span style={{ fontSize: '11.5px', color: '#64748B', fontWeight: 600 }}>Tap card to preview insights</span>
                         <button
                           type="button"
                           onClick={() => handleConnect(card.key)}
-                          disabled={connectingPlatform !== null}
+                          disabled={!isSignedIn || connectingPlatform !== null}
                           style={{
-                            padding: '8px 20px',
+                            padding: '8px 18px',
                             backgroundColor: '#0052FF',
                             color: '#FFFFFF',
                             border: 'none',
@@ -1652,57 +2286,78 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
                             fontSize: '12.5px',
                             fontWeight: 700,
                             cursor: connectingPlatform !== null ? 'not-allowed' : 'pointer',
-                            boxShadow: '0 4px 12px rgba(0, 82, 255, 0.18)',
+                            boxShadow: '0 4px 12px rgba(0, 82, 255, 0.2)',
                           }}
                         >
                           {connectingPlatform === card.key ? 'Connecting...' : 'Connect'}
                         </button>
-                      ) : (
-                        <>
-                          {needsReauth && (
+                      </div>
+                    ) : !snapshot && (syncingPlatform === card.key || syncingPlatform === 'all') ? (
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
+                        <Skeleton width="100%" height="36px" borderRadius="10px" />
+                        <Skeleton width="100%" height="36px" borderRadius="10px" />
+                        <Skeleton width="100%" height="36px" borderRadius="10px" />
+                      </div>
+                    ) : (
+                      <>
+                        {snapshot && (snapshot.followers > 0 || snapshot.totalViews > 0 || snapshot.status === 'connected') && (
+                          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
+                            <div>
+                              <span style={{ fontSize: '22px', fontWeight: 800, color: '#0F172A', letterSpacing: '-0.02em' }}>
+                                {formatCompactNumber(snapshot.followers)}
+                              </span>
+                              <span style={{ fontSize: '11.5px', color: '#64748B', fontWeight: 600, marginLeft: '5px' }}>
+                                followers
+                              </span>
+                            </div>
+                            <div style={{ fontSize: '12px', fontWeight: 700, color: '#0052FF' }}>
+                              {snapshot.engagementMetrics.engagementRate.toFixed(1)}% ER · {formatCompactNumber(snapshot.engagementMetrics.reach30d ?? snapshot.totalViews)} reach
+                            </div>
+                          </div>
+                        )}
+
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', paddingTop: '6px', borderTop: '1px solid #F1F5F9' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                            {needsReauth && (
+                              <button
+                                type="button"
+                                onClick={() => handleReauthorize(card.key, linkedAccount, card.requiredScopes)}
+                                disabled={connectingPlatform !== null}
+                                style={{
+                                  padding: '6px 12px',
+                                  backgroundColor: '#FFFBEB',
+                                  color: '#B45309',
+                                  border: '1px solid #FDE68A',
+                                  borderRadius: '9999px',
+                                  fontSize: '11.5px',
+                                  fontWeight: 700,
+                                  cursor: connectingPlatform !== null ? 'not-allowed' : 'pointer',
+                                }}
+                              >
+                                {connectingPlatform === card.key ? 'Redirecting...' : 'Grant Access'}
+                              </button>
+                            )}
                             <button
                               type="button"
-                              onClick={() =>
-                                handleReauthorize(card.key, linkedAccount, card.requiredScopes)
-                              }
-                              disabled={connectingPlatform !== null}
+                              onClick={() => openChannelInsights(card.key, hasConnection, Boolean(snapshot))}
                               style={{
-                                padding: '7px 14px',
-                                backgroundColor: '#FFFBEB',
-                                color: '#B45309',
-                                border: '1px solid #FDE68A',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '4px',
+                                padding: '6px 12px',
+                                backgroundColor: '#EFF6FF',
+                                color: '#0052FF',
+                                border: 'none',
                                 borderRadius: '9999px',
                                 fontSize: '12px',
                                 fontWeight: 700,
-                                cursor: connectingPlatform !== null ? 'not-allowed' : 'pointer',
+                                cursor: 'pointer',
                               }}
                             >
-                              {connectingPlatform === card.key
-                                ? 'Redirecting...'
-                                : 'Grant Access'}
+                              <span>View Insights</span>
+                              <ChevronRight size={13} strokeWidth={2.3} />
                             </button>
-                          )}
-
-                          <button
-                            type="button"
-                            onClick={() => openChannelInsights(card.key, hasConnection, Boolean(snapshot))}
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '4px',
-                              padding: '7px 14px',
-                              backgroundColor: '#EFF6FF',
-                              color: '#0052FF',
-                              border: 'none',
-                              borderRadius: '9999px',
-                              fontSize: '12px',
-                              fontWeight: 700,
-                              cursor: 'pointer',
-                            }}
-                          >
-                            <span>View Insights</span>
-                            <ChevronRight size={13} strokeWidth={2.4} />
-                          </button>
+                          </div>
 
                           {isDirectMetaLinked && (card.key === 'facebook' || card.key === 'instagram') && (
                             <button
@@ -1710,12 +2365,12 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
                               onClick={() => handleDisconnectPlatform(card.key as 'facebook' | 'instagram', isDirectIg)}
                               disabled={syncingPlatform !== null}
                               style={{
-                                padding: '7px 12px',
+                                padding: '6px 10px',
                                 backgroundColor: 'transparent',
                                 color: '#64748B',
                                 border: '1px solid #E2E8F0',
                                 borderRadius: '9999px',
-                                fontSize: '12px',
+                                fontSize: '11.5px',
                                 fontWeight: 600,
                                 cursor: syncingPlatform !== null ? 'not-allowed' : 'pointer',
                               }}
@@ -1723,132 +2378,41 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
                               Disconnect
                             </button>
                           )}
-                        </>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Syncing Metrics Skeleton */}
-                  {!card.comingSoon &&
-                    !snapshot &&
-                    (syncingPlatform === card.key || syncingPlatform === 'all') && (
-                      <div
-                        style={{
-                          display: 'grid',
-                          gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))',
-                          gap: '10px',
-                          marginTop: '14px',
-                          paddingTop: '14px',
-                          borderTop: '1px solid #F1F5F9',
-                        }}
-                      >
-                        <Skeleton width="100%" height="36px" borderRadius="10px" />
-                        <Skeleton width="100%" height="36px" borderRadius="10px" />
-                        <Skeleton width="100%" height="36px" borderRadius="10px" />
-                      </div>
+                        </div>
+                      </>
                     )}
 
-                  {/* Live Normalized Metrics Row */}
-                  {snapshot && (snapshot.followers > 0 || snapshot.totalViews > 0 || snapshot.status === 'connected') && (
-                    <div
-                      style={{
-                        display: 'grid',
-                        gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))',
-                        gap: '12px',
-                        marginTop: '14px',
-                        paddingTop: '14px',
-                        borderTop: '1px solid #F1F5F9',
-                      }}
-                    >
-                      <div>
-                        <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 600 }}>
-                          {card.key === 'youtube' ? 'Subscribers' : 'Followers'}
-                        </div>
-                        <div style={{ fontSize: '16px', fontWeight: 800, color: '#0F172A', marginTop: '2px', letterSpacing: '-0.02em' }}>
-                          {formatCompactNumber(snapshot.followers)}
-                        </div>
+                    {(snapshot?.warning || snapshot?.errorMessage) && (
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', fontSize: '11.5px', color: snapshot.status === 'error' ? '#DC2626' : '#B45309', fontWeight: 600 }}>
+                        <AlertCircle size={13} style={{ flexShrink: 0 }} />
+                        <span>{snapshot.errorMessage || snapshot.warning}</span>
+                        {isConnected && !needsReauth && (
+                          <button
+                            type="button"
+                            onClick={() => handleReauthorize(card.key, linkedAccount, card.requiredScopes)}
+                            style={{
+                              background: 'none',
+                              border: 'none',
+                              color: '#0052FF',
+                              fontWeight: 700,
+                              textDecoration: 'underline',
+                              cursor: 'pointer',
+                              fontSize: '11.5px',
+                              padding: 0,
+                            }}
+                          >
+                            Grant scopes
+                          </button>
+                        )}
                       </div>
-
-                      <div>
-                        <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 600 }}>
-                          {card.key === 'instagram' ? '30d Reach' : 'Total Views'}
-                        </div>
-                        <div style={{ fontSize: '16px', fontWeight: 800, color: '#0F172A', marginTop: '2px', letterSpacing: '-0.02em' }}>
-                          {formatCompactNumber(
-                            snapshot.engagementMetrics.reach30d ?? snapshot.totalViews
-                          )}
-                        </div>
-                      </div>
-
-                      <div>
-                        <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 600 }}>
-                          Engagement Rate
-                        </div>
-                        <div style={{ fontSize: '16px', fontWeight: 800, color: '#0052FF', marginTop: '2px', letterSpacing: '-0.02em' }}>
-                          {snapshot.engagementMetrics.engagementRate.toFixed(2)}%
-                        </div>
-                      </div>
-
-                      <div>
-                        <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 600 }}>
-                          Last Synced
-                        </div>
-                        <div style={{ fontSize: '12px', fontWeight: 600, color: '#475569', marginTop: '4px' }}>
-                          {new Date(snapshot.syncedAt).toLocaleDateString('en-IN', {
-                            day: 'numeric',
-                            month: 'short',
-                          })}
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Inline Setup Hint or Warning (clean text + icon) */}
-                  {(snapshot?.warning || snapshot?.errorMessage) && (
-                    <div
-                      style={{
-                        marginTop: '12px',
-                        paddingTop: '10px',
-                        borderTop: '1px solid #F1F5F9',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                        flexWrap: 'wrap',
-                        fontSize: '12px',
-                        color: snapshot.status === 'error' ? '#DC2626' : '#B45309',
-                        fontWeight: 600,
-                      }}
-                    >
-                      <AlertCircle size={14} style={{ flexShrink: 0 }} />
-                      <span>{snapshot.errorMessage || snapshot.warning}</span>
-                      {isConnected && !needsReauth && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleReauthorize(card.key, linkedAccount, card.requiredScopes)
-                          }
-                          style={{
-                            background: 'none',
-                            border: 'none',
-                            color: '#0052FF',
-                            fontWeight: 700,
-                            textDecoration: 'underline',
-                            cursor: 'pointer',
-                            fontSize: '12px',
-                            padding: 0,
-                          }}
-                        >
-                          Grant scopes
-                        </button>
-                      )}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {/* Recent Synced Content Feed */}
       {recentFeed.length > 0 && (
@@ -1857,11 +2421,11 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
             backgroundColor: '#FFFFFF',
             borderRadius: '22px',
             border: '1px solid rgba(241, 245, 249, 0.95)',
-            padding: '20px 22px',
+            padding: '18px 22px',
             boxShadow: '0 6px 24px rgba(15, 23, 42, 0.04)',
           }}
         >
-          <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#0F172A', margin: '0 0 12px 0', letterSpacing: '-0.01em' }}>
+          <h3 style={{ fontSize: '14.5px', fontWeight: 800, color: '#0F172A', margin: '0 0 10px 0', letterSpacing: '-0.01em' }}>
             Recent Synced Posts
           </h3>
           <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -1873,7 +2437,7 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
                   justifyContent: 'space-between',
                   alignItems: 'center',
                   gap: '12px',
-                  padding: '11px 0',
+                  padding: '10px 0',
                   borderBottom: idx < recentFeed.length - 1 ? '1px solid #F1F5F9' : 'none',
                   flexWrap: 'wrap',
                 }}
