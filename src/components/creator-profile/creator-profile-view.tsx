@@ -6,21 +6,44 @@ import { useRouter } from 'next/navigation';
 import {
   ArrowUpRight,
   AtSign,
+  Briefcase,
   Check,
+  ChevronRight,
   Copy,
+  Eye,
   FileText,
+  Globe,
   Lock,
   Mail,
   MapPin,
-  MoreHorizontal,
   Pencil,
   Phone,
+  Plus,
+  Share2,
+  ShieldCheck,
+  SlidersHorizontal,
   Star,
   User,
   X,
 } from 'lucide-react';
 import { BlueCheckBadge } from '@/components/ui/blue-check-badge';
 import { sanitizeAvatarUrl } from '@/lib/auth/avatar';
+import {
+  InstagramIcon,
+  LinkedInIcon,
+  XIcon,
+  YouTubeIcon,
+} from '../creator/CreatorIcons';
+
+const FacebookBrandIcon: React.FC<{ size?: number }> = ({ size = 18 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <rect width="24" height="24" rx="6" fill="#1877F2" />
+    <path
+      d="M15.1 13.5L15.6 10.3H12.5V8.2C12.5 7.3 12.9 6.5 14.3 6.5H15.7V3.8C15.7 3.8 14.4 3.6 13.2 3.6C10.7 3.6 9.1 5.1 9.1 7.9V10.3H6.3V13.5H9.1V21.2C9.7 21.3 10.2 21.3 10.8 21.3C11.4 21.3 11.9 21.3 12.5 21.2V13.5H15.1Z"
+      fill="#FFFFFF"
+    />
+  </svg>
+);
 
 // ============================================================================
 // THEMED SVG ICONS (NO RAW EMOJIS - STRICT BRAND SYSTEM)
@@ -167,7 +190,7 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
 
   const [copiedLink, setCopiedLink] = useState(false);
   const [isBookmarked, setIsBookmarked] = useState(false);
-  const [activeProfileTab, setActiveProfileTab] = useState<'PORTFOLIO' | 'CREDIBILITY' | 'RATES' | 'REVIEWS'>('PORTFOLIO');
+  const [activeProfileTab, setActiveProfileTab] = useState<'OVERVIEW' | 'ABOUT' | 'PORTFOLIO' | 'RATES' | 'CREDIBILITY' | 'REVIEWS'>('OVERVIEW');
   const [selectedPortfolioCategory, setSelectedPortfolioCategory] = useState<string>('ALL');
   const [showInquiryModal, setShowInquiryModal] = useState<boolean>(false);
   const [selectedPackageForInquiry, setSelectedPackageForInquiry] = useState<string>('Dedicated YouTube Review');
@@ -435,10 +458,60 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
     }
   };
 
-  const realSocials: Array<{ platform: string; followers: string }> =
+  const realSocials: Array<{
+    platform: string;
+    handle?: string;
+    followers: string;
+    audienceSize?: number;
+    engagementRate?: string | null;
+  }> =
     Array.isArray(publicProfileData?.socials) && !publicProfileData?.isDemo
       ? publicProfileData.socials
       : [];
+
+  const resolvedChannelCount = isSarah ? 4 : realSocials.length;
+
+  const getSocialCardConfig = (platform: string) => {
+    const key = String(platform || '').toUpperCase();
+    if (key.includes('YOUTUBE')) {
+      return {
+        label: 'YouTube',
+        metricLabel: 'Subscribers',
+        headerBg: 'linear-gradient(135deg, #FFF1F2 0%, #FEE2E2 100%)',
+        icon: <YouTubeIcon size={20} />,
+      };
+    }
+    if (key.includes('INSTAGRAM')) {
+      return {
+        label: 'Instagram',
+        metricLabel: 'Followers',
+        headerBg: 'linear-gradient(135deg, #FDF2F8 0%, #FCE7F3 100%)',
+        icon: <InstagramIcon size={20} />,
+      };
+    }
+    if (key.includes('FACEBOOK')) {
+      return {
+        label: 'Facebook',
+        metricLabel: 'Followers',
+        headerBg: 'linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%)',
+        icon: <FacebookBrandIcon size={20} />,
+      };
+    }
+    if (key.includes('LINKEDIN')) {
+      return {
+        label: 'LinkedIn',
+        metricLabel: 'Followers',
+        headerBg: 'linear-gradient(135deg, #EFF6FF 0%, #E0F2FE 100%)',
+        icon: <LinkedInIcon size={20} />,
+      };
+    }
+    return {
+      label: 'X / Twitter',
+      metricLabel: 'Followers',
+      headerBg: 'linear-gradient(135deg, #F8FAFC 0%, #F1F5F9 100%)',
+      icon: <XIcon size={20} />,
+    };
+  };
 
   const resolvedTotalReach = isSarah
     ? '615K+'
@@ -579,6 +652,60 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
     ? portfolioProjects
     : portfolioProjects.filter((p) => p.category === selectedPortfolioCategory);
 
+  const resolvedBioDisplay =
+    resolvedBio ||
+    (isSarah
+      ? 'Creating deep-dive reviews, benchmark authenticity, and 550K+ community impact.'
+      : isViewingAsOwner
+        ? 'Add your creator bio so brands can match with you faster.'
+        : 'Verified TIA creator.');
+
+  const resolvedRateCardObj = (() => {
+    const rc =
+      (isOwnerActual && currentUser?.creatorProfile?.rateCard) ||
+      publicProfileData?.rateCard ||
+      null;
+    if (!rc) return null;
+    let deliverables: Record<string, any> = {};
+    try {
+      deliverables =
+        typeof rc.deliverableRates === 'string'
+          ? JSON.parse(rc.deliverableRates)
+          : rc.deliverableRates || {};
+    } catch {}
+    return {
+      startingPrice: typeof rc.startingPrice === 'number' ? Math.round(rc.startingPrice / 100) : null,
+      deliverables,
+    };
+  })();
+
+  const customRatePackages = (() => {
+    if (isSarah || !resolvedRateCardObj?.deliverables) return [];
+    const d = resolvedRateCardObj.deliverables;
+    const defs = [
+      { key: 'youtubeDedicated', title: 'YouTube Dedicated Review', platform: 'YouTube Long-Form', duration: '8-12 Min Video' },
+      { key: 'youtubeIntegration', title: 'YouTube 60s Integration', platform: 'YouTube Mid-Roll', duration: '60-90 Seconds' },
+      { key: 'instagramReel', title: 'Instagram Reel (60-90s)', platform: 'Instagram Reels', duration: '9:16 Vertical' },
+      { key: 'instagramStory', title: 'Instagram Story Pack', platform: '3 Slides + Link', duration: '24h Story Spotlight' },
+      { key: 'linkedinPost', title: 'LinkedIn Sponsored Post', platform: 'LinkedIn B2B', duration: 'Thought Leadership' },
+      { key: 'twitterThread', title: 'X / Twitter Dedicated Thread', platform: 'X Thread', duration: 'Multi-Post Thread' },
+    ];
+    return defs
+      .filter((item) => Number(d[item.key]) > 0)
+      .map((item, idx) => ({
+        id: `custom-${item.key}`,
+        title: item.title,
+        platform: item.platform,
+        duration: item.duration,
+        price: `₹${Number(d[item.key]).toLocaleString('en-IN')}`,
+        deliveryTime: '3-5 Business Days',
+        revisions: '1 Round Included',
+        description: `Verified deliverable package backed by TIA Smart Escrow protection.`,
+        features: ['TIA Smart Escrow Milestone Protection', 'Verified Performance Reporting'],
+        popular: idx === 0,
+      }));
+  })();
+
   const commercialPackages = isSarah ? [
     {
       id: 'pkg-1',
@@ -649,98 +776,99 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
       ],
       popular: false,
     },
-  ] : [];
+  ] : customRatePackages;
 
   return (
-    <div style={{ backgroundColor: '#F8FAFC', minHeight: '100vh', paddingBottom: '80px' }}>
+    <div
+      style={{
+        background:
+          'radial-gradient(ellipse 90% 420px at 50% -60px, rgba(191, 219, 254, 0.55) 0%, #F8FAFC 68%)',
+        minHeight: '100vh',
+        paddingBottom: '88px',
+      }}
+    >
       
       {/* Design System Scoped CSS */}
       <style dangerouslySetInnerHTML={{ __html: `
         .profile-container {
-          max-width: 1240px;
+          max-width: 1080px;
           margin: 0 auto;
-          padding: 0 24px;
+          padding: 0 20px;
         }
-        .profile-tabs-nav {
-          display: flex;
+        .profile-tabs-pillbar {
+          display: inline-flex;
           align-items: center;
-          gap: 28px;
-          border-bottom: 1px solid #E2E8F0;
-          padding-bottom: 2px;
+          gap: 6px;
+          padding: 5px;
+          background-color: rgba(241, 245, 249, 0.9);
+          border: 1px solid #E2E8F0;
+          border-radius: 9999px;
+          max-width: 100%;
           overflow-x: auto;
           -webkit-overflow-scrolling: touch;
           scrollbar-width: none;
         }
-        .profile-tabs-nav::-webkit-scrollbar {
+        .profile-tabs-pillbar::-webkit-scrollbar {
           display: none;
         }
-        .tab-label-short {
-          display: none;
+        .profile-hero-top {
+          display: flex;
+          align-items: flex-start;
+          justify-content: space-between;
+          gap: 24px;
+          flex-wrap: wrap;
         }
-        .tab-label-full {
-          display: inline;
+        .profile-hero-identity {
+          display: flex;
+          align-items: flex-start;
+          gap: 20px;
+          flex: 1;
+          min-width: 280px;
+        }
+        .profile-hero-actions {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          flex-wrap: wrap;
+        }
+        .profile-socials-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+          gap: 14px;
+        }
+        .profile-reel-strip {
+          display: grid;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 10px;
         }
         @media (max-width: 768px) {
           .profile-container {
-            padding: 0 12px;
-          }
-          .header-nav-logo-group {
-            display: none !important;
+            padding: 0 14px;
           }
           .header-divider-bar {
             display: none !important;
           }
-          .profile-cover-banner {
-            min-height: unset !important;
-            height: auto !important;
-            aspect-ratio: 851 / 315 !important;
-            background-size: 100% 100% !important;
-            background-position: center center !important;
+          .profile-hero-card {
+            padding: 18px !important;
+            border-radius: 20px !important;
           }
-          .profile-avatar-wrapper {
-            margin-top: -65px !important;
-            margin-bottom: 8px !important;
+          .profile-hero-identity {
+            gap: 14px !important;
+            min-width: 0 !important;
           }
-          .profile-dp-container {
-            width: 120px !important;
-            height: 120px !important;
-            border-radius: 16px !important;
+          .profile-avatar-circle {
+            width: 66px !important;
+            height: 66px !important;
           }
-          .profile-stats-bar {
-            grid-template-columns: repeat(2, 1fr) !important;
+          .profile-hero-actions {
+            width: 100%;
           }
-          .profile-actions-row {
-            width: 100% !important;
-            justifyContent: stretch !important;
+          .profile-socials-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 10px !important;
           }
-          .profile-rating-strip {
-            width: 100% !important;
-            justify-content: flex-start !important;
-            margin-top: 4px !important;
-          }
-          .profile-audience-block {
-            align-items: flex-start !important;
-            padding-left: 0 !important;
-            border-left: none !important;
-            border-top: 1px solid #F1F5F9 !important;
-            padding-top: 12px !important;
-            margin-top: 14px !important;
-            width: 100% !important;
-          }
-          .tab-label-full {
-            display: none !important;
-          }
-          .tab-label-short {
-            display: inline !important;
-          }
-          .profile-tabs-nav {
-            gap: 16px !important;
-            padding-bottom: 0 !important;
-            border-bottom: 2px solid #F1F5F9 !important;
-          }
-          .profile-tab-btn {
-            padding: 8px 4px 10px 4px !important;
-            font-size: 13.5px !important;
+          .profile-reel-strip {
+            gap: 6px !important;
           }
         }
         @media (max-width: 480px) {
@@ -1006,540 +1134,758 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
       </header>
 
       {/* Main Profile Canvas */}
-      <main className="profile-container" style={{ marginTop: '24px', display: 'flex', flexDirection: 'column', gap: '24px' }}>
-        
+      <main className="profile-container" style={{ marginTop: '22px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+
         {/* ==================================================================== */}
-        {/* 1. CENTERED IDENTITY HERO + BENTO STATS + CURVED COBALT SHEET        */}
+        {/* 1. CLEAN HORIZONTAL HERO CARD (INSPIRED BY DESKTOP & MOBILE REFS)    */}
         {/* ==================================================================== */}
-        <div
+        <section
+          className="profile-hero-card"
           style={{
-            maxWidth: '760px',
-            width: '100%',
-            margin: '0 auto',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
+            backgroundColor: 'rgba(255, 255, 255, 0.92)',
+            backdropFilter: 'blur(16px)',
+            WebkitBackdropFilter: 'blur(16px)',
+            borderRadius: '24px',
+            border: '1px solid rgba(226, 232, 240, 0.9)',
+            boxShadow: '0 8px 32px rgba(15, 23, 42, 0.04)',
+            padding: '26px 28px',
           }}
         >
-          {/* Centered Circular Avatar */}
-          <div
-            style={{
-              position: 'relative',
-              width: '88px',
-              height: '88px',
-              borderRadius: '50%',
-              background: ownerAvatarSrc ? 'transparent' : '#0052FF',
-              overflow: 'hidden',
-              cursor: 'default',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              marginTop: '6px',
-            }}
-            title={displayName}
-          >
-            {ownerAvatarSrc ? (
-              <img
-                src={ownerAvatarSrc}
-                alt={displayName}
-                style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-              />
-            ) : (
-              <span style={{ fontSize: '28px', fontWeight: 700, color: '#FFFFFF', letterSpacing: '-0.02em' }}>
-                {initials}
-              </span>
-            )}
-          </div>
-
-          {/* Centered Display Name + Blue Check */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', marginTop: '14px', flexWrap: 'wrap' }}>
-            <h1 style={{ fontSize: '29px', fontWeight: 600, color: '#0F172A', margin: 0, letterSpacing: '-0.03em', lineHeight: 1.15, textAlign: 'center' }}>
-              {displayName}
-            </h1>
-            <BlueCheckBadge size={18} title="Verified TIA Creator" />
-          </div>
-
-          {/* Centered Subtitle / Tagline */}
-          <div style={{ fontSize: '13.5px', fontWeight: 500, color: '#64748B', marginTop: '4px', textAlign: 'center' }}>
-            {resolvedTagline}
-          </div>
-
-          {/* Centered Category / Niche Pills */}
-          <div
-            style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              justifyContent: 'center',
-              gap: '8px',
-              marginTop: '14px',
-              maxWidth: '520px',
-            }}
-          >
-            {(resolvedCategories.length > 0 ? resolvedCategories : ['Creator']).slice(0, 6).map((tag) => (
-              <span
-                key={tag}
-                style={{
-                  padding: '5px 14px',
-                  borderRadius: '9999px',
-                  backgroundColor: '#FFFFFF',
-                  border: '1px solid #E2E8F0',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  color: '#334155',
-                  boxShadow: '0 2px 6px rgba(15, 23, 42, 0.03)',
-                }}
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-
-          {/* 2-Column Side-by-Side Hero Bento Stat Cards */}
-          <div
-            style={{
-              width: '100%',
-              display: 'grid',
-              gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-              gap: '12px',
-              marginTop: '20px',
-            }}
-          >
-            <button
-              type="button"
-              onClick={() => {
-                if (isViewingAsOwner) {
-                  router.push('/creator?tab=social-media');
-                } else {
-                  setActiveProfileTab('CREDIBILITY');
-                }
-              }}
-              style={{
-                backgroundColor: '#FFFFFF',
-                borderRadius: '20px',
-                border: '1px solid #E2E8F0',
-                padding: '16px 18px',
-                boxShadow: '0 4px 18px rgba(15, 23, 42, 0.04)',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-                gap: '14px',
-                textAlign: 'left',
-                cursor: 'pointer',
-              }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
-                <span style={{ fontSize: '12.5px', fontWeight: 600, color: '#64748B' }}>Verified Reach</span>
-                <ArrowUpRight size={15} color="#0F172A" strokeWidth={2} />
-              </div>
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: '7px', flexWrap: 'wrap' }}>
-                <span style={{ fontSize: '30px', fontWeight: 600, color: '#0052FF', letterSpacing: '-0.03em', lineHeight: 1 }}>
-                  {resolvedTotalReach}
-                </span>
-                <span style={{ fontSize: '12px', fontWeight: 500, color: '#64748B' }}>
-                  {isSarah || realSocials.length > 0 ? `${realSocials.length || 4} Channels` : 'Followers'}
-                </span>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveProfileTab(isSarah ? 'RATES' : 'CREDIBILITY')}
-              style={{
-                backgroundColor: '#FFFFFF',
-                borderRadius: '20px',
-                border: '1px solid #E2E8F0',
-                padding: '16px 18px',
-                boxShadow: '0 4px 18px rgba(15, 23, 42, 0.04)',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-                gap: '14px',
-                textAlign: 'left',
-                cursor: 'pointer',
-              }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
-                <span style={{ fontSize: '12.5px', fontWeight: 600, color: '#64748B' }}>BotShield Trust</span>
-                <ArrowUpRight size={15} color="#0F172A" strokeWidth={2} />
-              </div>
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: '7px', flexWrap: 'wrap' }}>
-                <span style={{ fontSize: '30px', fontWeight: 600, color: '#0052FF', letterSpacing: '-0.03em', lineHeight: 1 }}>
-                  {resolvedTrustMetric}
-                </span>
-                <span style={{ fontSize: '12px', fontWeight: 500, color: '#64748B' }}>
-                  Authentic
-                </span>
-              </div>
-            </button>
-          </div>
-
-          {/* Signature Curved Cobalt Wave Sheet — Detailed Information */}
-          <div style={{ width: '100%', marginTop: '18px' }}>
-            {/* Dual-Crest Curved Notch Wave */}
-            <div style={{ lineHeight: 0, position: 'relative' }} aria-hidden="true">
-              <svg
-                viewBox="0 0 400 32"
-                preserveAspectRatio="none"
-                style={{ width: '100%', height: '28px', display: 'block' }}
-              >
-                <defs>
-                  <linearGradient id="tiaProfileWaveSheetTop" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#0052FF" />
-                    <stop offset="100%" stopColor="#004CEB" />
-                  </linearGradient>
-                </defs>
-                <path
-                  d="M 0,28 C 24,2 72,2 128,12 C 168,20 184,26 200,26 C 216,26 232,20 272,12 C 328,2 376,2 400,28 L 400,32 L 0,32 Z"
-                  fill="url(#tiaProfileWaveSheetTop)"
-                />
-              </svg>
-              <div
-                style={{
-                  position: 'absolute',
-                  top: '12px',
-                  left: '50%',
-                  transform: 'translateX(-50%)',
-                  width: '32px',
-                  height: '3px',
-                  borderRadius: '9999px',
-                  backgroundColor: '#CBD5E1',
-                }}
-              />
-            </div>
-
-            {/* Cobalt Gradient Detailed Information Container */}
-            <div
-              style={{
-                background: 'linear-gradient(180deg, #004CEB 0%, #1D4ED8 54%, #1E3A8A 100%)',
-                borderRadius: '0 0 26px 26px',
-                padding: '12px 22px 24px 22px',
-                color: '#FFFFFF',
-                boxShadow: '0 16px 36px rgba(0, 82, 255, 0.22)',
-              }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
-                <h2 style={{ fontSize: '18.5px', fontWeight: 600, color: '#FFFFFF', margin: 0, letterSpacing: '-0.02em' }}>
-                  Detailed Information
-                </h2>
-                {isViewingAsOwner ? (
-                  <button
-                    type="button"
-                    onClick={openQuickEditModal}
-                    aria-label="Edit detailed information"
-                    style={{
-                      width: '34px',
-                      height: '34px',
-                      borderRadius: '50%',
-                      backgroundColor: 'rgba(255, 255, 255, 0.16)',
-                      border: 'none',
-                      color: '#FFFFFF',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    <MoreHorizontal size={16} />
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedPackageForInquiry('Custom Brand Campaign');
-                      setShowInquiryModal(true);
-                    }}
-                    style={{
-                      padding: '6px 14px',
-                      borderRadius: '9999px',
-                      backgroundColor: 'rgba(255, 255, 255, 0.18)',
-                      border: 'none',
-                      color: '#FFFFFF',
-                      fontSize: '12px',
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    Book Creator
-                  </button>
-                )}
-              </div>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                {[
-                  {
-                    key: 'name',
-                    label: 'Full Name',
-                    value: displayName,
-                    icon: <User size={15} color="#FFFFFF" />,
-                    editable: isViewingAsOwner,
-                  },
-                  {
-                    key: 'handle',
-                    label: 'Creator Handle',
-                    value: handleTag,
-                    icon: <AtSign size={15} color="#FFFFFF" />,
-                    copyable: true,
-                  },
-                  ...(isViewingAsOwner
-                    ? [
-                        {
-                          key: 'phone',
-                          label: 'Phone Number',
-                          value: resolvedPhone || 'Add phone number',
-                          icon: <Phone size={15} color="#FFFFFF" />,
-                          editable: true,
-                        },
-                        {
-                          key: 'email',
-                          label: 'Email',
-                          value: resolvedEmail || 'Verified via TIA',
-                          icon: <Mail size={15} color="#FFFFFF" />,
-                          editable: false,
-                        },
-                      ]
-                    : []),
-                  {
-                    key: 'location',
-                    label: 'Location & Languages',
-                    value: [resolvedLocation || 'India', resolvedLanguages.join(', ')].filter(Boolean).join(' · '),
-                    icon: <MapPin size={15} color="#FFFFFF" />,
-                    editable: isViewingAsOwner,
-                  },
-                  {
-                    key: 'bio',
-                    label: 'Creator Bio',
-                    value:
-                      resolvedBio ||
-                      (isSarah
-                        ? 'Creating deep-dive reviews, benchmark authenticity, and 550K+ community impact.'
-                        : isViewingAsOwner
-                          ? 'Add your creator bio so brands can match with you faster.'
-                          : 'Verified TIA creator.'),
-                    icon: <FileText size={15} color="#FFFFFF" />,
-                    editable: isViewingAsOwner,
-                  },
-                ].map((row) => (
-                  <div
-                    key={row.key}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: '12px',
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-                      <div
-                        style={{
-                          width: '36px',
-                          height: '36px',
-                          borderRadius: '50%',
-                          backgroundColor: 'rgba(255, 255, 255, 0.16)',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          flexShrink: 0,
-                        }}
-                      >
-                        {row.icon}
-                      </div>
-                      <div style={{ minWidth: 0, flex: 1 }}>
-                        <div style={{ fontSize: '11.5px', fontWeight: 500, color: 'rgba(219, 234, 254, 0.85)' }}>
-                          {row.label}
-                        </div>
-                        <div
-                          style={{
-                            fontSize: '14px',
-                            fontWeight: 600,
-                            color: '#FFFFFF',
-                            marginTop: '1px',
-                            lineHeight: 1.4,
-                            wordBreak: 'break-word',
-                          }}
-                        >
-                          {row.value}
-                        </div>
-                      </div>
-                    </div>
-
-                    {row.editable && (
-                      <button
-                        type="button"
-                        onClick={openQuickEditModal}
-                        aria-label={`Edit ${row.label}`}
-                        style={{
-                          width: '34px',
-                          height: '34px',
-                          borderRadius: '50%',
-                          backgroundColor: 'rgba(255, 255, 255, 0.16)',
-                          border: 'none',
-                          color: '#FFFFFF',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          cursor: 'pointer',
-                          flexShrink: 0,
-                        }}
-                      >
-                        <Pencil size={14} />
-                      </button>
-                    )}
-
-                    {row.copyable && (
-                      <button
-                        type="button"
-                        onClick={handleCopyProfileLink}
-                        aria-label="Copy profile link"
-                        style={{
-                          width: '34px',
-                          height: '34px',
-                          borderRadius: '50%',
-                          backgroundColor: 'rgba(255, 255, 255, 0.16)',
-                          border: 'none',
-                          color: '#FFFFFF',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          cursor: 'pointer',
-                          flexShrink: 0,
-                        }}
-                      >
-                        {copiedLink ? <Check size={14} /> : <Copy size={14} />}
-                      </button>
-                    )}
-                  </div>
-                ))}
-              </div>
-
-              {/* Verified Channels Footer inside Sheet */}
-              <div
-                style={{
-                  marginTop: '20px',
-                  paddingTop: '16px',
-                  borderTop: '1px solid rgba(255, 255, 255, 0.16)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  flexWrap: 'wrap',
-                  gap: '10px',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                  {isSarah ? (
-                    ['YouTube · 185K', 'Instagram · 320K', 'X · 45K', 'LinkedIn · 65K'].map((label) => (
-                      <span
-                        key={label}
-                        style={{
-                          padding: '5px 11px',
-                          borderRadius: '9999px',
-                          backgroundColor: 'rgba(255, 255, 255, 0.15)',
-                          fontSize: '11.5px',
-                          fontWeight: 600,
-                          color: '#FFFFFF',
-                        }}
-                      >
-                        {label}
-                      </span>
-                    ))
-                  ) : realSocials.length > 0 ? (
-                    realSocials.map((sa, idx) => (
-                      <span
-                        key={`${sa.platform}-${idx}`}
-                        style={{
-                          padding: '5px 11px',
-                          borderRadius: '9999px',
-                          backgroundColor: 'rgba(255, 255, 255, 0.15)',
-                          fontSize: '11.5px',
-                          fontWeight: 600,
-                          color: '#FFFFFF',
-                        }}
-                      >
-                        {sa.platform.replace('_', ' ')} · {sa.followers}
-                      </span>
-                    ))
+          <div className="profile-hero-top">
+            {/* Left + Middle Identity */}
+            <div className="profile-hero-identity">
+              {/* Circular Avatar + Optional Edit Trigger */}
+              <div style={{ position: 'relative', flexShrink: 0 }}>
+                <div
+                  className="profile-avatar-circle"
+                  onClick={() => isViewingAsOwner && openQuickEditModal()}
+                  style={{
+                    width: '86px',
+                    height: '86px',
+                    borderRadius: '50%',
+                    background: ownerAvatarSrc ? 'transparent' : '#0052FF',
+                    overflow: 'hidden',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    cursor: isViewingAsOwner ? 'pointer' : 'default',
+                  }}
+                  title={isViewingAsOwner ? 'Edit Profile' : displayName}
+                >
+                  {ownerAvatarSrc ? (
+                    <img
+                      src={ownerAvatarSrc}
+                      alt={displayName}
+                      style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                    />
                   ) : (
-                    <span style={{ fontSize: '12px', color: 'rgba(219, 234, 254, 0.85)' }}>
-                      No social channels linked yet.
+                    <span style={{ fontSize: '28px', fontWeight: 700, color: '#FFFFFF', letterSpacing: '-0.02em' }}>
+                      {initials}
                     </span>
                   )}
                 </div>
 
                 {isViewingAsOwner && (
-                  <Link
-                    href="/creator?tab=social-media"
+                  <button
+                    type="button"
+                    onClick={openQuickEditModal}
+                    aria-label="Edit creator profile"
                     style={{
-                      fontSize: '12px',
-                      fontWeight: 700,
-                      color: '#FFFFFF',
-                      textDecoration: 'none',
-                      padding: '6px 12px',
-                      borderRadius: '9999px',
-                      backgroundColor: 'rgba(255, 255, 255, 0.18)',
-                      whiteSpace: 'nowrap',
+                      position: 'absolute',
+                      bottom: '-2px',
+                      right: '-2px',
+                      width: '26px',
+                      height: '26px',
+                      borderRadius: '50%',
+                      backgroundColor: '#FFFFFF',
+                      border: '1px solid #E2E8F0',
+                      boxShadow: '0 2px 8px rgba(15, 23, 42, 0.1)',
+                      color: '#0F172A',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      cursor: 'pointer',
                     }}
                   >
-                    Manage Channels →
-                  </Link>
+                    <Pencil size={12} strokeWidth={2.2} />
+                  </button>
                 )}
               </div>
+
+              {/* Name, Handle, Inline Metrics, Badges & Bio */}
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '7px', flexWrap: 'wrap' }}>
+                  <h1 style={{ fontSize: '23px', fontWeight: 700, color: '#0F172A', margin: 0, letterSpacing: '-0.025em', lineHeight: 1.15 }}>
+                    {displayName}
+                  </h1>
+                  <BlueCheckBadge size={17} title="Verified TIA Creator" />
+                </div>
+
+                <div style={{ fontSize: '13px', color: '#64748B', fontWeight: 500, marginTop: '3px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                  <span>{handleTag}</span>
+                  <span>·</span>
+                  <span>{resolvedLocation || 'India'}</span>
+                </div>
+
+                {/* Inline Stats Strip (Followers / Trust / Channels) */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '22px', marginTop: '14px', flexWrap: 'wrap' }}>
+                  <div>
+                    <div style={{ fontSize: '17px', fontWeight: 700, color: '#0F172A', fontVariantNumeric: 'tabular-nums', lineHeight: 1.15 }}>
+                      {resolvedTotalReach}
+                    </div>
+                    <div style={{ fontSize: '11.5px', color: '#64748B', fontWeight: 500 }}>Verified Reach</div>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '17px', fontWeight: 700, color: '#0F172A', fontVariantNumeric: 'tabular-nums', lineHeight: 1.15 }}>
+                      {resolvedTrustMetric}
+                    </div>
+                    <div style={{ fontSize: '11.5px', color: '#64748B', fontWeight: 500 }}>BotShield Trust</div>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '17px', fontWeight: 700, color: '#0F172A', fontVariantNumeric: 'tabular-nums', lineHeight: 1.15 }}>
+                      {resolvedChannelCount}
+                    </div>
+                    <div style={{ fontSize: '11.5px', color: '#64748B', fontWeight: 500 }}>Channels</div>
+                  </div>
+                </div>
+
+                {/* Verified & Niche Pills */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '14px', flexWrap: 'wrap' }}>
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                      padding: '4px 10px',
+                      borderRadius: '9999px',
+                      backgroundColor: '#0052FF',
+                      color: '#FFFFFF',
+                      fontSize: '10.5px',
+                      fontWeight: 700,
+                      letterSpacing: '0.04em',
+                    }}
+                  >
+                    VERIFIED CREATOR
+                  </span>
+                  {(resolvedCategories.length > 0 ? resolvedCategories : ['Creator']).slice(0, 5).map((tag) => (
+                    <span
+                      key={tag}
+                      style={{
+                        padding: '4px 11px',
+                        borderRadius: '9999px',
+                        backgroundColor: '#F1F5F9',
+                        color: '#334155',
+                        fontSize: '11.5px',
+                        fontWeight: 600,
+                      }}
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+
+                {/* Bio Line */}
+                <div style={{ marginTop: '12px', display: 'flex', alignItems: 'flex-start', gap: '8px', maxWidth: '620px' }}>
+                  <p style={{ margin: 0, fontSize: '13.5px', color: '#475569', lineHeight: 1.55 }}>
+                    {resolvedBioDisplay}
+                  </p>
+                  {isViewingAsOwner && (
+                    <button
+                      type="button"
+                      onClick={openQuickEditModal}
+                      aria-label="Edit bio"
+                      style={{
+                        padding: '4px',
+                        borderRadius: '6px',
+                        border: 'none',
+                        backgroundColor: 'transparent',
+                        color: '#64748B',
+                        cursor: 'pointer',
+                        flexShrink: 0,
+                      }}
+                    >
+                      <Pencil size={13} />
+                    </button>
+                  )}
+                </div>
+              </div>
             </div>
+
+            {/* Right-Aligned Action Stack */}
+            <div className="profile-hero-actions">
+              {isOwnerActual && (
+                <button
+                  type="button"
+                  onClick={() => setViewMode(viewMode === 'OWNER' ? 'PUBLIC' : 'OWNER')}
+                  style={{
+                    padding: '9px 15px',
+                    borderRadius: '9999px',
+                    border: '1px solid #E2E8F0',
+                    backgroundColor: viewMode === 'PUBLIC' ? '#EFF6FF' : '#FFFFFF',
+                    color: viewMode === 'PUBLIC' ? '#0052FF' : '#0F172A',
+                    fontSize: '12.5px',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                  }}
+                >
+                  <Eye size={14} />
+                  <span>{viewMode === 'OWNER' ? 'See public view' : 'Owner view'}</span>
+                </button>
+              )}
+
+              {isViewingAsOwner ? (
+                <Link
+                  href="/creator?tab=settings"
+                  style={{
+                    padding: '9px 16px',
+                    borderRadius: '9999px',
+                    backgroundColor: '#0052FF',
+                    color: '#FFFFFF',
+                    fontSize: '12.5px',
+                    fontWeight: 600,
+                    textDecoration: 'none',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                  }}
+                >
+                  <SlidersHorizontal size={13} />
+                  <span>Profile settings</span>
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedPackageForInquiry('Custom Brand Campaign');
+                    setShowInquiryModal(true);
+                  }}
+                  style={{
+                    padding: '9px 18px',
+                    borderRadius: '9999px',
+                    border: 'none',
+                    backgroundColor: '#0052FF',
+                    color: '#FFFFFF',
+                    fontSize: '12.5px',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Book Collaboration
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={handleCopyProfileLink}
+                style={{
+                  padding: '9px 14px',
+                  borderRadius: '9999px',
+                  border: '1px solid #E2E8F0',
+                  backgroundColor: copiedLink ? '#ECFDF5' : '#FFFFFF',
+                  color: copiedLink ? '#059669' : '#334155',
+                  fontSize: '12.5px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                }}
+              >
+                {copiedLink ? <Check size={14} /> : <Share2 size={14} />}
+                <span>{copiedLink ? 'Copied' : 'Share'}</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* ==================================================================== */}
+        {/* 2. PILL NAVIGATION TABS (OVERVIEW | ABOUT | PORTFOLIO | RATES | TRUST)*/}
+        {/* ==================================================================== */}
+        <div>
+          <div className="profile-tabs-pillbar">
+            {[
+              { id: 'OVERVIEW', label: 'Overview' },
+              { id: 'ABOUT', label: 'About' },
+              { id: 'PORTFOLIO', label: isSarah ? 'Portfolio (6)' : 'Portfolio' },
+              { id: 'RATES', label: 'Rate cards' },
+              { id: 'CREDIBILITY', label: 'Trust & SLA' },
+            ].map((tab) => {
+              const isActive = activeProfileTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveProfileTab(tab.id as any)}
+                  style={{
+                    padding: '8px 18px',
+                    borderRadius: '9999px',
+                    border: 'none',
+                    backgroundColor: isActive ? '#0052FF' : 'transparent',
+                    color: isActive ? '#FFFFFF' : '#64748B',
+                    fontSize: '13px',
+                    fontWeight: isActive ? 700 : 600,
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                    transition: 'all 0.16s ease',
+                    boxShadow: isActive ? '0 2px 10px rgba(0, 82, 255, 0.22)' : 'none',
+                  }}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
           </div>
         </div>
 
         {/* ==================================================================== */}
-        {/* 2. PROFILE NAVIGATION TABS (Mobile Responsive Horizontal Tabs)       */}
+        {/* 3. OVERVIEW TAB (SOCIAL CARDS GRID + CREATOR CENTER + REELS STRIP)   */}
         {/* ==================================================================== */}
-        <div className="profile-tabs-nav">
-          {[
-            { id: 'PORTFOLIO', fullLabel: 'Past Brand Work & Portfolio', shortLabel: 'Portfolio', count: isSarah ? 6 : 0 },
-            { id: 'CREDIBILITY', fullLabel: 'Trust & BotShield Matrix', shortLabel: 'Trust & BotShield', count: null },
-            { id: 'RATES', fullLabel: 'Commercial Rates & Packages', shortLabel: 'Rates & Packages', count: isSarah ? 4 : 0 },
-            { id: 'REVIEWS', fullLabel: 'Sponsor Endorsements', shortLabel: 'Endorsements', count: isSarah ? 14 : 0 },
-          ].map((tab) => {
-            const isActive = activeProfileTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                className="profile-tab-btn"
-                onClick={() => setActiveProfileTab(tab.id as any)}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  padding: '10px 2px 14px 2px',
-                  backgroundColor: 'transparent',
-                  border: 'none',
-                  borderBottom: isActive ? '2.5px solid #0052FF' : '2.5px solid transparent',
-                  color: isActive ? '#0052FF' : '#64748B',
-                  fontSize: '14px',
-                  fontWeight: isActive ? 800 : 600,
-                  cursor: 'pointer',
-                  whiteSpace: 'nowrap',
-                  flexShrink: 0,
-                  transition: 'all 0.15s ease',
-                }}
-              >
-                <span className="tab-label-full">{tab.fullLabel}</span>
-                <span className="tab-label-short">{tab.shortLabel}</span>
-                {tab.count !== null && (
-                  <span
+        {activeProfileTab === 'OVERVIEW' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            {/* A. Socials Platform Cards (Inspired by Desktop Reference) */}
+            <section
+              style={{
+                backgroundColor: '#FFFFFF',
+                borderRadius: '22px',
+                border: '1px solid #F1F5F9',
+                boxShadow: '0 6px 24px rgba(15, 23, 42, 0.04)',
+                padding: '20px 22px',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
+                <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#0F172A' }}>
+                  Socials
+                </h2>
+                {isViewingAsOwner && (
+                  <Link
+                    href="/creator?tab=social-media"
+                    aria-label="Connect social account"
                     style={{
-                      fontSize: '11px',
-                      fontWeight: 800,
-                      color: isActive ? '#0052FF' : '#64748B',
-                      backgroundColor: isActive ? '#EFF6FF' : '#F1F5F9',
-                      padding: '1px 7px',
-                      borderRadius: '10px',
+                      width: '30px',
+                      height: '30px',
+                      borderRadius: '50%',
+                      border: '1px solid #E2E8F0',
+                      backgroundColor: '#F8FAFC',
+                      color: '#0F172A',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      textDecoration: 'none',
                     }}
                   >
-                    {tab.count}
-                  </span>
+                    <Plus size={15} />
+                  </Link>
                 )}
-              </button>
-            );
-          })}
-        </div>
+              </div>
+
+              {isSarah || realSocials.length > 0 ? (
+                <div className="profile-socials-grid">
+                  {(isSarah
+                    ? [
+                        { platform: 'YOUTUBE', handle: handleTag, followers: '185K', engagementRate: '5.8%' },
+                        { platform: 'INSTAGRAM', handle: handleTag, followers: '320K', engagementRate: '4.2%' },
+                        { platform: 'X_TWITTER', handle: handleTag, followers: '45K', engagementRate: '6.1%' },
+                        { platform: 'LINKEDIN', handle: handleTag, followers: '65K', engagementRate: '7.4%' },
+                      ]
+                    : realSocials
+                  ).map((sa, idx) => {
+                    const cfg = getSocialCardConfig(sa.platform);
+                    return (
+                      <div
+                        key={`${sa.platform}-${idx}`}
+                        style={{
+                          borderRadius: '16px',
+                          border: '1px solid #E2E8F0',
+                          backgroundColor: '#FFFFFF',
+                          overflow: 'hidden',
+                          display: 'flex',
+                          flexDirection: 'column',
+                        }}
+                      >
+                        <div
+                          style={{
+                            background: cfg.headerBg,
+                            padding: '11px 13px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: '8px',
+                          }}
+                        >
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '9px', minWidth: 0 }}>
+                            {cfg.icon}
+                            <div style={{ minWidth: 0 }}>
+                              <div
+                                style={{
+                                  fontSize: '12.5px',
+                                  fontWeight: 600,
+                                  color: '#0F172A',
+                                  whiteSpace: 'nowrap',
+                                  overflow: 'hidden',
+                                  textOverflow: 'ellipsis',
+                                }}
+                              >
+                                {sa.handle || handleTag}
+                              </div>
+                              <div style={{ fontSize: '11px', color: '#64748B' }}>{cfg.label}</div>
+                            </div>
+                          </div>
+                          <ArrowUpRight size={14} color="#64748B" />
+                        </div>
+
+                        <div style={{ padding: '14px 13px', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: '8px' }}>
+                          <div>
+                            <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 500 }}>{cfg.metricLabel}</div>
+                            <div style={{ fontSize: '26px', fontWeight: 700, color: '#0F172A', letterSpacing: '-0.03em', fontVariantNumeric: 'tabular-nums', lineHeight: 1.1, marginTop: '2px' }}>
+                              {sa.followers || '0'}
+                            </div>
+                          </div>
+                          {sa.engagementRate && (
+                            <span style={{ fontSize: '11px', fontWeight: 700, color: '#0052FF', backgroundColor: '#EFF6FF', padding: '2px 7px', borderRadius: '999px' }}>
+                              {sa.engagementRate} ER
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div style={{ padding: '24px 16px', borderRadius: '14px', border: '1px dashed #CBD5E1', textAlign: 'center', backgroundColor: '#F8FAFF' }}>
+                  <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#0F172A' }}>No Social Accounts Linked Yet</div>
+                  <div style={{ fontSize: '12px', color: '#64748B', marginTop: '4px' }}>
+                    {isViewingAsOwner
+                      ? 'Connect YouTube, Instagram, or Facebook to showcase live audience metrics.'
+                      : 'Verified social channel stats will appear once connected.'}
+                  </div>
+                  {isViewingAsOwner && (
+                    <Link
+                      href="/creator?tab=social-media"
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        marginTop: '12px',
+                        padding: '8px 16px',
+                        borderRadius: '9999px',
+                        backgroundColor: '#0052FF',
+                        color: '#FFFFFF',
+                        fontSize: '12px',
+                        fontWeight: 600,
+                        textDecoration: 'none',
+                      }}
+                    >
+                      <Plus size={13} />
+                      <span>Connect Socials</span>
+                    </Link>
+                  )}
+                </div>
+              )}
+            </section>
+
+            {/* B. Creator Center Bento + Featured Visual Strip (Inspired by Mobile Reference) */}
+            <section
+              style={{
+                backgroundColor: '#FFFFFF',
+                borderRadius: '22px',
+                border: '1px solid #F1F5F9',
+                boxShadow: '0 6px 24px rgba(15, 23, 42, 0.04)',
+                padding: '20px 22px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '16px',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#0F172A' }}>
+                  Creator Center
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setActiveProfileTab('CREDIBILITY')}
+                  style={{
+                    border: 'none',
+                    backgroundColor: 'transparent',
+                    color: '#64748B',
+                    fontSize: '12.5px',
+                    fontWeight: 600,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '3px',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <span>Full Trust</span>
+                  <ChevronRight size={14} />
+                </button>
+              </div>
+
+              {/* 3-Column Bento Metrics */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '10px' }}>
+                <div style={{ backgroundColor: '#F8FAFF', borderRadius: '14px', padding: '14px 12px', textAlign: 'center' }}>
+                  <div style={{ fontSize: '20px', fontWeight: 700, color: '#0F172A', fontVariantNumeric: 'tabular-nums' }}>
+                    {resolvedTotalReach}
+                  </div>
+                  <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '3px' }}>Verified Reach</div>
+                </div>
+                <div style={{ backgroundColor: '#F8FAFF', borderRadius: '14px', padding: '14px 12px', textAlign: 'center' }}>
+                  <div style={{ fontSize: '20px', fontWeight: 700, color: '#0052FF', fontVariantNumeric: 'tabular-nums' }}>
+                    {resolvedTrustMetric}
+                  </div>
+                  <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '3px' }}>BotShield Trust</div>
+                </div>
+                <div style={{ backgroundColor: '#F8FAFF', borderRadius: '14px', padding: '14px 12px', textAlign: 'center' }}>
+                  <div style={{ fontSize: '20px', fontWeight: 700, color: '#0F172A', fontVariantNumeric: 'tabular-nums' }}>
+                    {resolvedRateCardObj?.startingPrice
+                      ? `₹${(resolvedRateCardObj.startingPrice / 1000).toFixed(0)}K`
+                      : isSarah
+                      ? '₹20K'
+                      : `${resolvedChannelCount}`}
+                  </div>
+                  <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '3px' }}>
+                    {resolvedRateCardObj?.startingPrice || isSarah ? 'Min Budget' : 'Linked Apps'}
+                  </div>
+                </div>
+              </div>
+
+              {/* Clean Quick Info + Actions */}
+              {isViewingAsOwner && (
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '10px' }}>
+                  <button
+                    type="button"
+                    onClick={openQuickEditModal}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '10px',
+                      padding: '12px 14px',
+                      borderRadius: '14px',
+                      border: '1px solid #F1F5F9',
+                      backgroundColor: '#F8FAFC',
+                      textAlign: 'left',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <div style={{ width: '32px', height: '32px', borderRadius: '9px', backgroundColor: '#EFF6FF', color: '#0052FF', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                      <Pencil size={15} />
+                    </div>
+                    <div>
+                      <div style={{ fontSize: '13px', fontWeight: 600, color: '#0F172A' }}>Quick Edit Info</div>
+                      <div style={{ fontSize: '11.5px', color: '#64748B' }}>Update name, bio &amp; phone</div>
+                    </div>
+                  </button>
+
+                  <Link
+                    href="/creator?tab=social-media"
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '10px',
+                      padding: '12px 14px',
+                      borderRadius: '14px',
+                      border: '1px solid #F1F5F9',
+                      backgroundColor: '#F8FAFC',
+                      textAlign: 'left',
+                      textDecoration: 'none',
+                    }}
+                  >
+                    <div style={{ width: '32px', height: '32px', borderRadius: '9px', backgroundColor: '#EFF6FF', color: '#0052FF', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                      <Globe size={15} />
+                    </div>
+                    <div>
+                      <div style={{ fontSize: '13px', fontWeight: 600, color: '#0F172A' }}>Manage Channels</div>
+                      <div style={{ fontSize: '11.5px', color: '#64748B' }}>Sync live reach &amp; metrics</div>
+                    </div>
+                  </Link>
+                </div>
+              )}
+
+              {/* Featured Deliverables / Portfolio Media Strip */}
+              {portfolioProjects.length > 0 && (
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
+                    <span style={{ fontSize: '12.5px', fontWeight: 700, color: '#334155' }}>Featured Deliverables</span>
+                    <button
+                      type="button"
+                      onClick={() => setActiveProfileTab('PORTFOLIO')}
+                      style={{ border: 'none', backgroundColor: 'transparent', color: '#0052FF', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}
+                    >
+                      View all
+                    </button>
+                  </div>
+                  <div className="profile-reel-strip">
+                    {portfolioProjects.slice(0, 4).map((proj, idx) => (
+                      <button
+                        key={proj.id}
+                        type="button"
+                        onClick={() => setActiveProfileTab('PORTFOLIO')}
+                        style={{
+                          position: 'relative',
+                          aspectRatio: '3 / 4',
+                          borderRadius: '14px',
+                          overflow: 'hidden',
+                          border: 'none',
+                          padding: 0,
+                          backgroundImage: `url(${proj.thumbnail})`,
+                          backgroundSize: 'cover',
+                          backgroundPosition: 'center',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <div
+                          style={{
+                            position: 'absolute',
+                            inset: 0,
+                            background: idx === 3 && portfolioProjects.length > 4
+                              ? 'rgba(15, 23, 42, 0.55)'
+                              : 'linear-gradient(180deg, transparent 55%, rgba(15, 23, 42, 0.72) 100%)',
+                            display: 'flex',
+                            alignItems: idx === 3 && portfolioProjects.length > 4 ? 'center' : 'flex-end',
+                            justifyContent: idx === 3 && portfolioProjects.length > 4 ? 'center' : 'flex-start',
+                            padding: '8px',
+                          }}
+                        >
+                          {idx === 3 && portfolioProjects.length > 4 ? (
+                            <span style={{ color: '#FFFFFF', fontSize: '16px', fontWeight: 700 }}>
+                              +{portfolioProjects.length - 3}
+                            </span>
+                          ) : (
+                            <span style={{ color: '#FFFFFF', fontSize: '11px', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                              <Eye size={11} />
+                              <span>{proj.reach.split(' ')[0]}</span>
+                            </span>
+                          )}
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </section>
+          </div>
+        )}
+
+        {/* ==================================================================== */}
+        {/* 4. ABOUT TAB (CLEAN WHITE GROUPED PROFILE DETAILS)                   */}
+        {/* ==================================================================== */}
+        {activeProfileTab === 'ABOUT' && (
+          <section
+            style={{
+              backgroundColor: '#FFFFFF',
+              borderRadius: '22px',
+              border: '1px solid #F1F5F9',
+              boxShadow: '0 6px 24px rgba(15, 23, 42, 0.04)',
+              overflow: 'hidden',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '18px 20px', borderBottom: '1px solid #F1F5F9' }}>
+              <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#0F172A' }}>
+                Detailed Information
+              </h2>
+              {isViewingAsOwner && (
+                <button
+                  type="button"
+                  onClick={openQuickEditModal}
+                  style={{
+                    padding: '6px 12px',
+                    borderRadius: '9999px',
+                    border: '1px solid #E2E8F0',
+                    backgroundColor: '#F8FAFC',
+                    color: '#0052FF',
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <Pencil size={12} />
+                  <span>Edit</span>
+                </button>
+              )}
+            </div>
+
+            <div>
+              {[
+                { key: 'name', label: 'Full Name', value: displayName, icon: <User size={15} color="#0052FF" />, editable: isViewingAsOwner },
+                { key: 'handle', label: 'Creator Handle', value: handleTag, icon: <AtSign size={15} color="#0052FF" />, copyable: true },
+                ...(isViewingAsOwner
+                  ? [
+                      { key: 'phone', label: 'Phone Number', value: resolvedPhone || 'Add phone number', icon: <Phone size={15} color="#0052FF" />, editable: true },
+                      { key: 'email', label: 'Email', value: resolvedEmail || 'Verified via TIA', icon: <Mail size={15} color="#0052FF" />, editable: false },
+                    ]
+                  : []),
+                {
+                  key: 'location',
+                  label: 'Location & Languages',
+                  value: [resolvedLocation || 'India', resolvedLanguages.join(', ')].filter(Boolean).join(' · '),
+                  icon: <MapPin size={15} color="#0052FF" />,
+                  editable: isViewingAsOwner,
+                },
+                { key: 'bio', label: 'Creator Bio', value: resolvedBioDisplay, icon: <FileText size={15} color="#0052FF" />, editable: isViewingAsOwner },
+              ].map((row, idx, arr) => (
+                <div
+                  key={row.key}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '12px',
+                    padding: '14px 20px',
+                    borderBottom: idx < arr.length - 1 ? '1px solid #F1F5F9' : 'none',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
+                    <div
+                      style={{
+                        width: '34px',
+                        height: '34px',
+                        borderRadius: '10px',
+                        backgroundColor: '#EFF6FF',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                      }}
+                    >
+                      {row.icon}
+                    </div>
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div style={{ fontSize: '11.5px', fontWeight: 500, color: '#64748B' }}>{row.label}</div>
+                      <div style={{ fontSize: '13.5px', fontWeight: 600, color: '#0F172A', marginTop: '2px', wordBreak: 'break-word' }}>
+                        {row.value}
+                      </div>
+                    </div>
+                  </div>
+                  {row.editable && (
+                    <button
+                      type="button"
+                      onClick={openQuickEditModal}
+                      aria-label={`Edit ${row.label}`}
+                      style={{ border: 'none', backgroundColor: 'transparent', color: '#64748B', cursor: 'pointer', padding: '6px' }}
+                    >
+                      <Pencil size={14} />
+                    </button>
+                  )}
+                  {row.copyable && (
+                    <button
+                      type="button"
+                      onClick={handleCopyProfileLink}
+                      aria-label="Copy profile link"
+                      style={{ border: 'none', backgroundColor: 'transparent', color: copiedLink ? '#059669' : '#64748B', cursor: 'pointer', padding: '6px' }}
+                    >
+                      {copiedLink ? <Check size={14} /> : <Copy size={14} />}
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* ==================================================================== */}
         {/* 3. SUB-TAB 1: PORTFOLIO & PAST COLLABORATIONS                        */}

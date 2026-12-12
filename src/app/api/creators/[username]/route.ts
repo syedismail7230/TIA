@@ -169,6 +169,13 @@ export async function GET(
         audienceSize: Number(s.audienceSize) || 0,
         engagementRate: s.engagementRate ? `${Number(s.engagementRate).toFixed(1)}%` : null,
       })),
+      rateCard: creatorProfile?.rateCard
+        ? {
+            startingPrice: creatorProfile.rateCard.startingPrice,
+            currency: creatorProfile.rateCard.currency || 'INR',
+            deliverableRates: creatorProfile.rateCard.deliverableRates || null,
+          }
+        : null,
       packages: [],
     };
 
