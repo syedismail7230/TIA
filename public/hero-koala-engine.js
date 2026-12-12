@@ -1,9 +1,10 @@
 /**
- * TIA Hero Koala — Vanilla JS Frame-Based Sprite Scrubber
- * Reads a 192-frame horizontal sprite sheet (192x1) assembled from HERO VIDEO TIA.mp4,
- * maps cursor position smoothly to directional head/eye poses, blends adjacent frames
- * via canvas sub-frame alpha interpolation, and glides gracefully back to the centered
- * idle pose when the pointer leaves the hero area.
+ * TIA Hero Koala — Native-HD Vanilla JS Frame Scrubber
+ * Reads the 41-frame, native 620x620 (25,420x620) horizontal sprite sheet
+ * assembled via FFmpeg from HERO VIDEO TIA.mp4:
+ *   0..19 : Full Left -> Near-Center
+ *   20    : Dead Center Idle
+ *   21..40: Near-Center -> Full Right
  */
 (function (global) {
   'use strict';
@@ -16,17 +17,15 @@
     var stageEl = options && options.stageEl;
     var canvasEl = options && options.canvasEl;
     var fallbackImgEl = options && options.fallbackImgEl;
-    var glowEl = options && options.glowEl;
     var spriteUrl = (options && options.spriteUrl) || '/hero-koala-sprite.jpg';
 
     if (!stageEl || !canvasEl) {
       return { destroy: function () {} };
     }
 
-    var TOTAL_FRAMES = 192;
-    var FRAME_W = 170;
-    var FRAME_H = 170;
-    var IDLE_FRAME = 92; // Dead-center smiling idle frame
+    var TOTAL_FRAMES = 41;
+    var FRAME_SIZE = 620;
+    var IDLE_FRAME = 20;
 
     var ctx = canvasEl.getContext('2d');
     if (!ctx) {
@@ -43,17 +42,13 @@
 
     var currentFrame = IDLE_FRAME;
     var targetFrame = IDLE_FRAME;
-    var isPointerInside = false;
+    var curTiltX = 0;
+    var targetTiltX = 0;
+    var isPointerActive = false;
 
-    // Subtle ambient glow offset following cursor (pixels)
-    var currentGlowX = 0;
-    var currentGlowY = 0;
-    var targetGlowX = 0;
-    var targetGlowY = 0;
-
-    var lastRenderedA = -1;
-    var lastRenderedB = -1;
-    var lastRenderedAlpha = -1;
+    var lastFrameA = -1;
+    var lastFrameB = -1;
+    var lastAlpha = -1;
 
     var zoneEl = stageEl.closest('[data-koala-zone="true"]') || stageEl.parentElement || stageEl;
     var reducedMotionQuery =
@@ -64,15 +59,16 @@
     function syncCanvasResolution() {
       var rect = stageEl.getBoundingClientRect();
       var dpr = Math.min(global.devicePixelRatio || 1, 2);
-      var displayW = Math.max(240, Math.round(rect.width || 460));
-      var displayH = Math.max(240, Math.round(rect.height || 460));
-      var targetW = Math.round(displayW * dpr);
-      var targetH = Math.round(displayH * dpr);
+      var displayW = Math.max(280, Math.round(rect.width || 520));
+      var displayH = Math.max(280, Math.round(rect.height || 520));
+      // Keep canvas internal resolution at least native 620x620 on desktop for razor sharpness
+      var targetW = Math.max(FRAME_SIZE, Math.round(displayW * dpr));
+      var targetH = Math.max(FRAME_SIZE, Math.round(displayH * dpr));
 
       if (canvasEl.width !== targetW || canvasEl.height !== targetH) {
         canvasEl.width = targetW;
         canvasEl.height = targetH;
-        lastRenderedA = -1; // Force redraw on resize
+        lastFrameA = -1;
       }
     }
 
@@ -84,13 +80,8 @@
       var frameB = Math.min(TOTAL_FRAMES - 1, frameA + 1);
       var frac = clamped - frameA;
 
-      // Quantize sub-frame alpha to avoid redundant repaints when settled
-      var quantizedAlpha = Math.round(frac * 20) / 20;
-      if (
-        frameA === lastRenderedA &&
-        frameB === lastRenderedB &&
-        quantizedAlpha === lastRenderedAlpha
-      ) {
+      var qAlpha = Math.round(frac * 16) / 16;
+      if (frameA === lastFrameA && frameB === lastFrameB && qAlpha === lastAlpha) {
         return;
       }
 
@@ -103,24 +94,24 @@
       ctx.globalAlpha = 1;
       ctx.drawImage(
         spriteImg,
-        frameA * FRAME_W,
+        frameA * FRAME_SIZE,
         0,
-        FRAME_W,
-        FRAME_H,
+        FRAME_SIZE,
+        FRAME_SIZE,
         0,
         0,
         cw,
         ch
       );
 
-      if (frameB !== frameA && quantizedAlpha > 0.04) {
-        ctx.globalAlpha = quantizedAlpha;
+      if (frameB !== frameA && qAlpha > 0.05) {
+        ctx.globalAlpha = qAlpha;
         ctx.drawImage(
           spriteImg,
-          frameB * FRAME_W,
+          frameB * FRAME_SIZE,
           0,
-          FRAME_W,
-          FRAME_H,
+          FRAME_SIZE,
+          FRAME_SIZE,
           0,
           0,
           cw,
@@ -129,55 +120,44 @@
         ctx.globalAlpha = 1;
       }
 
-      lastRenderedA = frameA;
-      lastRenderedB = frameB;
-      lastRenderedAlpha = quantizedAlpha;
+      lastFrameA = frameA;
+      lastFrameB = frameB;
+      lastAlpha = qAlpha;
     }
 
-    function mapCursorToFrame(clientX, clientY) {
+    function updateTargetFromPointer(clientX, clientY) {
       var stageRect = stageEl.getBoundingClientRect();
       var zoneRect = zoneEl.getBoundingClientRect();
-      if (!stageRect.width || !zoneRect.width) return IDLE_FRAME;
+      if (!stageRect.width || !zoneRect.height) return;
+
+      if (clientY > zoneRect.bottom + 120) {
+        if (isPointerActive) {
+          resetToIdle();
+        }
+        return;
+      }
 
       var centerX = stageRect.left + stageRect.width * 0.5;
       var centerY = stageRect.top + stageRect.height * 0.44;
 
-      var spanLeft = Math.max(220, centerX - zoneRect.left);
-      var spanRight = Math.max(220, zoneRect.right - centerX);
-      var spanVert = Math.max(180, zoneRect.height * 0.5);
+      var spanX = Math.max(220, global.innerWidth * 0.42);
+      var spanY = Math.max(180, stageRect.height * 0.6);
 
-      var nx =
-        clientX < centerX
-          ? clamp((clientX - centerX) / spanLeft, -1, 0)
-          : clamp((clientX - centerX) / spanRight, 0, 1);
-      var ny = clamp((clientY - centerY) / spanVert, -1, 1);
+      var nx = clamp((clientX - centerX) / spanX, -1, 1);
+      var ny = clamp((clientY - centerY) / spanY, -1, 1);
 
-      targetGlowX = nx * 18;
-      targetGlowY = ny * 12;
+      isPointerActive = true;
+      targetFrame = Math.abs(nx) < 0.03 ? IDLE_FRAME : clamp(IDLE_FRAME + nx * IDLE_FRAME, 0, TOTAL_FRAMES - 1);
+      targetTiltX = ny * -2.6;
+      scheduleTick();
+    }
 
-      // Center deadzone keeps forward idle gaze steady
-      var radialDist = Math.hypot(nx, ny);
-      if (radialDist < 0.05) {
-        return IDLE_FRAME;
-      }
-
-      // Directional frame mapping across the continuous 192-frame clip:
-      //   92 -> 28  : smooth head turn left (and up-left ~44 when ny < 0)
-      //   92 -> 112 : smooth tilt upward
-      //   92 -> 136 : smooth head turn right / up-right
-      //   136 -> 166: lower gaze toward down-right when cursor drops low
-      if (nx < 0) {
-        var leftStrength = Math.abs(nx);
-        var leftSpan = ny < -0.15 ? 48 : 64; // 92 -> 44 (up-left) or 92 -> 28 (full left)
-        return clamp(IDLE_FRAME - leftStrength * leftSpan, 28, IDLE_FRAME);
-      }
-
-      if (nx < 0.18 && ny < -0.12) {
-        return clamp(IDLE_FRAME + Math.abs(ny) * 20, IDLE_FRAME, 112);
-      }
-
-      var rightReach = ny > 0.35 ? 44 + (ny - 0.35) * 44 : 44; // 92 -> 136..164
-      return clamp(IDLE_FRAME + nx * rightReach, IDLE_FRAME, 166);
+    function resetToIdle() {
+      if (destroyed) return;
+      isPointerActive = false;
+      targetFrame = IDLE_FRAME;
+      targetTiltX = 0;
+      scheduleTick();
     }
 
     function scheduleTick() {
@@ -193,51 +173,33 @@
       var dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
 
-      // Faster responsive follow while hovering, smoother graceful deceleration back to idle
-      var followSpeed = isPointerInside ? 10.5 : 4.2;
+      var followSpeed = isPointerActive ? 13.0 : 4.8;
       var factor = 1 - Math.exp(-followSpeed * dt);
 
       currentFrame += (targetFrame - currentFrame) * factor;
-      currentGlowX += (targetGlowX - currentGlowX) * factor;
-      currentGlowY += (targetGlowY - currentGlowY) * factor;
+      curTiltX += (targetTiltX - curTiltX) * factor;
 
       drawInterpolatedFrame(currentFrame);
+      canvasEl.style.transform =
+        'perspective(1200px) rotateX(' + curTiltX.toFixed(2) + 'deg)';
 
-      if (glowEl) {
-        glowEl.style.transform =
-          'translate3d(' +
-          currentGlowX.toFixed(1) +
-          'px, ' +
-          currentGlowY.toFixed(1) +
-          'px, 0)';
-      }
-
-      var frameDelta = Math.abs(targetFrame - currentFrame);
-      var glowDelta =
-        Math.abs(targetGlowX - currentGlowX) + Math.abs(targetGlowY - currentGlowY);
-
-      if (frameDelta > 0.03 || glowDelta > 0.25) {
+      if (
+        Math.abs(targetFrame - currentFrame) > 0.03 ||
+        Math.abs(targetTiltX - curTiltX) > 0.05
+      ) {
         rafId = global.requestAnimationFrame(tick);
       } else {
         currentFrame = targetFrame;
+        curTiltX = targetTiltX;
         drawInterpolatedFrame(currentFrame);
+        canvasEl.style.transform =
+          'perspective(1200px) rotateX(' + curTiltX.toFixed(2) + 'deg)';
       }
     }
 
     function handlePointerMove(e) {
       if (destroyed || (reducedMotionQuery && reducedMotionQuery.matches)) return;
-      isPointerInside = true;
-      targetFrame = mapCursorToFrame(e.clientX, e.clientY);
-      scheduleTick();
-    }
-
-    function handlePointerLeave() {
-      if (destroyed) return;
-      isPointerInside = false;
-      targetFrame = IDLE_FRAME;
-      targetGlowX = 0;
-      targetGlowY = 0;
-      scheduleTick();
+      updateTargetFromPointer(e.clientX, e.clientY);
     }
 
     function handleResize() {
@@ -260,11 +222,11 @@
 
     spriteImg.src = spriteUrl;
 
-    zoneEl.addEventListener('pointermove', handlePointerMove, { passive: true });
-    zoneEl.addEventListener('pointerdown', handlePointerMove, { passive: true });
-    zoneEl.addEventListener('pointerleave', handlePointerLeave, { passive: true });
-    zoneEl.addEventListener('pointercancel', handlePointerLeave, { passive: true });
-    global.addEventListener('blur', handlePointerLeave, { passive: true });
+    global.addEventListener('pointermove', handlePointerMove, { passive: true });
+    global.addEventListener('pointerdown', handlePointerMove, { passive: true });
+    document.addEventListener('mouseleave', resetToIdle, { passive: true });
+    zoneEl.addEventListener('pointercancel', resetToIdle, { passive: true });
+    global.addEventListener('blur', resetToIdle, { passive: true });
     global.addEventListener('resize', handleResize, { passive: true });
 
     return {
@@ -274,11 +236,11 @@
           global.cancelAnimationFrame(rafId);
           rafId = null;
         }
-        zoneEl.removeEventListener('pointermove', handlePointerMove);
-        zoneEl.removeEventListener('pointerdown', handlePointerMove);
-        zoneEl.removeEventListener('pointerleave', handlePointerLeave);
-        zoneEl.removeEventListener('pointercancel', handlePointerLeave);
-        global.removeEventListener('blur', handlePointerLeave);
+        global.removeEventListener('pointermove', handlePointerMove);
+        global.removeEventListener('pointerdown', handlePointerMove);
+        document.removeEventListener('mouseleave', resetToIdle);
+        zoneEl.removeEventListener('pointercancel', resetToIdle);
+        global.removeEventListener('blur', resetToIdle);
         global.removeEventListener('resize', handleResize);
       },
     };
