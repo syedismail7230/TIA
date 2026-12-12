@@ -4463,190 +4463,126 @@ function CreatorPortalContent() {
                 </svg>
               </button>
 
-              {/* Floating Dropdown Menu (Organized Web Popover) */}
-              {profileDropdownOpen && (() => {
-                const menuAvatar = sanitizeAvatarUrl(
-                  customAvatarUrl || currentUser?.creatorProfile?.avatarUrl
-                );
-                const menuInitials =
-                  resolvedCreatorName
-                    .split(/\s+/)
-                    .map((w: string) => w[0])
-                    .filter(Boolean)
-                    .slice(0, 2)
-                    .join('')
-                    .toUpperCase() || 'CR';
-                return (
-                  <div
-                    style={{
-                      position: 'absolute',
-                      top: 'calc(100% + 10px)',
-                      right: 0,
-                      width: '284px',
-                      backgroundColor: 'rgba(255, 255, 255, 0.98)',
-                      backdropFilter: 'blur(16px)',
-                      WebkitBackdropFilter: 'blur(16px)',
-                      borderRadius: '16px',
-                      boxShadow: '0 16px 40px -8px rgba(15, 23, 42, 0.14), 0 4px 12px rgba(15, 23, 42, 0.05)',
-                      border: '1px solid #E2E8F0',
-                      padding: '8px',
-                      zIndex: 1000,
-                    }}
-                  >
-                    {/* Section 1: Organized Creator Identity Header */}
+              {/* Floating Dropdown Menu (Organized Web Popover — No Duplicate Name/Avatar) */}
+              {profileDropdownOpen && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    top: 'calc(100% + 10px)',
+                    right: 0,
+                    width: '264px',
+                    backgroundColor: 'rgba(255, 255, 255, 0.98)',
+                    backdropFilter: 'blur(16px)',
+                    WebkitBackdropFilter: 'blur(16px)',
+                    borderRadius: '16px',
+                    boxShadow: '0 16px 40px -8px rgba(15, 23, 42, 0.14), 0 4px 12px rgba(15, 23, 42, 0.05)',
+                    border: '1px solid #E2E8F0',
+                    padding: '8px',
+                    zIndex: 1000,
+                  }}
+                >
+                  {/* Section 1: Handle & Email Meta (Without Repeating Header Name/Avatar) */}
+                  <div style={{ padding: '6px 10px 10px', borderBottom: '1px solid #F1F5F9', marginBottom: '6px' }}>
                     <div
                       style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '12px',
-                        padding: '8px 10px 12px',
+                        fontSize: '12.5px',
+                        color: '#0052FF',
+                        fontWeight: 700,
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
                       }}
                     >
+                      @{resolvedCreatorHandle}
+                    </div>
+                    {resolvedCreatorEmail && (
                       <div
                         style={{
-                          width: '40px',
-                          height: '40px',
-                          borderRadius: '50%',
-                          backgroundColor: menuAvatar ? 'transparent' : '#0052FF',
-                          color: '#FFFFFF',
+                          fontSize: '11.5px',
+                          color: '#64748B',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
+                          marginTop: '2px',
+                        }}
+                      >
+                        {resolvedCreatorEmail}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Section 2: Application Hash Top-Up Card */}
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '10px',
+                      padding: '9px 10px',
+                      margin: '0 2px 6px',
+                      backgroundColor: '#F8FAFC',
+                      border: '1px solid #EEF2F6',
+                      borderRadius: '12px',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+                      <div
+                        style={{
+                          width: '28px',
+                          height: '28px',
+                          borderRadius: '8px',
+                          backgroundColor: applyCredits === 0 ? '#FEF2F2' : '#EFF6FF',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
-                          fontSize: '14px',
-                          fontWeight: 700,
-                          overflow: 'hidden',
                           flexShrink: 0,
                         }}
                       >
-                        {menuAvatar ? (
-                          <img
-                            src={menuAvatar}
-                            alt={resolvedCreatorName}
-                            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-                          />
-                        ) : (
-                          <span>{menuInitials}</span>
-                        )}
+                        <HashIcon size={14} color={applyCredits === 0 ? '#DC2626' : '#0052FF'} />
                       </div>
-
-                      <div style={{ minWidth: 0, flex: 1 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                          <span
-                            style={{
-                              fontSize: '13.5px',
-                              fontWeight: 700,
-                              color: '#0F172A',
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                              whiteSpace: 'nowrap',
-                            }}
-                          >
-                            {resolvedCreatorName}
-                          </span>
-                          <BlueCheckBadge size={14} title="Verified Creator" />
-                        </div>
+                      <div style={{ minWidth: 0 }}>
                         <div
                           style={{
                             fontSize: '12px',
-                            color: '#0052FF',
-                            fontWeight: 600,
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                            whiteSpace: 'nowrap',
-                            marginTop: '1px',
+                            fontWeight: 700,
+                            color: '#0F172A',
+                            lineHeight: 1.2,
                           }}
                         >
-                          @{resolvedCreatorHandle}
+                          Pitch Hashes
                         </div>
-                        {resolvedCreatorEmail && (
-                          <div
-                            style={{
-                              fontSize: '11px',
-                              color: '#64748B',
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                              whiteSpace: 'nowrap',
-                              marginTop: '1px',
-                            }}
-                          >
-                            {resolvedCreatorEmail}
-                          </div>
-                        )}
+                        <div style={{ fontSize: '10.5px', color: '#64748B', fontWeight: 500 }}>
+                          Save up to 35% on packs
+                        </div>
                       </div>
                     </div>
 
-                    {/* Section 2: Application Hash Balance Card */}
-                    <div
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProfileDropdownOpen(false);
+                        setShowCreditsStoreView(true);
+                        setActiveTab('payments');
+                        if (typeof window !== 'undefined') {
+                          window.history.replaceState(null, '', '/creator?tab=payments');
+                        }
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
                       style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: '10px',
-                        padding: '10px 12px',
-                        margin: '0 2px 8px',
-                        backgroundColor: '#F8FAFC',
-                        border: '1px solid #EEF2F6',
-                        borderRadius: '12px',
+                        padding: '5px 11px',
+                        borderRadius: '9999px',
+                        backgroundColor: '#0052FF',
+                        color: '#FFFFFF',
+                        border: 'none',
+                        fontSize: '11.5px',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        flexShrink: 0,
                       }}
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
-                        <div
-                          style={{
-                            width: '28px',
-                            height: '28px',
-                            borderRadius: '8px',
-                            backgroundColor: applyCredits === 0 ? '#FEF2F2' : '#EFF6FF',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            flexShrink: 0,
-                          }}
-                        >
-                          <HashIcon size={14} color={applyCredits === 0 ? '#DC2626' : '#0052FF'} />
-                        </div>
-                        <div style={{ minWidth: 0 }}>
-                          <div
-                            style={{
-                              fontSize: '12.5px',
-                              fontWeight: 700,
-                              color: applyCredits === 0 ? '#DC2626' : '#0F172A',
-                              lineHeight: 1.2,
-                            }}
-                          >
-                            {applyCredits} {applyCredits === 1 ? 'Hash' : 'Hashes'}
-                          </div>
-                          <div style={{ fontSize: '10.5px', color: '#64748B', fontWeight: 500 }}>
-                            Available to apply
-                          </div>
-                        </div>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setProfileDropdownOpen(false);
-                          setShowCreditsStoreView(true);
-                          setActiveTab('payments');
-                          if (typeof window !== 'undefined') {
-                            window.history.replaceState(null, '', '/creator?tab=payments');
-                          }
-                          window.scrollTo({ top: 0, behavior: 'smooth' });
-                        }}
-                        style={{
-                          padding: '5px 11px',
-                          borderRadius: '9999px',
-                          backgroundColor: '#0052FF',
-                          color: '#FFFFFF',
-                          border: 'none',
-                          fontSize: '11.5px',
-                          fontWeight: 600,
-                          cursor: 'pointer',
-                          flexShrink: 0,
-                        }}
-                      >
-                        Top up
-                      </button>
-                    </div>
+                      Top up
+                    </button>
+                  </div>
 
                     {/* Section 3: Clean Menu Links */}
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
@@ -4709,11 +4645,10 @@ function CreatorPortalContent() {
                       onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
                     >
                       <LogOut size={15} color="#DC2626" strokeWidth={2} />
-                      <span>Log out</span>
-                    </button>
-                  </div>
-                );
-              })()}
+                    <span>Log out</span>
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </div>
