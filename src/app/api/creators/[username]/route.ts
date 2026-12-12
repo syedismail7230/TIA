@@ -19,17 +19,21 @@ export async function GET(
 
     const isSarah =
       cleanUsername.toLowerCase() === 'creator.official' ||
-      cleanUsername.toLowerCase() === 'sarahjenkins' ||
-      cleanUsername.toLowerCase() === 'profile';
+      cleanUsername.toLowerCase() === 'sarahjenkins';
 
-    // Try fetching creator from Prisma DB
+    // Try fetching actual creator from Prisma DB (never match non-creator admins/brands without a creator profile)
     let creatorProfile: any = null;
     try {
       creatorProfile = await (prisma as any).creator?.findFirst({
         where: {
           OR: [
             { username: { equals: cleanUsername, mode: 'insensitive' } },
-            { user: { email: { startsWith: `${cleanUsername}@`, mode: 'insensitive' } } },
+            {
+              AND: [
+                { user: { role: 'CREATOR' } },
+                { user: { email: { startsWith: `${cleanUsername}@`, mode: 'insensitive' } } },
+              ],
+            },
           ],
         },
         include: {
@@ -37,18 +41,36 @@ export async function GET(
             select: {
               id: true,
               name: true,
-              email: true,
               role: true,
               avatarUrl: true,
             },
           },
-          socialAccounts: true,
-          rateCard: true,
-          availability: true,
+          socialAccounts: {
+            select: {
+              platform: true,
+              username: true,
+              audienceSize: true,
+              engagementRate: true,
+            },
+          },
+          rateCard: {
+            select: {
+              startingPrice: true,
+              currency: true,
+              deliverableRates: true,
+            },
+          },
         },
       });
     } catch {
       // Fallback gracefully if DB is unavailable
+    }
+
+    if (!creatorProfile && !isSarah) {
+      return NextResponse.json(
+        { success: false, error: 'Creator profile not found' },
+        { status: 404 }
+      );
     }
 
     const displayName =

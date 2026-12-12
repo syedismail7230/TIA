@@ -1078,7 +1078,7 @@ export function CreatorSettingsTab({
                     ))}
 
                     <Link
-                      href="/creator/profile"
+                      href={creatorPassPath}
                       style={{
                         width: '100%',
                         display: 'flex',
@@ -1645,7 +1645,7 @@ export function CreatorSettingsTab({
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                   <Link
-                    href="/creator/profile"
+                    href={creatorPassPath}
                     target="_blank"
                     style={{
                       padding: '7px 14px',

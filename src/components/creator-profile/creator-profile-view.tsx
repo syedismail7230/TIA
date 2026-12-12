@@ -27,6 +27,7 @@ import {
   X,
 } from 'lucide-react';
 import { BlueCheckBadge } from '@/components/ui/blue-check-badge';
+import { Preloader } from '@/components/ui/Preloader';
 import { sanitizeAvatarUrl } from '@/lib/auth/avatar';
 import {
   InstagramIcon,
@@ -183,6 +184,12 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
   // Auth & Session State
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [publicProfileData, setPublicProfileData] = useState<any>(initialProfile || null);
+  const [profileNotFound, setProfileNotFound] = useState<boolean>(false);
+  const [isLoadingProfile, setIsLoadingProfile] = useState<boolean>(
+    !initialProfile &&
+      cleanUsername.toLowerCase() !== 'creator.official' &&
+      cleanUsername.toLowerCase() !== 'sarahjenkins'
+  );
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [isOwnerActual, setIsOwnerActual] = useState<boolean>(false);
   // View Mode: 'OWNER' | 'PUBLIC' (Allows owner to preview what public/brands see)
@@ -226,13 +233,21 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
 
       if (!active) return;
 
-      if (publicResult.status === 'fulfilled' && publicResult.value.ok) {
-        try {
-          const pubJson = await publicResult.value.json();
-          if (pubJson?.profile && active) {
-            setPublicProfileData(pubJson.profile);
-          }
-        } catch { }
+      setProfileNotFound(false);
+
+      let fetchedPublicOk = false;
+      if (publicResult.status === 'fulfilled') {
+        if (publicResult.value.ok) {
+          try {
+            const pubJson = await publicResult.value.json();
+            if (pubJson?.profile && active) {
+              setPublicProfileData(pubJson.profile);
+              fetchedPublicOk = true;
+            }
+          } catch { }
+        } else if (publicResult.value.status === 404 && active) {
+          setProfileNotFound(true);
+        }
       }
 
       if (authResult.status === 'fulfilled' && authResult.value.ok) {
@@ -241,18 +256,24 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
           if (data?.authenticated && data?.user && active) {
             setIsAuthenticated(true);
             setCurrentUser(data.user);
+            const isCreatorAccount =
+              String(data.user.role || '').toUpperCase() === 'CREATOR' ||
+              Boolean(data.user.creatorProfile);
             const normalizedTarget = cleanUsername.toLowerCase();
-            const candidates = [
-              data.user.creatorProfile?.username,
-              data.user.username,
-              data.user.email?.split('@')[0],
-            ]
-              .filter((v): v is string => typeof v === 'string' && v.trim().length > 0)
-              .map((v) => v.trim().toLowerCase());
-            const isSelf =
-              candidates.includes(normalizedTarget) ||
-              normalizedTarget === 'profile' ||
-              normalizedTarget === 'me';
+            const candidates = isCreatorAccount
+              ? [
+                  data.user.creatorProfile?.username,
+                  data.user.username,
+                  data.user.email?.split('@')[0],
+                ]
+                  .filter((v): v is string => typeof v === 'string' && v.trim().length > 0)
+                  .map((v) => v.trim().toLowerCase())
+              : [];
+            const isSelf = isCreatorAccount && candidates.includes(normalizedTarget);
+            if (isSelf) {
+              setProfileNotFound(false);
+            }
+            setIsLoadingProfile(false);
             setIsOwnerActual(isSelf);
             setViewMode(isSelf ? 'OWNER' : 'PUBLIC');
             return;
@@ -261,6 +282,10 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
       }
 
       if (!active) return;
+      setIsLoadingProfile(false);
+      if (!fetchedPublicOk && cleanUsername.toLowerCase() !== 'creator.official' && cleanUsername.toLowerCase() !== 'sarahjenkins') {
+        setProfileNotFound(true);
+      }
       setIsAuthenticated(false);
       setIsOwnerActual(false);
       setViewMode('PUBLIC');
@@ -530,9 +555,16 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
     currentUser?.role === 'BRAND'
   );
 
+  const canonicalHandle = (
+    publicProfileData?.username ||
+    (isOwnerActual ? currentUser?.creatorProfile?.username : '') ||
+    cleanUsername
+  ).replace(/^@/, '');
+
   const handleCopyProfileLink = () => {
-    if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText(window.location.href);
+    if (typeof window !== 'undefined' && typeof navigator !== 'undefined' && navigator.clipboard) {
+      const shareUrl = `${window.location.origin}/creator/${encodeURIComponent(canonicalHandle)}`;
+      void navigator.clipboard.writeText(shareUrl);
     }
     setCopiedLink(true);
     setTimeout(() => setCopiedLink(false), 2500);
@@ -777,6 +809,64 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
       popular: false,
     },
   ] : customRatePackages;
+
+  if (isLoadingProfile && !publicProfileData && !isOwnerActual) {
+    return <Preloader fullScreen label="Loading creator profile..." />;
+  }
+
+  if (profileNotFound && !isSarah && !isOwnerActual) {
+    return (
+      <div
+        style={{
+          minHeight: '100vh',
+          background:
+            'radial-gradient(ellipse 90% 420px at 50% -60px, rgba(191, 219, 254, 0.55) 0%, #F8FAFC 68%)',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '24px',
+          textAlign: 'center',
+        }}
+      >
+        <div
+          style={{
+            maxWidth: '420px',
+            width: '100%',
+            backgroundColor: '#FFFFFF',
+            borderRadius: '24px',
+            border: '1px solid #E2E8F0',
+            boxShadow: '0 10px 30px rgba(15, 23, 42, 0.05)',
+            padding: '32px 24px',
+          }}
+        >
+          <div style={{ fontSize: '18px', fontWeight: 700, color: '#0F172A' }}>
+            Creator Profile Not Found
+          </div>
+          <p style={{ fontSize: '13.5px', color: '#64748B', margin: '8px 0 20px 0', lineHeight: 1.5 }}>
+            No public creator profile exists for @{cleanUsername}.
+          </p>
+          <Link
+            href="/"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '9px 20px',
+              borderRadius: '9999px',
+              backgroundColor: '#0052FF',
+              color: '#FFFFFF',
+              fontSize: '13px',
+              fontWeight: 600,
+              textDecoration: 'none',
+            }}
+          >
+            Go to Homepage
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div

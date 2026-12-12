@@ -1,37 +1,65 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { CreatorProfileView } from '@/components/creator-profile/creator-profile-view';
+import { useRouter } from 'next/navigation';
 import { Preloader } from '@/components/ui/Preloader';
 
-export default function CreatorProfilePage() {
-  const [username, setUsername] = useState<string | null>(null);
+export default function CreatorProfileRedirectPage() {
+  const router = useRouter();
+  const [statusLabel, setStatusLabel] = useState('Opening your unique creator profile...');
 
   useEffect(() => {
-    async function fetchMe() {
+    let active = true;
+    async function redirectToUniqueProfile() {
       try {
         const res = await fetch('/api/auth/me');
-        if (res.ok) {
-          const data = await res.json();
-          if (data?.user) {
-            const handle = data.user.creatorProfile?.username || data.user.email?.split('@')[0];
-            if (handle) {
-              setUsername(handle);
-              return;
-            }
-          }
+        if (!active) return;
+
+        if (!res.ok) {
+          setStatusLabel('Redirecting to sign in...');
+          router.replace('/login?redirect_url=/creator/profile');
+          return;
         }
-      } catch (err) {
-        console.warn('Profile fetch note:', err);
+
+        const data = await res.json();
+        const user = data?.user;
+        if (!user) {
+          router.replace('/login?redirect_url=/creator/profile');
+          return;
+        }
+
+        const role = String(user.role || '').toUpperCase();
+        if (role.startsWith('TIA_') && !user.creatorProfile) {
+          router.replace('/admin');
+          return;
+        }
+        if (role.startsWith('BRAND_') && !user.creatorProfile) {
+          router.replace('/brand');
+          return;
+        }
+
+        const handle =
+          user.creatorProfile?.username ||
+          user.email?.split('@')[0]?.replace(/[^a-zA-Z0-9._-]/g, '');
+
+        if (handle) {
+          router.replace(`/creator/${encodeURIComponent(handle)}`);
+          return;
+        }
+
+        router.replace('/creator');
+      } catch {
+        if (active) {
+          router.replace('/login?redirect_url=/creator/profile');
+        }
       }
-      setUsername('me');
     }
-    fetchMe();
-  }, []);
 
-  if (!username) {
-    return <Preloader fullScreen label="Loading creator profile..." />;
-  }
+    void redirectToUniqueProfile();
+    return () => {
+      active = false;
+    };
+  }, [router]);
 
-  return <CreatorProfileView username={username} />;
+  return <Preloader fullScreen label={statusLabel} />;
 }

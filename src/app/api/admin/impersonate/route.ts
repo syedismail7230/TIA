@@ -52,8 +52,8 @@ export async function POST(request: Request) {
       console.warn('DB lookup error during impersonation:', dbErr.message);
     }
 
-    // 2. Fallback to stored users
-    if (!targetUser) {
+    // 2. Fallback to stored users only in non-production dev mode
+    if (!targetUser && process.env.NODE_ENV !== 'production') {
       const stored = userId ? findStoredUserById(userId) : findStoredUserByEmail(email);
       if (stored) {
         targetUser = {

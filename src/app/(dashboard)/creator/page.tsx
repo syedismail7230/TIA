@@ -4511,9 +4511,9 @@ function CreatorPortalContent() {
                     <span style={{ color: '#0052FF', fontWeight: 700 }}>Top up →</span>
                   </button>
 
-                  {/* View Public / Creator Profile Link */}
+                  {/* View Unique Shareable Creator Profile Link */}
                   <Link
-                    href="/creator/profile"
+                    href={`/creator/${encodeURIComponent(resolvedCreatorHandle)}`}
                     onClick={() => setProfileDropdownOpen(false)}
                     style={{
                       width: '100%',

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { requireAdminSession } from '@/lib/auth/admin-guard';
 
 /**
  * IndexNow API Protocol Handler
@@ -6,6 +7,11 @@ import { NextResponse } from 'next/server';
  * Specification: https://www.indexnow.org/documentation
  */
 export async function POST(req: Request) {
+  const auth = await requireAdminSession();
+  if (!auth.authorized) {
+    return auth.response;
+  }
+
   try {
     const body = await req.json();
     const { urls } = body;
@@ -14,9 +20,18 @@ export async function POST(req: Request) {
     const key = 'tia-indexnow-key-2026';
     const keyLocation = `https://${host}/tia-indexnow-key-2026.txt`;
 
-    const urlList: string[] = Array.isArray(urls) && urls.length > 0 
-      ? urls 
-      : [`https://${host}/`, `https://${host}/pricing`, `https://${host}/about`];
+    const safeInputUrls = Array.isArray(urls)
+      ? urls.filter(
+          (u): u is string =>
+            typeof u === 'string' &&
+            (u.startsWith(`https://${host}/`) || u.startsWith(`https://theinfluencers.agency/`))
+        )
+      : [];
+
+    const urlList: string[] =
+      safeInputUrls.length > 0
+        ? safeInputUrls
+        : [`https://${host}/`, `https://${host}/pricing`, `https://${host}/about`];
 
     const payload = {
       host,

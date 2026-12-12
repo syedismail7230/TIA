@@ -15,15 +15,22 @@ function rememberClerkToDbMapping(clerkId: string, dbId: string) {
   clerkToDbIdCache.set(clerkId, dbId);
 }
 
-const isProd = process.env.NODE_ENV === 'production';
-const rawJwtSecret = process.env.JWT_SECRET;
-if (isProd && (!rawJwtSecret || rawJwtSecret.includes('tia_production_grade_jwt_secret_key'))) {
-  console.warn('[SECURITY CRITICAL] Default or weak JWT_SECRET is configured in production environment! Set an independent 256-bit entropy secret.');
-}
+const LEGACY_PLACEHOLDER_FRAGMENT = 'tia_production_grade_jwt_secret_key';
 
-const JWT_SECRET = new TextEncoder().encode(
-  rawJwtSecret || 'tia_production_grade_jwt_secret_key_minimum_32_characters_long_entropy_secure_2026'
-);
+function getJwtSecretBytes(): Uint8Array | null {
+  const rawJwtSecret = process.env.JWT_SECRET;
+  if (rawJwtSecret && !rawJwtSecret.includes(LEGACY_PLACEHOLDER_FRAGMENT)) {
+    return new TextEncoder().encode(rawJwtSecret);
+  }
+  const clerkSecret = process.env.CLERK_SECRET_KEY;
+  if (clerkSecret && clerkSecret.trim().length > 0) {
+    return new TextEncoder().encode(`tia_hmac_session:${clerkSecret.trim()}`);
+  }
+  if (process.env.NODE_ENV === 'production') {
+    return null;
+  }
+  return new TextEncoder().encode('tia-local-dev-only-ephemeral-secret-not-for-prod');
+}
 
 const SESSION_COOKIE_NAME = 'tia_session_token';
 const IMPERSONATOR_COOKIE_NAME = 'tia_admin_impersonator';
@@ -42,18 +49,24 @@ export interface SessionPayload {
 }
 
 export async function createSessionToken(payload: SessionPayload): Promise<string> {
+  const secret = getJwtSecretBytes();
+  if (!secret) {
+    throw new Error('Server session signing secret is not configured.');
+  }
   return new SignJWT({ ...payload })
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
     .setExpirationTime(`${SESSION_EXPIRATION_SECONDS}s`)
-    .sign(JWT_SECRET);
+    .sign(secret);
 }
 
 export const signJwtToken = createSessionToken;
 
 export async function verifySessionToken(token: string): Promise<SessionPayload | null> {
   try {
-    const { payload } = await jwtVerify(token, JWT_SECRET);
+    const secret = getJwtSecretBytes();
+    if (!secret) return null;
+    const { payload } = await jwtVerify(token, secret);
     return payload as unknown as SessionPayload;
   } catch {
     return null;
@@ -169,7 +182,10 @@ function buildMinimalFallback(payload: {
   };
 }
 
-const resolveCurrentUser = cache(async (minimal: boolean): Promise<CurrentUserResult | null> => {
+const withRequestCache =
+  typeof cache === 'function' ? cache : <T extends (...args: any[]) => any>(fn: T): T => fn;
+
+const resolveCurrentUser = withRequestCache(async (minimal: boolean): Promise<CurrentUserResult | null> => {
   try {
     const cookieStore = cookies();
     const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;

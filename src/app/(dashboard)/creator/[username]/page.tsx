@@ -13,7 +13,7 @@ interface Props {
  */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const cleanUsername = decodeURIComponent(params.username).replace(/^@/, '');
-  const isSarah = cleanUsername === 'creator.official' || cleanUsername === 'sarahjenkins' || cleanUsername === 'profile';
+  const isSarah = cleanUsername === 'creator.official' || cleanUsername === 'sarahjenkins';
   const displayName = isSarah
     ? 'Sarah Jenkins'
     : cleanUsername.replace(/[._-]/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
@@ -68,7 +68,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function DynamicCreatorProfilePage({ params }: Props) {
   const cleanUsername = decodeURIComponent(params.username).replace(/^@/, '');
-  const isSarah = cleanUsername === 'creator.official' || cleanUsername === 'sarahjenkins' || cleanUsername === 'profile';
+  const isSarah = cleanUsername === 'creator.official' || cleanUsername === 'sarahjenkins';
   const displayName = isSarah
     ? 'Sarah Jenkins'
     : cleanUsername.replace(/[._-]/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());

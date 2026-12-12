@@ -9,9 +9,22 @@ import type { NextFetchEvent, NextRequest } from 'next/server';
 import { clerkMiddleware } from '@clerk/nextjs/server';
 import { jwtVerify } from 'jose';
 
-const JWT_SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET || 'tia_production_grade_jwt_secret_key_minimum_32_characters_long_entropy_secure_2026'
-);
+const LEGACY_PLACEHOLDER_FRAGMENT = 'tia_production_grade_jwt_secret_key';
+
+function getEdgeJwtSecretBytes(): Uint8Array | null {
+  const rawJwtSecret = process.env.JWT_SECRET;
+  if (rawJwtSecret && !rawJwtSecret.includes(LEGACY_PLACEHOLDER_FRAGMENT)) {
+    return new TextEncoder().encode(rawJwtSecret);
+  }
+  const clerkSecret = process.env.CLERK_SECRET_KEY;
+  if (clerkSecret && clerkSecret.trim().length > 0) {
+    return new TextEncoder().encode(`tia_hmac_session:${clerkSecret.trim()}`);
+  }
+  if (process.env.NODE_ENV === 'production') {
+    return null;
+  }
+  return new TextEncoder().encode('tia-local-dev-only-ephemeral-secret-not-for-prod');
+}
 
 const SESSION_COOKIE_NAME = 'tia_session_token';
 const IMPERSONATOR_COOKIE_NAME = 'tia_admin_impersonator';
@@ -178,10 +191,13 @@ async function handleMiddlewareRequest(
     const impersonatorToken = request.cookies.get(IMPERSONATOR_COOKIE_NAME)?.value;
     if (impersonatorToken && sessionToken) {
       try {
-        await jwtVerify(impersonatorToken, JWT_SECRET);
-        const verifiedTarget = await jwtVerify(sessionToken, JWT_SECRET);
-        isImpersonating = true;
-        impersonatedRole = String(verifiedTarget.payload?.role || '');
+        const edgeSecret = getEdgeJwtSecretBytes();
+        if (edgeSecret) {
+          await jwtVerify(impersonatorToken, edgeSecret);
+          const verifiedTarget = await jwtVerify(sessionToken, edgeSecret);
+          isImpersonating = true;
+          impersonatedRole = String(verifiedTarget.payload?.role || '');
+        }
       } catch {
         isImpersonating = false;
       }

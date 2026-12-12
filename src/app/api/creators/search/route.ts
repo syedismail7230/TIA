@@ -33,10 +33,33 @@ export async function GET(request: Request) {
 
     const creators = await prisma.creator.findMany({
       where: whereClause,
-      include: {
-        socialAccounts: true,
-        rateCard: true,
-        scores: { take: 1, orderBy: { calculatedAt: 'desc' } },
+      select: {
+        id: true,
+        displayName: true,
+        username: true,
+        bio: true,
+        country: true,
+        city: true,
+        categories: true,
+        languages: true,
+        verificationStatus: true,
+        reputationScore: true,
+        botShieldAuthenticity: true,
+        socialAccounts: {
+          select: {
+            platform: true,
+            username: true,
+            audienceSize: true,
+            engagementRate: true,
+            connectionStatus: true,
+          },
+        },
+        rateCard: {
+          select: {
+            startingPrice: true,
+            currency: true,
+          },
+        },
       },
       orderBy: { reputationScore: 'desc' },
       take: 50,
