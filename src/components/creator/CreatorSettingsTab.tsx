@@ -6,8 +6,6 @@ import {
   Camera,
   Check,
   ChevronRight,
-  Copy,
-  ExternalLink,
   Globe,
   Info,
   Landmark,
@@ -140,7 +138,6 @@ export function CreatorSettingsTab({
   const avatarFileInputRef = React.useRef<HTMLInputElement>(null);
   const [focusedRateKey, setFocusedRateKey] = React.useState<string | null>(null);
   const [showCreatorPass, setShowCreatorPass] = React.useState<boolean>(false);
-  const [copiedPassUrl, setCopiedPassUrl] = React.useState<boolean>(false);
   const [passOrigin, setPassOrigin] = React.useState<string>('https://www.theinfluencers.agency');
 
   React.useEffect(() => {
@@ -785,7 +782,7 @@ export function CreatorSettingsTab({
                     </button>
                   </div>
 
-                  {/* Smooth Slide-Down Creator Pass QR Drawer (pushes menu sections cleanly down) */}
+                  {/* Smooth Slide-Down QR Code Reveal (pushes menu sections cleanly down) */}
                   <div
                     aria-hidden={!showCreatorPass}
                     style={{
@@ -801,157 +798,36 @@ export function CreatorSettingsTab({
                     <div style={{ overflow: 'hidden' }}>
                       <div
                         style={{
-                          backgroundColor: '#FFFFFF',
-                          borderRadius: '22px',
-                          border: '1px solid rgba(226, 232, 240, 0.9)',
-                          boxShadow: '0 12px 32px rgba(0, 82, 255, 0.08)',
-                          padding: '18px 18px 16px 18px',
+                          padding: '6px 0 4px 0',
                           display: 'flex',
-                          flexDirection: 'column',
-                          alignItems: 'center',
-                          gap: '12px',
-                          transform: showCreatorPass ? 'translateY(0)' : 'translateY(-12px)',
+                          justifyContent: 'center',
+                          transform: showCreatorPass ? 'translateY(0)' : 'translateY(-10px)',
                           transition: 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)',
                         }}
                       >
-                        {/* Top Pass Header */}
-                        <div
+                        <svg
+                          width="184"
+                          height="184"
+                          viewBox={`0 0 ${creatorPassQr.viewBoxSize} ${creatorPassQr.viewBoxSize}`}
+                          role="img"
+                          aria-label={`QR code for ${settingsProfile.displayName} creator profile`}
                           style={{
-                            width: '100%',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                          }}
-                        >
-                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                            <HashIcon size={13} color="#0052FF" />
-                            <span
-                              style={{
-                                fontSize: '10.5px',
-                                fontWeight: 800,
-                                color: '#0052FF',
-                                letterSpacing: '0.08em',
-                              }}
-                            >
-                              TIA CREATOR PASS
-                            </span>
-                          </div>
-                          <span
-                            style={{
-                              fontSize: '11.5px',
-                              fontWeight: 600,
-                              color: '#64748B',
-                            }}
-                          >
-                            @{cleanPassSlug}
-                          </span>
-                        </div>
-
-                        {/* Real Scannable QR Matrix */}
-                        <div
-                          style={{
-                            padding: '10px',
+                            display: 'block',
+                            backgroundColor: '#FFFFFF',
                             borderRadius: '18px',
-                            backgroundColor: '#F8FAFF',
-                            border: '1px solid #E2E8F0',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
                           }}
                         >
-                          <svg
-                            width="176"
-                            height="176"
-                            viewBox={`0 0 ${creatorPassQr.viewBoxSize} ${creatorPassQr.viewBoxSize}`}
-                            role="img"
-                            aria-label={`QR code for ${settingsProfile.displayName} creator profile`}
-                            style={{
-                              display: 'block',
-                              backgroundColor: '#FFFFFF',
-                              borderRadius: '10px',
-                            }}
-                          >
-                            <rect
-                              width={creatorPassQr.viewBoxSize}
-                              height={creatorPassQr.viewBoxSize}
-                              fill="#FFFFFF"
-                            />
-                            <path
-                              d={creatorPassQr.pathData}
-                              fill="#0F172A"
-                              shapeRendering="crispEdges"
-                            />
-                          </svg>
-                        </div>
-
-                        <div
-                          style={{
-                            fontSize: '11.5px',
-                            color: '#64748B',
-                            textAlign: 'center',
-                            lineHeight: 1.4,
-                          }}
-                        >
-                          Scan to open verified creator profile &amp; rate card
-                        </div>
-
-                        {/* Actions: Copy Link & Preview Profile */}
-                        <div
-                          style={{
-                            width: '100%',
-                            display: 'grid',
-                            gridTemplateColumns: '1fr 1fr',
-                            gap: '8px',
-                          }}
-                        >
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (typeof navigator !== 'undefined' && navigator.clipboard) {
-                                void navigator.clipboard.writeText(creatorPassUrl);
-                                setCopiedPassUrl(true);
-                                setTimeout(() => setCopiedPassUrl(false), 2000);
-                              }
-                            }}
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              gap: '6px',
-                              padding: '9px 12px',
-                              borderRadius: '11px',
-                              border: '1px solid #E2E8F0',
-                              backgroundColor: '#F8FAFC',
-                              color: copiedPassUrl ? '#059669' : '#0F172A',
-                              fontSize: '12px',
-                              fontWeight: 600,
-                              cursor: 'pointer',
-                            }}
-                          >
-                            {copiedPassUrl ? <Check size={13} strokeWidth={2.5} /> : <Copy size={13} />}
-                            <span>{copiedPassUrl ? 'Copied' : 'Copy Link'}</span>
-                          </button>
-
-                          <Link
-                            href={creatorPassPath}
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              gap: '6px',
-                              padding: '9px 12px',
-                              borderRadius: '11px',
-                              backgroundColor: '#0052FF',
-                              color: '#FFFFFF',
-                              fontSize: '12px',
-                              fontWeight: 600,
-                              textDecoration: 'none',
-                            }}
-                          >
-                            <span>Open Profile</span>
-                            <ExternalLink size={13} />
-                          </Link>
-                        </div>
+                          <rect
+                            width={creatorPassQr.viewBoxSize}
+                            height={creatorPassQr.viewBoxSize}
+                            fill="#FFFFFF"
+                          />
+                          <path
+                            d={creatorPassQr.pathData}
+                            fill="#0F172A"
+                            shapeRendering="crispEdges"
+                          />
+                        </svg>
                       </div>
                     </div>
                   </div>
