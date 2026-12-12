@@ -781,7 +781,7 @@ export function CreatorSettingsTab({
                       }}
                     >
                       <QrCode size={15} strokeWidth={2.2} color="#0052FF" />
-                      <span>{showCreatorPass ? 'Hide creator pass' : 'View my creator pass'}</span>
+                      <span>{showCreatorPass ? 'Hide QR code' : 'Share creator profile'}</span>
                     </button>
 
                     {/* Smooth Slide-Down QR Code Reveal (pushes menu sections cleanly down) */}
