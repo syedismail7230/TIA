@@ -6,6 +6,7 @@ import React from 'react';
 import { SearchIcon } from '@/components/dashboard/icons';
 import { BlueCheckBadge } from '@/components/ui/blue-check-badge';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { InfoHint } from '@/components/ui/InfoHint';
 
 interface DiscoveryTabProps {
   discoverySearchQuery: string;
@@ -164,7 +165,14 @@ export const DiscoveryTab: React.FC<DiscoveryTabProps> = ({
                   <div style={{ fontSize: '13px', fontWeight: 800, color: '#059669' }}>{creator.engagementRate}</div>
                 </div>
                 <div>
-                  <div style={{ fontSize: '10px', color: '#64748B', fontWeight: 700 }}>Credibility</div>
+                  <div style={{ fontSize: '10px', color: '#64748B', fontWeight: 700, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '3px' }}>
+                    <span>Credibility</span>
+                    <InfoHint
+                      title="BotShield™ Credibility"
+                      description="Authenticity score out of 100 based on OAuth-verified channel analytics, human engagement patterns, and delivery history."
+                      size={11}
+                    />
+                  </div>
                   <div style={{ fontSize: '13px', fontWeight: 800, color: '#0052FF' }}>{creator.intelligenceScore}/100</div>
                 </div>
               </div>

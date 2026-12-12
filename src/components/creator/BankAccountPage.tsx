@@ -1,6 +1,7 @@
 import React from 'react';
 import { Check, CheckCircle2 } from 'lucide-react';
 import type { CreatorBankAccount } from './types';
+import { InfoHint } from '@/components/ui/InfoHint';
 
 export interface BankFormState {
   accountHolderName: string;
@@ -178,8 +179,13 @@ export function BankAccountPage({
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                <h2 style={{ fontSize: '20px', fontWeight: 800, color: '#0F172A', margin: 0, letterSpacing: '-0.02em' }}>
-                  {bankAccount?.verified ? 'Bank Account Linked' : 'Link Bank Account for Payouts'}
+                <h2 style={{ fontSize: '20px', fontWeight: 800, color: '#0F172A', margin: 0, letterSpacing: '-0.02em', display: 'inline-flex', alignItems: 'center', gap: '7px' }}>
+                  <span>{bankAccount?.verified ? 'Bank Account Linked' : 'Link Bank Account for Payouts'}</span>
+                  <InfoHint
+                    title="₹1 Verification & Security"
+                    description="Razorpay runs a refundable ₹1 check to verify account ownership and IFSC routing. Account numbers are encrypted with AES-256-GCM, only 1 verified payout account can stay active at a time, and failed attempts never block retrying."
+                    size={15}
+                  />
                 </h2>
                 {bankAccount?.verified && (
                   <span
@@ -657,8 +663,13 @@ export function BankAccountPage({
               </div>
 
               <div>
-                <label style={{ fontSize: '12px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '5px' }}>
-                  PAN Number (Tax Compliance) *
+                <label style={{ fontSize: '12px', fontWeight: 700, color: '#334155', display: 'inline-flex', alignItems: 'center', gap: '5px', marginBottom: '5px' }}>
+                  <span>PAN Number (Tax Compliance) *</span>
+                  <InfoHint
+                    title="PAN & Section 194J TDS"
+                    description="Required under Indian tax rules for 1% statutory TDS reporting and compliant brand payout certificates."
+                    size={12}
+                  />
                 </label>
                 <input
                   type="text"

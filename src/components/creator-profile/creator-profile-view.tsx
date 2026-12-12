@@ -26,6 +26,7 @@ import {
   X,
 } from 'lucide-react';
 import { BlueCheckBadge } from '@/components/ui/blue-check-badge';
+import { InfoHint } from '@/components/ui/InfoHint';
 import { Preloader } from '@/components/ui/Preloader';
 import { sanitizeAvatarUrl } from '@/lib/auth/avatar';
 import {
@@ -186,8 +187,8 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
   const [profileNotFound, setProfileNotFound] = useState<boolean>(false);
   const [isLoadingProfile, setIsLoadingProfile] = useState<boolean>(
     !initialProfile &&
-      cleanUsername.toLowerCase() !== 'creator.official' &&
-      cleanUsername.toLowerCase() !== 'sarahjenkins'
+    cleanUsername.toLowerCase() !== 'creator.official' &&
+    cleanUsername.toLowerCase() !== 'sarahjenkins'
   );
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [isOwnerActual, setIsOwnerActual] = useState<boolean>(false);
@@ -261,12 +262,12 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
             const normalizedTarget = cleanUsername.toLowerCase();
             const candidates = isCreatorAccount
               ? [
-                  data.user.creatorProfile?.username,
-                  data.user.username,
-                  data.user.email?.split('@')[0],
-                ]
-                  .filter((v): v is string => typeof v === 'string' && v.trim().length > 0)
-                  .map((v) => v.trim().toLowerCase())
+                data.user.creatorProfile?.username,
+                data.user.username,
+                data.user.email?.split('@')[0],
+              ]
+                .filter((v): v is string => typeof v === 'string' && v.trim().length > 0)
+                .map((v) => v.trim().toLowerCase())
               : [];
             const isSelf = isCreatorAccount && candidates.includes(normalizedTarget);
             if (isSelf) {
@@ -1284,13 +1285,27 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
                     <div style={{ fontSize: '17px', fontWeight: 700, color: '#0F172A', fontVariantNumeric: 'tabular-nums', lineHeight: 1.15 }}>
                       {resolvedTotalReach}
                     </div>
-                    <div style={{ fontSize: '11.5px', color: '#64748B', fontWeight: 500 }}>Verified Reach</div>
+                    <div style={{ fontSize: '11.5px', color: '#64748B', fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                      <span>Verified Reach</span>
+                      <InfoHint
+                        title="Verified Reach"
+                        description="Total audience summed directly from OAuth-linked social channels (YouTube, Instagram, and Facebook). Updates automatically as channels sync."
+                        size={12}
+                      />
+                    </div>
                   </div>
                   <div>
                     <div style={{ fontSize: '17px', fontWeight: 700, color: '#0F172A', fontVariantNumeric: 'tabular-nums', lineHeight: 1.15 }}>
                       {resolvedTrustMetric}
                     </div>
-                    <div style={{ fontSize: '11.5px', color: '#64748B', fontWeight: 500 }}>BotShield Trust</div>
+                    <div style={{ fontSize: '11.5px', color: '#64748B', fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                      <span>BotShield Trust</span>
+                      <InfoHint
+                        title="BotShield™ Trust Score"
+                        description="Measures authentic human audience quality by analyzing OAuth engagement patterns and filtering out suspicious or bot-driven traffic."
+                        size={12}
+                      />
+                    </div>
                   </div>
                   <div>
                     <div style={{ fontSize: '17px', fontWeight: 700, color: '#0F172A', fontVariantNumeric: 'tabular-nums', lineHeight: 1.15 }}>
@@ -2119,8 +2134,13 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
               }}
             >
               <div>
-                <span style={{ fontSize: '11px', fontWeight: 800, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                  TIA BotShield™ Score
+                <span style={{ fontSize: '11px', fontWeight: 800, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.06em', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                  <span>TIA BotShield™ Score</span>
+                  <InfoHint
+                    title="TIA BotShield™ Score"
+                    description="Audits follower and engagement signals from connected channels to verify real human reach before brands book campaigns."
+                    size={13}
+                  />
                 </span>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginTop: '4px' }}>
                   <span style={{ fontSize: '36px', fontWeight: 900, color: isSarah || publicProfileData?.rating?.botShieldScore ? '#059669' : '#64748B', letterSpacing: '-0.02em', lineHeight: 1 }}>
@@ -2142,8 +2162,13 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
               </div>
 
               <div>
-                <span style={{ fontSize: '11px', fontWeight: 800, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                  Milestone Escrow SLA
+                <span style={{ fontSize: '11px', fontWeight: 800, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.06em', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                  <span>Milestone Escrow SLA</span>
+                  <InfoHint
+                    title="Milestone Escrow SLA"
+                    description="Tracks on-time delivery and dispute-free approval across escrow-protected campaign milestones."
+                    size={13}
+                  />
                 </span>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginTop: '4px' }}>
                   <span style={{ fontSize: '36px', fontWeight: 900, color: isSarah || publicProfileData?.stats?.completedCampaigns ? '#0052FF' : '#64748B', letterSpacing: '-0.02em', lineHeight: 1 }}>
@@ -2222,8 +2247,13 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
           <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 800, color: '#0F172A' }}>
-                  Standard Commercial Packages
+                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 800, color: '#0F172A', display: 'inline-flex', alignItems: 'center', gap: '7px' }}>
+                  <span>Standard Commercial Packages</span>
+                  <InfoHint
+                    title="Commercial Packages & Escrow"
+                    description="Pre-set deliverable packages shown to brands. Bookings lock funds upfront in escrow and settle to your linked bank upon approval (less 5% TIA fee & 1% TDS under Sec 194J)."
+                    size={14}
+                  />
                 </h3>
                 <p style={{ margin: '4px 0 0 0', fontSize: '13px', color: '#64748B' }}>
                   Transparent rates backed by verified milestone protection and guaranteed SLA turnaround.

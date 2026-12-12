@@ -25,6 +25,7 @@ import {
 } from './CreatorIcons';
 import { sanitizeAvatarUrl } from '@/lib/auth/avatar';
 import { generateQrMatrix } from '@/lib/qr';
+import { InfoHint } from '@/components/ui/InfoHint';
 
 const getSettingsSvgIcon = (id: string | null, size = 18, color = '#0052FF') => {
   switch (id) {
@@ -576,8 +577,13 @@ export function CreatorSettingsTab({
         }}
       >
         <div style={{ minWidth: 0 }}>
-          <div style={{ fontSize: compact ? '13px' : '13.5px', fontWeight: 700, color: '#0F172A' }}>
-            Minimum Campaign Budget
+          <div style={{ fontSize: compact ? '13px' : '13.5px', fontWeight: 700, color: '#0F172A', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+            <span>Minimum Campaign Budget</span>
+            <InfoHint
+              title="Minimum Budget Preference"
+              description="Sets your commercial floor so Marketplace ranking prioritizes campaigns aligned with your rate card."
+              size={13}
+            />
           </div>
           <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '2px' }}>
             Briefs below this amount are auto-filtered
@@ -1345,8 +1351,13 @@ export function CreatorSettingsTab({
                       </div>
 
                       <div>
-                        <label style={{ fontSize: '12px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '5px' }}>
-                          Creator Handle / Username
+                        <label style={{ fontSize: '12px', fontWeight: 700, color: '#334155', display: 'inline-flex', alignItems: 'center', gap: '5px', marginBottom: '5px' }}>
+                          <span>Creator Handle / Username</span>
+                          <InfoHint
+                            title="Shareable Profile Handle"
+                            description="Powers your unique public profile link (/creator/yourhandle) and QR Creator Pass. Changing it updates your shareable link immediately."
+                            size={12}
+                          />
                         </label>
                         <input
                           type="text"
@@ -1850,8 +1861,13 @@ export function CreatorSettingsTab({
                     </div>
 
                     <div>
-                      <label style={{ fontSize: '12px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '5px' }}>
-                        Creator Handle / Username
+                      <label style={{ fontSize: '12px', fontWeight: 700, color: '#334155', display: 'inline-flex', alignItems: 'center', gap: '5px', marginBottom: '5px' }}>
+                        <span>Creator Handle / Username</span>
+                        <InfoHint
+                          title="Shareable Profile Handle"
+                          description="Powers your unique public profile link (/creator/yourhandle) and QR Creator Pass. Changing it updates your shareable link immediately."
+                          size={12}
+                        />
                       </label>
                       <input
                         type="text"

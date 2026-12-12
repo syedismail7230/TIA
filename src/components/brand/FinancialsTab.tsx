@@ -1,5 +1,6 @@
 import React from 'react';
 import { DownloadIcon } from '@/components/dashboard/icons';
+import { InfoHint } from '@/components/ui/InfoHint';
 import { BrandTransaction } from './types';
 
 interface FinancialsTabProps {
@@ -32,8 +33,13 @@ export function FinancialsTab({
         </div>
 
         <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '14px', padding: '18px 20px', boxShadow: '0 1px 3px rgba(0,0,0,0.02)' }}>
-          <div style={{ fontSize: '11px', fontWeight: 800, color: '#64748B', textTransform: 'uppercase' }}>
-            Held in Payment Protection
+          <div style={{ fontSize: '11px', fontWeight: 800, color: '#64748B', textTransform: 'uppercase', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+            <span>Held in Payment Protection</span>
+            <InfoHint
+              title="TIA Nodal Escrow"
+              description="Campaign deposits remain protected in RBI-compliant nodal escrow and are only released after you approve creator deliverables."
+              size={12}
+            />
           </div>
           <div style={{ fontSize: '28px', fontWeight: 900, color: '#0052FF', marginTop: '4px' }}>
             ₹1,10,000
@@ -56,8 +62,13 @@ export function FinancialsTab({
         </div>
 
         <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '14px', padding: '18px 20px', boxShadow: '0 1px 3px rgba(0,0,0,0.02)' }}>
-          <div style={{ fontSize: '11px', fontWeight: 800, color: '#64748B', textTransform: 'uppercase' }}>
-            Platform Commission
+          <div style={{ fontSize: '11px', fontWeight: 800, color: '#64748B', textTransform: 'uppercase', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+            <span>Platform Commission</span>
+            <InfoHint
+              title="Fee & TDS Structure"
+              description="TIA charges a flat 5.00% escrow & coordination fee and automates 1% statutory TDS compliance under Section 194J."
+              size={12}
+            />
           </div>
           <div style={{ fontSize: '28px', fontWeight: 900, color: '#0F172A', marginTop: '4px' }}>
             5.00%

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Check, Heart, Search, Star } from 'lucide-react';
 import { BlueCheckBadge } from '@/components/ui/blue-check-badge';
+import { InfoHint } from '@/components/ui/InfoHint';
 import {
   buildCampaignTimelinePhases,
   evaluateCampaignBatch,
@@ -302,8 +303,13 @@ export function MarketplaceTab({
               </div>
               <div style={{ minWidth: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                  <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#0F172A', margin: 0, letterSpacing: '-0.01em' }}>
-                    Profile Match Analytics
+                  <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#0F172A', margin: 0, letterSpacing: '-0.01em', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                    <span>Profile Match Analytics</span>
+                    <InfoHint
+                      title="Profile Match & Best Match"
+                      description="Scored from your verified engagement, niche relevance, audience geography, and SLA fit against this brief. Best Match requires at least one connected social channel."
+                      size={13}
+                    />
                   </h3>
                   {socialAccounts.some((a) => a.connected) && match.isBestMatch ? (
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '10.5px', fontWeight: 700, color: '#3730A3', backgroundColor: '#E0E7FF', padding: '2px 8px', borderRadius: '9999px' }}>
@@ -772,7 +778,14 @@ export function MarketplaceTab({
                     </div>
                     <div style={{ backgroundColor: '#FFFFFF', padding: '12px 10px', borderRadius: '14px', textAlign: 'center', border: '1px solid rgba(241, 245, 249, 0.9)', boxShadow: '0 2px 8px rgba(15, 23, 42, 0.02)' }}>
                       <div style={{ fontSize: '13.5px', fontWeight: 600, color: '#059669', lineHeight: 1.4 }}>100% Safe</div>
-                      <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 400, marginTop: '4px' }}>Escrow Vault</div>
+                      <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 400, marginTop: '4px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
+                        <span>Escrow Vault</span>
+                        <InfoHint
+                          title="TIA Escrow Vault"
+                          description="Brands fund campaign budgets upfront into nodal escrow before content production begins, guaranteeing payout once deliverables are approved."
+                          size={11}
+                        />
+                      </div>
                     </div>
                   </div>
                     );

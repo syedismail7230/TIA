@@ -1,5 +1,6 @@
 import React from 'react';
 import { ShieldCheckIcon, VideoCameraIcon, SendIcon } from '@/components/dashboard/icons';
+import { InfoHint } from '@/components/ui/InfoHint';
 import { BrandCollabThread } from './types';
 
 interface WorkspaceTabProps {
@@ -85,6 +86,11 @@ export function WorkspaceTab({
               <span style={{ fontSize: '11px', fontWeight: 800, color: '#059669', backgroundColor: '#ECFDF5', padding: '3px 8px', borderRadius: '6px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                 <ShieldCheckIcon size={13} color="#059669" />
                 <span>Protected Amount: ₹{activeCollab.agreedAmount.toLocaleString('en-IN')}</span>
+                <InfoHint
+                  title="Milestone Escrow Hold"
+                  description="These funds are secured in escrow for this collaboration and disbursed to the creator only after milestone deliverable approval."
+                  size={12}
+                />
               </span>
             </div>
           </div>

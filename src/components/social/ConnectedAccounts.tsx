@@ -40,6 +40,7 @@ import type {
   SyncAllResult,
 } from '@/lib/social/types';
 import { Skeleton, SocialAccountsSkeleton } from '@/components/ui/Skeleton';
+import { InfoHint } from '@/components/ui/InfoHint';
 
 export interface ConnectedAccountsProps {
   onStatusChange?: (platformLabel: string, connected: boolean) => void;
@@ -1665,8 +1666,13 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
 
               <div style={{ minWidth: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                  <h2 style={{ fontSize: '19px', fontWeight: 800, color: '#0F172A', margin: 0, letterSpacing: '-0.02em' }}>
-                    {selectedCard.title}
+                  <h2 style={{ fontSize: '19px', fontWeight: 800, color: '#0F172A', margin: 0, letterSpacing: '-0.02em', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                    <span>{selectedCard.title}</span>
+                    <InfoHint
+                      title="Read-Only OAuth Connection"
+                      description="Channels connect via official read-only OAuth tokens to verify followers, reach, and engagement. TIA never sees your password or posts without permission."
+                      size={14}
+                    />
                   </h2>
                   <span style={{ fontSize: '12px', fontWeight: 600, color: '#64748B' }}>Not linked</span>
                 </div>
@@ -1778,8 +1784,13 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
 
                   <div style={{ minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                      <h2 style={{ fontSize: '19px', fontWeight: 800, color: '#0F172A', margin: 0, letterSpacing: '-0.02em' }}>
-                        {snapshot?.displayName || selectedCard.title}
+                      <h2 style={{ fontSize: '19px', fontWeight: 800, color: '#0F172A', margin: 0, letterSpacing: '-0.02em', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                        <span>{snapshot?.displayName || selectedCard.title}</span>
+                        <InfoHint
+                          title="Automatic Real-Time Sync"
+                          description="Your connected channel metrics and daily insights stay synced automatically via official read-only OAuth tokens and power your public Verified Reach & Marketplace match score."
+                          size={14}
+                        />
                       </h2>
                       {isConnected ? (
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '12px', fontWeight: 700, color: '#059669' }}>

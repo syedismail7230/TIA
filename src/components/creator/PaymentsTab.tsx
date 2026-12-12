@@ -1,6 +1,7 @@
 import React from 'react';
 import { CreatorPayment, CreatorBankAccount } from './types';
 import { HashIcon } from './CreatorIcons';
+import { InfoHint } from '@/components/ui/InfoHint';
 
 interface PaymentsTabProps {
   showCreditsStoreView: boolean;
@@ -192,8 +193,13 @@ export function PaymentsTab({
               <div className="credits-store-split">
                 {/* Left Column */}
                 <div style={{ minWidth: 0 }}>
-                  <h2 style={{ fontSize: '28px', fontWeight: 800, color: '#0F172A', margin: '0 0 4px 0', letterSpacing: '-0.02em' }}>
-                    Buy Hashes
+                  <h2 style={{ fontSize: '28px', fontWeight: 800, color: '#0F172A', margin: '0 0 4px 0', letterSpacing: '-0.02em', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                    <span>Buy Hashes</span>
+                    <InfoHint
+                      title="What Are Application Hashes?"
+                      description="Hashes are campaign pitch tokens (1 Hash = 1 project application). Unused tokens never expire, and packs of 5–100 Hashes unlock progressive bulk savings up to 35%."
+                      size={16}
+                    />
                   </h2>
                   <p style={{ fontSize: '13px', color: '#64748B', margin: '0 0 28px 0' }}>
                     Select the amount of hashes you want to buy for pitching and campaign applications
@@ -582,28 +588,40 @@ export function PaymentsTab({
                   >
                     <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#16A34A' }} />
                     <span>Ledger-verified · Protected</span>
+                    <InfoHint
+                      title="Escrow & Ledger Protection"
+                      description="Brand budgets are secured upfront in RBI-compliant nodal escrow before work starts and released directly to your verified bank after milestone approval."
+                      size={12}
+                    />
                   </span>
 
-                  <button
-                    type="button"
-                    onClick={() => setShowCreditsStoreView(true)}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '5px',
-                      fontSize: '11.5px',
-                      fontWeight: 700,
-                      color: '#0052FF',
-                      backgroundColor: 'rgba(239, 246, 255, 0.9)',
-                      border: 'none',
-                      padding: '4px 12px',
-                      borderRadius: '9999px',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    <HashIcon size={11} color="#0052FF" />
-                    <span>{applyCredits} {applyCredits === 1 ? 'Hash' : 'Hashes'}</span>
-                  </button>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                    <button
+                      type="button"
+                      onClick={() => setShowCreditsStoreView(true)}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '5px',
+                        fontSize: '11.5px',
+                        fontWeight: 700,
+                        color: '#0052FF',
+                        backgroundColor: 'rgba(239, 246, 255, 0.9)',
+                        border: 'none',
+                        padding: '4px 12px',
+                        borderRadius: '9999px',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <HashIcon size={11} color="#0052FF" />
+                      <span>{applyCredits} {applyCredits === 1 ? 'Hash' : 'Hashes'}</span>
+                    </button>
+                    <InfoHint
+                      title="Application Hashes"
+                      description="Use 1 Hash to pitch on a brand campaign. Top up anytime with bundle discounts up to 35% off."
+                      size={13}
+                    />
+                  </span>
                 </div>
                 {hashSummary && (
                   <div style={{ marginTop: '6px', fontSize: '11px', color: '#64748B', fontWeight: 600 }}>
@@ -769,7 +787,14 @@ export function PaymentsTab({
                     boxShadow: '0 4px 20px rgba(15, 23, 42, 0.035)',
                   }}
                 >
-                  <div style={{ fontSize: '12px', color: '#64748B', fontWeight: 600 }}>Pending Release</div>
+                  <div style={{ fontSize: '12px', color: '#64748B', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                    <span>Pending Release</span>
+                    <InfoHint
+                      title="Pending Payout Release"
+                      description="Approved milestone earnings ready to claim to your verified bank account. Ensure a verified bank account is linked before claiming."
+                      size={12}
+                    />
+                  </div>
                   <div style={{ fontSize: '21px', fontWeight: 700, color: '#0F172A', marginTop: '6px', letterSpacing: '-0.025em' }}>
                     {hideBalances ? '₹••••' : `₹${totalUnpaidGross.toLocaleString('en-IN')}.00`}
                   </div>
