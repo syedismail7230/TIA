@@ -542,61 +542,64 @@ export function CreatorSettingsTab({
                   )}
                 </div>
               ) : (
-                /* DEDICATED MOBILE SUB-PAGE WITH BACK BUTTON */
-                <div
-                  style={{
-                    backgroundColor: '#FFFFFF',
-                    borderRadius: '16px',
-                    border: '1px solid #E2E8F0',
-                    padding: '18px 18px',
-                    boxShadow: '0 1px 3px rgba(0, 0, 0, 0.02)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '18px',
-                  }}
-                >
-                  {/* Top Sub-Page Header */}
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '12px',
-                      paddingBottom: '14px',
-                      borderBottom: '1px solid #F1F5F9',
-                    }}
-                  >
+                /* DEDICATED MOBILE SUB-PAGE WITH BACK BUTTON ABOVE CARD */
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  <div>
                     <button
                       type="button"
                       onClick={() => setMobileSettingsSubPage(null)}
                       style={{
                         display: 'inline-flex',
                         alignItems: 'center',
-                        gap: '5px',
-                        padding: '6px 12px',
-                        backgroundColor: '#F8FAFC',
-                        border: '1px solid #CBD5E1',
-                        borderRadius: '8px',
-                        fontSize: '12px',
+                        gap: '6px',
+                        padding: '8px 14px',
+                        backgroundColor: '#FFFFFF',
+                        border: '1px solid #E2E8F0',
+                        borderRadius: '999px',
+                        fontSize: '12.5px',
                         fontWeight: 700,
-                        color: '#334155',
+                        color: '#0F172A',
                         cursor: 'pointer',
-                        flexShrink: 0,
+                        boxShadow: '0 2px 8px rgba(15, 23, 42, 0.04)',
                       }}
                     >
-                      ← Back
+                      <span>← Back</span>
                     </button>
-
-                    <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#0F172A', margin: 0, display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                      {getSettingsSvgIcon(mobileSettingsSubPage, 18, '#0052FF')}
-                      <span>
-                        {mobileSettingsSubPage === 'profile' && 'Profile & Bio'}
-                        {mobileSettingsSubPage === 'rates' && 'Commercial Rates'}
-                        {mobileSettingsSubPage === 'payouts' && 'Payout & Taxes'}
-                        {mobileSettingsSubPage === 'notifications' && 'Notifications'}
-                        {mobileSettingsSubPage === 'security' && 'Security'}
-                      </span>
-                    </h3>
                   </div>
+
+                  <div
+                    style={{
+                      backgroundColor: '#FFFFFF',
+                      borderRadius: '16px',
+                      border: '1px solid #E2E8F0',
+                      padding: '18px 18px',
+                      boxShadow: '0 1px 3px rgba(0, 0, 0, 0.02)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '18px',
+                    }}
+                  >
+                    {/* Top Sub-Page Title Header */}
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '10px',
+                        paddingBottom: '14px',
+                        borderBottom: '1px solid #F1F5F9',
+                      }}
+                    >
+                      <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#0F172A', margin: 0, display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                        {getSettingsSvgIcon(mobileSettingsSubPage, 18, '#0052FF')}
+                        <span>
+                          {mobileSettingsSubPage === 'profile' && 'Profile & Bio'}
+                          {mobileSettingsSubPage === 'rates' && 'Commercial Rates'}
+                          {mobileSettingsSubPage === 'payouts' && 'Payout & Taxes'}
+                          {mobileSettingsSubPage === 'notifications' && 'Notifications'}
+                          {mobileSettingsSubPage === 'security' && 'Security'}
+                        </span>
+                      </h3>
+                    </div>
 
                   {/* Form Component for Active Mobile SubPage */}
                   {mobileSettingsSubPage === 'profile' && (
@@ -975,6 +978,7 @@ export function CreatorSettingsTab({
                         'Save Changes'
                       )}
                     </button>
+                  </div>
                   </div>
                 </div>
               )}
