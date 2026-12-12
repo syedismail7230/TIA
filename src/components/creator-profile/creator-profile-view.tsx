@@ -21,7 +21,6 @@ import {
   Plus,
   Share2,
   ShieldCheck,
-  SlidersHorizontal,
   Star,
   User,
   X,
@@ -1347,26 +1346,7 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
                 </button>
               )}
 
-              {isViewingAsOwner ? (
-                <Link
-                  href="/creator?tab=settings"
-                  style={{
-                    padding: '9px 16px',
-                    borderRadius: '9999px',
-                    backgroundColor: '#0052FF',
-                    color: '#FFFFFF',
-                    fontSize: '12.5px',
-                    fontWeight: 600,
-                    textDecoration: 'none',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                  }}
-                >
-                  <SlidersHorizontal size={13} />
-                  <span>Profile settings</span>
-                </Link>
-              ) : (
+              {!isViewingAsOwner && (
                 <button
                   type="button"
                   onClick={() => {
@@ -1387,27 +1367,6 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
                   Book Collaboration
                 </button>
               )}
-
-              <button
-                type="button"
-                onClick={handleCopyProfileLink}
-                style={{
-                  padding: '9px 14px',
-                  borderRadius: '9999px',
-                  border: '1px solid #E2E8F0',
-                  backgroundColor: copiedLink ? '#ECFDF5' : '#FFFFFF',
-                  color: copiedLink ? '#059669' : '#334155',
-                  fontSize: '12.5px',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                }}
-              >
-                {copiedLink ? <Check size={14} /> : <Share2 size={14} />}
-                <span>{copiedLink ? 'Copied' : 'Share'}</span>
-              </button>
             </div>
           </div>
         </section>
