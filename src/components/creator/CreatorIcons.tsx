@@ -139,6 +139,20 @@ export function XIcon({ size = 15 }: { size?: number }) {
   );
 }
 
+export function LinkedInIcon({ size = 15 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <rect width="24" height="24" rx="6" fill="#0A66C2" />
+      <circle cx="8" cy="8.2" r="1.35" fill="#FFFFFF" />
+      <rect x="6.8" y="10.6" width="2.4" height="7.2" rx="0.5" fill="#FFFFFF" />
+      <path
+        d="M11.4 10.6H13.7V11.6C14.1 10.9 14.9 10.4 16 10.4C17.8 10.4 18.6 11.6 18.6 13.6V17.8H16.2V14C16.2 13 15.8 12.4 14.9 12.4C14 12.4 13.8 13 13.8 14V17.8H11.4V10.6Z"
+        fill="#FFFFFF"
+      />
+    </svg>
+  );
+}
+
 export function PinterestIcon({ size = 15 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none">

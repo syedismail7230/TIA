@@ -15,7 +15,13 @@ import {
   User,
 } from 'lucide-react';
 import { CreatorSettingsProfile, CreatorSettingsRates, CreatorBankAccount } from './types';
-import { HashIcon } from './CreatorIcons';
+import {
+  HashIcon,
+  InstagramIcon,
+  LinkedInIcon,
+  XIcon,
+  YouTubeIcon,
+} from './CreatorIcons';
 import { sanitizeAvatarUrl } from '@/lib/auth/avatar';
 
 const getSettingsSvgIcon = (id: string | null, size = 18, color = '#0052FF') => {
@@ -252,6 +258,280 @@ export function CreatorSettingsTab({
             </button>
           );
         })}
+      </div>
+    </div>
+  );
+
+  const deliverableRateItems = [
+    {
+      key: 'youtubeDedicated',
+      platform: 'YouTube',
+      title: 'Dedicated Review',
+      iconBg: '#FEF2F2',
+      icon: <YouTubeIcon size={18} />,
+    },
+    {
+      key: 'youtubeIntegration',
+      platform: 'YouTube',
+      title: '60s Integration',
+      iconBg: '#FEF2F2',
+      icon: <YouTubeIcon size={18} />,
+    },
+    {
+      key: 'instagramReel',
+      platform: 'Instagram',
+      title: 'Reel (60-90s)',
+      iconBg: '#FDF2F8',
+      icon: <InstagramIcon size={18} />,
+    },
+    {
+      key: 'instagramStory',
+      platform: 'Instagram',
+      title: 'Story (3 Slides + Link)',
+      iconBg: '#FDF2F8',
+      icon: <InstagramIcon size={18} />,
+    },
+    {
+      key: 'linkedinPost',
+      platform: 'LinkedIn',
+      title: 'Sponsored Post',
+      iconBg: '#EFF6FF',
+      icon: <LinkedInIcon size={18} />,
+    },
+    {
+      key: 'twitterThread',
+      platform: 'X / Twitter',
+      title: 'Dedicated Thread',
+      iconBg: '#F1F5F9',
+      icon: <XIcon size={18} />,
+    },
+  ] as const;
+
+  const renderCommercialRatesSection = (compact = false) => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: compact ? '14px' : '18px' }}>
+      {/* Payout & Tax Disclosure */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'flex-start',
+          gap: '10px',
+          padding: compact ? '11px 12px' : '12px 14px',
+          backgroundColor: '#F8FAFF',
+          border: '1px solid #DBEAFE',
+          borderRadius: '12px',
+        }}
+      >
+        <Info size={16} color="#0052FF" style={{ flexShrink: 0, marginTop: '2px' }} />
+        <div>
+          {!compact && (
+            <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#1E3A8A', marginBottom: '2px' }}>
+              TIA Fee &amp; Milestone Payout Transparency
+            </div>
+          )}
+          <div style={{ fontSize: compact ? '11.5px' : '12px', color: '#1E3A8A', lineHeight: 1.45 }}>
+            Payouts are disbursed directly into your verified bank upon deliverable approval, after{' '}
+            <strong>5% TIA fee</strong> and <strong>1% TDS</strong> (Sec 194J).
+          </div>
+        </div>
+      </div>
+
+      {/* Minimum Campaign Budget Highlight Row */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '12px',
+          padding: compact ? '12px 14px' : '14px 16px',
+          backgroundColor: '#F8FAFC',
+          border: '1px solid #E2E8F0',
+          borderRadius: '14px',
+        }}
+      >
+        <div style={{ minWidth: 0 }}>
+          <div style={{ fontSize: compact ? '13px' : '13.5px', fontWeight: 700, color: '#0F172A' }}>
+            Minimum Campaign Budget
+          </div>
+          <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '2px' }}>
+            Briefs below this amount are auto-filtered
+          </div>
+        </div>
+        <div
+          style={{
+            position: 'relative',
+            width: compact ? '112px' : '136px',
+            flexShrink: 0,
+          }}
+        >
+          <span
+            style={{
+              position: 'absolute',
+              left: '11px',
+              top: '50%',
+              transform: 'translateY(-50%)',
+              fontSize: '12.5px',
+              fontWeight: 700,
+              color: '#64748B',
+              pointerEvents: 'none',
+            }}
+          >
+            ₹
+          </span>
+          <input
+            type="number"
+            min={0}
+            aria-label="Minimum Campaign Budget in INR"
+            value={settingsRates.minCollabBudget}
+            onChange={(e) => setSettingsRates({ ...settingsRates, minCollabBudget: Number(e.target.value) })}
+            style={{
+              width: '100%',
+              padding: '8px 10px 8px 24px',
+              borderRadius: '10px',
+              border: '1px solid #CBD5E1',
+              backgroundColor: '#FFFFFF',
+              fontSize: '13.5px',
+              color: '#0F172A',
+              fontWeight: 700,
+              textAlign: 'right',
+              fontVariantNumeric: 'tabular-nums',
+              outline: 'none',
+              boxSizing: 'border-box',
+            }}
+          />
+        </div>
+      </div>
+
+      {/* Deliverable Rate List */}
+      <div>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            padding: '0 2px',
+            marginBottom: '8px',
+          }}
+        >
+          <span
+            style={{
+              fontSize: '11px',
+              fontWeight: 700,
+              color: '#64748B',
+              letterSpacing: '0.06em',
+              textTransform: 'uppercase',
+            }}
+          >
+            Standard Deliverable Rates
+          </span>
+          <span style={{ fontSize: '11px', fontWeight: 600, color: '#94A3B8' }}>
+            INR / deliverable
+          </span>
+        </div>
+
+        <div
+          style={{
+            backgroundColor: '#FFFFFF',
+            borderRadius: '14px',
+            border: '1px solid #E2E8F0',
+            overflow: 'hidden',
+          }}
+        >
+          {deliverableRateItems.map((item, idx) => (
+            <div
+              key={item.key}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '12px',
+                padding: compact ? '11px 12px' : '12px 16px',
+                borderBottom:
+                  idx < deliverableRateItems.length - 1 ? '1px solid #F1F5F9' : 'none',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '11px', minWidth: 0, flex: 1 }}>
+                <div
+                  style={{
+                    width: '34px',
+                    height: '34px',
+                    borderRadius: '10px',
+                    backgroundColor: item.iconBg,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                  }}
+                >
+                  {item.icon}
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <div
+                    style={{
+                      fontSize: compact ? '13px' : '13.5px',
+                      fontWeight: 600,
+                      color: '#0F172A',
+                      lineHeight: 1.25,
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                    }}
+                  >
+                    {item.title}
+                  </div>
+                  <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '1px' }}>
+                    {item.platform}
+                  </div>
+                </div>
+              </div>
+
+              <div
+                style={{
+                  position: 'relative',
+                  width: compact ? '106px' : '128px',
+                  flexShrink: 0,
+                }}
+              >
+                <span
+                  style={{
+                    position: 'absolute',
+                    left: '10px',
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    fontSize: '12px',
+                    fontWeight: 700,
+                    color: '#64748B',
+                    pointerEvents: 'none',
+                  }}
+                >
+                  ₹
+                </span>
+                <input
+                  type="number"
+                  min={0}
+                  aria-label={`${item.platform} ${item.title} rate in INR`}
+                  value={(settingsRates as any)[item.key]}
+                  onChange={(e) =>
+                    setSettingsRates({ ...settingsRates, [item.key]: Number(e.target.value) })
+                  }
+                  style={{
+                    width: '100%',
+                    padding: compact ? '7px 9px 7px 22px' : '8px 10px 8px 24px',
+                    borderRadius: '10px',
+                    border: '1px solid #E2E8F0',
+                    backgroundColor: '#F8FAFC',
+                    fontSize: '13.5px',
+                    color: '#0F172A',
+                    fontWeight: 700,
+                    textAlign: 'right',
+                    fontVariantNumeric: 'tabular-nums',
+                    outline: 'none',
+                    boxSizing: 'border-box',
+                  }}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -750,57 +1030,7 @@ export function CreatorSettingsTab({
                     </div>
                   )}
 
-                  {mobileSettingsSubPage === 'rates' && (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                      <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
-                        <Info size={16} color="#0052FF" style={{ flexShrink: 0, marginTop: '2px' }} />
-                        <div style={{ fontSize: '11.5px', color: '#1E3A8A', lineHeight: 1.4 }}>
-                          All campaign payouts are disbursed directly by TIA into your bank upon deliverable approval, after <strong>5% TIA fee</strong> and <strong>1% TDS</strong> (Sec 194J).
-                        </div>
-                      </div>
-
-                      <div>
-                        <label style={{ fontSize: '12px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '5px' }}>
-                          Minimum Campaign Budget (INR)
-                        </label>
-                        <div style={{ position: 'relative' }}>
-                          <span style={{ position: 'absolute', left: '12px', top: '9px', fontSize: '13px', fontWeight: 700, color: '#64748B' }}>₹</span>
-                          <input
-                            type="number"
-                            value={settingsRates.minCollabBudget}
-                            onChange={(e) => setSettingsRates({ ...settingsRates, minCollabBudget: Number(e.target.value) })}
-                            style={{ width: '100%', padding: '9px 12px 9px 28px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', color: '#0F172A', fontWeight: 700, outline: 'none', boxSizing: 'border-box' }}
-                          />
-                        </div>
-                      </div>
-
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                        {[
-                          { key: 'youtubeDedicated', label: 'YouTube Dedicated Review', defaultVal: settingsRates.youtubeDedicated },
-                          { key: 'youtubeIntegration', label: 'YouTube 60s Integration', defaultVal: settingsRates.youtubeIntegration },
-                          { key: 'instagramReel', label: 'Instagram Reel (60-90s)', defaultVal: settingsRates.instagramReel },
-                          { key: 'instagramStory', label: 'Instagram Story (3 Slides + Link)', defaultVal: settingsRates.instagramStory },
-                          { key: 'linkedinPost', label: 'LinkedIn Sponsored Post', defaultVal: settingsRates.linkedinPost },
-                          { key: 'twitterThread', label: 'X/Twitter Dedicated Thread', defaultVal: settingsRates.twitterThread },
-                        ].map((item) => (
-                          <div key={item.key} style={{ padding: '12px', backgroundColor: '#F8FAFC', borderRadius: '10px', border: '1px solid #E2E8F0' }}>
-                            <label style={{ fontSize: '12px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>
-                              {item.label}
-                            </label>
-                            <div style={{ position: 'relative' }}>
-                              <span style={{ position: 'absolute', left: '10px', top: '7px', fontSize: '12px', fontWeight: 700, color: '#64748B' }}>₹</span>
-                              <input
-                                type="number"
-                                value={(settingsRates as any)[item.key]}
-                                onChange={(e) => setSettingsRates({ ...settingsRates, [item.key]: Number(e.target.value) })}
-                                style={{ width: '100%', padding: '7px 10px 7px 24px', borderRadius: '6px', border: '1px solid #CBD5E1', fontSize: '13px', color: '#0F172A', fontWeight: 700, outline: 'none', boxSizing: 'border-box', backgroundColor: '#FFFFFF' }}
-                              />
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
+                  {mobileSettingsSubPage === 'rates' && renderCommercialRatesSection(true)}
 
                   {mobileSettingsSubPage === 'payouts' && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
@@ -1392,99 +1622,7 @@ export function CreatorSettingsTab({
               )}
 
               {/* SUB-TAB 2: COMMERCIAL RATES & RATE CARD */}
-              {settingsActiveSubTab === 'rates' && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-                  {/* Payout & Tax Fee Banner */}
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'flex-start',
-                      gap: '10px',
-                    }}
-                  >
-                    <Info size={18} color="#0052FF" style={{ flexShrink: 0, marginTop: '2px' }} />
-                    <div>
-                      <div style={{ fontSize: '13px', fontWeight: 800, color: '#1E40AF' }}>
-                        TIA Fee &amp; Milestone Payout Transparency
-                      </div>
-                      <div style={{ fontSize: '12px', color: '#1E3A8A', marginTop: '2px', lineHeight: 1.45 }}>
-                        All client campaign payments are disbursed directly by TIA into your verified bank account upon milestone deliverable approval, after deducting a <strong>5% platform fee</strong> and <strong>1% TDS</strong> (under Section 194J of the IT Act with verified PAN).
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Minimum Collab Budget */}
-                  <div style={{ maxWidth: '320px' }}>
-                    <label style={{ fontSize: '12px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '5px' }}>
-                      Minimum Campaign Budget (INR)
-                    </label>
-                    <div style={{ position: 'relative' }}>
-                      <span style={{ position: 'absolute', left: '12px', top: '9px', fontSize: '13px', fontWeight: 700, color: '#64748B' }}>₹</span>
-                      <input
-                        type="number"
-                        value={settingsRates.minCollabBudget}
-                        onChange={(e) => setSettingsRates({ ...settingsRates, minCollabBudget: Number(e.target.value) })}
-                        style={{
-                          width: '100%',
-                          padding: '9px 12px 9px 28px',
-                          borderRadius: '8px',
-                          border: '1px solid #CBD5E1',
-                          fontSize: '13px',
-                          color: '#0F172A',
-                          fontWeight: 700,
-                          outline: 'none',
-                          boxSizing: 'border-box',
-                        }}
-                      />
-                    </div>
-                    <div style={{ fontSize: '11px', color: '#64748B', marginTop: '3px' }}>
-                      Briefs below this amount will be automatically filtered.
-                    </div>
-                  </div>
-
-                  {/* Deliverable Rate Card Grid */}
-                  <div>
-                    <h3 style={{ fontSize: '14px', fontWeight: 800, color: '#0F172A', margin: '0 0 12px 0' }}>
-                      Standard Deliverable Rates
-                    </h3>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '14px' }}>
-                      {[
-                        { key: 'youtubeDedicated', label: 'YouTube Dedicated Review', defaultVal: settingsRates.youtubeDedicated },
-                        { key: 'youtubeIntegration', label: 'YouTube 60s Integration', defaultVal: settingsRates.youtubeIntegration },
-                        { key: 'instagramReel', label: 'Instagram Reel (60-90s)', defaultVal: settingsRates.instagramReel },
-                        { key: 'instagramStory', label: 'Instagram Story (3 Slides + Link)', defaultVal: settingsRates.instagramStory },
-                        { key: 'linkedinPost', label: 'LinkedIn Sponsored Post', defaultVal: settingsRates.linkedinPost },
-                        { key: 'twitterThread', label: 'X/Twitter Dedicated Thread', defaultVal: settingsRates.twitterThread },
-                      ].map((item) => (
-                        <div key={item.key}>
-                          <label style={{ fontSize: '12px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '5px' }}>
-                            {item.label}
-                          </label>
-                          <div style={{ position: 'relative' }}>
-                            <span style={{ position: 'absolute', left: '12px', top: '9px', fontSize: '13px', fontWeight: 700, color: '#64748B' }}>₹</span>
-                            <input
-                              type="number"
-                              value={(settingsRates as any)[item.key]}
-                              onChange={(e) => setSettingsRates({ ...settingsRates, [item.key]: Number(e.target.value) })}
-                              style={{
-                                width: '100%',
-                                padding: '9px 12px 9px 28px',
-                                borderRadius: '8px',
-                                border: '1px solid #CBD5E1',
-                                fontSize: '13px',
-                                color: '#0F172A',
-                                fontWeight: 700,
-                                outline: 'none',
-                                boxSizing: 'border-box',
-                              }}
-                            />
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
+              {settingsActiveSubTab === 'rates' && renderCommercialRatesSection(false)}
 
               {/* SUB-TAB 3: PAYOUT & TAXES */}
               {settingsActiveSubTab === 'payouts' && (
