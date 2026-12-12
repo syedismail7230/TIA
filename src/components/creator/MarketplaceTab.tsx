@@ -1156,38 +1156,56 @@ export function MarketplaceTab({
               </div>
             )}
 
-            {/* Embedded CSS for seamless desktop/mobile filter responsiveness & Best Match fade glow */}
+            {/* Embedded CSS for seamless desktop/mobile filter responsiveness & moving Best Match perimeter glow */}
             <style>{`
-              @keyframes tiaBestMatchGlowFade {
-                0%, 100% {
-                  border-color: rgba(99, 102, 241, 0.35);
-                  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05), 0 0 0 1px rgba(0, 82, 255, 0.10), 0 0 18px rgba(0, 82, 255, 0.08);
-                }
-                50% {
-                  border-color: rgba(0, 82, 255, 0.65);
-                  box-shadow: 0 8px 26px rgba(0, 82, 255, 0.16), 0 0 0 4px rgba(99, 102, 241, 0.16), 0 0 32px rgba(79, 70, 229, 0.22);
-                }
-              }
-              @keyframes tiaBestMatchBadgeFade {
+              @keyframes tiaBestMatchOrbit {
                 0% {
-                  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06), 0 0 0 0 rgba(99, 102, 241, 0.48);
-                }
-                70% {
-                  box-shadow: 0 2px 10px rgba(79, 70, 229, 0.22), 0 0 0 7px rgba(99, 102, 241, 0);
+                  transform: translate(-50%, -50%) rotate(0deg);
                 }
                 100% {
-                  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06), 0 0 0 0 rgba(99, 102, 241, 0);
+                  transform: translate(-50%, -50%) rotate(360deg);
                 }
               }
-              .upfluence-card-best-match {
-                animation: tiaBestMatchGlowFade 3s ease-in-out infinite;
+              .tia-best-match-wrap {
+                position: relative;
+                border-radius: 20px;
+                padding: 2.5px;
+                display: flex;
+                flex-direction: column;
+                height: 100%;
+                box-sizing: border-box;
+                transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
               }
-              .tia-best-match-pill {
-                animation: tiaBestMatchBadgeFade 2.4s ease-out infinite;
+              .tia-best-match-wrap:hover {
+                transform: translateY(-3px);
+              }
+              .tia-best-match-wrap .upfluence-card:hover {
+                transform: none !important;
+                box-shadow: none !important;
+              }
+              .tia-best-match-orbit-spinner {
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                width: 260%;
+                height: 0;
+                padding-bottom: 260%;
+                background: conic-gradient(
+                  from 0deg,
+                  rgba(0, 82, 255, 0.06) 0deg,
+                  rgba(59, 130, 246, 0.24) 50deg,
+                  #0052FF 115deg,
+                  #2563EB 150deg,
+                  #60A5FA 178deg,
+                  rgba(96, 165, 250, 0.26) 215deg,
+                  rgba(0, 82, 255, 0.06) 260deg,
+                  rgba(0, 82, 255, 0.06) 360deg
+                );
+                animation: tiaBestMatchOrbit 3.4s linear infinite;
+                will-change: transform;
               }
               @media (prefers-reduced-motion: reduce) {
-                .upfluence-card-best-match,
-                .tia-best-match-pill {
+                .tia-best-match-orbit-spinner {
                   animation: none !important;
                 }
               }
@@ -2568,15 +2586,17 @@ export function MarketplaceTab({
                   const alreadyApplied = isCampaignApplied(camp);
                   const cardVisuals = getAnonymousCampaignVisuals(String(camp.id || cleanBrandName));
 
-                  return (
+                  const cardElement = (
                   <div
-                    key={camp.id}
-                    className={isCardBestMatch ? 'upfluence-card upfluence-card-best-match' : 'upfluence-card'}
+                    key={isCardBestMatch ? undefined : camp.id}
+                    className="upfluence-card"
                     style={{
                       backgroundColor: '#FFFFFF',
-                      border: isCardBestMatch ? '1.5px solid rgba(99, 102, 241, 0.45)' : '1px solid #E2E8F0',
-                      borderRadius: '18px',
+                      border: isCardBestMatch ? 'none' : '1px solid #E2E8F0',
+                      borderRadius: isCardBestMatch ? '17.5px' : '18px',
                       position: 'relative',
+                      zIndex: 2,
+                      flex: 1,
                       display: 'flex',
                       flexDirection: 'column',
                       justifyContent: 'space-between',
@@ -2634,9 +2654,8 @@ export function MarketplaceTab({
 
                         {isCardBestMatch && (
                           <div
-                            className="tia-best-match-pill"
                             style={{
-                              backgroundColor: 'rgba(224, 231, 255, 0.92)',
+                              backgroundColor: 'rgba(224, 231, 255, 0.90)',
                               backdropFilter: 'blur(8px)',
                               WebkitBackdropFilter: 'blur(8px)',
                               color: '#3730A3',
@@ -2645,6 +2664,7 @@ export function MarketplaceTab({
                               fontSize: '12px',
                               fontWeight: 600,
                               letterSpacing: '-0.01em',
+                              boxShadow: '0 2px 8px rgba(15, 23, 42, 0.06)',
                               display: 'inline-flex',
                               alignItems: 'center',
                               gap: '5px',
@@ -2932,6 +2952,46 @@ export function MarketplaceTab({
                       </div>
                     </div>
                   </div>
+                  );
+
+                  if (!isCardBestMatch) {
+                    return cardElement;
+                  }
+
+                  return (
+                    <div key={camp.id} className="tia-best-match-wrap">
+                      {/* Soft ambient moving glow halo */}
+                      <div
+                        aria-hidden="true"
+                        style={{
+                          position: 'absolute',
+                          inset: '-3px',
+                          borderRadius: '22px',
+                          overflow: 'hidden',
+                          filter: 'blur(11px)',
+                          opacity: 0.72,
+                          pointerEvents: 'none',
+                          zIndex: 0,
+                        }}
+                      >
+                        <div className="tia-best-match-orbit-spinner" />
+                      </div>
+                      {/* Crisp 2.5px traveling perimeter border */}
+                      <div
+                        aria-hidden="true"
+                        style={{
+                          position: 'absolute',
+                          inset: 0,
+                          borderRadius: '20px',
+                          overflow: 'hidden',
+                          pointerEvents: 'none',
+                          zIndex: 1,
+                        }}
+                      >
+                        <div className="tia-best-match-orbit-spinner" />
+                      </div>
+                      {cardElement}
+                    </div>
                   );
                 })}
               </div>
