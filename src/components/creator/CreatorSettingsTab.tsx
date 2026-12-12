@@ -780,29 +780,30 @@ export function CreatorSettingsTab({
                       <QrCode size={15} strokeWidth={2.2} color="#0052FF" />
                       <span>{showCreatorPass ? 'Hide creator pass' : 'View my creator pass'}</span>
                     </button>
-                  </div>
 
-                  {/* Smooth Slide-Down QR Code Reveal (pushes menu sections cleanly down) */}
-                  <div
-                    aria-hidden={!showCreatorPass}
-                    style={{
-                      display: 'grid',
-                      gridTemplateRows: showCreatorPass ? '1fr' : '0fr',
-                      opacity: showCreatorPass ? 1 : 0,
-                      marginTop: showCreatorPass ? '0px' : '-18px',
-                      pointerEvents: showCreatorPass ? 'auto' : 'none',
-                      transition:
-                        'grid-template-rows 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, margin-top 0.38s cubic-bezier(0.22, 1, 0.36, 1)',
-                    }}
-                  >
-                    <div style={{ overflow: 'hidden' }}>
+                    {/* Smooth Slide-Down QR Code Reveal (pushes menu sections cleanly down) */}
+                    <div
+                      aria-hidden={!showCreatorPass}
+                      style={{
+                        width: '100%',
+                        height: showCreatorPass ? '212px' : '0px',
+                        opacity: showCreatorPass ? 1 : 0,
+                        overflow: 'hidden',
+                        pointerEvents: showCreatorPass ? 'auto' : 'none',
+                        willChange: 'height, opacity',
+                        transition:
+                          'height 0.48s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.36s cubic-bezier(0.32, 0.72, 0, 1)',
+                      }}
+                    >
                       <div
                         style={{
-                          padding: '6px 0 4px 0',
+                          padding: '20px 0 8px 0',
                           display: 'flex',
                           justifyContent: 'center',
-                          transform: showCreatorPass ? 'translateY(0)' : 'translateY(-10px)',
-                          transition: 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)',
+                          transform: showCreatorPass ? 'translateY(0) scale(1)' : 'translateY(-16px) scale(0.92)',
+                          transformOrigin: 'top center',
+                          willChange: 'transform',
+                          transition: 'transform 0.48s cubic-bezier(0.32, 0.72, 0, 1)',
                         }}
                       >
                         <svg
