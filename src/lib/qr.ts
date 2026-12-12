@@ -1,5 +1,6 @@
 /**
- * Minimal ISO/IEC 18004 QR Code matrix generator (Byte mode, Error Correction Level M, Versions 1-10).
+ * Minimal ISO/IEC 18004 QR Code matrix generator (Byte mode, Error Correction Level H, Versions 1-10).
+ * Level H provides 30% error recovery redundancy so center logo overlays remain scannable.
  * Zero external runtime dependencies; safe for both browser and Node environments.
  */
 
@@ -52,7 +53,7 @@ function computeRsRemainder(data: Uint8Array, ecLen: number): Uint8Array {
   return rem;
 }
 
-interface VersionSpecM {
+interface VersionSpecH {
   version: number;
   size: number;
   dataCodewords: number;
@@ -64,17 +65,17 @@ interface VersionSpecM {
   align: number[];
 }
 
-const QR_VERSIONS_M: VersionSpecM[] = [
-  { version: 1, size: 21, dataCodewords: 16, ecPerBlock: 10, g1Blocks: 1, g1Data: 16, g2Blocks: 0, g2Data: 0, align: [] },
-  { version: 2, size: 25, dataCodewords: 28, ecPerBlock: 16, g1Blocks: 1, g1Data: 28, g2Blocks: 0, g2Data: 0, align: [6, 18] },
-  { version: 3, size: 29, dataCodewords: 44, ecPerBlock: 26, g1Blocks: 1, g1Data: 44, g2Blocks: 0, g2Data: 0, align: [6, 22] },
-  { version: 4, size: 33, dataCodewords: 64, ecPerBlock: 18, g1Blocks: 2, g1Data: 32, g2Blocks: 0, g2Data: 0, align: [6, 26] },
-  { version: 5, size: 37, dataCodewords: 86, ecPerBlock: 24, g1Blocks: 2, g1Data: 43, g2Blocks: 0, g2Data: 0, align: [6, 30] },
-  { version: 6, size: 41, dataCodewords: 108, ecPerBlock: 16, g1Blocks: 4, g1Data: 27, g2Blocks: 0, g2Data: 0, align: [6, 34] },
-  { version: 7, size: 45, dataCodewords: 124, ecPerBlock: 18, g1Blocks: 4, g1Data: 31, g2Blocks: 0, g2Data: 0, align: [6, 22, 38] },
-  { version: 8, size: 49, dataCodewords: 154, ecPerBlock: 22, g1Blocks: 2, g1Data: 38, g2Blocks: 2, g2Data: 39, align: [6, 24, 42] },
-  { version: 9, size: 53, dataCodewords: 182, ecPerBlock: 22, g1Blocks: 3, g1Data: 36, g2Blocks: 2, g2Data: 37, align: [6, 26, 46] },
-  { version: 10, size: 57, dataCodewords: 216, ecPerBlock: 26, g1Blocks: 4, g1Data: 43, g2Blocks: 1, g2Data: 44, align: [6, 28, 50] },
+const QR_VERSIONS_H: VersionSpecH[] = [
+  { version: 1, size: 21, dataCodewords: 9, ecPerBlock: 17, g1Blocks: 1, g1Data: 9, g2Blocks: 0, g2Data: 0, align: [] },
+  { version: 2, size: 25, dataCodewords: 16, ecPerBlock: 28, g1Blocks: 1, g1Data: 16, g2Blocks: 0, g2Data: 0, align: [6, 18] },
+  { version: 3, size: 29, dataCodewords: 26, ecPerBlock: 22, g1Blocks: 2, g1Data: 13, g2Blocks: 0, g2Data: 0, align: [6, 22] },
+  { version: 4, size: 33, dataCodewords: 36, ecPerBlock: 16, g1Blocks: 4, g1Data: 9, g2Blocks: 0, g2Data: 0, align: [6, 26] },
+  { version: 5, size: 37, dataCodewords: 46, ecPerBlock: 22, g1Blocks: 2, g1Data: 11, g2Blocks: 2, g2Data: 12, align: [6, 30] },
+  { version: 6, size: 41, dataCodewords: 60, ecPerBlock: 28, g1Blocks: 4, g1Data: 15, g2Blocks: 0, g2Data: 0, align: [6, 34] },
+  { version: 7, size: 45, dataCodewords: 66, ecPerBlock: 26, g1Blocks: 4, g1Data: 13, g2Blocks: 1, g2Data: 14, align: [6, 22, 38] },
+  { version: 8, size: 49, dataCodewords: 86, ecPerBlock: 26, g1Blocks: 4, g1Data: 14, g2Blocks: 2, g2Data: 15, align: [6, 24, 42] },
+  { version: 9, size: 53, dataCodewords: 100, ecPerBlock: 24, g1Blocks: 4, g1Data: 12, g2Blocks: 4, g2Data: 13, align: [6, 26, 46] },
+  { version: 10, size: 57, dataCodewords: 122, ecPerBlock: 28, g1Blocks: 6, g1Data: 15, g2Blocks: 2, g2Data: 16, align: [6, 28, 50] },
 ];
 
 function encodeUtf8Bytes(input: string): Uint8Array {
@@ -94,7 +95,7 @@ function appendBits(target: number[], value: number, bitLen: number) {
   }
 }
 
-function buildCodewords(bytes: Uint8Array, spec: VersionSpecM): number[] {
+function buildCodewords(bytes: Uint8Array, spec: VersionSpecH): number[] {
   const bits: number[] = [];
   const charCountBits = spec.version <= 9 ? 8 : 16;
 
@@ -183,8 +184,8 @@ function drawAlignment(modules: Uint8Array, isFunc: Uint8Array, size: number, ce
   }
 }
 
-function computeFormatBitsM(mask: number): number {
-  const data = (0b00 << 3) | mask; // ECC Level M = 00
+function computeFormatBitsH(mask: number): number {
+  const data = (0b10 << 3) | mask; // ECC Level H = 10
   let rem = data << 10;
   const gen = 0x537;
   for (let i = 14; i >= 10; i--) {
@@ -207,7 +208,7 @@ function computeVersionBits(version: number): number {
 }
 
 function writeFormatAndVersion(modules: Uint8Array, isFunc: Uint8Array, size: number, version: number, mask: number) {
-  const fmt = computeFormatBitsM(mask);
+  const fmt = computeFormatBitsH(mask);
 
   // Copy 1 around top-left finder (bits 0..14, LSB to MSB per ISO/IEC 18004 Fig 25)
   for (let i = 0; i <= 5; i++) {
@@ -332,10 +333,10 @@ function evaluatePenalty(modules: Uint8Array, size: number): number {
 export function generateQrMatrix(payload: string): boolean[][] {
   const bytes = encodeUtf8Bytes(payload);
   const spec =
-    QR_VERSIONS_M.find((v) => {
+    QR_VERSIONS_H.find((v) => {
       const headerBits = 4 + (v.version <= 9 ? 8 : 16);
       return bytes.length * 8 + headerBits <= v.dataCodewords * 8;
-    }) || QR_VERSIONS_M[QR_VERSIONS_M.length - 1];
+    }) || QR_VERSIONS_H[QR_VERSIONS_H.length - 1];
 
   const size = spec.size;
   const baseModules = new Uint8Array(size * size);

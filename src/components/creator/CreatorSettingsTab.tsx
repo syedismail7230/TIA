@@ -157,12 +157,15 @@ export function CreatorSettingsTab({
   const creatorPassUrl = `${passOrigin}${creatorPassPath}`;
   const creatorPassQr = React.useMemo(() => {
     const matrix = generateQrMatrix(creatorPassUrl);
-    const quiet = 4;
+    const quiet = 2;
     const dim = matrix.length;
+    const center = Math.floor(dim / 2);
+    const clearRadius = Math.max(3, Math.floor(dim * 0.1));
     const parts: string[] = [];
     for (let r = 0; r < dim; r++) {
       for (let c = 0; c < dim; c++) {
-        if (matrix[r][c]) {
+        const inCenterLogo = Math.abs(r - center) <= clearRadius && Math.abs(c - center) <= clearRadius;
+        if (matrix[r][c] && !inCenterLogo) {
           parts.push(`M${c + quiet},${r + quiet}h1v1h-1z`);
         }
       }
@@ -786,7 +789,7 @@ export function CreatorSettingsTab({
                       aria-hidden={!showCreatorPass}
                       style={{
                         width: '100%',
-                        height: showCreatorPass ? '212px' : '0px',
+                        height: showCreatorPass ? '248px' : '0px',
                         opacity: showCreatorPass ? 1 : 0,
                         overflow: 'hidden',
                         pointerEvents: showCreatorPass ? 'auto' : 'none',
@@ -797,7 +800,7 @@ export function CreatorSettingsTab({
                     >
                       <div
                         style={{
-                          padding: '20px 0 8px 0',
+                          padding: '18px 0 22px 0',
                           display: 'flex',
                           justifyContent: 'center',
                           transform: showCreatorPass ? 'translateY(0) scale(1)' : 'translateY(-16px) scale(0.92)',
@@ -806,29 +809,62 @@ export function CreatorSettingsTab({
                           transition: 'transform 0.48s cubic-bezier(0.32, 0.72, 0, 1)',
                         }}
                       >
-                        <svg
-                          width="184"
-                          height="184"
-                          viewBox={`0 0 ${creatorPassQr.viewBoxSize} ${creatorPassQr.viewBoxSize}`}
-                          role="img"
-                          aria-label={`QR code for ${settingsProfile.displayName} creator profile`}
+                        <div
                           style={{
-                            display: 'block',
-                            backgroundColor: '#FFFFFF',
-                            borderRadius: '18px',
+                            position: 'relative',
+                            padding: '12px',
+                            borderRadius: '24px',
+                            background:
+                              'linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0%, rgba(239, 246, 255, 0.56) 100%)',
+                            backdropFilter: 'blur(20px) saturate(180%)',
+                            WebkitBackdropFilter: 'blur(20px) saturate(180%)',
+                            border: '1px solid rgba(255, 255, 255, 0.85)',
+                            boxShadow:
+                              '0 14px 32px rgba(0, 82, 255, 0.12), inset 0 1px 1px rgba(255, 255, 255, 0.95)',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
                           }}
                         >
-                          <rect
-                            width={creatorPassQr.viewBoxSize}
-                            height={creatorPassQr.viewBoxSize}
-                            fill="#FFFFFF"
-                          />
-                          <path
-                            d={creatorPassQr.pathData}
-                            fill="#0F172A"
-                            shapeRendering="crispEdges"
-                          />
-                        </svg>
+                          <svg
+                            width="178"
+                            height="178"
+                            viewBox={`0 0 ${creatorPassQr.viewBoxSize} ${creatorPassQr.viewBoxSize}`}
+                            role="img"
+                            aria-label={`QR code for ${settingsProfile.displayName} creator profile`}
+                            style={{
+                              display: 'block',
+                            }}
+                          >
+                            <path
+                              d={creatorPassQr.pathData}
+                              fill="#0052FF"
+                              shapeRendering="crispEdges"
+                            />
+                          </svg>
+
+                          {/* Centered Square Brand Logo */}
+                          <div
+                            style={{
+                              position: 'absolute',
+                              top: '50%',
+                              left: '50%',
+                              transform: 'translate(-50%, -50%)',
+                              width: '38px',
+                              height: '38px',
+                              borderRadius: '10px',
+                              background: 'rgba(255, 255, 255, 0.92)',
+                              backdropFilter: 'blur(8px)',
+                              border: '1px solid rgba(0, 82, 255, 0.14)',
+                              boxShadow: '0 4px 12px rgba(0, 82, 255, 0.14)',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                            }}
+                          >
+                            <HashIcon size={21} color="#0052FF" />
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
