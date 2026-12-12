@@ -68,6 +68,14 @@ export function BankAccountPage({
   onUnlinkBank,
   onSyncBankStatus,
 }: BankAccountPageProps) {
+  const [confirmUnlink, setConfirmUnlink] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!bankAccount?.verified) {
+      setConfirmUnlink(false);
+    }
+  }, [bankAccount?.verified]);
+
   return (
     <div
       style={{
@@ -167,14 +175,31 @@ export function BankAccountPage({
                 <polygon points="12 2 20 7 4 7" />
               </svg>
             </div>
-            <div>
-              <h2 style={{ fontSize: '20px', fontWeight: 800, color: '#0F172A', margin: 0, letterSpacing: '-0.02em' }}>
-                {bankAccount?.verified ? 'Verified Payout Bank Account' : 'Link Bank Account for Payouts'}
-              </h2>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                <h2 style={{ fontSize: '20px', fontWeight: 800, color: '#0F172A', margin: 0, letterSpacing: '-0.02em' }}>
+                  {bankAccount?.verified ? 'Bank Account Linked' : 'Link Bank Account for Payouts'}
+                </h2>
+                {bankAccount?.verified && (
+                  <span
+                    style={{
+                      fontSize: '11px',
+                      fontWeight: 800,
+                      color: '#059669',
+                      backgroundColor: '#ECFDF5',
+                      border: '1px solid #A7F3D0',
+                      padding: '2px 9px',
+                      borderRadius: '999px',
+                    }}
+                  >
+                    ● Linked &amp; Active
+                  </span>
+                )}
+              </div>
               <p style={{ fontSize: '12.5px', color: '#64748B', margin: '3px 0 0 0' }}>
                 {bankAccount?.verified
-                  ? 'Maximum 1 verified bank account allowed per creator profile.'
-                  : 'Verify your IFSC via RBI directory and authenticate with a refundable ₹1 Razorpay check.'}
+                  ? `Active for payouts — funds settle directly to ${bankAccount.bankName} (•••• ${bankAccount.accountNumberLast4}).`
+                  : 'No bank account is currently linked. Verify your IFSC and complete the refundable ₹1 Razorpay check to link.'}
               </p>
             </div>
           </div>
@@ -221,6 +246,45 @@ export function BankAccountPage({
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div
                 style={{
+                  backgroundColor: '#ECFDF5',
+                  border: '1px solid #A7F3D0',
+                  borderRadius: '14px',
+                  padding: '12px 14px',
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  gap: '10px',
+                }}
+              >
+                <span
+                  style={{
+                    width: '20px',
+                    height: '20px',
+                    borderRadius: '999px',
+                    backgroundColor: '#059669',
+                    color: '#FFFFFF',
+                    fontSize: '12px',
+                    fontWeight: 800,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                    marginTop: '1px',
+                  }}
+                >
+                  ✓
+                </span>
+                <div>
+                  <div style={{ fontSize: '13px', fontWeight: 800, color: '#065F46' }}>
+                    Your bank account is linked &amp; ready for payouts
+                  </div>
+                  <div style={{ fontSize: '12px', color: '#047857', marginTop: '2px', lineHeight: 1.45 }}>
+                    No action needed — approved campaign earnings will transfer to this verified account automatically.
+                  </div>
+                </div>
+              </div>
+
+              <div
+                style={{
                   backgroundColor: '#F8FAFC',
                   borderRadius: '16px',
                   padding: '16px',
@@ -242,7 +306,7 @@ export function BankAccountPage({
                       borderRadius: '999px',
                     }}
                   >
-                    Razorpay Verified
+                    ● Linked · Razorpay Verified
                   </span>
                 </div>
                 {bankAccount.branchName && (
@@ -288,37 +352,99 @@ export function BankAccountPage({
                 )}
               </div>
 
-              <div
-                style={{
-                  backgroundColor: '#F8FAFC',
-                  borderRadius: '14px',
-                  padding: '12px 14px',
-                  fontSize: '12px',
-                  color: '#475569',
-                  lineHeight: 1.5,
-                }}
-              >
-                Only 1 bank account can be linked per creator profile. To switch to a different bank account, unlink this account first.
-              </div>
-
-              <button
-                type="button"
-                onClick={onUnlinkBank}
-                disabled={isVerifyingBank || isSyncingBank}
-                style={{
-                  width: '100%',
-                  backgroundColor: '#FEF2F2',
-                  color: '#DC2626',
-                  border: '1px solid #FECACA',
-                  borderRadius: '14px',
-                  padding: '12px 16px',
-                  fontSize: '13px',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                }}
-              >
-                Unlink Bank Account
-              </button>
+              {!confirmUnlink ? (
+                <div
+                  style={{
+                    backgroundColor: '#F8FAFC',
+                    borderRadius: '14px',
+                    padding: '12px 14px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '12px',
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  <div style={{ fontSize: '12px', color: '#475569', lineHeight: 1.45, flex: '1 1 220px' }}>
+                    Want to switch to a different bank? Unlink this account to add a new one.
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmUnlink(true)}
+                    disabled={isVerifyingBank || isSyncingBank}
+                    style={{
+                      backgroundColor: '#FFFFFF',
+                      color: '#DC2626',
+                      border: '1px solid #FECACA',
+                      borderRadius: '10px',
+                      padding: '8px 14px',
+                      fontSize: '12.5px',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    Change / Unlink Bank
+                  </button>
+                </div>
+              ) : (
+                <div
+                  style={{
+                    backgroundColor: '#FEF2F2',
+                    border: '1px solid #FECACA',
+                    borderRadius: '14px',
+                    padding: '14px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '10px',
+                  }}
+                >
+                  <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#991B1B' }}>
+                    Unlink {bankAccount.bankName} (•••• {bankAccount.accountNumberLast4})?
+                  </div>
+                  <div style={{ fontSize: '12px', color: '#B91C1C', lineHeight: 1.4 }}>
+                    You will need to verify another bank account via Razorpay before receiving future payouts.
+                  </div>
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmUnlink(false)}
+                      disabled={isVerifyingBank || isSyncingBank}
+                      style={{
+                        flex: 1,
+                        backgroundColor: '#FFFFFF',
+                        color: '#0F172A',
+                        border: '1px solid #CBD5E1',
+                        borderRadius: '10px',
+                        padding: '9px 14px',
+                        fontSize: '12.5px',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Keep Linked
+                    </button>
+                    <button
+                      type="button"
+                      onClick={onUnlinkBank}
+                      disabled={isVerifyingBank || isSyncingBank}
+                      style={{
+                        flex: 1,
+                        backgroundColor: '#DC2626',
+                        color: '#FFFFFF',
+                        border: 'none',
+                        borderRadius: '10px',
+                        padding: '9px 14px',
+                        fontSize: '12.5px',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {isVerifyingBank ? 'Unlinking...' : 'Confirm Unlink'}
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           ) : (
             <form onSubmit={onSubmitVerify} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
