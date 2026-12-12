@@ -341,16 +341,18 @@ function RealInsightsWaveGraph({
 
   const width = 440;
   const height = 142;
-  const padX = 6;
+  const padLeft = 10;
+  const padRight = 24;
   const padTop = 38;
   const padBottom = 18;
+  const innerWidth = width - padLeft - padRight;
 
   const pts = useMemo(() => {
     if (series.length < 2) return [];
     const usesPreview = series.every((pt) => typeof pt.previewY === 'number');
     if (usesPreview) {
       return series.map((pt, idx) => ({
-        x: padX + (idx / (series.length - 1)) * (width - padX * 2),
+        x: padLeft + (idx / (series.length - 1)) * innerWidth,
         y: pt.previewY ?? height * 0.6,
       }));
     }
@@ -359,29 +361,22 @@ function RealInsightsWaveGraph({
     const maxVal = Math.max(...vals);
     const span = Math.max(maxVal - minVal, 1);
     return vals.map((v, idx) => ({
-      x: padX + (idx / (series.length - 1)) * (width - padX * 2),
+      x: padLeft + (idx / (series.length - 1)) * innerWidth,
       y: padTop + (1 - (v - minVal) / span) * (height - padTop - padBottom),
     }));
-  }, [series]);
+  }, [series, innerWidth]);
 
-  const defaultRatio = useMemo(() => {
-    if (pts.length < 2) return 0.38;
-    // Default near an engaging point (~last non-zero or ~35% into wave)
-    if (!hasConnectedAccount) return 0.36;
-    let bestIdx = pts.length - 1;
-    pts.forEach((p, idx) => {
-      if (p.y < pts[bestIdx].y) bestIdx = idx;
-    });
-    return bestIdx / Math.max(pts.length - 1, 1);
-  }, [pts, hasConnectedAccount]);
-
-  const activeRatio = scrubRatio ?? defaultRatio;
+  // Default to the rightmost chronological point (today / latest synced date)
+  const activeRatio = scrubRatio ?? 1;
   const evaluated = evaluateSplineAtRatio(pts, activeRatio);
   const activePointData = series[evaluated.nearestIndex];
 
   const handlePointerScrub = (clientX: number, rect: DOMRect) => {
     if (rect.width <= 0 || series.length < 2) return;
-    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    const leftOffsetPx = (padLeft / width) * rect.width;
+    const activeTrackWidthPx = (innerWidth / width) * rect.width;
+    const raw = (clientX - rect.left - leftOffsetPx) / Math.max(activeTrackWidthPx, 1);
+    const ratio = Math.max(0, Math.min(1, raw));
     setScrubRatio(ratio);
     const { nearestIndex } = evaluateSplineAtRatio(pts, ratio);
     const target = series[nearestIndex];
@@ -2238,7 +2233,10 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
     );
   }
 
-  const activeDateIso = scrubbedHeroPoint?.date || latestSyncedTimestamp;
+  const activeDateIso =
+    scrubbedHeroPoint?.date ||
+    heroChartSeries[heroChartSeries.length - 1]?.date ||
+    latestSyncedTimestamp;
   const heroDateLabel = activeDateIso
     ? new Date(activeDateIso).toLocaleDateString('en-IN', {
         day: 'numeric',
