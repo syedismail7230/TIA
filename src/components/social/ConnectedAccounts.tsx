@@ -282,134 +282,195 @@ function MomentumAreaSparkline({
   );
 }
 
+interface HeroChartPoint {
+  date: string;
+  reach: number;
+  previewY?: number;
+}
+
+function evaluateSplineAtRatio(
+  pts: Array<{ x: number; y: number }>,
+  ratio: number
+): { x: number; y: number; nearestIndex: number } {
+  if (pts.length === 0) return { x: 0, y: 0, nearestIndex: 0 };
+  if (pts.length === 1) return { x: pts[0].x, y: pts[0].y, nearestIndex: 0 };
+
+  const clamped = Math.max(0, Math.min(1, ratio));
+  const scaled = clamped * (pts.length - 1);
+  const seg = Math.min(pts.length - 2, Math.floor(scaled));
+  const t = scaled - seg;
+
+  const p0 = pts[seg === 0 ? seg : seg - 1];
+  const p1 = pts[seg];
+  const p2 = pts[seg + 1];
+  const p3 = pts[seg + 2 < pts.length ? seg + 2 : seg + 1];
+
+  const cp1x = p1.x + (p2.x - p0.x) / 6;
+  const cp1y = p1.y + (p2.y - p0.y) / 6;
+  const cp2x = p2.x - (p3.x - p1.x) / 6;
+  const cp2y = p2.y - (p3.y - p1.y) / 6;
+
+  const u = 1 - t;
+  const x =
+    u * u * u * p1.x +
+    3 * u * u * t * cp1x +
+    3 * u * t * t * cp2x +
+    t * t * t * p2.x;
+  const y =
+    u * u * u * p1.y +
+    3 * u * u * t * cp1y +
+    3 * u * t * t * cp2y +
+    t * t * t * p2.y;
+
+  return { x, y, nearestIndex: Math.round(scaled) };
+}
+
 function RealInsightsWaveGraph({
-  items,
-  fallbackValueLabel,
+  series,
   hasConnectedAccount,
+  fallbackValueLabel,
+  onScrubChange,
 }: {
-  items: NormalizedContentItem[];
-  fallbackValueLabel?: string;
+  series: HeroChartPoint[];
   hasConnectedAccount: boolean;
+  fallbackValueLabel: string;
+  onScrubChange: (point: { date: string; reach: number } | null) => void;
 }) {
-  const chronological = useMemo(() => [...items].slice(0, 8).reverse(), [items]);
-  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [scrubRatio, setScrubRatio] = useState<number | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
 
   const width = 440;
-  const height = 136;
+  const height = 142;
+  const padX = 6;
+  const padTop = 38;
+  const padBottom = 18;
 
-  if (chronological.length < 2) {
-    const pillLabel = hasConnectedAccount
-      ? fallbackValueLabel || 'Synced'
-      : 'Link to sync';
-    const pillW = Math.max(48, pillLabel.length * 7 + 22);
-    return (
-      <div style={{ marginTop: '6px', marginLeft: '-16px', marginRight: '-16px', lineHeight: 0 }}>
-        <svg
-          viewBox={`0 0 ${width} ${height}`}
-          preserveAspectRatio="none"
-          style={{ width: '100%', height: '132px', display: 'block', overflow: 'visible' }}
-        >
-          <defs>
-            <linearGradient id="tiaRealWaveFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#3B82F6" stopOpacity="0.38" />
-              <stop offset="70%" stopColor="#93C5FD" stopOpacity="0.16" />
-              <stop offset="100%" stopColor="#EFF6FF" stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          <path
-            d="M 0,108 C 38,44 82,34 126,76 C 148,96 168,104 194,80 C 224,50 238,14 268,20 C 300,26 322,74 362,70 C 392,66 416,52 440,46 L 440,136 L 0,136 Z"
-            fill="url(#tiaRealWaveFill)"
-          />
-          <path
-            d="M 0,108 C 38,44 82,34 126,76 C 148,96 168,104 194,80 C 224,50 238,14 268,20 C 300,26 322,74 362,70 C 392,66 416,52 440,46"
-            fill="none"
-            stroke="#60A5FA"
-            strokeWidth="7"
-            strokeOpacity="0.22"
-            strokeLinecap="round"
-          />
-          <path
-            d="M 0,108 C 38,44 82,34 126,76 C 148,96 168,104 194,80 C 224,50 238,14 268,20 C 300,26 322,74 362,70 C 392,66 416,52 440,46"
-            fill="none"
-            stroke="#0052FF"
-            strokeWidth="2.6"
-            strokeLinecap="round"
-          />
-          <circle cx="164" cy="94" r="11" fill="#0052FF" fillOpacity="0.18" />
-          <circle cx="164" cy="94" r="5.5" fill="#0052FF" />
-          <g transform="translate(164, 72)">
-            <rect
-              x={-pillW / 2}
-              y="-12"
-              width={pillW}
-              height="22"
-              rx="11"
-              fill="#FFFFFF"
-              stroke="#E2E8F0"
-              strokeWidth="1"
-            />
-            <text
-              x="0"
-              y="2.5"
-              textAnchor="middle"
-              fill="#0F172A"
-              fontSize="10.5"
-              fontWeight="700"
-              fontFamily="inherit"
-            >
-              {pillLabel}
-            </text>
-          </g>
-        </svg>
-      </div>
-    );
+  const pts = useMemo(() => {
+    if (series.length < 2) return [];
+    const usesPreview = series.every((pt) => typeof pt.previewY === 'number');
+    if (usesPreview) {
+      return series.map((pt, idx) => ({
+        x: padX + (idx / (series.length - 1)) * (width - padX * 2),
+        y: pt.previewY ?? height * 0.6,
+      }));
+    }
+    const vals = series.map((pt) => Math.max(0, pt.reach));
+    const minVal = Math.min(...vals);
+    const maxVal = Math.max(...vals);
+    const span = Math.max(maxVal - minVal, 1);
+    return vals.map((v, idx) => ({
+      x: padX + (idx / (series.length - 1)) * (width - padX * 2),
+      y: padTop + (1 - (v - minVal) / span) * (height - padTop - padBottom),
+    }));
+  }, [series]);
+
+  const defaultRatio = useMemo(() => {
+    if (pts.length < 2) return 0.38;
+    // Default near an engaging point (~last non-zero or ~35% into wave)
+    if (!hasConnectedAccount) return 0.36;
+    let bestIdx = pts.length - 1;
+    pts.forEach((p, idx) => {
+      if (p.y < pts[bestIdx].y) bestIdx = idx;
+    });
+    return bestIdx / Math.max(pts.length - 1, 1);
+  }, [pts, hasConnectedAccount]);
+
+  const activeRatio = scrubRatio ?? defaultRatio;
+  const evaluated = evaluateSplineAtRatio(pts, activeRatio);
+  const activePointData = series[evaluated.nearestIndex];
+
+  const handlePointerScrub = (clientX: number, rect: DOMRect) => {
+    if (rect.width <= 0 || series.length < 2) return;
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    setScrubRatio(ratio);
+    const { nearestIndex } = evaluateSplineAtRatio(pts, ratio);
+    const target = series[nearestIndex];
+    if (target) {
+      onScrubChange({ date: target.date, reach: target.reach });
+    }
+  };
+
+  if (pts.length < 2) {
+    return null;
   }
-
-  const values = chronological.map((item) =>
-    Math.max(0, item.views > 0 ? item.views : item.likes + item.comments + item.shares)
-  );
-  const minVal = Math.min(...values);
-  const maxVal = Math.max(...values);
-  const span = Math.max(maxVal - minVal, 1);
-
-  const padX = 12;
-  const padTop = 36;
-  const padBottom = 22;
-
-  const pts = values.map((v, idx) => ({
-    x: padX + (idx / (chronological.length - 1)) * (width - padX * 2),
-    y: padTop + (1 - (v - minVal) / span) * (height - padTop - padBottom),
-  }));
-
-  let defaultIdx = pts.length - 1;
-  pts.forEach((p, idx) => {
-    if (p.y < pts[defaultIdx].y) defaultIdx = idx;
-  });
-  const selectedIdx = activeIndex !== null && pts[activeIndex] ? activeIndex : defaultIdx;
-  const activePt = pts[selectedIdx];
-  const activeItem = chronological[selectedIdx];
-  const activeLabel =
-    activeItem.views > 0
-      ? formatCompactNumber(activeItem.views)
-      : `${formatCompactNumber(activeItem.likes + activeItem.comments)} eng`;
-  const pillWidth = Math.max(44, activeLabel.length * 7.5 + 22);
 
   const linePath = buildSmoothSvgPath(pts);
   const areaPath = `${linePath} L ${pts[pts.length - 1].x.toFixed(1)},${height} L ${pts[0].x.toFixed(1)},${height} Z`;
 
+  const pillLabel =
+    hasConnectedAccount && activePointData
+      ? activePointData.reach > 0 || !fallbackValueLabel
+        ? formatCompactNumber(activePointData.reach)
+        : fallbackValueLabel
+      : 'Link to sync';
+  const pillWidth = Math.max(46, pillLabel.length * 7.6 + 22);
+  const pillX = Math.max(
+    pillWidth / 2 + 8,
+    Math.min(width - pillWidth / 2 - 8, evaluated.x)
+  );
+  const pillY = Math.max(16, evaluated.y - 24);
+
   return (
-    <div style={{ marginTop: '6px', marginLeft: '-16px', marginRight: '-16px', lineHeight: 0 }}>
+    <div
+      style={{
+        marginTop: '6px',
+        marginLeft: '-16px',
+        marginRight: '-16px',
+        lineHeight: 0,
+        touchAction: 'none',
+        cursor: isDragging ? 'grabbing' : 'ew-resize',
+        userSelect: 'none',
+      }}
+      onPointerDown={(e) => {
+        setIsDragging(true);
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+          // Pointer capture optional
+        }
+        handlePointerScrub(e.clientX, e.currentTarget.getBoundingClientRect());
+      }}
+      onPointerMove={(e) => {
+        if (isDragging || e.pointerType === 'mouse') {
+          handlePointerScrub(e.clientX, e.currentTarget.getBoundingClientRect());
+        }
+      }}
+      onPointerUp={(e) => {
+        setIsDragging(false);
+        try {
+          e.currentTarget.releasePointerCapture(e.pointerId);
+        } catch {
+          // Pointer capture optional
+        }
+      }}
+      onPointerLeave={() => {
+        if (!isDragging) {
+          setScrubRatio(null);
+          onScrubChange(null);
+        }
+      }}
+    >
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        style={{ width: '100%', height: '132px', overflow: 'visible', display: 'block' }}
+        style={{ width: '100%', height: '138px', overflow: 'visible', display: 'block' }}
       >
         <defs>
           <linearGradient id="tiaRealWaveFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#3B82F6" stopOpacity="0.38" />
-            <stop offset="70%" stopColor="#93C5FD" stopOpacity="0.16" />
+            <stop offset="0%" stopColor="#3B82F6" stopOpacity="0.44" />
+            <stop offset="68%" stopColor="#93C5FD" stopOpacity="0.18" />
             <stop offset="100%" stopColor="#EFF6FF" stopOpacity="0" />
           </linearGradient>
+          <linearGradient id="tiaRealWaveEdgeStroke" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#60A5FA" stopOpacity="0.15" />
+            <stop offset="8%" stopColor="#0052FF" stopOpacity="1" />
+            <stop offset="92%" stopColor="#0052FF" stopOpacity="1" />
+            <stop offset="100%" stopColor="#60A5FA" stopOpacity="0.15" />
+          </linearGradient>
+          <filter id="tiaPillShadow" x="-25%" y="-25%" width="150%" height="160%">
+            <feDropShadow dx="0" dy="2" stdDeviation="3" floodColor="#0F172A" floodOpacity="0.1" />
+          </filter>
         </defs>
+
         <path d={areaPath} fill="url(#tiaRealWaveFill)" />
         <path
           d={linePath}
@@ -422,54 +483,47 @@ function RealInsightsWaveGraph({
         <path
           d={linePath}
           fill="none"
-          stroke="#0052FF"
+          stroke="url(#tiaRealWaveEdgeStroke)"
           strokeWidth="2.6"
           strokeLinecap="round"
         />
-        {pts.map((pt, idx) => (
-          <g
-            key={`${chronological[idx].platform}-${chronological[idx].id}`}
-            style={{ cursor: 'pointer' }}
-            onClick={() => setActiveIndex(idx)}
-            onMouseEnter={() => setActiveIndex(idx)}
-          >
-            <circle cx={pt.x} cy={pt.y} r="14" fill="transparent" />
-            {idx === selectedIdx && (
-              <circle cx={pt.x} cy={pt.y} r="11" fill="#0052FF" fillOpacity="0.18" />
-            )}
-            <circle
-              cx={pt.x}
-              cy={pt.y}
-              r={idx === selectedIdx ? '5.5' : '3'}
-              fill={idx === selectedIdx ? '#0052FF' : '#93C5FD'}
-              stroke="#FFFFFF"
-              strokeWidth="1.5"
-            />
-          </g>
-        ))}
-        <g
-          transform={`translate(${Math.max(pillWidth / 2 + 10, Math.min(width - pillWidth / 2 - 10, activePt.x))}, ${Math.max(14, activePt.y - 22)})`}
-        >
+
+        {/* Soft vertical guide line while sliding */}
+        {scrubRatio !== null && (
+          <line
+            x1={evaluated.x}
+            y1={evaluated.y}
+            x2={evaluated.x}
+            y2={height}
+            stroke="#0052FF"
+            strokeOpacity="0.22"
+            strokeWidth="1.2"
+            strokeDasharray="3 3"
+          />
+        )}
+
+        <circle cx={evaluated.x} cy={evaluated.y} r="11" fill="#0052FF" fillOpacity="0.18" />
+        <circle cx={evaluated.x} cy={evaluated.y} r="5.5" fill="#0052FF" />
+
+        <g transform={`translate(${pillX}, ${pillY})`} filter="url(#tiaPillShadow)">
           <rect
             x={-pillWidth / 2}
             y="-12"
             width={pillWidth}
-            height="22"
-            rx="11"
+            height="23"
+            rx="11.5"
             fill="#FFFFFF"
-            stroke="#E2E8F0"
-            strokeWidth="1"
           />
           <text
             x="0"
-            y="2.5"
+            y="3"
             textAnchor="middle"
             fill="#0F172A"
             fontSize="10.5"
             fontWeight="700"
             fontFamily="inherit"
           >
-            {activeLabel}
+            {pillLabel}
           </text>
         </g>
       </svg>
@@ -762,6 +816,10 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
   const [syncingPlatform, setSyncingPlatform] = useState<PlatformKey | 'all' | null>(null);
   const [connectingPlatform, setConnectingPlatform] = useState<PlatformKey | null>(null);
   const [selectedInsightsPlatform, setSelectedInsightsPlatform] = useState<PlatformKey | null>(null);
+  const [scrubbedHeroPoint, setScrubbedHeroPoint] = useState<{
+    date: string;
+    reach: number;
+  } | null>(null);
   const [bannerMessage, setBannerMessage] = useState<{
     type: 'info' | 'error' | 'success';
     text: string;
@@ -1275,6 +1333,92 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
       );
     return items.slice(0, 8);
   }, [snapshots]);
+
+  const activePlatformSnapshots = useMemo(
+    () =>
+      (['instagram', 'facebook'] as PlatformKey[])
+        .map((key) => snapshots[key])
+        .filter((s): s is NormalizedSocialAnalytics =>
+          Boolean(s && (s.status === 'connected' || s.followers > 0))
+        ),
+    [snapshots]
+  );
+  const hasAnyConnectedChannel =
+    activePlatformSnapshots.length > 0 ||
+    linkedProviders.some((p) => !PLATFORM_CARDS.find((card) => card.key === p)?.comingSoon);
+  const totalHeroAudience = activePlatformSnapshots.reduce(
+    (sum, s) => sum + (s.followers || 0),
+    0
+  );
+  const totalHeroReach = activePlatformSnapshots.reduce(
+    (sum, s) =>
+      sum +
+      (s.engagementMetrics.reach30d ??
+        s.engagementMetrics.impressions30d ??
+        s.totalViews ??
+        0),
+    0
+  );
+  const avgHeroEr =
+    activePlatformSnapshots.length > 0
+      ? activePlatformSnapshots.reduce(
+          (sum, s) => sum + (s.engagementMetrics.engagementRate || 0),
+          0
+        ) / activePlatformSnapshots.length
+      : 0;
+
+  const latestSyncedTimestamp = activePlatformSnapshots
+    .map((s) => s.syncedAt)
+    .filter(Boolean)
+    .sort()
+    .pop();
+
+  const heroChartSeries: HeroChartPoint[] = useMemo(() => {
+    // 1. Prefer real daily reach time-series summed across connected channels
+    const byDay = new Map<string, number>();
+    for (const snap of activePlatformSnapshots) {
+      for (const pt of snap.engagementMetrics.dailyReach ?? []) {
+        const dayKey = pt.date.slice(0, 10);
+        byDay.set(dayKey, (byDay.get(dayKey) ?? 0) + (Number(pt.reach) || 0));
+      }
+    }
+    if (byDay.size >= 2) {
+      return [...byDay.entries()]
+        .sort(([a], [b]) => a.localeCompare(b))
+        .slice(-14)
+        .map(([date, reach]) => ({ date, reach }));
+    }
+
+    // 2. Fallback to real chronological post reach/engagement series
+    if (recentFeed.length >= 2) {
+      return [...recentFeed]
+        .reverse()
+        .map((item) => ({
+          date: item.publishedAt,
+          reach: Math.max(
+            0,
+            item.views > 0 ? item.views : item.likes + item.comments + item.shares
+          ),
+        }));
+    }
+
+    // 3. Before accounts are synced (or <2 posts), build 7-day baseline dates matching the visual curve
+    const baseWaveY = [108, 48, 86, 98, 22, 58, 66];
+    const baseRefMs = latestSyncedTimestamp
+      ? new Date(latestSyncedTimestamp).getTime()
+      : Date.now();
+    return baseWaveY.map((previewY, idx) => ({
+      date: new Date(baseRefMs - (baseWaveY.length - 1 - idx) * 86_400_000).toISOString(),
+      reach: hasAnyConnectedChannel ? totalHeroReach : 0,
+      previewY,
+    }));
+  }, [
+    activePlatformSnapshots,
+    recentFeed,
+    latestSyncedTimestamp,
+    hasAnyConnectedChannel,
+    totalHeroReach,
+  ]);
 
   const openChannelInsights = (
     platform: PlatformKey,
@@ -2094,42 +2238,9 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
     );
   }
 
-  const activePlatformSnapshots = (['instagram', 'facebook'] as PlatformKey[])
-    .map((key) => snapshots[key])
-    .filter((s): s is NormalizedSocialAnalytics =>
-      Boolean(s && (s.status === 'connected' || s.followers > 0))
-    );
-  const hasAnyConnectedChannel =
-    activePlatformSnapshots.length > 0 ||
-    linkedProviders.some((p) => !PLATFORM_CARDS.find((card) => card.key === p)?.comingSoon);
-  const totalHeroAudience = activePlatformSnapshots.reduce(
-    (sum, s) => sum + (s.followers || 0),
-    0
-  );
-  const totalHeroReach = activePlatformSnapshots.reduce(
-    (sum, s) =>
-      sum +
-      (s.engagementMetrics.reach30d ??
-        s.engagementMetrics.impressions30d ??
-        s.totalViews ??
-        0),
-    0
-  );
-  const avgHeroEr =
-    activePlatformSnapshots.length > 0
-      ? activePlatformSnapshots.reduce(
-          (sum, s) => sum + (s.engagementMetrics.engagementRate || 0),
-          0
-        ) / activePlatformSnapshots.length
-      : 0;
-
-  const latestSyncedTimestamp = activePlatformSnapshots
-    .map((s) => s.syncedAt)
-    .filter(Boolean)
-    .sort()
-    .pop();
-  const heroDateLabel = latestSyncedTimestamp
-    ? new Date(latestSyncedTimestamp).toLocaleDateString('en-IN', {
+  const activeDateIso = scrubbedHeroPoint?.date || latestSyncedTimestamp;
+  const heroDateLabel = activeDateIso
+    ? new Date(activeDateIso).toLocaleDateString('en-IN', {
         day: 'numeric',
         month: 'long',
         year: 'numeric',
@@ -2139,6 +2250,19 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
         month: 'long',
         year: 'numeric',
       });
+
+  const displayedHeroReachValue = hasAnyConnectedChannel
+    ? formatCompactNumber(
+        scrubbedHeroPoint ? scrubbedHeroPoint.reach : totalHeroReach
+      )
+    : 'Auto-sync';
+  const displayedHeroReachLabel =
+    hasAnyConnectedChannel && scrubbedHeroPoint
+      ? `Reach (${new Date(scrubbedHeroPoint.date).toLocaleDateString('en-IN', {
+          day: 'numeric',
+          month: 'short',
+        })})`
+      : '30-Day Reach & Views';
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -2211,8 +2335,8 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
               highlight: false,
             },
             {
-              label: '30-Day Reach & Views',
-              value: hasAnyConnectedChannel ? formatCompactNumber(totalHeroReach) : 'Auto-sync',
+              label: displayedHeroReachLabel,
+              value: displayedHeroReachValue,
               highlight: false,
             },
             {
@@ -2276,7 +2400,7 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
         )}
 
         <RealInsightsWaveGraph
-          items={recentFeed}
+          series={heroChartSeries}
           hasConnectedAccount={hasAnyConnectedChannel}
           fallbackValueLabel={
             totalHeroReach > 0
@@ -2285,6 +2409,7 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
                 ? formatCompactNumber(totalHeroAudience)
                 : 'Synced'
           }
+          onScrubChange={setScrubbedHeroPoint}
         />
       </div>
 

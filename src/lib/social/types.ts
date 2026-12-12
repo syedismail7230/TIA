@@ -21,6 +21,11 @@ export interface NormalizedContentItem {
   mediaType?: string;
 }
 
+export interface DailyReachPoint {
+  date: string;
+  reach: number;
+}
+
 export interface EngagementMetricsSummary {
   engagementRate: number;
   likes?: number;
@@ -31,6 +36,7 @@ export interface EngagementMetricsSummary {
   subscribersGained?: number;
   reach30d?: number;
   impressions30d?: number;
+  dailyReach?: DailyReachPoint[];
 }
 
 export interface NormalizedSocialAnalytics {

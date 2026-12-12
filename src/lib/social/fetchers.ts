@@ -432,9 +432,35 @@ interface MetaPagePostsResponse {
 interface MetaIgInsightsResponse {
   data?: Array<{
     name: string;
-    values?: Array<{ value?: number }>;
+    values?: Array<{ value?: number; end_time?: string }>;
   }>;
   error?: { message?: string; code?: number };
+}
+
+function extractDailyReachSeries(
+  values?: Array<{ value?: number; end_time?: string }>
+): { reach30d: number; dailyReach: Array<{ date: string; reach: number }> } {
+  if (!Array.isArray(values) || values.length === 0) {
+    return { reach30d: 0, dailyReach: [] };
+  }
+  const now = Date.now();
+  const dailyReach = values
+    .map((entry, idx) => {
+      const reach = toInt(entry.value);
+      const fallbackDate = new Date(
+        now - (values.length - 1 - idx) * 86_400_000
+      ).toISOString();
+      const rawDate = entry.end_time ? new Date(entry.end_time) : null;
+      const date =
+        rawDate && !Number.isNaN(rawDate.getTime())
+          ? rawDate.toISOString()
+          : fallbackDate;
+      return { date, reach };
+    })
+    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+
+  const reach30d = dailyReach.reduce((sum, pt) => sum + pt.reach, 0);
+  return { reach30d, dailyReach };
 }
 
 interface MetaIgMediaResponse {
@@ -568,11 +594,12 @@ export async function fetchDirectInstagramAnalytics(
   ]);
 
   let reach30d = 0;
+  let dailyReach: Array<{ date: string; reach: number }> = [];
   if (insightsRes?.ok && insightsRes.data?.data) {
     const reachMetric = insightsRes.data.data.find((m) => m.name === 'reach');
-    if (reachMetric?.values) {
-      reach30d = reachMetric.values.reduce((sum, v) => sum + toInt(v.value), 0);
-    }
+    const extracted = extractDailyReachSeries(reachMetric?.values);
+    reach30d = extracted.reach30d;
+    dailyReach = extracted.dailyReach;
   }
 
   let igMedia: NormalizedContentItem[] = [];
@@ -601,6 +628,7 @@ export async function fetchDirectInstagramAnalytics(
       likes: igMedia.reduce((s, item) => s + item.likes, 0),
       comments: igMedia.reduce((s, item) => s + item.comments, 0),
       reach30d: reach30d || undefined,
+      dailyReach: dailyReach.length > 0 ? dailyReach : undefined,
     },
     recentContent: igMedia,
     grantedScopes: directIg.scopes,
@@ -740,15 +768,37 @@ export async function fetchMetaAnalytics(
   );
   let fbPosts: NormalizedContentItem[] = [];
   let fbWarning: string | undefined;
+  let fbReach30d = 0;
+  let fbDailyReach: Array<{ date: string; reach: number }> = [];
 
   if (hasReadEngagement) {
-    const fbPostsRes = await fetchJsonSafe<MetaPagePostsResponse>(
-      `https://graph.facebook.com/v21.0/${encodeURIComponent(
-        primaryPage.id
-      )}/posts?fields=id,message,created_time,permalink_url,shares,likes.summary(true),comments.summary(true)&limit=6&access_token=${encodeURIComponent(
-        pageToken
-      )}`
-    );
+    const fbSinceUnix = Math.floor((Date.now() - 28 * 86_400_000) / 1000);
+    const fbUntilUnix = Math.floor(Date.now() / 1000);
+    const [fbPostsRes, fbInsightsRes] = await Promise.all([
+      fetchJsonSafe<MetaPagePostsResponse>(
+        `https://graph.facebook.com/v21.0/${encodeURIComponent(
+          primaryPage.id
+        )}/posts?fields=id,message,created_time,permalink_url,shares,likes.summary(true),comments.summary(true)&limit=6&access_token=${encodeURIComponent(
+          pageToken
+        )}`
+      ),
+      fetchJsonSafe<MetaIgInsightsResponse>(
+        `https://graph.facebook.com/v21.0/${encodeURIComponent(
+          primaryPage.id
+        )}/insights?metric=page_impressions_unique&period=day&since=${fbSinceUnix}&until=${fbUntilUnix}&access_token=${encodeURIComponent(
+          pageToken
+        )}`
+      ),
+    ]);
+
+    if (fbInsightsRes.ok && fbInsightsRes.data?.data) {
+      const reachMetric = fbInsightsRes.data.data.find(
+        (m) => m.name === 'page_impressions_unique'
+      );
+      const extracted = extractDailyReachSeries(reachMetric?.values);
+      fbReach30d = extracted.reach30d;
+      fbDailyReach = extracted.dailyReach;
+    }
 
     if (fbPostsRes.ok && fbPostsRes.data?.data) {
       fbPosts = fbPostsRes.data.data.map((post) => {
@@ -787,13 +837,15 @@ export async function fetchMetaAnalytics(
     profileUrl: primaryPage.link || `https://facebook.com/${primaryPage.id}`,
     profileImageUrl: primaryPage.picture?.data?.url,
     followers: fbFollowers,
-    totalViews: fbFollowers,
+    totalViews: fbReach30d || fbFollowers,
     contentCount: fbPosts.length,
     engagementMetrics: {
       engagementRate: computeContentEngagementRate(fbPosts, fbFollowers),
       likes: fbPosts.reduce((s, p) => s + p.likes, 0),
       comments: fbPosts.reduce((s, p) => s + p.comments, 0),
       shares: fbPosts.reduce((s, p) => s + p.shares, 0),
+      reach30d: fbReach30d || undefined,
+      dailyReach: fbDailyReach.length > 0 ? fbDailyReach : undefined,
     },
     recentContent: fbPosts,
     grantedScopes: tokenInfo.scopes,
@@ -874,14 +926,15 @@ export async function fetchMetaAnalytics(
   ]);
 
   let reach30d = 0;
+  let dailyReach: Array<{ date: string; reach: number }> = [];
   let igStatus: NormalizedSocialAnalytics['status'] = 'connected';
   let igWarning: string | undefined;
 
   if (insightsRes.ok && insightsRes.data?.data) {
     const reachMetric = insightsRes.data.data.find((m) => m.name === 'reach');
-    if (reachMetric?.values) {
-      reach30d = reachMetric.values.reduce((sum, v) => sum + toInt(v.value), 0);
-    }
+    const extracted = extractDailyReachSeries(reachMetric?.values);
+    reach30d = extracted.reach30d;
+    dailyReach = extracted.dailyReach;
   } else if (insightsRes.data?.error) {
     if (
       insightsRes.status === 401 ||
@@ -923,6 +976,7 @@ export async function fetchMetaAnalytics(
       likes: igMedia.reduce((s, item) => s + item.likes, 0),
       comments: igMedia.reduce((s, item) => s + item.comments, 0),
       reach30d: reach30d || undefined,
+      dailyReach: dailyReach.length > 0 ? dailyReach : undefined,
     },
     recentContent: igMedia,
     grantedScopes: tokenInfo.scopes,
