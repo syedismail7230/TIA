@@ -3,6 +3,13 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useReverification, useUser } from '@clerk/nextjs';
 import {
+  AlertCircle,
+  CheckCircle2,
+  Clock,
+  ExternalLink,
+  RefreshCw,
+} from 'lucide-react';
+import {
   hasAllRequiredScopes,
   isVerifiedExternalAccount,
   matchesSocialPlatform,
@@ -58,20 +65,9 @@ const PLATFORM_CARDS: Array<{
   comingSoon?: boolean;
 }> = [
   {
-    key: 'youtube',
-    title: 'YouTube',
-    subtitle: 'YouTube Data & Analytics integration',
-    legacyToastKey: 'YouTube',
-    strategy: 'oauth_google',
-    requiredScopes: YOUTUBE_REQUIRED_SCOPES,
-    accentBg: '#FEF2F2',
-    accentColor: '#DC2626',
-    comingSoon: true,
-  },
-  {
     key: 'instagram',
-    title: 'Instagram Business / Creator',
-    subtitle: 'Direct Instagram Login (no Facebook account required) or Meta Page link',
+    title: 'Instagram',
+    subtitle: 'Direct Instagram Login (no Facebook Page required) or Meta Page link',
     legacyToastKey: 'Instagram',
     strategy: 'oauth_facebook',
     requiredScopes: META_REQUIRED_SCOPES,
@@ -81,12 +77,23 @@ const PLATFORM_CARDS: Array<{
   {
     key: 'facebook',
     title: 'Facebook Pages',
-    subtitle: 'Connected via Meta Graph API v21.0',
+    subtitle: 'Synced via Meta Graph API v21.0',
     legacyToastKey: 'Facebook',
     strategy: 'oauth_facebook',
     requiredScopes: META_REQUIRED_SCOPES,
     accentBg: '#EFF6FF',
-    accentColor: '#1D4ED8',
+    accentColor: '#0052FF',
+  },
+  {
+    key: 'youtube',
+    title: 'YouTube',
+    subtitle: 'YouTube Data & Analytics integration — launching once verification completes',
+    legacyToastKey: 'YouTube',
+    strategy: 'oauth_google',
+    requiredScopes: YOUTUBE_REQUIRED_SCOPES,
+    accentBg: '#FEF2F2',
+    accentColor: '#DC2626',
+    comingSoon: true,
   },
 ];
 
@@ -612,468 +619,457 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
   }, [snapshots]);
 
   return (
-    <div
-      style={{
-        backgroundColor: '#FFFFFF',
-        borderRadius: '16px',
-        border: '1px solid #E2E8F0',
-        padding: '20px 24px',
-        boxShadow: '0 1px 3px rgba(0, 0, 0, 0.02)',
-      }}
-    >
-      {/* Header Row */}
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+      {/* Clean Header Row */}
       <div
         style={{
+          backgroundColor: '#FFFFFF',
+          borderRadius: '22px',
+          border: '1px solid rgba(241, 245, 249, 0.95)',
+          padding: '20px 22px',
+          boxShadow: '0 6px 24px rgba(15, 23, 42, 0.04)',
           display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginBottom: '16px',
-          flexWrap: 'wrap',
-          gap: '12px',
+          flexDirection: 'column',
+          gap: '16px',
         }}
       >
-        <div>
-          <h2 style={{ fontSize: '17px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
-            Connected Social Accounts
-          </h2>
-          <p style={{ fontSize: '12px', color: '#64748B', margin: '3px 0 0 0' }}>
-            Link Instagram Business and Facebook Pages to sync verified live metrics (YouTube coming soon)
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={handleSyncAll}
-          disabled={!isLoaded || !isSignedIn || syncingPlatform !== null}
-          style={{
-            padding: '8px 14px',
-            backgroundColor: syncingPlatform === 'all' ? '#93C5FD' : '#0052FF',
-            color: '#FFFFFF',
-            border: 'none',
-            borderRadius: '8px',
-            fontSize: '12px',
-            fontWeight: 700,
-            cursor: !isLoaded || !isSignedIn || syncingPlatform !== null ? 'not-allowed' : 'pointer',
-          }}
-        >
-          {syncingPlatform === 'all' ? 'Syncing All...' : 'Sync All Connected'}
-        </button>
-      </div>
-
-      {/* Feedback Banner */}
-      {bannerMessage && (
         <div
           style={{
-            marginBottom: '14px',
-            padding: '10px 14px',
-            borderRadius: '10px',
-            fontSize: '12px',
-            fontWeight: 600,
-            backgroundColor:
-              bannerMessage.type === 'error'
-                ? '#FEF2F2'
-                : bannerMessage.type === 'success'
-                  ? '#ECFDF5'
-                  : '#EFF6FF',
-            color:
-              bannerMessage.type === 'error'
-                ? '#B91C1C'
-                : bannerMessage.type === 'success'
-                  ? '#047857'
-                  : '#1D4ED8',
-            border:
-              bannerMessage.type === 'error'
-                ? '1px solid #FECACA'
-                : bannerMessage.type === 'success'
-                  ? '1px solid #A7F3D0'
-                  : '1px solid #BFDBFE',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: '12px',
           }}
         >
-          {bannerMessage.text}
+          <div style={{ minWidth: '220px', flex: 1 }}>
+            <h2 style={{ fontSize: '19px', fontWeight: 800, color: '#0F172A', margin: 0, letterSpacing: '-0.02em' }}>
+              Social Channels
+            </h2>
+            <p style={{ fontSize: '13px', color: '#64748B', margin: '4px 0 0 0', lineHeight: 1.45 }}>
+              Connect Instagram or Facebook Pages to verify live reach and unlock campaign matching.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleSyncAll}
+            disabled={!isLoaded || !isSignedIn || syncingPlatform !== null}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '7px',
+              padding: '9px 18px',
+              backgroundColor: syncingPlatform === 'all' ? '#93C5FD' : '#0052FF',
+              color: '#FFFFFF',
+              border: 'none',
+              borderRadius: '9999px',
+              fontSize: '12.5px',
+              fontWeight: 700,
+              cursor: !isLoaded || !isSignedIn || syncingPlatform !== null ? 'not-allowed' : 'pointer',
+              boxShadow: '0 4px 12px rgba(0, 82, 255, 0.2)',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            <RefreshCw size={13} strokeWidth={2.3} />
+            <span>{syncingPlatform === 'all' ? 'Syncing...' : 'Sync All'}</span>
+          </button>
         </div>
-      )}
 
-      {!isLoaded ? (
-        <SocialAccountsSkeleton count={3} />
-      ) : !isSignedIn ? (
-        <div style={{ fontSize: '13px', color: '#64748B', padding: '12px 0' }}>
-          Sign in with your TIA creator account to connect social channels.
-        </div>
-      ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          {PLATFORM_CARDS.map((card) => {
-            const linkedAccount = findExternalAccountForPlatform(
-              externalAccounts,
-              card.key
-            );
-            const snapshot = snapshots[card.key];
-            const isMetaPlatform = card.key === 'facebook' || card.key === 'instagram';
-            const isDirectIg =
-              card.key === 'instagram' &&
-              snapshot?.metadata?.authSource === 'instagram_direct';
-            const isDirectMetaLinked =
-              isMetaPlatform &&
-              (linkedProviders.includes(card.key) ||
-                snapshot?.status === 'connected' ||
-                snapshot?.status === 'needs_reauthorization' ||
-                snapshot?.status === 'not_linked');
-            const hasConnection = Boolean(linkedAccount) || isDirectMetaLinked;
+        {/* Inline Status Notice (clean text + icon, no heavy card) */}
+        {bannerMessage && (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: '8px',
+              fontSize: '12.5px',
+              fontWeight: 600,
+              color:
+                bannerMessage.type === 'error'
+                  ? '#DC2626'
+                  : bannerMessage.type === 'success'
+                    ? '#059669'
+                    : '#0052FF',
+              paddingTop: '2px',
+            }}
+          >
+            {bannerMessage.type === 'success' ? (
+              <CheckCircle2 size={15} style={{ flexShrink: 0, marginTop: '2px' }} />
+            ) : (
+              <AlertCircle size={15} style={{ flexShrink: 0, marginTop: '2px' }} />
+            )}
+            <span>{bannerMessage.text}</span>
+          </div>
+        )}
 
-            const approvedScopes = parseScopesString(linkedAccount?.approvedScopes);
-            const effectiveScopes =
-              approvedScopes.length > 0 ? approvedScopes : snapshot?.grantedScopes ?? [];
-            const effectiveRequiredScopes = isDirectIg
-              ? (['instagram_business_basic'] as const)
-              : card.requiredScopes;
-            const missingRequired = hasConnection
-              ? !hasAllRequiredScopes(effectiveScopes, effectiveRequiredScopes)
-              : false;
+        {!isLoaded ? (
+          <SocialAccountsSkeleton count={3} />
+        ) : !isSignedIn ? (
+          <div style={{ fontSize: '13px', color: '#64748B', padding: '8px 0' }}>
+            Sign in with your TIA creator account to connect social channels.
+          </div>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            {PLATFORM_CARDS.map((card) => {
+              const linkedAccount = findExternalAccountForPlatform(
+                externalAccounts,
+                card.key
+              );
+              const snapshot = snapshots[card.key];
+              const isMetaPlatform = card.key === 'facebook' || card.key === 'instagram';
+              const isDirectIg =
+                card.key === 'instagram' &&
+                snapshot?.metadata?.authSource === 'instagram_direct';
+              const isDirectMetaLinked =
+                isMetaPlatform &&
+                (linkedProviders.includes(card.key) ||
+                  snapshot?.status === 'connected' ||
+                  snapshot?.status === 'needs_reauthorization' ||
+                  snapshot?.status === 'not_linked');
+              const hasConnection = Boolean(linkedAccount) || isDirectMetaLinked;
 
-            const needsReauth =
-              hasConnection &&
-              (snapshot?.status === 'needs_reauthorization' ||
-                (effectiveScopes.length > 0 && missingRequired));
+              const approvedScopes = parseScopesString(linkedAccount?.approvedScopes);
+              const effectiveScopes =
+                approvedScopes.length > 0 ? approvedScopes : snapshot?.grantedScopes ?? [];
+              const effectiveRequiredScopes = isDirectIg
+                ? (['instagram_business_basic'] as const)
+                : card.requiredScopes;
+              const missingRequired = hasConnection
+                ? !hasAllRequiredScopes(effectiveScopes, effectiveRequiredScopes)
+                : false;
 
-            const isNotLinkedPageOrIg = snapshot?.status === 'not_linked';
-            const isConnected = hasConnection && !needsReauth && !isNotLinkedPageOrIg;
+              const needsReauth =
+                hasConnection &&
+                (snapshot?.status === 'needs_reauthorization' ||
+                  (effectiveScopes.length > 0 && missingRequired));
 
-            const statusBadge = card.comingSoon
-              ? { label: 'Coming Soon', bg: '#F1F5F9', color: '#475569' }
-              : !hasConnection
-                ? { label: 'Not Connected', bg: '#F1F5F9', color: '#475569' }
-                : isNotLinkedPageOrIg
-                  ? { label: 'Setup Required', bg: '#FFFBEB', color: '#B45309' }
-                  : needsReauth
-                    ? { label: 'Needs Reauthorization', bg: '#FFFBEB', color: '#B45309' }
-                    : { label: 'Connected', bg: '#ECFDF5', color: '#047857' };
+              const isNotLinkedPageOrIg = snapshot?.status === 'not_linked';
+              const isConnected = hasConnection && !needsReauth && !isNotLinkedPageOrIg;
 
-            const accountIdentity = card.comingSoon
-              ? 'Available once verification is approved'
-              : snapshot?.handle && snapshot.handle !== 'Not connected'
-                ? snapshot.handle
-                : linkedAccount?.username ||
-                  linkedAccount?.emailAddress ||
-                  (isDirectMetaLinked ? 'Meta connected' : 'Not linked');
+              const connectedHandle =
+                snapshot?.handle && snapshot.handle !== 'Not connected'
+                  ? snapshot.handle
+                  : linkedAccount?.username || linkedAccount?.emailAddress || null;
 
-            return (
-              <div
-                key={card.key}
-                style={{
-                  border: '1px solid #E2E8F0',
-                  borderRadius: '12px',
-                  padding: '14px 16px',
-                  backgroundColor: '#FAFAFC',
-                }}
-              >
+              return (
                 <div
+                  key={card.key}
                   style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'flex-start',
-                    flexWrap: 'wrap',
-                    gap: '12px',
+                    borderRadius: '18px',
+                    border: isConnected ? '1px solid #DBEAFE' : '1px solid #F1F5F9',
+                    padding: '16px 18px',
+                    backgroundColor: '#FFFFFF',
+                    boxShadow: '0 2px 12px rgba(15, 23, 42, 0.03)',
+                    opacity: card.comingSoon ? 0.78 : 1,
                   }}
                 >
-                  {/* Left: Icon + Details */}
-                  <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', flex: 1, minWidth: '240px' }}>
-                    <div
-                      style={{
-                        width: '36px',
-                        height: '36px',
-                        borderRadius: '10px',
-                        backgroundColor: card.accentBg,
-                        color: card.accentColor,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        flexShrink: 0,
-                      }}
-                    >
-                      {renderPlatformIcon(card.key)}
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      flexWrap: 'wrap',
+                      gap: '12px',
+                    }}
+                  >
+                    {/* Left: Brand Icon + Channel Title & Clean Inline Status */}
+                    <div style={{ display: 'flex', gap: '14px', alignItems: 'center', flex: '1 1 230px', minWidth: 0 }}>
+                      <div
+                        style={{
+                          width: '44px',
+                          height: '44px',
+                          borderRadius: '14px',
+                          backgroundColor: card.accentBg,
+                          color: card.accentColor,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          flexShrink: 0,
+                        }}
+                      >
+                        {renderPlatformIcon(card.key)}
+                      </div>
+
+                      <div style={{ minWidth: 0, flex: 1 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                          <span style={{ fontSize: '15px', fontWeight: 700, color: '#0F172A', letterSpacing: '-0.01em' }}>
+                            {card.title}
+                          </span>
+                          {card.comingSoon ? (
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11.5px', fontWeight: 600, color: '#64748B' }}>
+                              <Clock size={12} />
+                              <span>Coming soon</span>
+                            </span>
+                          ) : !hasConnection ? (
+                            <span style={{ fontSize: '11.5px', fontWeight: 600, color: '#94A3B8' }}>
+                              Not linked
+                            </span>
+                          ) : isNotLinkedPageOrIg || needsReauth ? (
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11.5px', fontWeight: 700, color: '#D97706' }}>
+                              <AlertCircle size={13} />
+                              <span>{isNotLinkedPageOrIg ? 'Setup required' : 'Permissions needed'}</span>
+                            </span>
+                          ) : (
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11.5px', fontWeight: 700, color: '#059669' }}>
+                              <CheckCircle2 size={13} strokeWidth={2.4} />
+                              <span>Connected</span>
+                            </span>
+                          )}
+                        </div>
+
+                        <div style={{ fontSize: '12px', color: '#64748B', marginTop: '3px', lineHeight: 1.4 }}>
+                          {hasConnection && connectedHandle ? (
+                            <>
+                              <span style={{ color: '#0F172A', fontWeight: 600 }}>
+                                {connectedHandle.startsWith('@') || connectedHandle.includes(' ')
+                                  ? connectedHandle
+                                  : `@${connectedHandle}`}
+                              </span>
+                              <span> · {card.subtitle}</span>
+                            </>
+                          ) : (
+                            card.subtitle
+                          )}
+                        </div>
+                      </div>
                     </div>
 
-                    <div style={{ minWidth: 0 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                        <span style={{ fontSize: '14px', fontWeight: 700, color: '#0F172A' }}>
-                          {card.title}
+                    {/* Right: Clean Pill Actions */}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                      {card.comingSoon ? (
+                        <span style={{ fontSize: '11.5px', fontWeight: 600, color: '#94A3B8' }}>
+                          Pending approval
                         </span>
-                        <span
+                      ) : !hasConnection ? (
+                        <button
+                          type="button"
+                          onClick={() => handleConnect(card.key)}
+                          disabled={connectingPlatform !== null}
                           style={{
-                            fontSize: '11px',
+                            padding: '8px 20px',
+                            backgroundColor: '#0052FF',
+                            color: '#FFFFFF',
+                            border: 'none',
+                            borderRadius: '9999px',
+                            fontSize: '12.5px',
                             fontWeight: 700,
-                            padding: '2px 8px',
-                            borderRadius: '999px',
-                            backgroundColor: statusBadge.bg,
-                            color: statusBadge.color,
+                            cursor: connectingPlatform !== null ? 'not-allowed' : 'pointer',
+                            boxShadow: '0 4px 12px rgba(0, 82, 255, 0.18)',
                           }}
                         >
-                          {statusBadge.label}
-                        </span>
-                      </div>
-
-                      <div style={{ fontSize: '12px', color: '#475569', marginTop: '2px', fontWeight: 600 }}>
-                        {accountIdentity}
-                        {!card.comingSoon &&
-                        linkedAccount?.emailAddress &&
-                        accountIdentity !== linkedAccount.emailAddress
-                          ? ` (${linkedAccount.emailAddress})`
-                          : ''}
-                      </div>
-                      <div style={{ fontSize: '11px', color: '#64748B', marginTop: '1px' }}>
-                        {card.subtitle}
-                      </div>
-
-                      {/* Approved Scopes */}
-                      {!card.comingSoon && hasConnection && effectiveScopes.length > 0 && (
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', marginTop: '6px' }}>
-                          {effectiveScopes.map((scope) => (
-                            <span
-                              key={scope}
+                          {connectingPlatform === card.key ? 'Connecting...' : 'Connect'}
+                        </button>
+                      ) : (
+                        <>
+                          {needsReauth && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleReauthorize(card.key, linkedAccount, card.requiredScopes)
+                              }
+                              disabled={connectingPlatform !== null}
                               style={{
-                                fontSize: '10px',
-                                padding: '2px 6px',
-                                borderRadius: '6px',
-                                backgroundColor: '#E2E8F0',
-                                color: '#334155',
-                                fontFamily: 'monospace',
+                                padding: '7px 14px',
+                                backgroundColor: '#FFFBEB',
+                                color: '#B45309',
+                                border: '1px solid #FDE68A',
+                                borderRadius: '9999px',
+                                fontSize: '12px',
+                                fontWeight: 700,
+                                cursor: connectingPlatform !== null ? 'not-allowed' : 'pointer',
                               }}
                             >
-                              {scope.replace('https://www.googleapis.com/auth/', '')}
-                            </span>
-                          ))}
-                        </div>
+                              {connectingPlatform === card.key
+                                ? 'Redirecting...'
+                                : 'Grant Access'}
+                            </button>
+                          )}
+
+                          <button
+                            type="button"
+                            onClick={() => handleSyncPlatform(card.key)}
+                            disabled={syncingPlatform !== null}
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '6px',
+                              padding: '7px 14px',
+                              backgroundColor: '#F8FAFC',
+                              color: '#0F172A',
+                              border: '1px solid #E2E8F0',
+                              borderRadius: '9999px',
+                              fontSize: '12px',
+                              fontWeight: 700,
+                              cursor: syncingPlatform !== null ? 'not-allowed' : 'pointer',
+                            }}
+                          >
+                            <RefreshCw size={12} strokeWidth={2.2} />
+                            <span>{syncingPlatform === card.key ? 'Syncing...' : 'Sync'}</span>
+                          </button>
+
+                          {isDirectMetaLinked && (card.key === 'facebook' || card.key === 'instagram') && (
+                            <button
+                              type="button"
+                              onClick={() => handleDisconnectPlatform(card.key as 'facebook' | 'instagram', isDirectIg)}
+                              disabled={syncingPlatform !== null}
+                              style={{
+                                padding: '7px 12px',
+                                backgroundColor: 'transparent',
+                                color: '#64748B',
+                                border: '1px solid #E2E8F0',
+                                borderRadius: '9999px',
+                                fontSize: '12px',
+                                fontWeight: 600,
+                                cursor: syncingPlatform !== null ? 'not-allowed' : 'pointer',
+                              }}
+                            >
+                              Disconnect
+                            </button>
+                          )}
+                        </>
                       )}
                     </div>
                   </div>
 
-                  {/* Right: Action Buttons */}
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                    {card.comingSoon ? (
-                      <button
-                        type="button"
-                        disabled
+                  {/* Syncing Metrics Skeleton */}
+                  {!card.comingSoon &&
+                    !snapshot &&
+                    (syncingPlatform === card.key || syncingPlatform === 'all') && (
+                      <div
                         style={{
-                          padding: '7px 14px',
-                          backgroundColor: '#F1F5F9',
-                          color: '#64748B',
-                          border: '1px solid #E2E8F0',
-                          borderRadius: '8px',
-                          fontSize: '12px',
-                          fontWeight: 700,
-                          cursor: 'not-allowed',
+                          display: 'grid',
+                          gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))',
+                          gap: '10px',
+                          marginTop: '14px',
+                          paddingTop: '14px',
+                          borderTop: '1px solid #F1F5F9',
                         }}
                       >
-                        Coming Soon
-                      </button>
-                    ) : !hasConnection ? (
-                      <button
-                        type="button"
-                        onClick={() => handleConnect(card.key)}
-                        disabled={connectingPlatform !== null}
-                        style={{
-                          padding: '7px 14px',
-                          backgroundColor: '#0052FF',
-                          color: '#FFFFFF',
-                          border: 'none',
-                          borderRadius: '8px',
-                          fontSize: '12px',
-                          fontWeight: 700,
-                          cursor: connectingPlatform !== null ? 'not-allowed' : 'pointer',
-                        }}
-                      >
-                        {connectingPlatform === card.key ? 'Connecting...' : 'Connect'}
-                      </button>
-                    ) : (
-                      <>
-                        {needsReauth && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handleReauthorize(card.key, linkedAccount, card.requiredScopes)
-                            }
-                            disabled={connectingPlatform !== null}
-                            style={{
-                              padding: '7px 12px',
-                              backgroundColor: '#FEF3C7',
-                              color: '#92400E',
-                              border: '1px solid #FDE68A',
-                              borderRadius: '8px',
-                              fontSize: '12px',
-                              fontWeight: 700,
-                              cursor: connectingPlatform !== null ? 'not-allowed' : 'pointer',
-                            }}
-                          >
-                            {connectingPlatform === card.key
-                              ? 'Redirecting...'
-                              : 'Reauthorize / Grant Analytics Access'}
-                          </button>
-                        )}
-
-                        <button
-                          type="button"
-                          onClick={() => handleSyncPlatform(card.key)}
-                          disabled={syncingPlatform !== null}
-                          style={{
-                            padding: '7px 12px',
-                            backgroundColor: '#FFFFFF',
-                            color: '#0F172A',
-                            border: '1px solid #CBD5E1',
-                            borderRadius: '8px',
-                            fontSize: '12px',
-                            fontWeight: 700,
-                            cursor: syncingPlatform !== null ? 'not-allowed' : 'pointer',
-                          }}
-                        >
-                          {syncingPlatform === card.key
-                            ? 'Syncing...'
-                            : 'Sync Analytics Now'}
-                        </button>
-
-                        {isDirectMetaLinked && (card.key === 'facebook' || card.key === 'instagram') && (
-                          <button
-                            type="button"
-                            onClick={() => handleDisconnectPlatform(card.key as 'facebook' | 'instagram', isDirectIg)}
-                            disabled={syncingPlatform !== null}
-                            style={{
-                              padding: '7px 10px',
-                              backgroundColor: '#FFFFFF',
-                              color: '#64748B',
-                              border: '1px solid #E2E8F0',
-                              borderRadius: '8px',
-                              fontSize: '12px',
-                              fontWeight: 600,
-                              cursor: syncingPlatform !== null ? 'not-allowed' : 'pointer',
-                            }}
-                          >
-                            Disconnect
-                          </button>
-                        )}
-                      </>
+                        <Skeleton width="100%" height="36px" borderRadius="10px" />
+                        <Skeleton width="100%" height="36px" borderRadius="10px" />
+                        <Skeleton width="100%" height="36px" borderRadius="10px" />
+                      </div>
                     )}
-                  </div>
-                </div>
 
-                {/* Syncing Metrics Skeleton */}
-                {!card.comingSoon &&
-                  !snapshot &&
-                  (syncingPlatform === card.key || syncingPlatform === 'all') && (
+                  {/* Live Normalized Metrics Row */}
+                  {snapshot && (snapshot.followers > 0 || snapshot.totalViews > 0 || snapshot.status === 'connected') && (
                     <div
                       style={{
                         display: 'grid',
-                        gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))',
-                        gap: '10px',
-                        marginTop: '12px',
-                        paddingTop: '12px',
-                        borderTop: '1px solid #E2E8F0',
+                        gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))',
+                        gap: '12px',
+                        marginTop: '14px',
+                        paddingTop: '14px',
+                        borderTop: '1px solid #F1F5F9',
                       }}
                     >
-                      <Skeleton width="100%" height="36px" borderRadius="8px" />
-                      <Skeleton width="100%" height="36px" borderRadius="8px" />
-                      <Skeleton width="100%" height="36px" borderRadius="8px" />
+                      <div>
+                        <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 600 }}>
+                          {card.key === 'youtube' ? 'Subscribers' : 'Followers'}
+                        </div>
+                        <div style={{ fontSize: '16px', fontWeight: 800, color: '#0F172A', marginTop: '2px', letterSpacing: '-0.02em' }}>
+                          {formatCompactNumber(snapshot.followers)}
+                        </div>
+                      </div>
+
+                      <div>
+                        <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 600 }}>
+                          {card.key === 'instagram' ? '30d Reach' : 'Total Views'}
+                        </div>
+                        <div style={{ fontSize: '16px', fontWeight: 800, color: '#0F172A', marginTop: '2px', letterSpacing: '-0.02em' }}>
+                          {formatCompactNumber(
+                            snapshot.engagementMetrics.reach30d ?? snapshot.totalViews
+                          )}
+                        </div>
+                      </div>
+
+                      <div>
+                        <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 600 }}>
+                          Engagement Rate
+                        </div>
+                        <div style={{ fontSize: '16px', fontWeight: 800, color: '#0052FF', marginTop: '2px', letterSpacing: '-0.02em' }}>
+                          {snapshot.engagementMetrics.engagementRate.toFixed(2)}%
+                        </div>
+                      </div>
+
+                      <div>
+                        <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 600 }}>
+                          Last Synced
+                        </div>
+                        <div style={{ fontSize: '12px', fontWeight: 600, color: '#475569', marginTop: '4px' }}>
+                          {new Date(snapshot.syncedAt).toLocaleDateString('en-IN', {
+                            day: 'numeric',
+                            month: 'short',
+                          })}
+                        </div>
+                      </div>
                     </div>
                   )}
 
-                {/* Live Normalized Metrics Row */}
-                {snapshot && (snapshot.followers > 0 || snapshot.totalViews > 0 || snapshot.status === 'connected') && (
-                  <div
-                    style={{
-                      display: 'grid',
-                      gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))',
-                      gap: '10px',
-                      marginTop: '12px',
-                      paddingTop: '12px',
-                      borderTop: '1px solid #E2E8F0',
-                    }}
-                  >
-                    <div>
-                      <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 600 }}>
-                        {card.key === 'youtube' ? 'Subscribers' : 'Followers'}
-                      </div>
-                      <div style={{ fontSize: '15px', fontWeight: 800, color: '#0F172A' }}>
-                        {formatCompactNumber(snapshot.followers)}
-                      </div>
+                  {/* Inline Setup Hint or Warning (clean text + icon) */}
+                  {(snapshot?.warning || snapshot?.errorMessage) && (
+                    <div
+                      style={{
+                        marginTop: '12px',
+                        paddingTop: '10px',
+                        borderTop: '1px solid #F1F5F9',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        flexWrap: 'wrap',
+                        fontSize: '12px',
+                        color: snapshot.status === 'error' ? '#DC2626' : '#B45309',
+                        fontWeight: 600,
+                      }}
+                    >
+                      <AlertCircle size={14} style={{ flexShrink: 0 }} />
+                      <span>{snapshot.errorMessage || snapshot.warning}</span>
+                      {isConnected && !needsReauth && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleReauthorize(card.key, linkedAccount, card.requiredScopes)
+                          }
+                          style={{
+                            background: 'none',
+                            border: 'none',
+                            color: '#0052FF',
+                            fontWeight: 700,
+                            textDecoration: 'underline',
+                            cursor: 'pointer',
+                            fontSize: '12px',
+                            padding: 0,
+                          }}
+                        >
+                          Grant scopes
+                        </button>
+                      )}
                     </div>
-
-                    <div>
-                      <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 600 }}>
-                        {card.key === 'instagram' ? '30d Reach' : 'Total Views / Imp.'}
-                      </div>
-                      <div style={{ fontSize: '15px', fontWeight: 800, color: '#0F172A' }}>
-                        {formatCompactNumber(
-                          snapshot.engagementMetrics.reach30d ?? snapshot.totalViews
-                        )}
-                      </div>
-                    </div>
-
-                    <div>
-                      <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 600 }}>
-                        Engagement Rate
-                      </div>
-                      <div style={{ fontSize: '15px', fontWeight: 800, color: '#0052FF' }}>
-                        {snapshot.engagementMetrics.engagementRate.toFixed(2)}%
-                      </div>
-                    </div>
-
-                    <div>
-                      <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 600 }}>
-                        Last Synced
-                      </div>
-                      <div style={{ fontSize: '12px', fontWeight: 600, color: '#334155', marginTop: '2px' }}>
-                        {new Date(snapshot.syncedAt).toLocaleString()}
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Non-fatal warning or setup hint */}
-                {(snapshot?.warning || snapshot?.errorMessage) && (
-                  <div
-                    style={{
-                      marginTop: '10px',
-                      fontSize: '11.5px',
-                      color: snapshot.status === 'error' ? '#B91C1C' : '#B45309',
-                      backgroundColor: snapshot.status === 'error' ? '#FEF2F2' : '#FFFBEB',
-                      borderRadius: '8px',
-                      padding: '8px 10px',
-                    }}
-                  >
-                    {snapshot.errorMessage || snapshot.warning}
-                    {isConnected && !needsReauth && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleReauthorize(card.key, linkedAccount, card.requiredScopes)
-                        }
-                        style={{
-                          marginLeft: '8px',
-                          background: 'none',
-                          border: 'none',
-                          color: '#0052FF',
-                          fontWeight: 700,
-                          textDecoration: 'underline',
-                          cursor: 'pointer',
-                          fontSize: '11.5px',
-                        }}
-                      >
-                        Grant scopes
-                      </button>
-                    )}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      )}
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
 
       {/* Recent Synced Content Feed */}
       {recentFeed.length > 0 && (
-        <div style={{ marginTop: '16px', paddingTop: '14px', borderTop: '1px solid #E2E8F0' }}>
-          <h3 style={{ fontSize: '14px', fontWeight: 800, color: '#0F172A', margin: '0 0 10px 0' }}>
-            Recent Synced Posts & Videos
+        <div
+          style={{
+            backgroundColor: '#FFFFFF',
+            borderRadius: '22px',
+            border: '1px solid rgba(241, 245, 249, 0.95)',
+            padding: '20px 22px',
+            boxShadow: '0 6px 24px rgba(15, 23, 42, 0.04)',
+          }}
+        >
+          <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#0F172A', margin: '0 0 12px 0', letterSpacing: '-0.01em' }}>
+            Recent Synced Posts
           </h3>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            {recentFeed.map((item) => (
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            {recentFeed.map((item, idx) => (
               <div
                 key={`${item.platform}-${item.id}`}
                 style={{
@@ -1081,57 +1077,48 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
                   justifyContent: 'space-between',
                   alignItems: 'center',
                   gap: '12px',
-                  padding: '8px 12px',
-                  borderRadius: '10px',
-                  backgroundColor: '#F8FAFC',
-                  border: '1px solid #E2E8F0',
+                  padding: '11px 0',
+                  borderBottom: idx < recentFeed.length - 1 ? '1px solid #F1F5F9' : 'none',
                   flexWrap: 'wrap',
                 }}
               >
-                <div style={{ minWidth: 0, flex: 1 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <span
+                <div style={{ minWidth: 0, flex: 1, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <span style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', color: '#0052FF', flexShrink: 0 }}>
+                    {item.platform}
+                  </span>
+                  <span style={{ color: '#CBD5E1' }}>•</span>
+                  {item.url ? (
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       style={{
-                        fontSize: '10px',
-                        fontWeight: 800,
-                        textTransform: 'uppercase',
-                        color: '#0052FF',
-                        backgroundColor: '#EFF6FF',
-                        padding: '2px 6px',
-                        borderRadius: '6px',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '5px',
+                        fontSize: '13px',
+                        fontWeight: 600,
+                        color: '#0F172A',
+                        textDecoration: 'none',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
                       }}
                     >
-                      {item.platform}
+                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.title}</span>
+                      <ExternalLink size={12} color="#94A3B8" style={{ flexShrink: 0 }} />
+                    </a>
+                  ) : (
+                    <span style={{ fontSize: '13px', fontWeight: 600, color: '#0F172A' }}>
+                      {item.title}
                     </span>
-                    {item.url ? (
-                      <a
-                        href={item.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        style={{
-                          fontSize: '12.5px',
-                          fontWeight: 700,
-                          color: '#0F172A',
-                          textDecoration: 'none',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                          whiteSpace: 'nowrap',
-                        }}
-                      >
-                        {item.title}
-                      </a>
-                    ) : (
-                      <span style={{ fontSize: '12.5px', fontWeight: 700, color: '#0F172A' }}>
-                        {item.title}
-                      </span>
-                    )}
-                  </div>
+                  )}
                 </div>
 
-                <div style={{ fontSize: '11.5px', color: '#475569', fontWeight: 600 }}>
-                  {item.views > 0 ? `${formatCompactNumber(item.views)} views • ` : ''}
-                  {formatCompactNumber(item.likes)} likes • {formatCompactNumber(item.comments)} comments •{' '}
-                  <span style={{ color: '#0052FF' }}>{item.engagementRate}% ER</span>
+                <div style={{ fontSize: '12px', color: '#64748B', fontWeight: 600, whiteSpace: 'nowrap' }}>
+                  {item.views > 0 ? `${formatCompactNumber(item.views)} views · ` : ''}
+                  {formatCompactNumber(item.likes)} likes · {formatCompactNumber(item.comments)} comments ·{' '}
+                  <span style={{ color: '#0052FF', fontWeight: 700 }}>{item.engagementRate}% ER</span>
                 </div>
               </div>
             ))}
