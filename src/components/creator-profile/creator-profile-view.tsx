@@ -20,7 +20,6 @@ import {
   X,
 } from 'lucide-react';
 import { BlueCheckBadge } from '@/components/ui/blue-check-badge';
-import { AIProfileStudioModal } from '@/components/creator-profile/ai-profile-studio-modal';
 
 // ============================================================================
 // THEMED SVG ICONS (NO RAW EMOJIS - STRICT BRAND SYSTEM)
@@ -172,8 +171,6 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
   const [showInquiryModal, setShowInquiryModal] = useState<boolean>(false);
   const [selectedPackageForInquiry, setSelectedPackageForInquiry] = useState<string>('Dedicated YouTube Review');
   const [inquirySentSuccess, setInquirySentSuccess] = useState<boolean>(false);
-  const [showStudioModal, setShowStudioModal] = useState<boolean>(false);
-  const [avatarUrl, setAvatarUrl] = useState<string>('/profile.png');
   const [showQuickEditModal, setShowQuickEditModal] = useState<boolean>(false);
   const [isSavingQuickEdit, setIsSavingQuickEdit] = useState<boolean>(false);
   const [quickEditForm, setQuickEditForm] = useState({
@@ -338,7 +335,7 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
   const ownerAvatarSrc =
     (isOwnerActual && (currentUser?.imageUrl || currentUser?.creatorProfile?.avatarUrl)) ||
     publicProfileData?.avatarUrl ||
-    (isSarah ? avatarUrl : '');
+    (isSarah ? '/profile.png' : '');
 
   const openQuickEditModal = () => {
     setQuickEditForm({
@@ -996,7 +993,6 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
         >
           {/* Centered Circular Avatar */}
           <div
-            onClick={() => isViewingAsOwner && setShowStudioModal(true)}
             style={{
               position: 'relative',
               width: '88px',
@@ -1008,13 +1004,13 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
               border: '3px solid #FFFFFF',
               boxShadow: '0 10px 28px rgba(0, 82, 255, 0.22)',
               overflow: 'hidden',
-              cursor: isViewingAsOwner ? 'pointer' : 'default',
+              cursor: 'default',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               marginTop: '6px',
             }}
-            title={isViewingAsOwner ? 'Customize Profile Photo' : displayName}
+            title={displayName}
           >
             {ownerAvatarSrc ? (
               <img
@@ -2613,15 +2609,6 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
           </div>
         </div>
       )}
-
-      {/* AI Profile Studio Modal */}
-      <AIProfileStudioModal
-        isOpen={showStudioModal}
-        onClose={() => setShowStudioModal(false)}
-        onSaveAvatar={(newAvatar) => setAvatarUrl(newAvatar)}
-        currentAvatar={avatarUrl}
-        creatorName={displayName}
-      />
 
       {/* Quick Profile Edit Modal (triggered from Detailed Information pencil icons) */}
       {showQuickEditModal && (

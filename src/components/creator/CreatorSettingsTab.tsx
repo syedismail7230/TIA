@@ -3,6 +3,7 @@ import Link from 'next/link';
 import {
   Bell,
   Briefcase,
+  Camera,
   Check,
   ChevronRight,
   Globe,
@@ -11,7 +12,6 @@ import {
   LogOut,
   Pencil,
   ShieldCheck,
-  Sparkles,
   User,
 } from 'lucide-react';
 import { CreatorSettingsProfile, CreatorSettingsRates, CreatorBankAccount } from './types';
@@ -92,7 +92,7 @@ interface CreatorSettingsTabProps {
   setSettingsSavedSuccess: (b: boolean) => void;
   bankAccount: CreatorBankAccount | null;
   setShowBankModal: (b: boolean) => void;
-  setShowAiStudioModal: (b: boolean) => void;
+  onUpdateAvatar?: (newAvatarUrl: string) => void;
   currentUser: any;
   setCurrentUser: React.Dispatch<React.SetStateAction<any>>;
   customAvatarUrl: string;
@@ -117,7 +117,7 @@ export function CreatorSettingsTab({
   setSettingsSavedSuccess,
   bankAccount,
   setShowBankModal,
-  setShowAiStudioModal,
+  onUpdateAvatar,
   currentUser,
   setCurrentUser,
   customAvatarUrl,
@@ -126,6 +126,32 @@ export function CreatorSettingsTab({
   onTopUpHashes,
   onLogout,
 }: CreatorSettingsTabProps) {
+  const avatarFileInputRef = React.useRef<HTMLInputElement>(null);
+
+  const handleAvatarFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setLiveToast?.({ title: 'Invalid File', description: 'Please select a valid image file (PNG or JPG).', type: 'error' });
+      e.target.value = '';
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setLiveToast?.({ title: 'File Too Large', description: 'Profile photo must be under 5 MB.', type: 'error' });
+      e.target.value = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string' && onUpdateAvatar) {
+        onUpdateAvatar(reader.result);
+        setLiveToast?.({ title: 'Photo Updated', description: 'Your profile photo has been updated.', type: 'success' });
+      }
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
   const displayInitials = (settingsProfile.displayName || 'Creator')
     .split(/\s+/)
     .map((w) => w[0])
@@ -229,6 +255,13 @@ export function CreatorSettingsTab({
 
   return (
     <>
+      <input
+        ref={avatarFileInputRef}
+        type="file"
+        accept="image/*"
+        onChange={handleAvatarFileChange}
+        style={{ display: 'none' }}
+      />
 
           <div style={{ maxWidth: '960px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '16px', width: '100%' }}>
             {/* ------------------------------------------------------------------ */}
@@ -241,7 +274,7 @@ export function CreatorSettingsTab({
                   {/* Centered Identity Header (cardless on canvas) */}
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: '6px' }}>
                     <div
-                      onClick={() => setShowAiStudioModal(true)}
+                      onClick={() => avatarFileInputRef.current?.click()}
                       style={{
                         position: 'relative',
                         width: '78px',
@@ -591,7 +624,7 @@ export function CreatorSettingsTab({
                             <img
                               src={customAvatarUrl}
                               alt="Creator Avatar"
-                              style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'bottom center' }}
+                              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                             />
                           ) : (
                             <span>
@@ -603,10 +636,10 @@ export function CreatorSettingsTab({
                         </div>
                         <div>
                           <div style={{ fontSize: '13.5px', fontWeight: 800, color: '#0F172A' }}>Creator Profile Photo</div>
-                          <div style={{ fontSize: '11px', color: '#64748B' }}>AI Studio Transparent Cutout (Auto-styled)</div>
+                          <div style={{ fontSize: '11px', color: '#64748B' }}>PNG or JPG up to 5 MB</div>
                           <button
                             type="button"
-                            onClick={() => setShowAiStudioModal(true)}
+                            onClick={() => avatarFileInputRef.current?.click()}
                             style={{
                               marginTop: '5px',
                               padding: '5px 12px',
@@ -622,8 +655,8 @@ export function CreatorSettingsTab({
                               gap: '5px',
                             }}
                           >
-                            <Sparkles size={13} />
-                            <span>Open AI Studio Uploader</span>
+                            <Camera size={13} />
+                            <span>Upload Photo</span>
                           </button>
                         </div>
                       </div>
@@ -1139,10 +1172,10 @@ export function CreatorSettingsTab({
                     </div>
                     <div>
                       <div style={{ fontSize: '14px', fontWeight: 800, color: '#0F172A' }}>Creator Profile Photo</div>
-                      <div style={{ fontSize: '12px', color: '#64748B' }}>AI Studio Transparent Cutout (Auto-styled with 3 variations)</div>
+                      <div style={{ fontSize: '12px', color: '#64748B' }}>PNG or JPG up to 5 MB</div>
                       <button
                         type="button"
-                        onClick={() => setShowAiStudioModal(true)}
+                        onClick={() => avatarFileInputRef.current?.click()}
                         style={{
                           marginTop: '6px',
                           padding: '5px 14px',
@@ -1158,7 +1191,8 @@ export function CreatorSettingsTab({
                           gap: '6px',
                         }}
                       >
-                        <span>✨ Open AI Studio Uploader</span>
+                        <Camera size={13} />
+                        <span>Upload Photo</span>
                       </button>
                     </div>
                   </div>

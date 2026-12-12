@@ -19,7 +19,6 @@ import {
   Zap,
 } from 'lucide-react';
 import { BlueCheckBadge } from '@/components/ui/blue-check-badge';
-import { AIProfileStudioModal } from '@/components/creator-profile/ai-profile-studio-modal';
 import { INITIAL_CAMPAIGNS, CampaignItem } from '@/data/campaigns-data';
 import { SocialMediaTab } from '@/components/creator/SocialMediaTab';
 import { CreatorSettingsTab } from '@/components/creator/CreatorSettingsTab';
@@ -387,7 +386,6 @@ function CreatorPortalContent() {
   const [countryDropdownOpen, setCountryDropdownOpen] = useState(false);
   const [countrySearchQuery, setCountrySearchQuery] = useState('');
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
-  const [showAiStudioModal, setShowAiStudioModal] = useState<boolean>(false);
   const [customAvatarUrl, setCustomAvatarUrl] = useState<string>('');
   const [isDemoUser, setIsDemoUser] = useState<boolean>(false);
 
@@ -4857,7 +4855,7 @@ function CreatorPortalContent() {
                 setSettingsSavedSuccess={setSettingsSavedSuccess}
                 bankAccount={bankAccount}
                 setShowBankModal={setShowBankModal}
-                setShowAiStudioModal={setShowAiStudioModal}
+                onUpdateAvatar={(newAvatar) => setCustomAvatarUrl(newAvatar)}
                 currentUser={currentUser}
                 setCurrentUser={setCurrentUser}
                 customAvatarUrl={customAvatarUrl}
@@ -6525,16 +6523,6 @@ function CreatorPortalContent() {
         </div>
       )}
 
-      {/* In-Browser AI Profile Studio Cutout Modal */}
-      <AIProfileStudioModal
-        isOpen={showAiStudioModal}
-        onClose={() => setShowAiStudioModal(false)}
-        onSaveAvatar={(newAvatar) => {
-          setCustomAvatarUrl(newAvatar);
-        }}
-        currentAvatar={customAvatarUrl}
-        creatorName={resolvedCreatorName}
-      />
     </div>
   );
 }
