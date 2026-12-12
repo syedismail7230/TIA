@@ -470,7 +470,7 @@ function CreatorPortalContent() {
   const [invoiceSearchQuery, setInvoiceSearchQuery] = useState<string>('');
   const [invoiceStatusFilter, setInvoiceStatusFilter] = useState<'ALL' | 'PAID' | 'UNPAID'>('ALL');
   const [selectedCheckboxIds, setSelectedCheckboxIds] = useState<string[]>(['tx-101']);
-  const [invoiceDetailOpen, setInvoiceDetailOpen] = useState<boolean>(true);
+  const [invoiceDetailOpen, setInvoiceDetailOpen] = useState<boolean>(false);
   const [invoiceFilterDropdownOpen, setInvoiceFilterDropdownOpen] = useState<boolean>(false);
   const [showCreditsStoreView, setShowCreditsStoreView] = useState<boolean>(false);
   const [storeSliderCredits, setStoreSliderCredits] = useState<number>(35);
@@ -2126,6 +2126,7 @@ function CreatorPortalContent() {
 
   const handleTabChange = (tab: TabType) => {
     setShowBankModal(false);
+    setInvoiceDetailOpen(false);
     setActiveTab(tab);
     if (tab === 'settings') {
       setMobileSettingsSubPage(null);
