@@ -1944,44 +1944,70 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
     );
   }
 
+  const activePlatformSnapshots = (['instagram', 'facebook'] as PlatformKey[])
+    .map((key) => snapshots[key])
+    .filter((s): s is NormalizedSocialAnalytics =>
+      Boolean(s && (s.status === 'connected' || s.followers > 0))
+    );
   const hasAnyConnectedChannel =
-    (['instagram', 'facebook'] as PlatformKey[]).some((key) => {
-      const s = snapshots[key];
-      return Boolean(s && (s.status === 'connected' || s.followers > 0));
-    }) || linkedProviders.some((p) => !PLATFORM_CARDS.find((card) => card.key === p)?.comingSoon);
+    activePlatformSnapshots.length > 0 ||
+    linkedProviders.some((p) => !PLATFORM_CARDS.find((card) => card.key === p)?.comingSoon);
+  const totalHeroAudience = activePlatformSnapshots.reduce(
+    (sum, s) => sum + (s.followers || 0),
+    0
+  );
+  const totalHeroReach = activePlatformSnapshots.reduce(
+    (sum, s) =>
+      sum +
+      (s.engagementMetrics.reach30d ??
+        s.engagementMetrics.impressions30d ??
+        s.totalViews ??
+        0),
+    0
+  );
+  const avgHeroEr =
+    activePlatformSnapshots.length > 0
+      ? activePlatformSnapshots.reduce(
+          (sum, s) => sum + (s.engagementMetrics.engagementRate || 0),
+          0
+        ) / activePlatformSnapshots.length
+      : 0;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-      {/* Clean Header Bar */}
+    <div style={{ display: 'flex', flexDirection: 'column' }}>
+      {/* Atmospheric Icy-Blue Hero with Sweeping Cobalt Wave */}
       <div
         style={{
-          backgroundColor: '#FFFFFF',
-          borderRadius: '22px',
-          border: '1px solid rgba(241, 245, 249, 0.95)',
-          padding: '20px 22px',
-          boxShadow: '0 6px 24px rgba(15, 23, 42, 0.04)',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '12px',
+          background: 'linear-gradient(180deg, #E8F1FF 0%, #F2F7FF 52%, #E2EEFF 100%)',
+          borderRadius: '26px',
+          padding: '24px 22px 0 22px',
+          overflow: 'hidden',
+          border: '1px solid rgba(219, 234, 254, 0.9)',
+          position: 'relative',
         }}
       >
         <div
           style={{
             display: 'flex',
             justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
+            alignItems: 'flex-start',
             gap: '12px',
+            flexWrap: 'wrap',
           }}
         >
-          <div style={{ minWidth: '220px', flex: 1 }}>
-            <h2 style={{ fontSize: '19px', fontWeight: 800, color: '#0F172A', margin: 0, letterSpacing: '-0.02em' }}>
-              Social Channels
-            </h2>
-            <p style={{ fontSize: '13px', color: '#64748B', margin: '4px 0 0 0', lineHeight: 1.45 }}>
-              Connect Instagram or Facebook Pages to verify live reach and view full channel insights.
-            </p>
-          </div>
+          <h2
+            style={{
+              fontSize: '25px',
+              fontWeight: 600,
+              color: '#0F172A',
+              margin: 0,
+              letterSpacing: '-0.03em',
+              lineHeight: 1.18,
+              maxWidth: '300px',
+            }}
+          >
+            Connect your social accounts
+          </h2>
 
           {syncingPlatform !== null ? (
             <span
@@ -1993,30 +2019,81 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
                 fontWeight: 600,
                 color: '#0052FF',
                 whiteSpace: 'nowrap',
+                marginTop: '4px',
               }}
             >
               <RefreshCw size={13} strokeWidth={2.2} className="animate-spin" />
-              <span>Syncing live metrics...</span>
+              <span>Syncing...</span>
             </span>
           ) : hasAnyConnectedChannel ? (
             <span
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '6px',
+                gap: '5px',
                 fontSize: '12px',
                 fontWeight: 600,
                 color: '#15803D',
                 whiteSpace: 'nowrap',
+                marginTop: '4px',
               }}
             >
-              <CheckCircle2 size={14} strokeWidth={2.2} />
+              <CheckCircle2 size={13} strokeWidth={2.2} />
               <span>Auto-sync active</span>
             </span>
           ) : null}
         </div>
 
-        {/* Inline Status Notice */}
+        {/* 3 Clean Key-Value Signal Rows */}
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '9px',
+            marginTop: '16px',
+          }}
+        >
+          {[
+            {
+              label: 'Verified Audience',
+              value: hasAnyConnectedChannel ? formatCompactNumber(totalHeroAudience) : 'Not linked',
+              highlight: false,
+            },
+            {
+              label: '30-Day Reach & Views',
+              value: hasAnyConnectedChannel ? formatCompactNumber(totalHeroReach) : 'Auto-sync',
+              highlight: false,
+            },
+            {
+              label: hasAnyConnectedChannel ? 'Avg. Engagement' : 'Campaign Match Boost',
+              value: hasAnyConnectedChannel ? `${avgHeroEr.toFixed(2)}%` : 'Unlock',
+              highlight: true,
+            },
+          ].map((row) => (
+            <div
+              key={row.label}
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: '12px',
+                fontSize: '13.5px',
+              }}
+            >
+              <span style={{ color: '#2563EB', fontWeight: 500 }}>{row.label}</span>
+              <span
+                style={{
+                  color: row.highlight ? '#0052FF' : '#0F172A',
+                  fontWeight: row.highlight ? 700 : 600,
+                }}
+              >
+                {row.value}
+              </span>
+            </div>
+          ))}
+        </div>
+
+        {/* Inline Status Notice (if any) */}
         {bannerMessage && (
           <div
             style={{
@@ -2031,7 +2108,7 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
                   : bannerMessage.type === 'success'
                     ? '#059669'
                     : '#0052FF',
-              paddingTop: '2px',
+              marginTop: '12px',
             }}
           >
             {bannerMessage.type === 'success' ? (
@@ -2042,9 +2119,61 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
             <span>{bannerMessage.text}</span>
           </div>
         )}
+
+        {/* Sweeping Translucent Cobalt Wave SVG */}
+        <div
+          style={{
+            marginTop: '8px',
+            marginLeft: '-22px',
+            marginRight: '-22px',
+            lineHeight: 0,
+          }}
+          aria-hidden="true"
+        >
+          <svg
+            viewBox="0 0 420 116"
+            preserveAspectRatio="none"
+            style={{ width: '100%', height: '108px', display: 'block' }}
+          >
+            <defs>
+              <linearGradient id="tiaHeroWaveFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#3B82F6" stopOpacity="0.34" />
+                <stop offset="65%" stopColor="#93C5FD" stopOpacity="0.16" />
+                <stop offset="100%" stopColor="#E8F1FF" stopOpacity="0" />
+              </linearGradient>
+              <linearGradient id="tiaHeroWaveStroke" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stopColor="#2563EB" />
+                <stop offset="50%" stopColor="#0052FF" />
+                <stop offset="100%" stopColor="#1D4ED8" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M 0,112 C 34,54 78,42 118,74 C 146,96 168,104 194,82 C 224,56 238,16 266,22 C 296,28 318,76 356,74 C 384,72 404,48 420,40 L 420,116 L 0,116 Z"
+              fill="url(#tiaHeroWaveFill)"
+            />
+            <path
+              d="M 0,112 C 34,54 78,42 118,74 C 146,96 168,104 194,82 C 224,56 238,16 266,22 C 296,28 318,76 356,74 C 384,72 404,48 420,40"
+              fill="none"
+              stroke="#60A5FA"
+              strokeWidth="6"
+              strokeOpacity="0.22"
+              strokeLinecap="round"
+            />
+            <path
+              d="M 0,112 C 34,54 78,42 118,74 C 146,96 168,104 194,82 C 224,56 238,16 266,22 C 296,28 318,76 356,74 C 384,72 404,48 420,40"
+              fill="none"
+              stroke="url(#tiaHeroWaveStroke)"
+              strokeWidth="2.6"
+              strokeLinecap="round"
+            />
+            <circle cx="170" cy="95" r="10" fill="#0052FF" fillOpacity="0.18" />
+            <circle cx="170" cy="95" r="5" fill="#0052FF" />
+          </svg>
+        </div>
       </div>
 
-      {/* Platform Channels Grid */}
+      {/* Platform Channels Stack (overlapping cleanly over bottom edge of hero wave) */}
+      <div style={{ marginTop: '-24px', position: 'relative', zIndex: 2, display: 'flex', flexDirection: 'column', gap: '12px' }}>
       {!isLoaded ? (
         <SocialAccountsSkeleton count={3} />
       ) : !isSignedIn ? (
@@ -2056,12 +2185,13 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
             fontSize: '13px',
             color: '#64748B',
             border: '1px solid rgba(241, 245, 249, 0.95)',
+            boxShadow: '0 8px 24px rgba(15, 23, 42, 0.045)',
           }}
         >
           Sign in with your TIA creator account to connect social channels.
         </div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '12px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
           {PLATFORM_CARDS.map((card) => {
             const linkedAccount = findExternalAccountForPlatform(externalAccounts, card.key);
             const snapshot = snapshots[card.key];
@@ -2348,6 +2478,7 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
           })}
         </div>
       )}
+      </div>
 
       {/* Recent Synced Content Feed */}
       {recentFeed.length > 0 && (
