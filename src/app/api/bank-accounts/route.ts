@@ -304,9 +304,16 @@ export async function POST(request: Request) {
     });
   } catch (err: any) {
     console.error('POST /api/bank-accounts error:', err);
+    const rawMsg = typeof err?.message === 'string' ? err.message : '';
+    const isInternalDbErr = /prisma|invocation|constraint|sql|column|argument/i.test(rawMsg);
     return NextResponse.json(
-      { success: false, error: err?.message || 'Unable to link bank account with Razorpay' },
-      { status: 400 },
+      {
+        success: false,
+        error: isInternalDbErr
+          ? 'Unable to save bank verification details right now. Please try again.'
+          : rawMsg || 'Unable to link bank account with Razorpay',
+      },
+      { status: isInternalDbErr ? 500 : 400 },
     );
   }
 }
