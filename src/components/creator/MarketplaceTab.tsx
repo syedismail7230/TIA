@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Check, Search, Star } from 'lucide-react';
+import { Check, Heart, Search, Star } from 'lucide-react';
 import { BlueCheckBadge } from '@/components/ui/blue-check-badge';
 import {
   buildCampaignTimelinePhases,
@@ -2889,6 +2889,25 @@ export function MarketplaceTab({
                 })}
               </div>
             )}
+
+            {/* Footer Brand Craft Line */}
+            <div
+              style={{
+                padding: '22px 4px 8px 4px',
+                color: 'rgba(148, 163, 184, 0.58)',
+                fontSize: '27px',
+                fontWeight: 800,
+                lineHeight: 1.16,
+                letterSpacing: '-0.03em',
+                userSelect: 'none',
+              }}
+            >
+              <div>Made for Indian</div>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                <span>creators, with love</span>
+                <Heart size={24} fill="#EF4444" color="#EF4444" aria-hidden="true" />
+              </div>
+            </div>
           </div>
         )}
     </>
