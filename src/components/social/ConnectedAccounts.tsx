@@ -2553,8 +2553,7 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
                 {!card.comingSoon && (
                   <div onClick={(e) => e.stopPropagation()} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                     {!hasConnection ? (
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
-                        <span style={{ fontSize: '11.5px', color: '#64748B', fontWeight: 500 }}>Tap card to preview insights</span>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
                         <button
                           type="button"
                           onClick={() => handleConnect(card.key)}
