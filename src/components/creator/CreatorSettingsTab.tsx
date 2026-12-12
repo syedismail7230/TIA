@@ -7,6 +7,7 @@ import {
   Check,
   ChevronRight,
   Globe,
+  Heart,
   Info,
   Landmark,
   LogOut,
@@ -982,6 +983,25 @@ export function CreatorSettingsTab({
                       <span>Log Out</span>
                     </button>
                   )}
+
+                  {/* Footer Brand Craft Line */}
+                  <div
+                    style={{
+                      padding: '10px 4px 4px 4px',
+                      color: 'rgba(148, 163, 184, 0.58)',
+                      fontSize: '27px',
+                      fontWeight: 800,
+                      lineHeight: 1.16,
+                      letterSpacing: '-0.03em',
+                      userSelect: 'none',
+                    }}
+                  >
+                    <div>Made for Indian</div>
+                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                      <span>creators, with love</span>
+                      <Heart size={24} fill="#EF4444" color="#EF4444" aria-hidden="true" />
+                    </div>
+                  </div>
                 </div>
               ) : (
                 /* DEDICATED MOBILE SUB-PAGE WITH BACK BUTTON ABOVE CARD */
