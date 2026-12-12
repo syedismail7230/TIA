@@ -571,30 +571,8 @@ export function PaymentsTab({
                   {hideBalances ? '₹••••••' : `₹${totalInvoicedGross.toLocaleString('en-IN')}.00`}
                 </div>
 
-                {/* Status & Hashes Micro Pills */}
+                {/* Hashes Micro Pill */}
                 <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                  <span
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      fontSize: '11.5px',
-                      fontWeight: 600,
-                      color: '#166534',
-                      backgroundColor: 'rgba(220, 252, 231, 0.85)',
-                      padding: '4px 12px',
-                      borderRadius: '9999px',
-                    }}
-                  >
-                    <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#16A34A' }} />
-                    <span>Ledger-verified · Protected</span>
-                    <InfoHint
-                      title="Escrow & Ledger Protection"
-                      description="Brand budgets are secured upfront in RBI-compliant nodal escrow before work starts and released directly to your verified bank after milestone approval."
-                      size={12}
-                    />
-                  </span>
-
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                     <button
                       type="button"
