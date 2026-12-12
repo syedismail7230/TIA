@@ -804,12 +804,16 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
           border: 1px solid #E2E8F0;
           border-radius: 9999px;
           max-width: 100%;
-          overflow-x: auto;
-          -webkit-overflow-scrolling: touch;
-          scrollbar-width: none;
         }
-        .profile-tabs-pillbar::-webkit-scrollbar {
+        .profile-tab-pill-btn {
+          padding: 8px 18px;
+          font-size: 13px;
+        }
+        .profile-tab-label-mobile {
           display: none;
+        }
+        .profile-tab-label-desktop {
+          display: inline;
         }
         .profile-hero-top {
           display: flex;
@@ -844,6 +848,26 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
         @media (max-width: 768px) {
           .profile-container {
             padding: 0 14px;
+          }
+          .profile-tabs-pillbar {
+            display: grid !important;
+            grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+            width: 100% !important;
+            gap: 2px !important;
+            padding: 4px !important;
+            box-sizing: border-box !important;
+          }
+          .profile-tab-pill-btn {
+            width: 100% !important;
+            padding: 7px 4px !important;
+            font-size: 11.5px !important;
+            justify-content: center !important;
+          }
+          .profile-tab-label-desktop {
+            display: none !important;
+          }
+          .profile-tab-label-mobile {
+            display: inline !important;
           }
           .header-desktop-meta {
             display: none !important;
@@ -1319,11 +1343,11 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
         <div>
           <div className="profile-tabs-pillbar">
             {[
-              { id: 'OVERVIEW', label: 'Overview' },
-              { id: 'ABOUT', label: 'About' },
-              { id: 'PORTFOLIO', label: isSarah ? 'Portfolio (6)' : 'Portfolio' },
-              { id: 'RATES', label: 'Rate cards' },
-              { id: 'CREDIBILITY', label: 'Trust & SLA' },
+              { id: 'OVERVIEW', label: 'Overview', shortLabel: 'Overview' },
+              { id: 'ABOUT', label: 'About', shortLabel: 'About' },
+              { id: 'PORTFOLIO', label: isSarah ? 'Portfolio (6)' : 'Portfolio', shortLabel: 'Work' },
+              { id: 'RATES', label: 'Rate cards', shortLabel: 'Rates' },
+              { id: 'CREDIBILITY', label: 'Trust & SLA', shortLabel: 'Trust' },
             ].map((tab) => {
               const isActive = activeProfileTab === tab.id;
               return (
@@ -1331,21 +1355,24 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveProfileTab(tab.id as any)}
+                  className="profile-tab-pill-btn"
                   style={{
-                    padding: '8px 18px',
                     borderRadius: '9999px',
                     border: 'none',
                     backgroundColor: isActive ? '#0052FF' : 'transparent',
                     color: isActive ? '#FFFFFF' : '#64748B',
-                    fontSize: '13px',
                     fontWeight: isActive ? 700 : 600,
                     cursor: 'pointer',
                     whiteSpace: 'nowrap',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
                     transition: 'all 0.16s ease',
                     boxShadow: isActive ? '0 2px 10px rgba(0, 82, 255, 0.22)' : 'none',
                   }}
                 >
-                  {tab.label}
+                  <span className="profile-tab-label-desktop">{tab.label}</span>
+                  <span className="profile-tab-label-mobile">{tab.shortLabel}</span>
                 </button>
               );
             })}
