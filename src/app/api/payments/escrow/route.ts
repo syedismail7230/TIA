@@ -33,7 +33,7 @@ export async function POST(request: Request) {
     const isBrandAuthorized = contract.organizationId === orgId || user.role === 'TIA_SUPER_ADMIN' || user.role === 'TIA_FINANCE';
 
     if (!isBrandAuthorized) {
-      return NextResponse.json({ error: 'Forbidden. Only brand finance or TIA admins can mutate escrow.' }, { status: 403 });
+      return NextResponse.json({ error: 'Forbidden. Only brand finance or TIA admins can authorize milestone settlements.' }, { status: 403 });
     }
 
     if (action === 'DEPOSIT') {
@@ -64,7 +64,7 @@ export async function POST(request: Request) {
       });
 
       return NextResponse.json({
-        message: 'Campaign escrow successfully funded and locked in ledger',
+        message: 'Campaign milestone protection successfully funded and recorded in ledger',
         transaction,
       });
     }
@@ -96,14 +96,14 @@ export async function POST(request: Request) {
       });
 
       return NextResponse.json({
-        message: 'Campaign completed! Escrow released to creator and 5% commission captured.',
+        message: 'Campaign completed! Protected payout released to creator and 5% commission captured.',
         transaction,
       });
     }
 
-    return NextResponse.json({ error: 'Invalid escrow action' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid payment protection action' }, { status: 400 });
   } catch (error: any) {
-    console.error('Escrow Payment Error:', error);
+    console.error('Milestone Protection Payment Error:', error);
     return NextResponse.json({ error: 'Payment processing failed' }, { status: 500 });
   }
 }

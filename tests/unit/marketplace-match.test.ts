@@ -119,7 +119,7 @@ test('buildCampaignTimelinePhases adapts phase durations and labels to campaign 
   assert.equal(phases[0].label, 'Concept & Hook Approval');
   assert.equal(phases[1].label, 'Rough Edit & Revisions');
   assert.equal(phases[2].label, 'Live Reel & Story Frame Tagging');
-  assert.equal(phases[3].label, 'Escrow Payout');
+  assert.equal(phases[3].label, 'Milestone Payout');
   assert.match(phases[2].sub, /Day \d+–17/);
 });
 

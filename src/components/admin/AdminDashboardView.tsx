@@ -661,7 +661,7 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
             { id: 'ORGS', label: 'Brands & Orgs', icon: Building2, count: overview?.stats?.orgCount },
             { id: 'CAMPAIGNS', label: 'Campaigns', icon: Briefcase, count: overview?.stats?.campaignCount },
             { id: 'COLLABS', label: 'Messages & Approvals', icon: MessageSquare, count: collabThreads.filter((t) => (t.unreadByAdmin || 0) > 0 || !t.adminBidAllowed || (t.milestoneStage === 3 && !t.workApprovedByAdmin)).length },
-            { id: 'FINANCIALS', label: 'Escrow & Financials', icon: CreditCard },
+            { id: 'FINANCIALS', label: 'Protection & Financials', icon: CreditCard },
             { id: 'DISPUTES', label: 'Disputes & Governance', icon: Scale, count: overview?.stats?.disputeCount, badgeColor: '#EF4444' },
             { id: 'MODERATION', label: 'Moderation Queue', icon: ShieldAlert, count: overview?.stats?.flaggedCount, badgeColor: '#F59E0B' },
             { id: 'AUDIT', label: 'System Audit Log', icon: FileText },
@@ -756,7 +756,7 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
             <div style={{ marginBottom: '24px' }}>
               <h1 style={{ fontSize: '24px', fontWeight: 800, color: '#0F172A', margin: 0 }}>Executive Platform Pulse</h1>
               <p style={{ fontSize: '13px', color: '#64748B', margin: '4px 0 0 0' }}>
-                Real-time financial volume, active escrow guarantees, settlement commission, and entity health.
+                Real-time financial volume, active milestone protection balances, settlement commission, and entity health.
               </p>
             </div>
 
@@ -775,7 +775,7 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
                   ₹{((overview?.stats?.totalVolumeMinor || 0) / 100).toLocaleString('en-IN')}
                 </div>
                 <div style={{ fontSize: '11.5px', color: '#059669', fontWeight: 600, marginTop: '4px' }}>
-                  100% Escrow protected contracts
+                  100% Payment-protected contracts
                 </div>
               </div>
 
@@ -794,7 +794,7 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
 
               <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '14px', padding: '20px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: '12px', fontWeight: 600, color: '#64748B', textTransform: 'uppercase' }}>Escrow Locked Guarantee</span>
+                  <span style={{ fontSize: '12px', fontWeight: 600, color: '#64748B', textTransform: 'uppercase' }}>Protected Milestone Balance</span>
                   <div style={{ background: '#FEF3C7', padding: '8px', borderRadius: '10px' }}><CreditCard size={18} color="#D97706" /></div>
                 </div>
                 <div style={{ fontSize: '28px', fontWeight: 800, marginTop: '12px', color: '#D97706' }}>
@@ -1480,7 +1480,7 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
               <div>
                 <h1 style={{ fontSize: '22px', fontWeight: 800, margin: 0 }}>Campaigns &amp; Deal Flow</h1>
-                <p style={{ fontSize: '13px', color: '#64748B', margin: '4px 0 0 0' }}>Force state transitions, approve escrow contracts, and modify deal parameters.</p>
+                <p style={{ fontSize: '13px', color: '#64748B', margin: '4px 0 0 0' }}>Force state transitions, approve protected contracts, and modify deal parameters.</p>
               </div>
               <button
                 onClick={() => {
@@ -1583,14 +1583,14 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
         )}
 
         {/* =========================================================
-            TAB 6: FINANCIALS & ESCROW MANAGEMENT
+            TAB 6: FINANCIALS & PAYMENT PROTECTION MANAGEMENT
            ========================================================= */}
         {activeTab === 'FINANCIALS' && (
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
               <div>
-                <h1 style={{ fontSize: '22px', fontWeight: 800, margin: 0 }}>Escrow Ledger &amp; Platform Settlements</h1>
-                <p style={{ fontSize: '13px', color: '#64748B', margin: '4px 0 0 0' }}>Inspect transactions, trigger manual settlements, and refund escrow vaults.</p>
+                <h1 style={{ fontSize: '22px', fontWeight: 800, margin: 0 }}>Settlement Ledger &amp; Payment Protection</h1>
+                <p style={{ fontSize: '13px', color: '#64748B', margin: '4px 0 0 0' }}>Inspect transactions, trigger manual settlements, and refund protected milestone balances.</p>
               </div>
               <button
                 onClick={() => {
@@ -1764,7 +1764,7 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
                             Favor Brand
                           </button>
                           <button
-                            onClick={() => handleResolveDispute(d.id, 'SPLIT_50_50', 'Administrator determined mutual partial fulfillment. 50/50 escrow split.')}
+                            onClick={() => handleResolveDispute(d.id, 'SPLIT_50_50', 'Administrator determined mutual partial fulfillment. 50/50 settlement split.')}
                             style={{ background: '#FEF3C7', border: '1px solid #FDE68A', color: '#D97706', padding: '4px 8px', borderRadius: '6px', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}
                           >
                             Split 50/50
@@ -2729,7 +2729,7 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
                   onChange={(e) => setModalData({ ...modalData, type: e.target.value })}
                   style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', boxSizing: 'border-box' }}
                 >
-                  <option value="ESCROW_FUNDING">ESCROW_FUNDING</option>
+                  <option value="ESCROW_FUNDING">MILESTONE_PROTECTION_FUNDING</option>
                   <option value="MILESTONE_RELEASE">MILESTONE_RELEASE</option>
                   <option value="BONUS_PAYOUT">BONUS_PAYOUT</option>
                   <option value="ADMIN_ADJUSTMENT">ADMIN_ADJUSTMENT</option>
@@ -2745,7 +2745,7 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
                   style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', boxSizing: 'border-box' }}
                 >
                   <option value="SETTLED">SETTLED (Completed)</option>
-                  <option value="ESCROW_LOCKED">ESCROW_LOCKED (Guaranteed in Vault)</option>
+                  <option value="ESCROW_LOCKED">PROTECTED_HOLD (Reserved for Milestone)</option>
                   <option value="PENDING">PENDING</option>
                 </select>
               </div>

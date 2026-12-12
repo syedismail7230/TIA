@@ -750,7 +750,7 @@ function BrandDashboardContent() {
         amount: data.order.amount,
         currency: data.order.currency || 'INR',
         name: "The Influencer's Agency",
-        description: `Deposit to TIA Escrow Protection Wallet`,
+        description: `Deposit to TIA Payment Protection Wallet`,
         image: 'https://www.theinfluencers.agency/main-logo-cropped.png',
         order_id: data.order.id,
         handler: async function (response: any) {

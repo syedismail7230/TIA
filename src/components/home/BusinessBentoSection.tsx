@@ -186,7 +186,7 @@ export const BusinessBentoSection: React.FC = () => {
             </div>
           </div>
 
-          {/* Card 2 (Top Right, Guaranteed Escrow Engine) */}
+          {/* Card 2 (Top Right, Guaranteed Milestone Protection Engine) */}
           <div
             className="bento-card"
             style={{
@@ -222,7 +222,7 @@ export const BusinessBentoSection: React.FC = () => {
               </p>
             </div>
 
-            {/* Escrow Agreement Container */}
+            {/* Milestone Protection Agreement Container */}
             <div style={{
               backgroundColor: '#1E293B',
               border: '1px solid #334155',

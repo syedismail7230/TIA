@@ -732,8 +732,8 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
         price: `₹${Number(d[item.key]).toLocaleString('en-IN')}`,
         deliveryTime: '3-5 Business Days',
         revisions: '1 Round Included',
-        description: `Verified deliverable package backed by TIA Smart Escrow protection.`,
-        features: ['TIA Smart Escrow Milestone Protection', 'Verified Performance Reporting'],
+        description: `Verified deliverable package backed by TIA Milestone Payment Protection.`,
+        features: ['TIA Milestone Payment Protection', 'Verified Performance Reporting'],
         popular: idx === 0,
       }));
   })();
@@ -2163,10 +2163,10 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
 
               <div>
                 <span style={{ fontSize: '11px', fontWeight: 800, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.06em', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                  <span>Milestone Escrow SLA</span>
+                  <span>Milestone Payment SLA</span>
                   <InfoHint
-                    title="Milestone Escrow SLA"
-                    description="Tracks on-time delivery and dispute-free approval across escrow-protected campaign milestones."
+                    title="Milestone Payment SLA"
+                    description="Tracks on-time delivery and dispute-free approval across payment-protected campaign milestones."
                     size={13}
                   />
                 </span>
@@ -2250,8 +2250,8 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
                 <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 800, color: '#0F172A', display: 'inline-flex', alignItems: 'center', gap: '7px' }}>
                   <span>Standard Commercial Packages</span>
                   <InfoHint
-                    title="Commercial Packages & Escrow"
-                    description="Pre-set deliverable packages shown to brands. Bookings lock funds upfront in escrow and settle to your linked bank upon approval (less 5% TIA fee & 1% TDS under Sec 194J)."
+                    title="Commercial Packages & Payment Protection"
+                    description="Pre-set deliverable packages shown to brands. Bookings reserve funds upfront via authorized payment gateway protection and settle to your linked bank upon approval (less 5% TIA fee & 1% TDS under Sec 194J)."
                     size={14}
                   />
                 </h3>

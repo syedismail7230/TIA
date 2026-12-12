@@ -5,7 +5,7 @@ import { AdminDashboardView } from '@/components/admin/AdminDashboardView';
 
 export const metadata = {
   title: 'Governance & Command Center | The Influencer\'s Agency',
-  description: 'Administrative command center for platform governance, verification, escrow, disputes, and compliance.',
+  description: 'Administrative command center for platform governance, verification, payment protection, disputes, and compliance.',
 };
 
 export default async function AdminCenterPage() {

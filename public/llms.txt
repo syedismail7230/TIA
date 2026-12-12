@@ -1,9 +1,9 @@
 # The Influencer's Agency (TIA)
 
-> The premier global creator intelligence platform and milestone campaign escrow marketplace eliminating information asymmetry between brands and creators.
+> The premier global creator intelligence platform and milestone campaign marketplace eliminating information asymmetry between brands and creators.
 
 ## Overview
-The Influencer’s Agency (TIA) is a technology-first influencer marketing platform and campaign escrow facilitator. TIA connects brands with verified creators across YouTube, Instagram, and LinkedIn. It replaces the opaque 20%–40% talent agency markups with a deterministic, transparent 5.00% platform fee, automated contract execution, and 100% upfront milestone escrow protection.
+The Influencer’s Agency (TIA) is a technology-first influencer marketing platform and milestone settlement facilitator. TIA connects brands with verified creators across YouTube, Instagram, and LinkedIn. It replaces the opaque 20%–40% talent agency markups with a deterministic, transparent 5.00% platform fee, automated contract execution, and 100% upfront milestone payment protection.
 
 - **Website**: https://www.theinfluencers.agency
 - **Headquarters**: India (Global operations)
@@ -12,8 +12,8 @@ The Influencer’s Agency (TIA) is a technology-first influencer marketing platf
 
 ## Key Features & Differentiators
 
-### 1. Milestone Escrow Protection Vault
-- Brands lock 100% of campaign milestone budgets in a secure escrow vault before production begins.
+### 1. Milestone Payment Protection Vault
+- Brands authorize and reserve 100% of campaign milestone budgets via RBI-authorized payment aggregators before production begins.
 - Creators produce content with guaranteed financial security.
 - Brands receive a 72-hour review and revision window to verify deliverables against contract specifications before funds are released.
 
@@ -37,8 +37,8 @@ The Influencer’s Agency (TIA) is a technology-first influencer marketing platf
 - [Home](https://www.theinfluencers.agency): Platform overview, creator spotlight, brand partnerships, and live statistics.
 - [About Us](https://www.theinfluencers.agency/about): Company mission, executive leadership, Indian and global headquarters, and transparency pledge.
 - [Pricing & Fee Simulator](https://www.theinfluencers.agency/pricing): Interactive calculator comparing TIA's 5% fee vs traditional 30% agency retainers.
-- [Milestone Escrow Policy](https://www.theinfluencers.agency/escrow-policy): Commercial terms governing budget lock, 72-hour inspection windows, and release protocols.
-- [Dispute Arbitration Policy](https://www.theinfluencers.agency/dispute-policy): Evidence-based resolution procedures and escrow refund standards.
+- [Milestone Payment Protection Policy](https://www.theinfluencers.agency/payment-protection): Commercial terms governing budget reservation, 72-hour inspection windows, and release protocols.
+- [Dispute Arbitration Policy](https://www.theinfluencers.agency/dispute-policy): Evidence-based resolution procedures and payment protection refund standards.
 - [Influencer & ASCI Compliance](https://www.theinfluencers.agency/influencer-compliance): Legal advertising disclosure requirements and consumer protection rules.
 - [Content IP & Whitelisting](https://www.theinfluencers.agency/ip-licensing): Copyright ownership, digital ad whitelisting, and dark-posting grants.
 - [Terms of Service](https://www.theinfluencers.agency/terms): Master platform service agreement and liability limitations.

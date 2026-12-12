@@ -27,11 +27,11 @@ const LEGAL_MODULES = [
     desc: 'Data collection practices, creator social analytics processing, cookie disclosures, and cybersecurity disclaimers.',
   },
   {
-    title: 'Milestone & Settlement Policy',
-    href: '/escrow-policy',
+    title: 'Milestone Payment Protection & Settlement Policy',
+    href: '/payment-protection',
     icon: LockIcon,
-    badge: 'Financial Ledger',
-    desc: 'Upfront milestone budget lock, the deterministic 5.00% platform fee, 72-hour review window, and payout release irrevocability.',
+    badge: 'Payment Protection',
+    desc: 'Upfront milestone budget protection via authorized payment aggregators, the deterministic 5.00% platform fee, 72-hour review window, and payout settlement rules.',
   },
   {
     title: 'Influencer & ASCI Advertising Compliance',
@@ -60,7 +60,7 @@ export default function LegalIndexPage() {
   return (
     <LegalLayout
       title="TIA Legal & Compliance Center"
-      subtitle="Complete repository of commercial agreements, statutory regulatory disclosures, escrow governance, and intellectual property policies governing The Influencer's Agency."
+      subtitle="Complete repository of commercial agreements, statutory regulatory disclosures, payment protection governance, and intellectual property policies governing The Influencer's Agency."
       lastUpdated="August 23, 2026"
       version="2.4.0"
     >

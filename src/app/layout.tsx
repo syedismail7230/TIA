@@ -16,11 +16,11 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "The Influencer's Agency (TIA) — Global Creator Intelligence, Influencer Marketplace & Escrow",
+    default: "The Influencer's Agency (TIA) — Global Creator Intelligence, Marketplace & Payment Protection",
     template: "%s | The Influencer's Agency (TIA)",
   },
   description:
-    'The premier global creator intelligence platform and influencer marketing marketplace. Connect with verified creators across YouTube, Instagram & LinkedIn with upfront milestone escrow protection, BotShield™ trust scoring, and transparent 5% platform fees.',
+    'The premier global creator intelligence platform and influencer marketing marketplace. Connect with verified creators across YouTube, Instagram & LinkedIn with upfront milestone payment protection, BotShield™ trust scoring, and transparent 5% platform fees.',
   keywords: [
     // Core Platform Keywords
     'influencer marketing',
@@ -31,10 +31,10 @@ export const metadata: Metadata = {
     'The Influencers Agency',
     'TIA',
     'theinfluencers.agency',
-    // Financial & Escrow Keywords
-    'influencer escrow',
-    'escrow payments for creators',
-    'milestone escrow marketing',
+    // Financial & Payment Protection Keywords
+    'influencer payment protection',
+    'protected milestone payments for creators',
+    'milestone payment protection marketing',
     'transparent influencer fees',
     '5 percent influencer agency',
     'secure creator payouts',
@@ -50,7 +50,7 @@ export const metadata: Metadata = {
     'verified Instagram influencers',
     'LinkedIn thought leaders',
     // High-Intent B2B / Brand Hiring Queries
-    'hire influencers with escrow',
+    'hire influencers with payment protection',
     'hire YouTube creators',
     'hire Instagram creators India',
     'hire micro influencers',
@@ -99,9 +99,9 @@ export const metadata: Metadata = {
     alternateLocale: ['en_IN', 'en_GB'],
     url: 'https://www.theinfluencers.agency',
     siteName: "The Influencer's Agency (TIA)",
-    title: "The Influencer's Agency (TIA) — Global Creator Intelligence, Escrow & Marketplace",
+    title: "The Influencer's Agency (TIA) — Global Creator Intelligence, Marketplace & Payment Protection",
     description:
-      'Eliminating information asymmetry between brands and creators. Guaranteed 100% milestone escrow protection, BotShield™ verified audience authenticity, and transparent 5% platform fees.',
+      'Eliminating information asymmetry between brands and creators. Guaranteed 100% milestone payment protection, BotShield™ verified audience authenticity, and transparent 5% platform fees.',
     images: [
       {
         url: 'https://www.theinfluencers.agency/main-logo-cropped.png',
@@ -114,9 +114,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: "The Influencer's Agency (TIA) — Global Creator Intelligence & Escrow",
+    title: "The Influencer's Agency (TIA) — Global Creator Intelligence & Payment Protection",
     description:
-      'Effortless creator campaigns with upfront milestone escrow, verified audience reach, and transparent 5% fee ledger.',
+      'Effortless creator campaigns with upfront milestone payment protection, verified audience reach, and transparent 5% fee ledger.',
     site: '@theinfluencersagency',
     creator: '@theinfluencersagency',
     images: ['https://www.theinfluencers.agency/main-logo-cropped.png'],
@@ -157,7 +157,7 @@ export const metadata: Metadata = {
     'ICBM': '19.0760, 72.8777',
     'DC.title': "The Influencer's Agency (TIA)",
     'DC.creator': "The Influencer's Agency",
-    'DC.description': 'Global Creator Intelligence and Milestone Escrow Marketplace',
+    'DC.description': 'Global Creator Intelligence and Milestone Payment Protection Marketplace',
     'DC.language': 'en',
     // Search Engine Verification Placeholders (ready for Google Search Console, Bing, Yandex)
     'google-site-verification': 'google4c1a5b4869877b0b',

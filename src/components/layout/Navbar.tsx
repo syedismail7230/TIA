@@ -535,7 +535,7 @@ export const Navbar: React.FC<NavbarProps> = ({ user }) => {
                                 <ArrowRight style={{ width: '14px', height: '14px', color: '#0052FF' }} />
                               </div>
                               <p style={{ margin: '3px 0 0 0', fontSize: '11.5px', color: '#64748B', lineHeight: 1.35 }}>
-                                Hire creators, manage campaigns &amp; escrow milestones
+                                Hire creators, manage campaigns &amp; protected milestones
                               </p>
                             </div>
                           </Link>
@@ -770,7 +770,7 @@ export const Navbar: React.FC<NavbarProps> = ({ user }) => {
 
                 {/* Card 3: Track & Pay (Milestone Vault) */}
                 <Link
-                  href="/escrow-policy"
+                  href="/payment-protection"
                   onClick={closeMenu}
                   style={{
                     textDecoration: 'none',
@@ -967,7 +967,7 @@ export const Navbar: React.FC<NavbarProps> = ({ user }) => {
 
                 {/* Card 2: Milestone Policy */}
                 <Link
-                  href="/escrow-policy"
+                  href="/payment-protection"
                   onClick={closeMenu}
                   style={{
                     textDecoration: 'none',

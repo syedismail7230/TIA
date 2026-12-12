@@ -155,7 +155,7 @@ export class EmailService {
       title: 'Digital Agreement Ready for Signature ✍️',
       subtitle: `Legally-binding agreement prepared for "${params.campaignTitle}".`,
       contentHtml: `
-        <p>A digital contract has been prepared under standard TIA marketplace terms. Both parties are required to digitally sign before milestone funds are locked in escrow.</p>
+        <p>A digital contract has been prepared under standard TIA marketplace terms. Both parties are required to digitally sign before milestone funds are reserved under Payment Protection.</p>
       `,
       keyValues: [
         { label: 'Campaign', value: params.campaignTitle },
@@ -237,7 +237,7 @@ export class EmailService {
       badgeText: 'FUNDS SECURED',
       badgeColor: 'blue',
       title: `₹${params.grossAmount.toLocaleString('en-IN')} Secured in TIA Protection 🛡️`,
-      subtitle: `Upfront escrow deposit confirmed for "${params.campaignTitle}".`,
+      subtitle: `Upfront payment protection deposit confirmed for "${params.campaignTitle}".`,
       contentHtml: `
         <p><strong>${params.brandName}</strong> has deposited 100% of the milestone funds into TIA Payment Protection. Creator <strong>${params.creatorName}</strong> can now begin work with complete financial safety.</p>
       `,
@@ -245,7 +245,7 @@ export class EmailService {
         { label: 'Transaction ID', value: params.transactionId },
         { label: 'Milestone', value: params.milestoneTitle },
         { label: 'Secured Balance', value: `₹${params.grossAmount.toLocaleString('en-IN')}`, color: '#059669' },
-        { label: 'Escrow Status', value: 'HELD_IN_PROTECTION', color: '#0052FF' },
+        { label: 'Protection Status', value: 'HELD_IN_PROTECTION', color: '#0052FF' },
       ],
       ctaButton: {
         label: 'Open Workspace Desk',
@@ -281,7 +281,7 @@ export class EmailService {
       subtitle: `${params.creatorName} submitted "${params.deliverableTitle}".`,
       contentHtml: `
         <p>Creator <strong>${params.creatorName}</strong> has uploaded the draft deliverable. Please inspect the asset and provide review approval or revision requests within the 72-hour review window.</p>
-        <p style="color: #fca5a5; font-size: 13px;"><strong>Notice:</strong> Under TIA platform rules, if no revisions or disputes are lodged within 72 hours, the submission will be automatically approved and escrow funds released.</p>
+        <p style="color: #fca5a5; font-size: 13px;"><strong>Notice:</strong> Under TIA platform rules, if no revisions or disputes are lodged within 72 hours, the submission will be automatically approved and protected milestone funds released.</p>
       `,
       keyValues: [
         { label: 'Campaign', value: params.campaignTitle },
@@ -495,7 +495,7 @@ export class EmailService {
         url: `${BASE_URL}/terms`,
         color: '#0052FF',
       },
-      footerNote: 'Repeated policy violations may result in account suspension and escrow forfeiture.',
+      footerNote: 'Repeated policy violations may result in account suspension and forfeiture of protected funds.',
     });
 
     return await sendLiveEmail({

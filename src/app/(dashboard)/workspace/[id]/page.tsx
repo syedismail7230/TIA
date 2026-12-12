@@ -152,7 +152,7 @@ export default function CampaignWorkspacePage() {
         body: JSON.stringify({ contractId: activeContract.id, action }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Escrow mutation failed');
+      if (!res.ok) throw new Error(data.error || 'Payment protection update failed');
       setActionSuccess(data.message);
       fetchWorkspaceData();
     } catch (err: any) {
@@ -316,7 +316,7 @@ export default function CampaignWorkspacePage() {
           { id: 'contract', label: 'Digital Agreement' },
           { id: 'messages', label: 'In-Platform Messages' },
           { id: 'content', label: 'Content Submissions & Review' },
-          { id: 'finance', label: 'Escrow & 5% Ledger' },
+          { id: 'finance', label: 'Payment Protection & 5% Ledger' },
           { id: 'disputes', label: 'Dispute Center' },
         ].map((tab) => (
           <button
@@ -642,11 +642,11 @@ export default function CampaignWorkspacePage() {
         </div>
       )}
 
-      {/* TAB 6: Escrow & Financial Ledger */}
+      {/* TAB 6: Payment Protection & Financial Ledger */}
       {activeTab === 'finance' && (
         <div style={{ maxWidth: '840px' }}>
           <div style={{ border: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-primary)', padding: '20px', marginBottom: '20px' }}>
-            <h2 style={{ fontSize: '16px', fontWeight: 800, marginBottom: '14px' }}>Campaign Financial Ledger & Escrow</h2>
+            <h2 style={{ fontSize: '16px', fontWeight: 800, marginBottom: '14px' }}>Campaign Financial Ledger &amp; Payment Protection</h2>
             <div className="tia-table-container" style={{ marginBottom: '16px' }}>
               <table className="tia-table">
                 <tbody>
@@ -672,13 +672,13 @@ export default function CampaignWorkspacePage() {
 
             {isBrand && activeContract && activeContract.status === 'SIGNED' && campaign.status === 'CONTRACTED' && (
               <button type="button" onClick={() => handleEscrow('DEPOSIT')} className="tia-btn-primary" style={{ padding: '10px 20px', fontWeight: 700 }}>
-                💳 Fund Campaign into Escrow (₹{(activeContract.agreedAmount / 100).toLocaleString('en-IN')})
+                💳 Fund Campaign Protection (₹{(activeContract.agreedAmount / 100).toLocaleString('en-IN')})
               </button>
             )}
 
             {isBrand && activeContract && campaign.status === 'APPROVED' && (
               <button type="button" onClick={() => handleEscrow('RELEASE')} className="tia-btn-primary" style={{ padding: '10px 20px', fontWeight: 700, backgroundColor: '#059669', borderColor: '#059669' }}>
-                ✓ Release Escrow Payout & Complete Campaign
+                ✓ Release Protected Payout &amp; Complete Campaign
               </button>
             )}
           </div>

@@ -530,7 +530,7 @@ export function buildCampaignTimelinePhases(campaign: any): CampaignTimelinePhas
       fg: '#065F46',
     },
     {
-      label: 'Escrow Payout',
+      label: 'Milestone Payout',
       sub: '24h Release',
       startPct: 76,
       widthPct: 24,

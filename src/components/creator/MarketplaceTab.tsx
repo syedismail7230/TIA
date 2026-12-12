@@ -779,10 +779,10 @@ export function MarketplaceTab({
                     <div style={{ backgroundColor: '#FFFFFF', padding: '12px 10px', borderRadius: '14px', textAlign: 'center', border: '1px solid rgba(241, 245, 249, 0.9)', boxShadow: '0 2px 8px rgba(15, 23, 42, 0.02)' }}>
                       <div style={{ fontSize: '13.5px', fontWeight: 600, color: '#059669', lineHeight: 1.4 }}>100% Safe</div>
                       <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 400, marginTop: '4px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
-                        <span>Escrow Vault</span>
+                        <span>Protected Hold</span>
                         <InfoHint
-                          title="TIA Escrow Vault"
-                          description="Brands fund campaign budgets upfront into nodal escrow before content production begins, guaranteeing payout once deliverables are approved."
+                          title="TIA Payment Protection"
+                          description="Brands reserve campaign budgets upfront via authorized payment gateway protection before production begins, ensuring payout once deliverables are approved."
                           size={11}
                         />
                       </div>

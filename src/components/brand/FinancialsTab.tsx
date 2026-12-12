@@ -36,8 +36,8 @@ export function FinancialsTab({
           <div style={{ fontSize: '11px', fontWeight: 800, color: '#64748B', textTransform: 'uppercase', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
             <span>Held in Payment Protection</span>
             <InfoHint
-              title="TIA Nodal Escrow"
-              description="Campaign deposits remain protected in RBI-compliant nodal escrow and are only released after you approve creator deliverables."
+              title="TIA Payment Protection"
+              description="Campaign deposits remain protected via RBI-authorized payment aggregator settlement hold and are only released after you approve creator deliverables."
               size={12}
             />
           </div>
@@ -45,7 +45,7 @@ export function FinancialsTab({
             ₹1,10,000
           </div>
           <div style={{ fontSize: '11.5px', color: '#059669', fontWeight: 700, marginTop: '4px' }}>
-            100% Secured in TIA Escrow
+            100% Secured under TIA Payment Protection
           </div>
         </div>
 
@@ -66,7 +66,7 @@ export function FinancialsTab({
             <span>Platform Commission</span>
             <InfoHint
               title="Fee & TDS Structure"
-              description="TIA charges a flat 5.00% escrow & coordination fee and automates 1% statutory TDS compliance under Section 194J."
+              description="TIA charges a flat 5.00% payment protection & coordination fee and automates 1% statutory TDS compliance under Section 194J."
               size={12}
             />
           </div>

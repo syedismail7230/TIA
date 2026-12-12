@@ -87,8 +87,8 @@ export function WorkspaceTab({
                 <ShieldCheckIcon size={13} color="#059669" />
                 <span>Protected Amount: ₹{activeCollab.agreedAmount.toLocaleString('en-IN')}</span>
                 <InfoHint
-                  title="Milestone Escrow Hold"
-                  description="These funds are secured in escrow for this collaboration and disbursed to the creator only after milestone deliverable approval."
+                  title="Milestone Protection Hold"
+                  description="These funds are reserved under payment protection for this collaboration and disbursed to the creator only after milestone deliverable approval."
                   size={12}
                 />
               </span>

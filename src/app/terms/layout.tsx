@@ -3,7 +3,7 @@ import { Metadata } from 'next';
 export const metadata: Metadata = {
   title: 'Terms of Service (Master Services Agreement)',
   description:
-    'Comprehensive platform rules, independent contractor covenants, milestone payment escrow enforcement, and limitation of liability for The Influencer’s Agency.',
+    'Comprehensive platform rules, independent contractor covenants, milestone payment protection enforcement, and limitation of liability for The Influencer’s Agency.',
   alternates: {
     canonical: 'https://www.theinfluencers.agency/terms',
   },

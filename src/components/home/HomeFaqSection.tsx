@@ -8,12 +8,12 @@ const FAQS = [
   {
     question: 'What is The Influencer’s Agency (TIA)?',
     answer:
-      'The Influencer’s Agency (TIA) is a global creator intelligence platform and campaign marketplace connecting brands with verified creators across YouTube, Instagram, and LinkedIn. TIA replaces the opaque 20%–40% talent agency markups with a deterministic 5.00% platform fee, automated contract execution, and 100% upfront milestone escrow protection.',
+      'The Influencer’s Agency (TIA) is a global creator intelligence platform and campaign marketplace connecting brands with verified creators across YouTube, Instagram, and LinkedIn. TIA replaces the opaque 20%–40% talent agency markups with a deterministic 5.00% platform fee, automated contract execution, and 100% upfront milestone payment protection.',
   },
   {
-    question: 'How does TIA Milestone Escrow Protection work for brands and creators?',
+    question: 'How does TIA Milestone Payment Protection work for brands and creators?',
     answer:
-      'Prior to campaign production, brands deposit 100% of the agreed milestone funds into a secure escrow vault. Creators produce content knowing their compensation is guaranteed. Upon deliverable submission, brands have a 72-hour review window to approve or request contract-compliant revisions. Once approved, funds disburse instantly to the creator’s bank account.',
+      'Prior to campaign production, brands commit 100% of the agreed milestone budget via RBI-authorized payment aggregators under TIA Payment Protection. Creators produce content knowing their compensation is backed. Upon deliverable submission, brands have a 72-hour review window to approve or request contract-compliant revisions. Once approved, funds settle directly to the creator’s bank account.',
   },
   {
     question: 'What are the fees on The Influencer’s Agency (TIA)?',
@@ -33,7 +33,7 @@ const FAQS = [
   {
     question: 'How does TIA handle disputes between brands and creators?',
     answer:
-      'If a party initiates a dispute, milestone funds remain safely frozen in escrow. Both parties provide evidence (deliverables, brief requirements, timestamped chat logs) inside the platform. The TIA Dispute Resolution team reviews the evidence against the signed agreement within 3 business days and renders a binding resolution or refund.',
+      'If a party initiates a dispute, milestone funds remain safely held under Payment Protection. Both parties provide evidence (deliverables, brief requirements, timestamped chat logs) inside the platform. The TIA Dispute Resolution team reviews the evidence against the signed agreement within 3 business days and renders a binding resolution or refund.',
   },
   {
     question: 'Does TIA comply with Indian tax laws (TDS & GST)?',
@@ -105,7 +105,7 @@ export function HomeFaqSection() {
               lineHeight: 1.6,
             }}
           >
-            Everything you need to know about TIA creator intelligence, milestone escrow safeguards, and transparent 5% platform fees.
+            Everything you need to know about TIA creator intelligence, milestone payment protection safeguards, and transparent 5% platform fees.
           </p>
         </div>
 

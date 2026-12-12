@@ -22,7 +22,7 @@ export default function PrivacyPage() {
             1. Information We Collect
           </h2>
           <p style={{ marginBottom: '12px' }}>
-            We collect personal and commercial data to provide high-velocity creator intelligence and verified marketplace escrow services:
+            We collect personal and commercial data to provide high-velocity creator intelligence and verified marketplace payment protection services:
           </p>
           <ul style={{ paddingLeft: '24px', display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '12px' }}>
             <li><strong>Account Identity:</strong> Legal name, business entity name, email address, phone number, and physical billing address.</li>
@@ -42,7 +42,7 @@ export default function PrivacyPage() {
           </p>
           <ul style={{ paddingLeft: '24px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
             <li>Enabling smart discovery algorithms to match brands with verified relevant creators;</li>
-            <li>Securing escrow transactions and issuing audit-ready GST tax invoices;</li>
+            <li>Securing milestone payment protection transactions and issuing audit-ready GST tax invoices;</li>
             <li>Detecting fraudulent follower spikes, bot engagement, or suspicious billing attempts;</li>
             <li>Facilitating frame-accurate video sign-offs and legal usage whitelisting.</li>
           </ul>
@@ -57,7 +57,7 @@ export default function PrivacyPage() {
             TIA shares data strictly with vetted enterprise sub-processors required for core platform functionality:
           </p>
           <ul style={{ paddingLeft: '24px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <li><strong>Payment Gateways & Banking Partners:</strong> (e.g. Razorpay, Stripe, partner scheduled commercial banks) for escrow custody and payout execution;</li>
+            <li><strong>Payment Gateways &amp; Banking Partners:</strong> (e.g. Razorpay, Stripe, RBI-authorized payment aggregator partners) for protected milestone processing and payout execution;</li>
             <li><strong>Cloud Infrastructure Providers:</strong> Encrypted databases and CDN storage with SOC2 Tier-3 compliance;</li>
             <li><strong>Statutory Authorities:</strong> When strictly mandated by valid legal court orders, tax summons, or regulatory directives.</li>
           </ul>

@@ -22,7 +22,7 @@ export default function IPLicensingPage() {
             1. Standard Commercial Licensing Grant
           </h2>
           <p style={{ marginBottom: '12px' }}>
-            Upon successful milestone approval and full escrow payout disbursement:
+            Upon successful milestone approval and full payout disbursement:
           </p>
           <ul style={{ paddingLeft: '24px', display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '12px' }}>
             <li><strong>Organic Posting Rights:</strong> The Creator grants the Brand the right to keep the sponsored content published permanently on the designated creator channels unless a specific archiving timeline was mutually stipulated in the campaign agreement.</li>

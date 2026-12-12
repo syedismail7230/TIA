@@ -1272,7 +1272,7 @@ function TiaClerkSignUpContent() {
                   <span style={{ color: '#0052FF', fontWeight: 600 }}>Execute Protected Deals.</span>
                 </h2>
                 <p className="auth-showcase-desc">
-                  Direct creator contracts, authentic audience metrics, automated milestone escrow, and a flat 5% platform fee with zero agency markups.
+                  Direct creator contracts, authentic audience metrics, automated milestone payment protection, and a flat 5% platform fee with zero agency markups.
                 </p>
               </>
             )}

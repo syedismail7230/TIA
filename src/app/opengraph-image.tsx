@@ -97,7 +97,7 @@ export default async function Image() {
               color: '#ffffff',
             }}
           >
-            Effortless Creator Campaigns with Guaranteed Milestone Escrow
+            Effortless Creator Campaigns with Guaranteed Payment Protection
           </h1>
 
           <p

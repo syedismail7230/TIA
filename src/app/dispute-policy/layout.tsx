@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Dispute Arbitration Policy | The Influencer’s Agency',
     description:
-      'Structured 72-hour review windows, evidence-based mediation, and impartial escrow fund disposition.',
+      'Structured 72-hour review windows, evidence-based mediation, and impartial milestone fund disposition.',
     url: 'https://www.theinfluencers.agency/dispute-policy',
   },
 };

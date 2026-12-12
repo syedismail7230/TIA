@@ -19,7 +19,7 @@ export function JsonLd() {
         },
         image: 'https://www.theinfluencers.agency/main-logo-cropped.png',
         description:
-          'The premier global creator intelligence platform and milestone campaign escrow marketplace. Eliminates information asymmetry and opaque 30% agency cuts with a deterministic 5% platform fee, automated contract execution, BotShield™ trust scoring, and 100% upfront milestone escrow protection.',
+          'The premier global creator intelligence platform and milestone campaign marketplace. Eliminates information asymmetry and opaque 30% agency cuts with a deterministic 5% platform fee, automated contract execution, BotShield™ trust scoring, and 100% upfront milestone payment protection.',
         foundingDate: '2024',
         sameAs: [
           'https://www.instagram.com/theinfluencersagency',
@@ -43,7 +43,7 @@ export function JsonLd() {
         knowsAbout: [
           'Influencer Marketing',
           'Creator Economy',
-          'Milestone Escrow Vault',
+          'Milestone Payment Protection',
           'BotShield Audience Authenticity',
           'Influencer Fraud Detection',
           'ASCI Advertising Guidelines',
@@ -63,7 +63,7 @@ export function JsonLd() {
         url: 'https://www.theinfluencers.agency',
         name: "The Influencer's Agency",
         description:
-          'Global Creator Intelligence Platform, Influencer Marketing Marketplace & Milestone Escrow Vault.',
+          'Global Creator Intelligence Platform, Influencer Marketing Marketplace & Milestone Payment Protection.',
         publisher: {
           '@id': 'https://www.theinfluencers.agency/#organization',
         },
@@ -105,7 +105,7 @@ export function JsonLd() {
         },
         featureList: [
           'BotShield™ Algorithmic Audience Authenticity Scoring',
-          '100% Upfront Milestone Escrow Budget Protection',
+          '100% Upfront Milestone Payment Protection',
           'Transparent 5.00% Platform Facilitation Fee Ledger',
           'Automated Master Services Agreements (MSAs) & Digital Signatures',
           'Standardized 30/60/90-Day Paid Advertising Whitelisting',
@@ -115,18 +115,18 @@ export function JsonLd() {
         ],
       },
 
-      // 4. Primary Service: Milestone Escrow Protection Vault
+      // 4. Primary Service: Milestone Payment Protection Vault
       {
         '@type': 'Service',
-        '@id': 'https://www.theinfluencers.agency/#service-escrow',
-        name: 'Milestone Escrow Protection Vault',
-        serviceType: 'Campaign Payment Escrow & Financial Protection',
+        '@id': 'https://www.theinfluencers.agency/#service-protection',
+        name: 'Milestone Payment Protection Vault',
+        serviceType: 'Campaign Payment Protection & Settlement Processing',
         provider: {
           '@id': 'https://www.theinfluencers.agency/#organization',
         },
         areaServed: 'Global',
         description:
-          'Protects campaign budgets by locking 100% of agreed milestone funds in secure escrow prior to production. Creators produce with guaranteed payment, and brands receive a 72-hour review window before funds release.',
+          'Protects campaign budgets by authorizing 100% of agreed milestone funds via RBI-authorized payment aggregators prior to production. Creators produce with backed payment assurance, and brands receive a 72-hour review window before funds release.',
         offers: {
           '@type': 'Offer',
           price: '0.05',
@@ -167,9 +167,9 @@ export function JsonLd() {
       {
         '@type': 'HowTo',
         '@id': 'https://www.theinfluencers.agency/#howto-hire',
-        name: 'How to Hire Verified Influencers with 100% Milestone Escrow Protection',
+        name: 'How to Hire Verified Influencers with 100% Milestone Payment Protection',
         description:
-          'Step-by-step guide for brands and marketing teams to discover authentic creators, execute legal contracts, lock budgets in escrow, and run verified campaigns with a 5% fee on TIA.',
+          'Step-by-step guide for brands and marketing teams to discover authentic creators, execute legal contracts, secure budgets under payment protection, and run verified campaigns with a 5% fee on TIA.',
         totalTime: 'PT10M',
         step: [
           {
@@ -195,9 +195,9 @@ export function JsonLd() {
           },
           {
             '@type': 'HowToStep',
-            name: 'Deposit Funds in Escrow Vault',
-            text: 'Fund the milestone into the secure TIA Escrow Vault via UPI, Net Banking, or Credit Card. Funds are securely locked so the creator can begin content production with guaranteed financial backing.',
-            url: 'https://www.theinfluencers.agency/escrow-policy',
+            name: 'Deposit Funds in Protection Vault',
+            text: 'Fund the milestone into TIA Milestone Payment Protection via UPI, Net Banking, or Credit Card. Funds are securely reserved via authorized payment aggregators so the creator can begin content production with backed payment assurance.',
+            url: 'https://www.theinfluencers.agency/payment-protection',
             position: 4,
           },
           {
@@ -236,8 +236,8 @@ export function JsonLd() {
           {
             '@type': 'ListItem',
             position: 4,
-            name: 'Milestone Escrow Policy',
-            item: 'https://www.theinfluencers.agency/escrow-policy',
+            name: 'Milestone Payment Protection Policy',
+            item: 'https://www.theinfluencers.agency/payment-protection',
           },
           {
             '@type': 'ListItem',
@@ -270,15 +270,15 @@ export function JsonLd() {
             name: 'What is The Influencer’s Agency (TIA)?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'The Influencer’s Agency (TIA) is a global creator intelligence platform and campaign marketplace connecting brands with verified creators across YouTube, Instagram, and LinkedIn. TIA replaces the opaque 20%–40% talent agency markups with a deterministic 5.00% platform fee, automated contract execution, and 100% upfront milestone escrow protection.',
+              text: 'The Influencer’s Agency (TIA) is a global creator intelligence platform and campaign marketplace connecting brands with verified creators across YouTube, Instagram, and LinkedIn. TIA replaces the opaque 20%–40% talent agency markups with a deterministic 5.00% platform fee, automated contract execution, and 100% upfront milestone payment protection.',
             },
           },
           {
             '@type': 'Question',
-            name: 'How does TIA Milestone Escrow Protection work for brands and creators?',
+            name: 'How does TIA Milestone Payment Protection work for brands and creators?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'Prior to campaign production, brands deposit 100% of the agreed milestone funds into a secure escrow vault. Creators produce content knowing their compensation is guaranteed. Upon deliverable submission, brands have a 72-hour review window to approve or request contract-compliant revisions. Once approved, funds disburse instantly to the creator’s bank account.',
+              text: 'Prior to campaign production, brands commit 100% of the agreed milestone budget via RBI-authorized payment aggregators under TIA Payment Protection. Creators produce content knowing their compensation is backed. Upon deliverable submission, brands have a 72-hour review window to approve or request contract-compliant revisions. Once approved, funds settle directly to the creator’s bank account.',
             },
           },
           {
@@ -310,7 +310,7 @@ export function JsonLd() {
             name: 'How does TIA handle disputes between brands and creators?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'If a party initiates a dispute, milestone funds remain safely frozen in escrow. Both parties provide evidence (deliverables, brief requirements, timestamped chat logs) inside the platform. The TIA Dispute Resolution team reviews the evidence against the signed agreement within 3 business days and renders a binding resolution or refund.',
+              text: 'If a party initiates a dispute, milestone funds remain safely frozen under Payment Protection. Both parties provide evidence (deliverables, brief requirements, timestamped chat logs) inside the platform. The TIA Dispute Resolution team reviews the evidence against the signed agreement within 3 business days and renders a binding resolution or refund.',
             },
           },
           {

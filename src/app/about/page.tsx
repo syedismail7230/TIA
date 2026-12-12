@@ -70,7 +70,7 @@ export default function AboutPage() {
               lineHeight: 1.65,
             }}
           >
-            The Influencer’s Agency (TIA) is a technology-first creator intelligence platform and milestone campaign escrow marketplace. We replace opaque agency markups, Net-90 payment defaults, and follower fraud with deterministic 5% facilitation fees, algorithmic authenticity verification, and guaranteed upfront escrow protection.
+            The Influencer’s Agency (TIA) is a technology-first creator intelligence platform and milestone campaign marketplace. We replace opaque agency markups, Net-90 payment defaults, and follower fraud with deterministic 5% facilitation fees, algorithmic authenticity verification, and guaranteed upfront milestone payment protection.
           </p>
 
           <div style={{ display: 'flex', justifyContent: 'center', gap: '14px', flexWrap: 'wrap' }}>
@@ -128,7 +128,7 @@ export default function AboutPage() {
           </div>
           <div>
             <div style={{ fontSize: '38px', fontWeight: 800, color: '#38BDF8' }}>100%</div>
-            <div style={{ fontSize: '14px', color: '#94A3B8', marginTop: '6px' }}>Upfront Milestone Escrow Guarantee</div>
+            <div style={{ fontSize: '14px', color: '#94A3B8', marginTop: '6px' }}>Upfront Milestone Payment Protection</div>
           </div>
           <div>
             <div style={{ fontSize: '38px', fontWeight: 800, color: '#38BDF8' }}>72 Hours</div>
@@ -185,7 +185,7 @@ export default function AboutPage() {
                 <Lock size={24} />
               </div>
               <h3 style={{ fontSize: '20px', fontWeight: 700, marginBottom: '12px' }}>
-                Milestone Escrow Vault
+                Milestone Payment Protection Vault
               </h3>
               <p style={{ fontSize: '14.5px', color: '#475569', lineHeight: 1.65 }}>
                 Brands deposit 100% of campaign milestone funds into a secure vault before production begins. Creators produce with guaranteed financial backing, and brands have a 72-hour review window before funds disburse.

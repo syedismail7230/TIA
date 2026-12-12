@@ -247,7 +247,7 @@ export function AddFundsModal({
               Funds Added Successfully!
             </h4>
             <p style={{ fontSize: '12.5px', color: '#64748B', margin: 0 }}>
-              ₹{parseInt(amount, 10).toLocaleString('en-IN')} has been credited to your TIA Escrow Wallet.
+              ₹{parseInt(amount, 10).toLocaleString('en-IN')} has been credited to your TIA Payment Protection Wallet.
             </p>
           </div>
         ) : (

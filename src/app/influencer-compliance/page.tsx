@@ -74,7 +74,7 @@ export default function InfluencerCompliancePage() {
             4. Prohibited Content Categories
           </h2>
           <p style={{ marginBottom: '12px' }}>
-            TIA strictly prohibits the booking, promotion, or escrow funding of campaigns related to:
+            TIA strictly prohibits the booking, promotion, or funding of campaigns related to:
           </p>
           <ul style={{ paddingLeft: '24px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
             <li>Illegal gambling, betting apps, or unregulated speculative schemes;</li>

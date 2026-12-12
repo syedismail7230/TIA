@@ -47,10 +47,10 @@ export default function DisputePolicyPage() {
 
             <div style={{ backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', padding: '18px 20px', borderRadius: '8px' }}>
               <div style={{ fontSize: '14px', fontWeight: 800, color: '#0052FF', marginBottom: '6px' }}>
-                STAGE 3: Deterministic Escrow Allocation Decision
+                STAGE 3: Deterministic Settlement Allocation Decision
               </div>
               <div style={{ fontSize: '13px', color: '#475569', lineHeight: 1.55 }}>
-                The TIA Mediation Desk issues a final administrative determination: full creator payout, partial pro-rata split (for completed script/concept work), or full refund back to the Brand escrow balance.
+                The TIA Mediation Desk issues a final administrative determination: full creator payout, partial pro-rata split (for completed script/concept work), or full refund back to the Brand balance.
               </div>
             </div>
           </div>
@@ -62,13 +62,13 @@ export default function DisputePolicyPage() {
             2. Cancellation Rules & Refund Conditions
           </h2>
           <p style={{ marginBottom: '12px' }}>
-            <strong>2.1 Cancellation Prior to Production:</strong> If a Brand cancels a campaign before the Creator has commenced work or submitted initial concept drafts, 100% of the locked escrow budget is refunded to the Brand (minus third-party payment gateway processing fees).
+            <strong>2.1 Cancellation Prior to Production:</strong> If a Brand cancels a campaign before the Creator has commenced work or submitted initial concept drafts, 100% of the reserved milestone budget is refunded to the Brand (minus third-party payment gateway processing fees).
           </p>
           <p style={{ marginBottom: '12px' }}>
             <strong>2.2 Cancellation After Draft Approval:</strong> If a Brand cancels after formal approval of script/storyboard milestones, the Creator is entitled to retain the approved milestone fee (typically 20%–30%), and the remaining unexecuted post milestone funds are refunded to the Brand.
           </p>
           <p>
-            <strong>2.3 Creator Non-Delivery (Ghosting):</strong> If a Creator fails to submit deliverables within five (5) business days past the contract deadline without approved extension, the campaign is cancelled for material breach, and 100% of escrow funds are refunded to the Brand.
+            <strong>2.3 Creator Non-Delivery (Ghosting):</strong> If a Creator fails to submit deliverables within five (5) business days past the contract deadline without approved extension, the campaign is cancelled for material breach, and 100% of protected milestone funds are refunded to the Brand.
           </p>
         </section>
 
@@ -83,10 +83,10 @@ export default function DisputePolicyPage() {
             3. Platform Mediation Non-Liability Shield
           </h2>
           <p style={{ marginBottom: '12px', fontSize: '14.5px', color: '#78350F' }}>
-            <strong>3.1 Administrative Facilitation:</strong> TIA Mediation Desk acts purely as an administrative facilitator to resolve marketplace escrow allocations based on objective submission evidence.
+            <strong>3.1 Administrative Facilitation:</strong> TIA Mediation Desk acts purely as an administrative facilitator to resolve marketplace settlement allocations based on objective submission evidence.
           </p>
           <p style={{ fontSize: '14.5px', color: '#78350F' }}>
-            <strong>3.2 Exemption from Damages:</strong> BOTH USERS AGREE THAT TIA AND ITS MEDIATORS SHALL INCUR ZERO LEGAL LIABILITY FOR ADMINISTRATIVE ESCROW DETERMINATIONS. USERS WAIVE ANY RIGHT TO SUE TIA FOR DECISIONS RENDERED IN GOOD FAITH ACCORDING TO THIS POLICY.
+            <strong>3.2 Exemption from Damages:</strong> BOTH USERS AGREE THAT TIA AND ITS MEDIATORS SHALL INCUR ZERO LEGAL LIABILITY FOR ADMINISTRATIVE SETTLEMENT DETERMINATIONS. USERS WAIVE ANY RIGHT TO SUE TIA FOR DECISIONS RENDERED IN GOOD FAITH ACCORDING TO THIS POLICY.
           </p>
         </section>
 

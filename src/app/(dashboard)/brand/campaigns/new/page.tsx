@@ -328,7 +328,7 @@ export default function NewCampaignWizardPage() {
               <div style={{ fontWeight: 600, color: 'var(--text-primary)' }}>Deterministic Financial Breakdown:</div>
               <div>• Gross Campaign Value: {currency} {Number(budget).toLocaleString()}</div>
               <div>• TIA Platform Commission (5%): {currency} {(Number(budget) * 0.05).toLocaleString()}</div>
-              <div>• Creator Net Allocation (95% held in Escrow): {currency} {(Number(budget) * 0.95).toLocaleString()}</div>
+              <div>• Creator Net Allocation (95% under Payment Protection): {currency} {(Number(budget) * 0.95).toLocaleString()}</div>
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '12px' }}>
