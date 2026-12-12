@@ -1156,8 +1156,41 @@ export function MarketplaceTab({
               </div>
             )}
 
-            {/* Embedded CSS for seamless desktop/mobile filter responsiveness */}
+            {/* Embedded CSS for seamless desktop/mobile filter responsiveness & Best Match fade glow */}
             <style>{`
+              @keyframes tiaBestMatchGlowFade {
+                0%, 100% {
+                  border-color: rgba(99, 102, 241, 0.35);
+                  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05), 0 0 0 1px rgba(0, 82, 255, 0.10), 0 0 18px rgba(0, 82, 255, 0.08);
+                }
+                50% {
+                  border-color: rgba(0, 82, 255, 0.65);
+                  box-shadow: 0 8px 26px rgba(0, 82, 255, 0.16), 0 0 0 4px rgba(99, 102, 241, 0.16), 0 0 32px rgba(79, 70, 229, 0.22);
+                }
+              }
+              @keyframes tiaBestMatchBadgeFade {
+                0% {
+                  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06), 0 0 0 0 rgba(99, 102, 241, 0.48);
+                }
+                70% {
+                  box-shadow: 0 2px 10px rgba(79, 70, 229, 0.22), 0 0 0 7px rgba(99, 102, 241, 0);
+                }
+                100% {
+                  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06), 0 0 0 0 rgba(99, 102, 241, 0);
+                }
+              }
+              .upfluence-card-best-match {
+                animation: tiaBestMatchGlowFade 3s ease-in-out infinite;
+              }
+              .tia-best-match-pill {
+                animation: tiaBestMatchBadgeFade 2.4s ease-out infinite;
+              }
+              @media (prefers-reduced-motion: reduce) {
+                .upfluence-card-best-match,
+                .tia-best-match-pill {
+                  animation: none !important;
+                }
+              }
               @media (max-width: 768px) {
                 .tia-filter-desktop-group {
                   display: none !important;
@@ -2531,22 +2564,23 @@ export function MarketplaceTab({
                     .map((s) => s.trim())
                     .filter(Boolean);
                   const cardMatch = getMatchForCampaign(camp);
+                  const isCardBestMatch = socialAccounts.some((a) => a.connected) && cardMatch.isBestMatch;
                   const alreadyApplied = isCampaignApplied(camp);
                   const cardVisuals = getAnonymousCampaignVisuals(String(camp.id || cleanBrandName));
 
                   return (
                   <div
                     key={camp.id}
-                    className="upfluence-card"
+                    className={isCardBestMatch ? 'upfluence-card upfluence-card-best-match' : 'upfluence-card'}
                     style={{
                       backgroundColor: '#FFFFFF',
-                      border: '1px solid #E2E8F0',
+                      border: isCardBestMatch ? '1.5px solid rgba(99, 102, 241, 0.45)' : '1px solid #E2E8F0',
                       borderRadius: '18px',
                       position: 'relative',
                       display: 'flex',
                       flexDirection: 'column',
                       justifyContent: 'space-between',
-                      boxShadow: '0 2px 12px rgba(15, 23, 42, 0.05)',
+                      ...(isCardBestMatch ? {} : { boxShadow: '0 2px 12px rgba(15, 23, 42, 0.05)' }),
                       overflow: 'hidden',
                       cursor: 'default',
                     }}
@@ -2598,10 +2632,11 @@ export function MarketplaceTab({
                           <span>Verified</span>
                         </div>
 
-                        {socialAccounts.some((a) => a.connected) && cardMatch.isBestMatch && (
+                        {isCardBestMatch && (
                           <div
+                            className="tia-best-match-pill"
                             style={{
-                              backgroundColor: 'rgba(224, 231, 255, 0.90)',
+                              backgroundColor: 'rgba(224, 231, 255, 0.92)',
                               backdropFilter: 'blur(8px)',
                               WebkitBackdropFilter: 'blur(8px)',
                               color: '#3730A3',
@@ -2610,7 +2645,6 @@ export function MarketplaceTab({
                               fontSize: '12px',
                               fontWeight: 600,
                               letterSpacing: '-0.01em',
-                              boxShadow: '0 2px 8px rgba(15, 23, 42, 0.06)',
                               display: 'inline-flex',
                               alignItems: 'center',
                               gap: '5px',
