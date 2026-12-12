@@ -812,20 +812,33 @@ export function CreatorSettingsTab({
                         <div
                           style={{
                             position: 'relative',
-                            padding: '12px',
+                            padding: '13px',
                             borderRadius: '24px',
                             background:
-                              'linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0%, rgba(239, 246, 255, 0.56) 100%)',
-                            backdropFilter: 'blur(20px) saturate(180%)',
-                            WebkitBackdropFilter: 'blur(20px) saturate(180%)',
-                            border: '1px solid rgba(255, 255, 255, 0.85)',
+                              'linear-gradient(145deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.12) 55%, rgba(219, 234, 254, 0.24) 100%)',
+                            backdropFilter: 'blur(24px) saturate(190%)',
+                            WebkitBackdropFilter: 'blur(24px) saturate(190%)',
+                            border: '1.5px solid rgba(255, 255, 255, 0.72)',
                             boxShadow:
-                              '0 14px 32px rgba(0, 82, 255, 0.12), inset 0 1px 1px rgba(255, 255, 255, 0.95)',
+                              '0 18px 40px rgba(0, 82, 255, 0.14), inset 0 2px 3px rgba(255, 255, 255, 0.85), inset 0 -2px 8px rgba(0, 82, 255, 0.08)',
                             display: 'inline-flex',
                             alignItems: 'center',
                             justifyContent: 'center',
+                            overflow: 'hidden',
                           }}
                         >
+                          {/* Subtle Diagonal Glass Specular Reflection */}
+                          <span
+                            aria-hidden="true"
+                            style={{
+                              position: 'absolute',
+                              inset: 0,
+                              background:
+                                'linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 46%)',
+                              pointerEvents: 'none',
+                            }}
+                          />
+
                           <svg
                             width="178"
                             height="178"
@@ -834,11 +847,19 @@ export function CreatorSettingsTab({
                             aria-label={`QR code for ${settingsProfile.displayName} creator profile`}
                             style={{
                               display: 'block',
+                              position: 'relative',
+                              zIndex: 1,
                             }}
                           >
+                            <defs>
+                              <linearGradient id="tiaPassQrGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stopColor="#0052FF" />
+                                <stop offset="100%" stopColor="#1D4ED8" />
+                              </linearGradient>
+                            </defs>
                             <path
                               d={creatorPassQr.pathData}
-                              fill="#0052FF"
+                              fill="url(#tiaPassQrGrad)"
                               shapeRendering="crispEdges"
                             />
                           </svg>
@@ -850,13 +871,17 @@ export function CreatorSettingsTab({
                               top: '50%',
                               left: '50%',
                               transform: 'translate(-50%, -50%)',
+                              zIndex: 2,
                               width: '38px',
                               height: '38px',
-                              borderRadius: '10px',
-                              background: 'rgba(255, 255, 255, 0.92)',
-                              backdropFilter: 'blur(8px)',
-                              border: '1px solid rgba(0, 82, 255, 0.14)',
-                              boxShadow: '0 4px 12px rgba(0, 82, 255, 0.14)',
+                              borderRadius: '8px',
+                              background:
+                                'linear-gradient(145deg, rgba(255, 255, 255, 0.85) 0%, rgba(239, 246, 255, 0.72) 100%)',
+                              backdropFilter: 'blur(12px)',
+                              WebkitBackdropFilter: 'blur(12px)',
+                              border: '1px solid rgba(255, 255, 255, 0.9)',
+                              boxShadow:
+                                '0 6px 14px rgba(0, 82, 255, 0.16), inset 0 1px 1px rgba(255, 255, 255, 0.95)',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'center',
