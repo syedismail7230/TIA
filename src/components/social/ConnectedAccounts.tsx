@@ -1577,6 +1577,60 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
 
             {snapshot && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                {/* 2-Column Visual Pulse Cards (Channel Audience + Engagement Gauge) */}
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))',
+                    gap: '12px',
+                  }}
+                >
+                  <div
+                    style={{
+                      backgroundColor: '#FFFFFF',
+                      borderRadius: '20px',
+                      padding: '16px 18px',
+                      border: '1px solid rgba(241, 245, 249, 0.95)',
+                      boxShadow: '0 4px 16px rgba(15, 23, 42, 0.03)',
+                    }}
+                  >
+                    <div style={{ fontSize: '12px', fontWeight: 600, color: '#64748B' }}>
+                      {selectedCard.key === 'youtube' ? 'Subscribers' : 'Total audience'}
+                    </div>
+                    <div style={{ fontSize: '23px', fontWeight: 800, color: '#0F172A', marginTop: '3px', letterSpacing: '-0.02em' }}>
+                      {formatCompactNumber(snapshot.followers)}
+                    </div>
+                    <AudienceBarMiniChart
+                      connected={Boolean(isConnected || snapshot.followers > 0)}
+                      heights={[
+                        Math.max(18, Math.round(snapshot.followers * 0.35)),
+                        Math.max(24, Math.round(snapshot.followers * 0.55)),
+                        Math.max(30, Math.round(snapshot.followers * 0.72)),
+                        Math.max(36, snapshot.followers),
+                      ]}
+                    />
+                  </div>
+
+                  <div
+                    style={{
+                      backgroundColor: '#FFFFFF',
+                      borderRadius: '20px',
+                      padding: '16px 18px',
+                      border: '1px solid rgba(241, 245, 249, 0.95)',
+                      boxShadow: '0 4px 16px rgba(15, 23, 42, 0.03)',
+                    }}
+                  >
+                    <div style={{ fontSize: '12px', fontWeight: 600, color: '#64748B' }}>Avg. engagement</div>
+                    <div style={{ fontSize: '23px', fontWeight: 800, color: '#0052FF', marginTop: '3px', letterSpacing: '-0.02em' }}>
+                      {snapshot.engagementMetrics.engagementRate.toFixed(2)}%
+                    </div>
+                    <EngagementGaugeArc
+                      rate={snapshot.engagementMetrics.engagementRate}
+                      connected={Boolean(isConnected || snapshot.engagementMetrics.engagementRate > 0)}
+                    />
+                  </div>
+                </div>
+
                 {/* Hero Momentum Card */}
                 <div
                   style={{
@@ -1890,195 +1944,76 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
     );
   }
 
-  const activePlatformKeys: PlatformKey[] = ['instagram', 'facebook'];
-  const activeSnapshots = activePlatformKeys
-    .map((key) => snapshots[key])
-    .filter((snap): snap is NormalizedSocialAnalytics => Boolean(snap && (snap.status === 'connected' || snap.followers > 0)));
   const hasAnyConnectedChannel =
-    activeSnapshots.length > 0 ||
-    linkedProviders.some((p) => !PLATFORM_CARDS.find((card) => card.key === p)?.comingSoon);
-  const totalPulseAudience = activeSnapshots.reduce((sum, s) => sum + (s.followers || 0), 0);
-  const totalPulseReach = activeSnapshots.reduce(
-    (sum, s) => sum + (s.engagementMetrics.reach30d ?? s.engagementMetrics.impressions30d ?? s.totalViews ?? 0),
-    0
-  );
-  const avgPulseEr =
-    activeSnapshots.length > 0
-      ? activeSnapshots.reduce((sum, s) => sum + (s.engagementMetrics.engagementRate || 0), 0) / activeSnapshots.length
-      : 0;
-  const pulseSparkValues = [...recentFeed]
-    .reverse()
-    .map((item) => (item.views > 0 ? item.views : item.likes + item.comments + item.shares));
-  const igFollowers = snapshots.instagram?.followers ?? 0;
-  const fbFollowers = snapshots.facebook?.followers ?? 0;
-  const audienceBars: [number, number, number, number] = hasAnyConnectedChannel
-    ? [
-        Math.max(12, Math.round(totalPulseAudience * 0.28)),
-        Math.max(18, fbFollowers || Math.round(totalPulseAudience * 0.45)),
-        Math.max(20, igFollowers || Math.round(totalPulseAudience * 0.65)),
-        Math.max(24, totalPulseAudience),
-      ]
-    : [28, 42, 54, 78];
+    (['instagram', 'facebook'] as PlatformKey[]).some((key) => {
+      const s = snapshots[key];
+      return Boolean(s && (s.status === 'connected' || s.followers > 0));
+    }) || linkedProviders.some((p) => !PLATFORM_CARDS.find((card) => card.key === p)?.comingSoon);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-      {/* Hero Pulse Container (inspired by "Your daily social media pulse") */}
+      {/* Clean Header Bar */}
       <div
         style={{
           backgroundColor: '#FFFFFF',
-          borderRadius: '24px',
+          borderRadius: '22px',
           border: '1px solid rgba(241, 245, 249, 0.95)',
           padding: '20px 22px',
-          boxShadow: '0 8px 28px rgba(15, 23, 42, 0.04)',
+          boxShadow: '0 6px 24px rgba(15, 23, 42, 0.04)',
           display: 'flex',
           flexDirection: 'column',
-          gap: '14px',
+          gap: '12px',
         }}
       >
         <div
           style={{
             display: 'flex',
             justifyContent: 'space-between',
-            alignItems: 'flex-start',
+            alignItems: 'center',
             flexWrap: 'wrap',
-            gap: '10px',
+            gap: '12px',
           }}
         >
-          <div style={{ minWidth: '210px', flex: 1 }}>
-            <h2 style={{ fontSize: '21px', fontWeight: 800, color: '#0F172A', margin: 0, letterSpacing: '-0.03em', lineHeight: 1.2 }}>
-              Your social media pulse
+          <div style={{ minWidth: '220px', flex: 1 }}>
+            <h2 style={{ fontSize: '19px', fontWeight: 800, color: '#0F172A', margin: 0, letterSpacing: '-0.02em' }}>
+              Social Channels
             </h2>
-            <p style={{ fontSize: '12.5px', color: '#64748B', margin: '4px 0 0 0', lineHeight: 1.45 }}>
-              Live reach, engagement &amp; audience signals verified across your channels.
+            <p style={{ fontSize: '13px', color: '#64748B', margin: '4px 0 0 0', lineHeight: 1.45 }}>
+              Connect Instagram or Facebook Pages to verify live reach and view full channel insights.
             </p>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+          {syncingPlatform !== null ? (
             <span
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '6px',
-                padding: '5px 12px',
-                borderRadius: '9999px',
-                backgroundColor: '#F8FAFC',
-                border: '1px solid #F1F5F9',
-                fontSize: '11.5px',
+                fontSize: '12px',
                 fontWeight: 600,
-                color: '#475569',
+                color: '#0052FF',
+                whiteSpace: 'nowrap',
               }}
             >
-              <Calendar size={12} color="#0052FF" />
-              <span>30d Live</span>
+              <RefreshCw size={13} strokeWidth={2.2} className="animate-spin" />
+              <span>Syncing live metrics...</span>
             </span>
-
-            {syncingPlatform !== null ? (
-              <span
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '5px',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  color: '#0052FF',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                <RefreshCw size={12} strokeWidth={2.2} className="animate-spin" />
-                <span>Syncing...</span>
-              </span>
-            ) : hasAnyConnectedChannel ? (
-              <span
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '5px',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  color: '#15803D',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                <CheckCircle2 size={13} strokeWidth={2.2} />
-                <span>Auto-sync active</span>
-              </span>
-            ) : null}
-          </div>
-        </div>
-
-        {/* 2-Column Visual Pulse Cards */}
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))',
-            gap: '12px',
-          }}
-        >
-          <div
-            style={{
-              backgroundColor: '#F8FAFC',
-              borderRadius: '18px',
-              padding: '15px 16px',
-              border: '1px solid #F1F5F9',
-            }}
-          >
-            <div style={{ fontSize: '12px', fontWeight: 600, color: '#64748B' }}>Total audience</div>
-            <div style={{ fontSize: '23px', fontWeight: 800, color: '#0F172A', marginTop: '3px', letterSpacing: '-0.02em' }}>
-              {hasAnyConnectedChannel ? formatCompactNumber(totalPulseAudience) : '—'}
-            </div>
-            <AudienceBarMiniChart connected={hasAnyConnectedChannel} heights={audienceBars} />
-          </div>
-
-          <div
-            style={{
-              backgroundColor: '#F8FAFC',
-              borderRadius: '18px',
-              padding: '15px 16px',
-              border: '1px solid #F1F5F9',
-            }}
-          >
-            <div style={{ fontSize: '12px', fontWeight: 600, color: '#64748B' }}>Avg. engagement</div>
-            <div style={{ fontSize: '23px', fontWeight: 800, color: hasAnyConnectedChannel ? '#0052FF' : '#0F172A', marginTop: '3px', letterSpacing: '-0.02em' }}>
-              {hasAnyConnectedChannel ? `${avgPulseEr.toFixed(1)}%` : '—'}
-            </div>
-            <EngagementGaugeArc rate={avgPulseEr} connected={hasAnyConnectedChannel} />
-          </div>
-        </div>
-
-        {/* Activity & Reach Momentum Bento Card */}
-        <div
-          style={{
-            backgroundColor: '#F8FAFC',
-            borderRadius: '18px',
-            padding: '15px 18px',
-            border: '1px solid #F1F5F9',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '14px',
-            flexWrap: 'wrap',
-          }}
-        >
-          <div style={{ minWidth: '170px', flex: 1 }}>
-            <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#0F172A' }}>
-              Activity analytics
-            </div>
-            <div style={{ fontSize: '24px', fontWeight: 800, color: '#0F172A', marginTop: '4px', letterSpacing: '-0.03em' }}>
-              {hasAnyConnectedChannel ? formatCompactNumber(totalPulseReach) : 'Ready to sync'}
-            </div>
-            <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '3px', lineHeight: 1.4 }}>
-              {hasAnyConnectedChannel
-                ? 'Combined verified reach & media impressions'
-                : 'Connect Instagram or Facebook below to stream live insights'}
-            </div>
-          </div>
-
-          <MomentumAreaSparkline
-            values={pulseSparkValues}
-            gradientId="pulse-overview-spark"
-            badgeText={hasAnyConnectedChannel ? `${avgPulseEr.toFixed(1)}% ER` : undefined}
-            muted={!hasAnyConnectedChannel}
-          />
+          ) : hasAnyConnectedChannel ? (
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                fontSize: '12px',
+                fontWeight: 600,
+                color: '#15803D',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <CheckCircle2 size={14} strokeWidth={2.2} />
+              <span>Auto-sync active</span>
+            </span>
+          ) : null}
         </div>
 
         {/* Inline Status Notice */}
