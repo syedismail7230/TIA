@@ -30,7 +30,7 @@ export function HeroKoalaStage() {
         stageEl: stageRef.current,
         canvasEl: canvasRef.current,
         fallbackImgEl: fallbackImgRef.current,
-        spriteUrl: '/hero-koala-sprite.jpg',
+        spriteUrl: '/hero-koala-sprite.jpg?v=2',
       });
     };
 
@@ -44,7 +44,7 @@ export function HeroKoalaStage() {
         existing.addEventListener('load', mountEngine, { once: true });
       } else {
         const script = document.createElement('script');
-        script.src = '/hero-koala-engine.js';
+        script.src = '/hero-koala-engine.js?v=2';
         script.async = true;
         script.dataset.tiaKoalaEngine = 'true';
         script.addEventListener('load', mountEngine, { once: true });
@@ -77,7 +77,7 @@ export function HeroKoalaStage() {
       {/* Crisp High-Res First-Paint Poster (620x620) */}
       <img
         ref={fallbackImgRef}
-        src="/hero-koala-idle.png"
+        src="/hero-koala-idle.png?v=2"
         alt="The Influencer's Agency Hero Mascot"
         style={{
           position: 'absolute',

@@ -1,54 +1,53 @@
 /**
- * TIA Hero Koala — Unmirrored High-FPS Vanilla JS Frame Scrubber
- * Uses all 192 genuine unmirrored frames (65,280 x 340, tile=192x1) extracted
- * via FFmpeg from HERO VIDEO TIA.mp4 (zero horizontal mirroring).
- * Scrubs continuously at native monitor FPS (60-144fps rAF) with sub-frame alpha
- * blending and smooth easing back to centered idle frame 92 on pointer leave.
+ * TIA Hero Koala — High-FPS Unmirrored 360° Polar Frame Scrubber
+ * Uses 137 clean unmirrored frames (65,486 x 478, tile=137x1) generated via
+ * FFmpeg minterpolate (60fps optical flow) across 8 compass rays anchored at
+ * Center Idle (Frame 0), with zero horizontal mirroring and zero blinks.
+ * Performs exact bilinear ray + sub-frame blending at monitor refresh FPS
+ * (60-144Hz rAF) with smooth easing back to Center Idle on pointer leave.
  */
 (function (global) {
   'use strict';
+
+  var TWO_PI = Math.PI * 2;
+  var SECTOR_RAD = Math.PI / 4; // 8 compass rays (45 deg apart)
+  var FRAME_SIZE = 478;
+  var STEPS_PER_RAY = 17;
 
   function clamp(val, min, max) {
     return val < min ? min : val > max ? max : val;
   }
 
-  function rangeSeq(start, end, step) {
-    var out = [];
-    if (step > 0) {
-      for (var i = start; i <= end; i += step) out.push(i);
-    } else {
-      for (var j = start; j >= end; j += step) out.push(j);
-    }
-    return out;
+  function smoothstep(t) {
+    var x = clamp(t, 0, 1);
+    return x * x * (3 - 2 * x);
+  }
+
+  function frameForRayStep(rayIdx, step) {
+    if (step <= 0) return 0;
+    return 1 + rayIdx * STEPS_PER_RAY + (step - 1);
   }
 
   function createHeroKoalaTracker(options) {
     var stageEl = options && options.stageEl;
     var canvasEl = options && options.canvasEl;
     var fallbackImgEl = options && options.fallbackImgEl;
-    var spriteUrl = (options && options.spriteUrl) || '/hero-koala-sprite.jpg';
+    var spriteUrl = (options && options.spriteUrl) || '/hero-koala-sprite.jpg?v=2';
 
     if (!stageEl || !canvasEl) {
       return { destroy: function () {} };
     }
 
-    var FRAME_SIZE = 340;
-    var IDLE_FRAME = 92;
-
-    // Genuine non-blink pose arcs directly from the 192-frame clip (ZERO mirroring):
-    // Left: 92 (center) -> 56 (full left) -> 44 (up-left)
-    var LEFT_SEQ = rangeSeq(92, 44, -1); // len 49 (0..36 = center->left, 36..48 = left->up-left)
-    // Up: 92 (center) -> 112 (straight up)
-    var UP_SEQ = rangeSeq(92, 112, 1); // len 21
-    // Right-Up / Right: 92..106 then 121..145 (clean bridge skipping blink 107..120), plus 153..158 right smile
-    var RIGHT_UP_SEQ = rangeSeq(92, 106, 1).concat(rangeSeq(121, 147, 1)); // len 42
-    // Down / Down-Right: 191..175 then 167..153 (skipping blink 168..174)
-    var DOWN_RIGHT_SEQ = rangeSeq(191, 175, -1).concat(rangeSeq(167, 153, -1)); // len 32 (idx 17..24 down, idx 25..31 down-right/right)
-
     var ctx = canvasEl.getContext('2d');
     if (!ctx) {
       return { destroy: function () {} };
     }
+
+    // Offscreen 1-frame scratch canvas for exact bilinear ray blending
+    var blendCanvas = document.createElement('canvas');
+    blendCanvas.width = FRAME_SIZE;
+    blendCanvas.height = FRAME_SIZE;
+    var blendCtx = blendCanvas.getContext('2d');
 
     var spriteImg = new Image();
     spriteImg.decoding = 'async';
@@ -75,8 +74,8 @@
     function syncCanvasResolution() {
       var rect = stageEl.getBoundingClientRect();
       var dpr = Math.min(global.devicePixelRatio || 1, 2);
-      var displayW = Math.max(280, Math.round(rect.width || 520));
-      var displayH = Math.max(280, Math.round(rect.height || 520));
+      var displayW = Math.max(280, Math.round(rect.width || 540));
+      var displayH = Math.max(280, Math.round(rect.height || 540));
       var targetW = Math.round(displayW * dpr);
       var targetH = Math.round(displayH * dpr);
 
@@ -87,22 +86,12 @@
       }
     }
 
-    function drawFrameBlend(frameA, frameB, frac) {
-      if (!spriteReady || !ctx) return;
-
-      // High-precision key (60+ sub-steps between frames) so 120fps rAF stays silky
-      var key = frameA + ':' + frameB + ':' + Math.round(frac * 64);
-      if (key === lastRenderedKey) return;
-      lastRenderedKey = key;
-
-      var cw = canvasEl.width;
-      var ch = canvasEl.height;
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-      ctx.clearRect(0, 0, cw, ch);
-
-      ctx.globalAlpha = 1;
-      ctx.drawImage(
+    function drawSubFramePair(targetCtx, w, h, frameA, frameB, frac) {
+      targetCtx.imageSmoothingEnabled = true;
+      targetCtx.imageSmoothingQuality = 'high';
+      targetCtx.globalAlpha = 1;
+      targetCtx.clearRect(0, 0, w, h);
+      targetCtx.drawImage(
         spriteImg,
         frameA * FRAME_SIZE,
         0,
@@ -110,13 +99,12 @@
         FRAME_SIZE,
         0,
         0,
-        cw,
-        ch
+        w,
+        h
       );
-
-      if (frameB !== frameA && frac > 0.015) {
-        ctx.globalAlpha = frac;
-        ctx.drawImage(
+      if (frameB !== frameA && frac > 0.01) {
+        targetCtx.globalAlpha = frac;
+        targetCtx.drawImage(
           spriteImg,
           frameB * FRAME_SIZE,
           0,
@@ -124,57 +112,75 @@
           FRAME_SIZE,
           0,
           0,
-          cw,
-          ch
+          w,
+          h
         );
-        ctx.globalAlpha = 1;
+        targetCtx.globalAlpha = 1;
       }
-    }
-
-    function sampleSequence(seq, floatIndex) {
-      var clamped = clamp(floatIndex, 0, seq.length - 1);
-      var iA = Math.floor(clamped);
-      var iB = Math.min(seq.length - 1, iA + 1);
-      drawFrameBlend(seq[iA], seq[iB], clamped - iA);
     }
 
     function renderPoseFromVector(nx, ny) {
-      var radial = Math.hypot(nx, ny);
-      if (radial < 0.025) {
-        drawFrameBlend(IDLE_FRAME, IDLE_FRAME, 0);
+      if (!spriteReady || !ctx) return;
+
+      var cw = canvasEl.width;
+      var ch = canvasEl.height;
+      var r = clamp(Math.hypot(nx, ny), 0, 1);
+
+      if (r < 0.015) {
+        if (lastRenderedKey === 'IDLE') return;
+        lastRenderedKey = 'IDLE';
+        drawSubFramePair(ctx, cw, ch, 0, 0, 0);
         return;
       }
 
-      // 1) Left quadrant (nx < 0): 100% continuous non-blink Left / Up-Left arc
-      if (nx < 0) {
-        var leftStrength = Math.min(1, Math.hypot(nx, Math.max(0, -ny) * 0.45));
-        // Base left horizon ends at index 36 (frame 56), rises to index 48 (frame 44) as cursor goes up-left
-        var upBias = ny < -0.1 ? clamp((-ny - 0.1) / 0.9, 0, 1) : 0;
-        var maxIdx = 36 + upBias * 12;
-        sampleSequence(LEFT_SEQ, leftStrength * maxIdx);
+      // Compute exact 360-degree clockwise sector index:
+      // 0: RIGHT (+X), 1: DOWN_RIGHT, 2: DOWN (+Y), 3: DOWN_LEFT,
+      // 4: LEFT (-X), 5: UP_LEFT, 6: UP (-Y), 7: UP_RIGHT
+      var theta = Math.atan2(ny, nx);
+      if (theta < 0) theta += TWO_PI;
+
+      var sectorFloat = theta / SECTOR_RAD;
+      var rayA = Math.floor(sectorFloat) % 8;
+      var rayB = (rayA + 1) % 8;
+      var rawAngBlend = sectorFloat - Math.floor(sectorFloat);
+      var angBlend = smoothstep(rawAngBlend);
+
+      var floatStep = r * STEPS_PER_RAY;
+      var stepLo = Math.floor(floatStep);
+      var stepHi = Math.min(STEPS_PER_RAY, stepLo + 1);
+      var radFrac = floatStep - stepLo;
+
+      var fA0 = frameForRayStep(rayA, stepLo);
+      var fA1 = frameForRayStep(rayA, stepHi);
+      var fB0 = frameForRayStep(rayB, stepLo);
+      var fB1 = frameForRayStep(rayB, stepHi);
+
+      var key =
+        rayA +
+        ':' +
+        rayB +
+        ':' +
+        Math.round(floatStep * 32) +
+        ':' +
+        Math.round(angBlend * 32);
+      if (key === lastRenderedKey) return;
+      lastRenderedKey = key;
+
+      if (angBlend <= 0.015 || !blendCtx) {
+        drawSubFramePair(ctx, cw, ch, fA0, fA1, radFrac);
+        return;
+      }
+      if (angBlend >= 0.985) {
+        drawSubFramePair(ctx, cw, ch, fB0, fB1, radFrac);
         return;
       }
 
-      // 2) Straight Up / Upper-Right (nx >= 0, ny <= 0.18)
-      if (ny <= 0.18) {
-        // When near center horizontally and pointing up, smoothly stay on UP_SEQ (92..112);
-        // as nx moves right, smoothly extend into RIGHT_UP_SEQ (121..147)
-        if (nx < 0.22 && ny < -0.15) {
-          var upAmt = clamp(Math.abs(ny), 0, 1);
-          sampleSequence(UP_SEQ, upAmt * (UP_SEQ.length - 1));
-          return;
-        }
-        var rightStrength = Math.min(1, Math.hypot(nx, Math.max(0, -ny) * 0.35));
-        sampleSequence(RIGHT_UP_SEQ, rightStrength * (RIGHT_UP_SEQ.length - 1));
-        return;
-      }
-
-      // 3) Lower / Down-Right (nx >= 0, ny > 0.18)
-      var downStrength = Math.min(1, Math.hypot(nx * 0.75, ny));
-      // Down stops near index 24 (frame 160) straight down, or extends to 31 (frame 153) down-right
-      var rightBias = clamp(nx / 0.75, 0, 1);
-      var maxDownIdx = 24 + rightBias * (DOWN_RIGHT_SEQ.length - 1 - 24);
-      sampleSequence(DOWN_RIGHT_SEQ, downStrength * maxDownIdx);
+      // Exact bilinear composition: (1 - angBlend) * mixA + angBlend * mixB
+      drawSubFramePair(ctx, cw, ch, fA0, fA1, radFrac);
+      drawSubFramePair(blendCtx, FRAME_SIZE, FRAME_SIZE, fB0, fB1, radFrac);
+      ctx.globalAlpha = angBlend;
+      ctx.drawImage(blendCanvas, 0, 0, FRAME_SIZE, FRAME_SIZE, 0, 0, cw, ch);
+      ctx.globalAlpha = 1;
     }
 
     function updateTargetFromPointer(clientX, clientY) {
@@ -182,22 +188,27 @@
       var zoneRect = zoneEl.getBoundingClientRect();
       if (!stageRect.width || !zoneRect.height) return;
 
-      if (clientY > zoneRect.bottom + 120) {
+      if (clientY > zoneRect.bottom + 140) {
         if (isPointerActive) resetToIdle();
         return;
       }
 
       var centerX = stageRect.left + stageRect.width * 0.5;
-      var centerY = stageRect.top + stageRect.height * 0.45;
+      var centerY = stageRect.top + stageRect.height * 0.44;
 
-      var spanX = Math.max(220, global.innerWidth * 0.42);
-      var spanY = Math.max(180, stageRect.height * 0.6);
+      var spanX = clamp(global.innerWidth * 0.34, 210, 460);
+      var spanY = clamp(stageRect.height * 0.58, 170, 320);
 
-      var nx = clamp((clientX - centerX) / spanX, -1, 1);
-      var ny = clamp((clientY - centerY) / spanY, -1, 1);
+      var nx = (clientX - centerX) / spanX;
+      var ny = (clientY - centerY) / spanY;
+      var mag = Math.hypot(nx, ny);
+      if (mag > 1) {
+        nx /= mag;
+        ny /= mag;
+      }
 
       isPointerActive = true;
-      if (Math.hypot(nx, ny) < 0.03) {
+      if (mag < 0.025) {
         targetX = 0;
         targetY = 0;
       } else {
@@ -228,8 +239,8 @@
       var dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
 
-      // High-FPS snappy active tracking (15) and silky deceleration to idle (5)
-      var followSpeed = isPointerActive ? 15.0 : 5.0;
+      // High-FPS snappy active tracking and gentle eased return to center idle
+      var followSpeed = isPointerActive ? 16.0 : 4.5;
       var factor = 1 - Math.exp(-followSpeed * dt);
 
       curX += (targetX - curX) * factor;
@@ -237,7 +248,7 @@
 
       renderPoseFromVector(curX, curY);
 
-      if (Math.hypot(targetX - curX, targetY - curY) > 0.002) {
+      if (Math.hypot(targetX - curX, targetY - curY) > 0.0015) {
         rafId = global.requestAnimationFrame(tick);
       } else {
         curX = targetX;
