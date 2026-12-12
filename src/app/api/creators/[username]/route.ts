@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/db/prisma';
+import { sanitizeAvatarUrl } from '@/lib/auth/avatar';
 
 export const dynamic = 'force-dynamic';
 
@@ -38,6 +39,7 @@ export async function GET(
               name: true,
               email: true,
               role: true,
+              avatarUrl: true,
             },
           },
           socialAccounts: true,
@@ -138,6 +140,7 @@ export async function GET(
       isDemo: false,
       displayName,
       username: displayHandle,
+      avatarUrl: sanitizeAvatarUrl(creatorProfile?.user?.avatarUrl) || null,
       tagline:
         nicheTags.length > 0
           ? `${nicheTags.slice(0, 2).join(' & ')} • Verified TIA Creator`

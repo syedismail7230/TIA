@@ -145,10 +145,15 @@ async function handleMiddlewareRequest(
   }
 
   // 3. Edge-Level Protected Route Guarding (Clerk Auth + Admin Impersonation)
+  // Public creator portfolios (/creator/<username>) remain accessible for QR scans & sharing;
+  // /creator (dashboard) and /creator/profile (authenticated self-view) remain protected.
+  const isPublicCreatorProfileRoute =
+    /^\/creator\/[^/]+\/?$/.test(pathname) && pathname !== '/creator/profile';
+
   const isProtectedRoute =
     pathname.startsWith('/admin') ||
     pathname.startsWith('/brand') ||
-    pathname.startsWith('/creator') ||
+    (pathname.startsWith('/creator') && !isPublicCreatorProfileRoute) ||
     pathname.startsWith('/workspace') ||
     pathname.startsWith('/oauth/consent');
 
