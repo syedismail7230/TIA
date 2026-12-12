@@ -963,19 +963,44 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
             display: none !important;
           }
           .profile-hero-card {
-            padding: 18px !important;
+            padding: 22px 18px !important;
             border-radius: 20px !important;
           }
+          .profile-hero-top {
+            flex-direction: column !important;
+            align-items: center !important;
+            text-align: center !important;
+            gap: 16px !important;
+          }
           .profile-hero-identity {
+            flex-direction: column !important;
+            align-items: center !important;
+            text-align: center !important;
+            width: 100% !important;
             gap: 14px !important;
             min-width: 0 !important;
           }
+          .profile-hero-meta {
+            width: 100% !important;
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+          }
+          .profile-hero-name-row,
+          .profile-hero-sub-row,
+          .profile-hero-stats-row,
+          .profile-hero-tags-row,
+          .profile-hero-bio-row {
+            justify-content: center !important;
+            text-align: center !important;
+          }
           .profile-avatar-circle {
-            width: 66px !important;
-            height: 66px !important;
+            width: 82px !important;
+            height: 82px !important;
           }
           .profile-hero-actions {
-            width: 100%;
+            width: 100% !important;
+            justify-content: center !important;
           }
           .profile-socials-grid {
             grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -1239,22 +1264,22 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
               </div>
 
               {/* Name, Handle, Inline Metrics, Badges & Bio */}
-              <div style={{ minWidth: 0, flex: 1 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '7px', flexWrap: 'wrap' }}>
+              <div className="profile-hero-meta" style={{ minWidth: 0, flex: 1 }}>
+                <div className="profile-hero-name-row" style={{ display: 'flex', alignItems: 'center', gap: '7px', flexWrap: 'wrap' }}>
                   <h1 style={{ fontSize: '23px', fontWeight: 700, color: '#0F172A', margin: 0, letterSpacing: '-0.025em', lineHeight: 1.15 }}>
                     {displayName}
                   </h1>
                   <BlueCheckBadge size={17} title="Verified TIA Creator" />
                 </div>
 
-                <div style={{ fontSize: '13px', color: '#64748B', fontWeight: 500, marginTop: '3px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                <div className="profile-hero-sub-row" style={{ fontSize: '13px', color: '#64748B', fontWeight: 500, marginTop: '3px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                   <span>{handleTag}</span>
                   <span>·</span>
                   <span>{resolvedLocation || 'India'}</span>
                 </div>
 
                 {/* Inline Stats Strip (Followers / Trust / Channels) */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '22px', marginTop: '14px', flexWrap: 'wrap' }}>
+                <div className="profile-hero-stats-row" style={{ display: 'flex', alignItems: 'center', gap: '22px', marginTop: '14px', flexWrap: 'wrap' }}>
                   <div>
                     <div style={{ fontSize: '17px', fontWeight: 700, color: '#0F172A', fontVariantNumeric: 'tabular-nums', lineHeight: 1.15 }}>
                       {resolvedTotalReach}
@@ -1276,7 +1301,7 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
                 </div>
 
                 {/* Niche Pills */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '14px', flexWrap: 'wrap' }}>
+                <div className="profile-hero-tags-row" style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '14px', flexWrap: 'wrap' }}>
                   {(resolvedCategories.length > 0 ? resolvedCategories : ['Creator']).slice(0, 5).map((tag) => (
                     <span
                       key={tag}
@@ -1295,7 +1320,7 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
                 </div>
 
                 {/* Bio Line */}
-                <div style={{ marginTop: '12px', display: 'flex', alignItems: 'flex-start', gap: '8px', maxWidth: '620px' }}>
+                <div className="profile-hero-bio-row" style={{ marginTop: '12px', display: 'flex', alignItems: 'flex-start', gap: '8px', maxWidth: '620px' }}>
                   <p style={{ margin: 0, fontSize: '13.5px', color: '#475569', lineHeight: 1.55 }}>
                     {resolvedBioDisplay}
                   </p>
