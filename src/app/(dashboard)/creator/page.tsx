@@ -2051,7 +2051,7 @@ function CreatorPortalContent() {
               setHashSummary(payoutsData.hashSummary);
             }
           })
-          .catch(() => {});
+          .catch(() => { });
 
         const applySocials = syncPromise
           .then(async (syncRes) => {
@@ -2087,7 +2087,7 @@ function CreatorPortalContent() {
               'X (Twitter)': activePlatSet.has('X') || activePlatSet.has('X_TWITTER'),
             });
           })
-          .catch(() => {});
+          .catch(() => { });
 
         await Promise.allSettled([applyCollabs, applyBank, applyPayouts, applySocials]);
       } catch (err) {
@@ -2888,7 +2888,7 @@ function CreatorPortalContent() {
           setHashSummary(payoutsData.hashSummary);
         }
       }
-    } catch {}
+    } catch { }
   };
 
   const handleSyncBankVerification = async (targetBankId?: string) => {
@@ -4575,291 +4575,291 @@ function CreatorPortalContent() {
             onSyncBankStatus={() => handleSyncBankVerification()}
           />
         ) : (
-        <>
-        {/* Nav Tabs (Responsive & Scrollable) */}
-        <div className={`portal-nav-segmented-container creator-nav-tabs-wrapper ${mobileChatViewActive && activeTab === 'collabs' ? 'hide-on-mobile-chat' : ''}`} style={{ marginBottom: '16px', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
-          <nav
-            className="portal-nav-segmented no-scrollbar"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '22px',
-              background: 'transparent',
-              padding: 0,
-              border: 'none',
-              borderBottom: '1px solid #E2E8F0',
-              width: '100%',
-              minWidth: 'max-content',
-            }}
-          >
-            {navTabs.map((tab) => {
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => handleTabChange(tab.id)}
-                  className={`portal-tab-pill ${isActive ? 'active' : ''}`}
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                    padding: '10px 4px 14px 4px',
-                    fontSize: '13.5px',
-                    fontWeight: isActive ? 700 : 500,
-                    borderRadius: 0,
-                    border: 'none',
-                    borderBottom: isActive ? '2px solid #0052FF' : '2px solid transparent',
-                    marginBottom: '-1px',
-                    cursor: 'pointer',
-                    color: isActive ? '#0052FF' : '#64748B',
-                    background: 'transparent',
-                  }}
-                >
-                  <span style={{ color: isActive ? '#0052FF' : '#94A3B8' }}>{tab.icon}</span>
-                  <span>{tab.label}</span>
-                  {tab.id === 'collabs' && collabs.length > 0 && (
-                    <span
+          <>
+            {/* Nav Tabs (Responsive & Scrollable) */}
+            <div className={`portal-nav-segmented-container creator-nav-tabs-wrapper ${mobileChatViewActive && activeTab === 'collabs' ? 'hide-on-mobile-chat' : ''}`} style={{ marginBottom: '16px', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+              <nav
+                className="portal-nav-segmented no-scrollbar"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '22px',
+                  background: 'transparent',
+                  padding: 0,
+                  border: 'none',
+                  borderBottom: '1px solid #E2E8F0',
+                  width: '100%',
+                  minWidth: 'max-content',
+                }}
+              >
+                {navTabs.map((tab) => {
+                  const isActive = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => handleTabChange(tab.id)}
+                      className={`portal-tab-pill ${isActive ? 'active' : ''}`}
                       style={{
-                        backgroundColor: isActive ? '#EFF6FF' : '#E2E8F0',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '8px',
+                        padding: '10px 4px 14px 4px',
+                        fontSize: '13.5px',
+                        fontWeight: isActive ? 700 : 500,
+                        borderRadius: 0,
+                        border: 'none',
+                        borderBottom: isActive ? '2px solid #0052FF' : '2px solid transparent',
+                        marginBottom: '-1px',
+                        cursor: 'pointer',
                         color: isActive ? '#0052FF' : '#64748B',
-                        fontSize: '10px',
-                        fontWeight: 800,
-                        padding: '1px 6px',
-                        borderRadius: '10px',
+                        background: 'transparent',
                       }}
                     >
-                      {collabs.length}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </nav>
-        </div>
+                      <span style={{ color: isActive ? '#0052FF' : '#94A3B8' }}>{tab.icon}</span>
+                      <span>{tab.label}</span>
+                      {tab.id === 'collabs' && collabs.length > 0 && (
+                        <span
+                          style={{
+                            backgroundColor: isActive ? '#EFF6FF' : '#E2E8F0',
+                            color: isActive ? '#0052FF' : '#64748B',
+                            fontSize: '10px',
+                            fontWeight: 800,
+                            padding: '1px 6px',
+                            borderRadius: '10px',
+                          }}
+                        >
+                          {collabs.length}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
 
-        {/* ==================================================================== */}
-        {/* TAB 1: MARKETPLACE (MODULAR COMPONENT)                                */}
-        {/* ==================================================================== */}
-        {activeTab === 'marketplace' && (
-          <MarketplaceTab
-            selectedCampaign={selectedCampaign}
-            setSelectedCampaign={setSelectedCampaign}
-            campaigns={campaigns}
-            filteredCampaigns={filteredCampaigns}
-            searchQuery={searchQuery}
-            setSearchQuery={setSearchQuery}
-            selectedCategory={selectedCategory}
-            setSelectedCategory={setSelectedCategory}
-            selectedPlatform={selectedPlatform}
-            setSelectedPlatform={setSelectedPlatform}
-            selectedBudgetTier={selectedBudgetTier}
-            setSelectedBudgetTier={setSelectedBudgetTier}
-            selectedSuccessFilter={selectedSuccessFilter}
-            setSelectedSuccessFilter={setSelectedSuccessFilter}
-            selectedCommercialType={selectedCommercialType}
-            setSelectedCommercialType={setSelectedCommercialType}
-            selectedCountry={selectedCountry}
-            setSelectedCountry={setSelectedCountry}
-            sortBy={sortBy}
-            setSortBy={setSortBy}
-            showMatchBanner={showMatchBanner}
-            setShowMatchBanner={setShowMatchBanner}
-            mobileFilterOpen={mobileFilterOpen}
-            setMobileFilterOpen={setMobileFilterOpen}
-            advancedFilterExpanded={advancedFilterExpanded}
-            setAdvancedFilterExpanded={setAdvancedFilterExpanded}
-            countryDropdownOpen={countryDropdownOpen}
-            setCountryDropdownOpen={setCountryDropdownOpen}
-            countrySearchQuery={countrySearchQuery}
-            setCountrySearchQuery={setCountrySearchQuery}
-            handleApply={handleApply}
-            isCampaignApplied={(camp) => Boolean(getExistingApplication(camp))}
-            applyCredits={applyCredits}
-            setShowCreditsStoreView={setShowCreditsStoreView}
-            activeTab={activeTab}
-            setActiveTab={setActiveTab}
-            filterCategories={filterCategories}
-            filterPlatforms={filterPlatforms}
-            filterBudgetTiers={filterBudgetTiers}
-            filterMatchTiers={filterMatchTiers}
-            filterCountries={filterCountries}
-            activeAdvancedCount={activeAdvancedCount}
-            activeFiltersCount={activeFiltersCount}
-            hasActiveFilters={hasActiveFilters}
-            resetFilters={resetFilters}
-            dynamicGreeting={dynamicGreeting}
-            router={router}
-            socialAccounts={socialAccounts}
-            creatorMatchContext={creatorMatchContext}
-            campaignMatchMap={campaignMatchMap}
-            handleTabChange={handleTabChange}
-            setShowApplyModal={setShowApplyModal}
-            displayName={settingsProfile.displayName}
-            creatorHandle={settingsProfile.handle}
-          />
-        )}
+            {/* ==================================================================== */}
+            {/* TAB 1: MARKETPLACE (MODULAR COMPONENT)                                */}
+            {/* ==================================================================== */}
+            {activeTab === 'marketplace' && (
+              <MarketplaceTab
+                selectedCampaign={selectedCampaign}
+                setSelectedCampaign={setSelectedCampaign}
+                campaigns={campaigns}
+                filteredCampaigns={filteredCampaigns}
+                searchQuery={searchQuery}
+                setSearchQuery={setSearchQuery}
+                selectedCategory={selectedCategory}
+                setSelectedCategory={setSelectedCategory}
+                selectedPlatform={selectedPlatform}
+                setSelectedPlatform={setSelectedPlatform}
+                selectedBudgetTier={selectedBudgetTier}
+                setSelectedBudgetTier={setSelectedBudgetTier}
+                selectedSuccessFilter={selectedSuccessFilter}
+                setSelectedSuccessFilter={setSelectedSuccessFilter}
+                selectedCommercialType={selectedCommercialType}
+                setSelectedCommercialType={setSelectedCommercialType}
+                selectedCountry={selectedCountry}
+                setSelectedCountry={setSelectedCountry}
+                sortBy={sortBy}
+                setSortBy={setSortBy}
+                showMatchBanner={showMatchBanner}
+                setShowMatchBanner={setShowMatchBanner}
+                mobileFilterOpen={mobileFilterOpen}
+                setMobileFilterOpen={setMobileFilterOpen}
+                advancedFilterExpanded={advancedFilterExpanded}
+                setAdvancedFilterExpanded={setAdvancedFilterExpanded}
+                countryDropdownOpen={countryDropdownOpen}
+                setCountryDropdownOpen={setCountryDropdownOpen}
+                countrySearchQuery={countrySearchQuery}
+                setCountrySearchQuery={setCountrySearchQuery}
+                handleApply={handleApply}
+                isCampaignApplied={(camp) => Boolean(getExistingApplication(camp))}
+                applyCredits={applyCredits}
+                setShowCreditsStoreView={setShowCreditsStoreView}
+                activeTab={activeTab}
+                setActiveTab={setActiveTab}
+                filterCategories={filterCategories}
+                filterPlatforms={filterPlatforms}
+                filterBudgetTiers={filterBudgetTiers}
+                filterMatchTiers={filterMatchTiers}
+                filterCountries={filterCountries}
+                activeAdvancedCount={activeAdvancedCount}
+                activeFiltersCount={activeFiltersCount}
+                hasActiveFilters={hasActiveFilters}
+                resetFilters={resetFilters}
+                dynamicGreeting={dynamicGreeting}
+                router={router}
+                socialAccounts={socialAccounts}
+                creatorMatchContext={creatorMatchContext}
+                campaignMatchMap={campaignMatchMap}
+                handleTabChange={handleTabChange}
+                setShowApplyModal={setShowApplyModal}
+                displayName={settingsProfile.displayName}
+                creatorHandle={settingsProfile.handle}
+              />
+            )}
 
-        {/* ==================================================================== */}
-        {/* TAB 2: COLLABS (MODULAR COMPONENT)                                   */}
-        {/* ==================================================================== */}
-        {activeTab === 'collabs' && (
-          <CollabsTab
-            collabFilter={collabFilter}
-            setCollabFilter={setCollabFilter}
-            collabFilterDropdownOpen={collabFilterDropdownOpen}
-            setCollabFilterDropdownOpen={setCollabFilterDropdownOpen}
-            collabSearchQuery={collabSearchQuery}
-            setCollabSearchQuery={setCollabSearchQuery}
-            collabs={collabs}
-            setCollabs={setCollabs}
-            selectedCollabId={selectedCollabId}
-            setSelectedCollabId={setSelectedCollabId}
-            mobileChatViewActive={mobileChatViewActive}
-            setMobileChatViewActive={setMobileChatViewActive}
-            replyMessage={replyMessage}
-            setReplyMessage={setReplyMessage}
-            isBrandTyping={isBrandTyping}
-            handleSendMessage={handleSendMessage}
-            handleToggleArchiveCollab={handleToggleArchiveCollab}
-            handleAcceptDeal={handleAcceptDeal}
-            setShowDeliverableModal={setShowDeliverableModal}
-            handleTabChange={handleTabChange}
-          />
-        )}
+            {/* ==================================================================== */}
+            {/* TAB 2: COLLABS (MODULAR COMPONENT)                                   */}
+            {/* ==================================================================== */}
+            {activeTab === 'collabs' && (
+              <CollabsTab
+                collabFilter={collabFilter}
+                setCollabFilter={setCollabFilter}
+                collabFilterDropdownOpen={collabFilterDropdownOpen}
+                setCollabFilterDropdownOpen={setCollabFilterDropdownOpen}
+                collabSearchQuery={collabSearchQuery}
+                setCollabSearchQuery={setCollabSearchQuery}
+                collabs={collabs}
+                setCollabs={setCollabs}
+                selectedCollabId={selectedCollabId}
+                setSelectedCollabId={setSelectedCollabId}
+                mobileChatViewActive={mobileChatViewActive}
+                setMobileChatViewActive={setMobileChatViewActive}
+                replyMessage={replyMessage}
+                setReplyMessage={setReplyMessage}
+                isBrandTyping={isBrandTyping}
+                handleSendMessage={handleSendMessage}
+                handleToggleArchiveCollab={handleToggleArchiveCollab}
+                handleAcceptDeal={handleAcceptDeal}
+                setShowDeliverableModal={setShowDeliverableModal}
+                handleTabChange={handleTabChange}
+              />
+            )}
 
-        {/* ==================================================================== */}
-        {/* TAB 3: INVOICES & PAYOUTS (MODULAR COMPONENT)                        */}
-        {/* ==================================================================== */}
-        {activeTab === 'payments' && (
-          <PaymentsTab
-            showCreditsStoreView={showCreditsStoreView}
-            setShowCreditsStoreView={setShowCreditsStoreView}
-            credits={applyCredits}
-            storeSliderCredits={storeSliderCredits}
-            setStoreSliderCredits={setStoreSliderCredits}
-            handleBuyCredits={handleBuyCredits}
-            payments={payments}
-            invoiceSearchQuery={invoiceSearchQuery}
-            setInvoiceSearchQuery={setInvoiceSearchQuery}
-            invoiceFilterDropdownOpen={invoiceFilterDropdownOpen}
-            setInvoiceFilterDropdownOpen={setInvoiceFilterDropdownOpen}
-            invoiceStatusFilter={invoiceStatusFilter}
-            setInvoiceStatusFilter={setInvoiceStatusFilter}
-            selectedCheckboxIds={selectedCheckboxIds}
-            setSelectedCheckboxIds={setSelectedCheckboxIds}
-            selectedInvoiceId={selectedInvoiceId}
-            setSelectedInvoiceId={setSelectedInvoiceId}
-            invoiceDetailOpen={invoiceDetailOpen}
-            setInvoiceDetailOpen={setInvoiceDetailOpen}
-            bankAccount={bankAccount}
-            setShowBankModal={setShowBankModal}
-            setSelectedReceiptTx={setSelectedReceiptTx}
-            handleDownloadDisbursalSlip={handleDownloadDisbursalSlip}
-            handleClaimPayout={handleClaimPayout}
-            currentUser={currentUser}
-            isClaimingPayoutId={isClaimingPayoutId}
-            applyCredits={applyCredits}
-            hashSummary={hashSummary}
-          />
-        )}
+            {/* ==================================================================== */}
+            {/* TAB 3: INVOICES & PAYOUTS (MODULAR COMPONENT)                        */}
+            {/* ==================================================================== */}
+            {activeTab === 'payments' && (
+              <PaymentsTab
+                showCreditsStoreView={showCreditsStoreView}
+                setShowCreditsStoreView={setShowCreditsStoreView}
+                credits={applyCredits}
+                storeSliderCredits={storeSliderCredits}
+                setStoreSliderCredits={setStoreSliderCredits}
+                handleBuyCredits={handleBuyCredits}
+                payments={payments}
+                invoiceSearchQuery={invoiceSearchQuery}
+                setInvoiceSearchQuery={setInvoiceSearchQuery}
+                invoiceFilterDropdownOpen={invoiceFilterDropdownOpen}
+                setInvoiceFilterDropdownOpen={setInvoiceFilterDropdownOpen}
+                invoiceStatusFilter={invoiceStatusFilter}
+                setInvoiceStatusFilter={setInvoiceStatusFilter}
+                selectedCheckboxIds={selectedCheckboxIds}
+                setSelectedCheckboxIds={setSelectedCheckboxIds}
+                selectedInvoiceId={selectedInvoiceId}
+                setSelectedInvoiceId={setSelectedInvoiceId}
+                invoiceDetailOpen={invoiceDetailOpen}
+                setInvoiceDetailOpen={setInvoiceDetailOpen}
+                bankAccount={bankAccount}
+                setShowBankModal={setShowBankModal}
+                setSelectedReceiptTx={setSelectedReceiptTx}
+                handleDownloadDisbursalSlip={handleDownloadDisbursalSlip}
+                handleClaimPayout={handleClaimPayout}
+                currentUser={currentUser}
+                isClaimingPayoutId={isClaimingPayoutId}
+                applyCredits={applyCredits}
+                hashSummary={hashSummary}
+              />
+            )}
 
-        {/* ==================================================================== */}
-        {/* TAB 4: SOCIAL MEDIA (MODULAR COMPONENT) */}
-        {/* ==================================================================== */}
-        {activeTab === 'social-media' && (
-          <SocialMediaTab
-            connectedAccounts={connectedAccounts}
-            onConnectAccount={(name) => {
-              setConnectedAccounts((prev) => ({ ...prev, [name]: true }));
-              fetch('/api/social/sync-all', { cache: 'no-store' })
-                .then((r) => (r.ok ? r.json() : null))
-                .then((syncData) => {
-                  const results = syncData?.results || {};
-                  const nextList: any[] = [];
-                  for (const [rawKey, snap] of Object.entries<any>(results)) {
-                    if (!snap || snap.status !== 'connected') continue;
-                    nextList.push({
-                      platform: rawKey.toUpperCase(),
-                      name: snap.displayName || `${rawKey.toUpperCase()} Account`,
-                      username: snap.handle || settingsProfile.handle.replace(/^@/, ''),
-                      audienceSize: Number(snap.followers) || 0,
-                      engagementRate: Number(snap.engagementMetrics?.engagementRate) || 0,
-                      monthlyReach: Number(snap.engagementMetrics?.reach30d) || Number(snap.totalViews) || 0,
-                      connected: true,
-                      connectionStatus: 'CONNECTED',
-                    });
-                  }
-                  if (nextList.length > 0) setSocialAccounts(nextList);
-                })
-                .catch(() => { });
-              setLiveToast({
-                id: `toast-${Date.now()}`,
-                type: 'SYSTEM',
-                category: 'SYSTEM',
-                title: `${name} Connected`,
-                message: `Connected ${name} sync with real-time analytics.`,
-                timeAgo: 'Just now',
-                timestamp: Date.now(),
-                read: false,
-              });
-            }}
-            onDisconnectAccount={(name) => {
-              setConnectedAccounts((prev) => ({ ...prev, [name]: false }));
-              setLiveToast({
-                id: `toast-${Date.now()}`,
-                type: 'SYSTEM',
-                category: 'SYSTEM',
-                title: `${name} Disconnected`,
-                message: `Disconnected ${name} sync from your creator profile.`,
-                timeAgo: 'Just now',
-                timestamp: Date.now(),
-                read: false,
-              });
-            }}
-            isDemoUser={isDemoUser}
-            settingsProfile={settingsProfile}
-          />
-        )}
+            {/* ==================================================================== */}
+            {/* TAB 4: SOCIAL MEDIA (MODULAR COMPONENT) */}
+            {/* ==================================================================== */}
+            {activeTab === 'social-media' && (
+              <SocialMediaTab
+                connectedAccounts={connectedAccounts}
+                onConnectAccount={(name) => {
+                  setConnectedAccounts((prev) => ({ ...prev, [name]: true }));
+                  fetch('/api/social/sync-all', { cache: 'no-store' })
+                    .then((r) => (r.ok ? r.json() : null))
+                    .then((syncData) => {
+                      const results = syncData?.results || {};
+                      const nextList: any[] = [];
+                      for (const [rawKey, snap] of Object.entries<any>(results)) {
+                        if (!snap || snap.status !== 'connected') continue;
+                        nextList.push({
+                          platform: rawKey.toUpperCase(),
+                          name: snap.displayName || `${rawKey.toUpperCase()} Account`,
+                          username: snap.handle || settingsProfile.handle.replace(/^@/, ''),
+                          audienceSize: Number(snap.followers) || 0,
+                          engagementRate: Number(snap.engagementMetrics?.engagementRate) || 0,
+                          monthlyReach: Number(snap.engagementMetrics?.reach30d) || Number(snap.totalViews) || 0,
+                          connected: true,
+                          connectionStatus: 'CONNECTED',
+                        });
+                      }
+                      if (nextList.length > 0) setSocialAccounts(nextList);
+                    })
+                    .catch(() => { });
+                  setLiveToast({
+                    id: `toast-${Date.now()}`,
+                    type: 'SYSTEM',
+                    category: 'SYSTEM',
+                    title: `${name} Connected`,
+                    message: `Connected ${name} sync with real-time analytics.`,
+                    timeAgo: 'Just now',
+                    timestamp: Date.now(),
+                    read: false,
+                  });
+                }}
+                onDisconnectAccount={(name) => {
+                  setConnectedAccounts((prev) => ({ ...prev, [name]: false }));
+                  setLiveToast({
+                    id: `toast-${Date.now()}`,
+                    type: 'SYSTEM',
+                    category: 'SYSTEM',
+                    title: `${name} Disconnected`,
+                    message: `Disconnected ${name} sync from your creator profile.`,
+                    timeAgo: 'Just now',
+                    timestamp: Date.now(),
+                    read: false,
+                  });
+                }}
+                isDemoUser={isDemoUser}
+                settingsProfile={settingsProfile}
+              />
+            )}
 
-        {/* ==================================================================== */}
-        {/* TAB 5: SAAS CREATOR SETTINGS (MODULAR COMPONENT)                     */}
-        {/* ==================================================================== */}
-        {activeTab === 'settings' && (
-          <CreatorSettingsTab
-            settingsActiveSubTab={settingsActiveSubTab}
-            setSettingsActiveSubTab={setSettingsActiveSubTab}
-            mobileSettingsSubPage={mobileSettingsSubPage}
-            setMobileSettingsSubPage={setMobileSettingsSubPage}
-            settingsProfile={settingsProfile}
-            setSettingsProfile={setSettingsProfile}
-            settingsRates={settingsRates}
-            setSettingsRates={setSettingsRates}
-            settingsNotifications={settingsNotifications}
-            setSettingsNotifications={setSettingsNotifications}
-            settingsSavedSuccess={settingsSavedSuccess}
-            setSettingsSavedSuccess={setSettingsSavedSuccess}
-            bankAccount={bankAccount}
-            setShowBankModal={setShowBankModal}
-            setShowAiStudioModal={setShowAiStudioModal}
-            currentUser={currentUser}
-            setCurrentUser={setCurrentUser}
-            customAvatarUrl={customAvatarUrl}
-            setLiveToast={setLiveToast}
-            applyCredits={applyCredits}
-            onTopUpHashes={() => {
-              setShowCreditsStoreView(true);
-              handleTabChange('payments');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            onLogout={async () => {
-              await signOut().catch(() => { });
-              await fetch('/api/auth/logout', { method: 'POST' });
-              router.push('/login');
-            }}
-          />
-        )}
-        </>
+            {/* ==================================================================== */}
+            {/* TAB 5: SAAS CREATOR SETTINGS (MODULAR COMPONENT)                     */}
+            {/* ==================================================================== */}
+            {activeTab === 'settings' && (
+              <CreatorSettingsTab
+                settingsActiveSubTab={settingsActiveSubTab}
+                setSettingsActiveSubTab={setSettingsActiveSubTab}
+                mobileSettingsSubPage={mobileSettingsSubPage}
+                setMobileSettingsSubPage={setMobileSettingsSubPage}
+                settingsProfile={settingsProfile}
+                setSettingsProfile={setSettingsProfile}
+                settingsRates={settingsRates}
+                setSettingsRates={setSettingsRates}
+                settingsNotifications={settingsNotifications}
+                setSettingsNotifications={setSettingsNotifications}
+                settingsSavedSuccess={settingsSavedSuccess}
+                setSettingsSavedSuccess={setSettingsSavedSuccess}
+                bankAccount={bankAccount}
+                setShowBankModal={setShowBankModal}
+                setShowAiStudioModal={setShowAiStudioModal}
+                currentUser={currentUser}
+                setCurrentUser={setCurrentUser}
+                customAvatarUrl={customAvatarUrl}
+                setLiveToast={setLiveToast}
+                applyCredits={applyCredits}
+                onTopUpHashes={() => {
+                  setShowCreditsStoreView(true);
+                  handleTabChange('payments');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                onLogout={async () => {
+                  await signOut().catch(() => { });
+                  await fetch('/api/auth/logout', { method: 'POST' });
+                  router.push('/login');
+                }}
+              />
+            )}
+          </>
         )}
       </main>
 
