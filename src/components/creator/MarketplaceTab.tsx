@@ -1065,11 +1065,6 @@ export function MarketplaceTab({
                   </div>
 
                   <div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '3px' }}>
-                      <span style={{ fontSize: '10.5px', fontWeight: 800, color: '#0052FF', backgroundColor: '#EFF6FF', padding: '2px 8px', borderRadius: '6px', letterSpacing: '0.03em' }}>
-                        AUDIENCE INTELLIGENCE
-                      </span>
-                    </div>
                     <h2 style={{ fontSize: '15px', fontWeight: 800, color: '#0F172A', margin: '0 0 3px 0', lineHeight: 1.35 }}>
                       We&apos;re actively searching for your perfect campaign!
                     </h2>
