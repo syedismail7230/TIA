@@ -246,10 +246,6 @@ export function BankAccountPage({
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div
                 style={{
-                  backgroundColor: '#ECFDF5',
-                  border: '1px solid #A7F3D0',
-                  borderRadius: '14px',
-                  padding: '12px 14px',
                   display: 'flex',
                   alignItems: 'flex-start',
                   gap: '10px',
@@ -257,24 +253,17 @@ export function BankAccountPage({
               >
                 <span
                   style={{
-                    width: '20px',
-                    height: '20px',
-                    borderRadius: '999px',
-                    backgroundColor: '#059669',
-                    color: '#FFFFFF',
-                    fontSize: '12px',
+                    color: '#059669',
+                    fontSize: '14px',
                     fontWeight: 800,
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
+                    lineHeight: 1.3,
                     flexShrink: 0,
-                    marginTop: '1px',
                   }}
                 >
                   ✓
                 </span>
                 <div>
-                  <div style={{ fontSize: '13px', fontWeight: 800, color: '#065F46' }}>
+                  <div style={{ fontSize: '13px', fontWeight: 700, color: '#059669' }}>
                     Your bank account is linked &amp; ready for payouts
                   </div>
                   <div style={{ fontSize: '12px', color: '#047857', marginTop: '2px', lineHeight: 1.45 }}>
