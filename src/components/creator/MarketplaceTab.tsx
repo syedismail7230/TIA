@@ -1263,7 +1263,7 @@ export function MarketplaceTab({
                         color: '#0052FF',
                       }}
                     >
-                      <HashIcon size={15} color="#0F172A" />
+                      <HashIcon size={15} color="#0052FF" />
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center' }}>
                       <span
