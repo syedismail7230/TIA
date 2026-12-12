@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import { Check, Info, Sparkles } from 'lucide-react';
 import { CreatorSettingsProfile, CreatorSettingsRates, CreatorBankAccount } from './types';
 import { HashIcon } from './CreatorIcons';
 
@@ -292,7 +293,7 @@ export function CreatorSettingsTab({
                               fontWeight: 900,
                             }}
                           >
-                            ✓
+                            <Check size={10} strokeWidth={3} />
                           </div>
                         </div>
 
@@ -618,7 +619,8 @@ export function CreatorSettingsTab({
                               gap: '5px',
                             }}
                           >
-                            <span>✨ Open AI Studio Uploader</span>
+                            <Sparkles size={13} />
+                            <span>Open AI Studio Uploader</span>
                           </button>
                         </div>
                       </div>
@@ -713,8 +715,8 @@ export function CreatorSettingsTab({
 
                   {mobileSettingsSubPage === 'rates' && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                      <div style={{ padding: '12px 14px', backgroundColor: '#EFF6FF', border: '1px solid #BFDBFE', borderRadius: '10px', display: 'flex', gap: '10px' }}>
-                        <span style={{ fontSize: '16px' }}>ℹ️</span>
+                      <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
+                        <Info size={16} color="#0052FF" style={{ flexShrink: 0, marginTop: '2px' }} />
                         <div style={{ fontSize: '11.5px', color: '#1E3A8A', lineHeight: 1.4 }}>
                           All campaign payouts are disbursed directly by TIA into your bank upon deliverable approval, after <strong>5% TIA fee</strong> and <strong>1% TDS</strong> (Sec 194J).
                         </div>
@@ -915,6 +917,10 @@ export function CreatorSettingsTab({
                         void handleSaveSettingsProfile();
                       }}
                       style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '6px',
                         width: '100%',
                         padding: '10px 16px',
                         backgroundColor: settingsSavedSuccess ? '#059669' : '#0052FF',
@@ -926,7 +932,14 @@ export function CreatorSettingsTab({
                         cursor: 'pointer',
                       }}
                     >
-                      {settingsSavedSuccess ? '✓ Changes Saved' : 'Save Changes'}
+                      {settingsSavedSuccess ? (
+                        <>
+                          <Check size={14} strokeWidth={2.5} />
+                          <span>Changes Saved</span>
+                        </>
+                      ) : (
+                        'Save Changes'
+                      )}
                     </button>
                   </div>
                 </div>
@@ -996,6 +1009,9 @@ export function CreatorSettingsTab({
                       void handleSaveSettingsProfile();
                     }}
                     style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '5px',
                       padding: '7px 16px',
                       backgroundColor: settingsSavedSuccess ? '#059669' : '#0052FF',
                       color: '#FFFFFF',
@@ -1007,7 +1023,14 @@ export function CreatorSettingsTab({
                       transition: 'all 0.15s ease',
                     }}
                   >
-                    {settingsSavedSuccess ? '✓ Saved!' : 'Save Changes'}
+                    {settingsSavedSuccess ? (
+                      <>
+                        <Check size={13} strokeWidth={2.5} />
+                        <span>Saved!</span>
+                      </>
+                    ) : (
+                      'Save Changes'
+                    )}
                   </button>
                 </div>
               </div>
@@ -1336,21 +1359,17 @@ export function CreatorSettingsTab({
                   {/* Payout & Tax Fee Banner */}
                   <div
                     style={{
-                      padding: '14px 18px',
-                      backgroundColor: '#EFF6FF',
-                      border: '1px solid #BFDBFE',
-                      borderRadius: '12px',
                       display: 'flex',
                       alignItems: 'flex-start',
-                      gap: '12px',
+                      gap: '10px',
                     }}
                   >
-                    <span style={{ fontSize: '18px' }}>ℹ️</span>
+                    <Info size={18} color="#0052FF" style={{ flexShrink: 0, marginTop: '2px' }} />
                     <div>
                       <div style={{ fontSize: '13px', fontWeight: 800, color: '#1E40AF' }}>
-                        TIA Fee & Milestone Payout Transparency
+                        TIA Fee &amp; Milestone Payout Transparency
                       </div>
-                      <div style={{ fontSize: '12px', color: '#1E3A8A', marginTop: '2px', lineHeight: 1.4 }}>
+                      <div style={{ fontSize: '12px', color: '#1E3A8A', marginTop: '2px', lineHeight: 1.45 }}>
                         All client campaign payments are disbursed directly by TIA into your verified bank account upon milestone deliverable approval, after deducting a <strong>5% platform fee</strong> and <strong>1% TDS</strong> (under Section 194J of the IT Act with verified PAN).
                       </div>
                     </div>

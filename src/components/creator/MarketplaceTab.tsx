@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { Check, Search, Star } from 'lucide-react';
 import { BlueCheckBadge } from '@/components/ui/blue-check-badge';
 import {
   buildCampaignTimelinePhases,
@@ -305,8 +306,9 @@ export function MarketplaceTab({
                     Profile Match Analytics
                   </h3>
                   {socialAccounts.some((a) => a.connected) && match.isBestMatch ? (
-                    <span style={{ fontSize: '10.5px', fontWeight: 700, color: '#3730A3', backgroundColor: '#E0E7FF', padding: '2px 8px', borderRadius: '9999px' }}>
-                      ★ Best Match
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '10.5px', fontWeight: 700, color: '#3730A3', backgroundColor: '#E0E7FF', padding: '2px 8px', borderRadius: '9999px' }}>
+                      <Star size={11} fill="#4338CA" color="#4338CA" />
+                      <span>Best Match</span>
                     </span>
                   ) : match.isEligible ? (
                     <span style={{ fontSize: '10.5px', fontWeight: 700, color: '#166534', backgroundColor: '#DCFCE7', padding: '2px 8px', borderRadius: '9999px' }}>
@@ -712,8 +714,9 @@ export function MarketplaceTab({
                         {selectedCampaign.title}
                       </h1>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: '#475569', flexWrap: 'wrap' }}>
-                        <span style={{ fontSize: '11px', color: '#166534', fontWeight: 700, backgroundColor: '#DCFCE7', padding: '2px 8px', borderRadius: '9999px' }}>
-                          ✓ Verified Client
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11px', color: '#166534', fontWeight: 700, backgroundColor: '#DCFCE7', padding: '2px 8px', borderRadius: '9999px' }}>
+                          <Check size={11} strokeWidth={2.5} />
+                          <span>Verified Client</span>
                         </span>
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
                           {selectedCampaign.countryCode && (
@@ -812,7 +815,7 @@ export function MarketplaceTab({
                     Content Directions & Aesthetic Guidelines
                   </h3>
                   <div className="cd-directions-grid">
-                    <div style={{ backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '10px', padding: '10px 12px' }}>
+                    <div style={{ padding: '4px 0' }}>
                       <div style={{ fontWeight: 700, fontSize: '12px', color: '#0F172A', marginBottom: '3px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0052FF" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                           <circle cx="12" cy="12" r="10" />
@@ -820,37 +823,37 @@ export function MarketplaceTab({
                           <line x1="9" y1="9" x2="9.01" y2="9" />
                           <line x1="15" y1="9" x2="15.01" y2="9" />
                         </svg>
-                        <span>Tone of Voice & Mood</span>
+                        <span>Tone of Voice &amp; Mood</span>
                       </div>
                       <div style={{ fontSize: '11.5px', color: '#64748B', lineHeight: 1.4 }}>
                         {selectedCampaign.contentDirections?.tone || 'Authentic, vibrant, conversational, and energetic. Avoid overly rehearsed corporate sales scripts.'}
                       </div>
                     </div>
-                    <div style={{ backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '10px', padding: '10px 12px' }}>
+                    <div style={{ padding: '4px 0' }}>
                       <div style={{ fontWeight: 700, fontSize: '12px', color: '#0F172A', marginBottom: '3px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0052FF" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                           <polygon points="23 7 16 12 23 17 23 7" />
                           <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
                         </svg>
-                        <span>Video & Lighting Setup</span>
+                        <span>Video &amp; Lighting Setup</span>
                       </div>
                       <div style={{ fontSize: '11.5px', color: '#64748B', lineHeight: 1.4 }}>
                         {selectedCampaign.contentDirections?.videoSetup || 'Natural daylight or soft studio lighting. Sharp macro focus when showcasing details.'}
                       </div>
                     </div>
-                    <div style={{ backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '10px', padding: '10px 12px' }}>
+                    <div style={{ padding: '4px 0' }}>
                       <div style={{ fontWeight: 700, fontSize: '12px', color: '#0F172A', marginBottom: '3px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0052FF" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                           <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
                           <line x1="7" y1="7" x2="7.01" y2="7" />
                         </svg>
-                        <span>Hashtags & Mentions</span>
+                        <span>Hashtags &amp; Mentions</span>
                       </div>
                       <div style={{ fontSize: '11.5px', color: '#64748B', lineHeight: 1.4 }}>
                         {selectedCampaign.contentDirections?.hashtags || `Include #CreatorCollab and #${selectedCampaign.categories?.[0]?.replace(/\s+/g, '') || 'Lifestyle'}2026 in caption.`}
                       </div>
                     </div>
-                    <div style={{ backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '10px', padding: '10px 12px' }}>
+                    <div style={{ padding: '4px 0' }}>
                       <div style={{ fontWeight: 700, fontSize: '12px', color: '#0F172A', marginBottom: '3px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0052FF" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                           <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
@@ -858,7 +861,7 @@ export function MarketplaceTab({
                           <line x1="12" y1="19" x2="12" y2="23" />
                           <line x1="8" y1="23" x2="16" y2="23" />
                         </svg>
-                        <span>Audio & Voiceover</span>
+                        <span>Audio &amp; Voiceover</span>
                       </div>
                       <div style={{ fontSize: '11.5px', color: '#64748B', lineHeight: 1.4 }}>
                         {selectedCampaign.contentDirections?.audio || 'Crystal-clear vocal recording with background ambient music mixed at -18dB. Subtitles mandatory.'}
@@ -867,9 +870,9 @@ export function MarketplaceTab({
                   </div>
 
                   <h3 style={{ fontSize: '14px', fontWeight: 800, color: '#0F172A', margin: '16px 0 8px 0' }}>
-                    Client Expectations & Milestone Schedule
+                    Client Expectations &amp; Milestone Schedule
                   </h3>
-                  <div style={{ backgroundColor: '#EFF6FF', border: '1px solid #BFDBFE', borderRadius: '10px', padding: '12px 14px', marginBottom: '16px', fontSize: '12px', color: '#1E3A8A', lineHeight: 1.55 }}>
+                  <div style={{ marginBottom: '16px', fontSize: '12px', color: '#1E3A8A', lineHeight: 1.55 }}>
                     <div style={{ fontWeight: 700, marginBottom: '4px' }}>Milestone Review Process:</div>
                     {selectedCampaign.milestones && selectedCampaign.milestones.length > 0 ? (
                       selectedCampaign.milestones.map((m: string, idx: number) => (
@@ -923,8 +926,9 @@ export function MarketplaceTab({
                       <span style={{ fontWeight: 800, fontSize: '13.5px', color: '#0F172A' }}>
                         Verified Enterprise Client
                       </span>
-                      <span style={{ fontSize: '10.5px', color: '#059669', fontWeight: 800, backgroundColor: '#ECFDF5', border: '1px solid #A7F3D0', padding: '1px 5px', borderRadius: '4px' }}>
-                        ✓ Verified
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '10.5px', color: '#059669', fontWeight: 800, backgroundColor: '#ECFDF5', border: '1px solid #A7F3D0', padding: '1px 5px', borderRadius: '4px' }}>
+                        <Check size={10} strokeWidth={2.5} />
+                        <span>Verified</span>
                       </span>
                     </div>
                     <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '2px' }}>
@@ -933,17 +937,17 @@ export function MarketplaceTab({
                   </div>
 
                   <div style={{ fontSize: '11.5px', color: '#D97706', fontWeight: 700, marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                    <span style={{ color: '#F59E0B' }}>★</span>
+                    <Star size={12} fill="#F59E0B" color="#F59E0B" />
                     <span style={{ color: '#0F172A' }}>5.0</span>
                     <span style={{ color: '#64748B', fontWeight: 500 }}>(42 reviews)</span>
                   </div>
 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '11.5px', color: '#475569', borderTop: '1px solid #F1F5F9', paddingTop: '10px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#059669', fontWeight: 600 }}>
-                      <span>✓</span> <span>Payment method verified</span>
+                      <Check size={12} strokeWidth={2.5} /> <span>Payment method verified</span>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#059669', fontWeight: 600 }}>
-                      <span>✓</span> <span>Milestone deposit authorized</span>
+                      <Check size={12} strokeWidth={2.5} /> <span>Milestone deposit authorized</span>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#64748B" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -2437,7 +2441,9 @@ export function MarketplaceTab({
                   textAlign: 'center',
                 }}
               >
-                <div style={{ fontSize: '32px', marginBottom: '10px' }}>🔍</div>
+                <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '12px', color: '#94A3B8' }}>
+                  <Search size={30} strokeWidth={1.8} />
+                </div>
                 <h4 style={{ fontSize: '15px', fontWeight: 700, color: '#0F172A', margin: '0 0 6px 0' }}>
                   No campaigns match your filters
                 </h4>

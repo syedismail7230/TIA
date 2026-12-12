@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
+import { Check, Sparkles, User, X, Zap } from 'lucide-react';
 
 interface AIProfileStudioModalProps {
   isOpen: boolean;
@@ -305,7 +306,7 @@ export function AIProfileStudioModal({
                 fontSize: '18px',
               }}
             >
-              ✨
+              <Sparkles size={18} />
             </span>
             <div>
               <h3 style={{ margin: 0, fontSize: '16.5px', fontWeight: 800, color: '#0F172A' }}>
@@ -334,7 +335,7 @@ export function AIProfileStudioModal({
               color: '#64748B',
             }}
           >
-            ✕
+            <X size={16} />
           </button>
         </div>
 
@@ -373,7 +374,7 @@ export function AIProfileStudioModal({
                     justifyContent: 'center',
                   }}
                 >
-                  👤
+                  <User size={28} />
                 </div>
 
                 <div>
@@ -427,7 +428,7 @@ export function AIProfileStudioModal({
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 800, color: '#0052FF' }}>
-                  <span>⚡</span>
+                  <Zap size={14} />
                   <span>AI Human Segmentation:</span>
                 </div>
                 <div>• <strong>Detects the Human Person</strong>: Preserves hair, facial features, skin, shoulders, and clothes.</div>
@@ -714,7 +715,7 @@ export function AIProfileStudioModal({
                   fontWeight: 900,
                 }}
               >
-                ✓
+                <Check size={28} strokeWidth={2.5} />
               </div>
 
               <div style={{ fontSize: '16.5px', fontWeight: 800, color: '#0F172A', textAlign: 'center' }}>
@@ -759,6 +760,9 @@ export function AIProfileStudioModal({
               type="button"
               onClick={handleSaveAvatar}
               style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
                 padding: '10px 24px',
                 backgroundColor: '#0052FF',
                 border: 'none',
@@ -770,7 +774,8 @@ export function AIProfileStudioModal({
                 boxShadow: '0 4px 12px rgba(0, 82, 255, 0.25)',
               }}
             >
-              Set as Official Profile Picture ✓
+              <span>Set as Official Profile Picture</span>
+              <Check size={15} strokeWidth={2.5} />
             </button>
           )}
         </div>

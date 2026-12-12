@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { Check, Lock, Star } from 'lucide-react';
 import { BlueCheckBadge } from '@/components/ui/blue-check-badge';
 import { AIProfileStudioModal } from '@/components/creator-profile/ai-profile-studio-modal';
 
@@ -960,8 +961,9 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
                       </span>
                     </>
                   ) : (
-                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: '#EFF6FF', border: '1px solid #BFDBFE', padding: '4px 10px', borderRadius: '12px' }}>
-                      <span style={{ fontSize: '12px', fontWeight: 700, color: '#0052FF' }}>★ New Verified Creator</span>
+                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                      <Star size={13} fill="#0052FF" color="#0052FF" />
+                      <span style={{ fontSize: '12px', fontWeight: 700, color: '#0052FF' }}>New Verified Creator</span>
                       <span style={{ color: '#64748B', fontSize: '11px', fontWeight: 600 }}>(0 Reviews)</span>
                     </div>
                   )}
@@ -2219,8 +2221,8 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
                       textAlign: 'center',
                     }}
                   >
-                    <span>🔒</span>
-                    <span>TIA Trust & Payment Shield • Zero upfront platform fees for brand accounts</span>
+                    <Lock size={13} />
+                    <span>TIA Trust &amp; Payment Shield • Zero upfront platform fees for brand accounts</span>
                   </div>
                 </div>
               ) : inquirySentSuccess ? (
@@ -2240,7 +2242,7 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
                       margin: '0 auto 16px auto',
                     }}
                   >
-                    ✓
+                    <Check size={24} strokeWidth={2.5} />
                   </div>
                   <h4 style={{ margin: 0, fontSize: '18px', fontWeight: 800, color: '#0F172A' }}>
                     Collaboration Request Transmitted!

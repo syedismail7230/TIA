@@ -1,4 +1,5 @@
 import React from 'react';
+import { Check, CheckCircle2 } from 'lucide-react';
 import type { CreatorBankAccount } from './types';
 
 export interface BankFormState {
@@ -183,16 +184,16 @@ export function BankAccountPage({
                 {bankAccount?.verified && (
                   <span
                     style={{
-                      fontSize: '11px',
-                      fontWeight: 800,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '5px',
+                      fontSize: '12px',
+                      fontWeight: 700,
                       color: '#059669',
-                      backgroundColor: '#ECFDF5',
-                      border: '1px solid #A7F3D0',
-                      padding: '2px 9px',
-                      borderRadius: '999px',
                     }}
                   >
-                    ● Linked &amp; Active
+                    <CheckCircle2 size={14} strokeWidth={2.3} />
+                    <span>Linked &amp; Active</span>
                   </span>
                 )}
               </div>
@@ -220,7 +221,7 @@ export function BankAccountPage({
                 gap: '8px',
               }}
             >
-              <span>✓</span>
+              <Check size={15} strokeWidth={2.5} style={{ flexShrink: 0 }} />
               <span>{bankVerificationSuccess}</span>
             </div>
           )}
@@ -251,17 +252,15 @@ export function BankAccountPage({
                   gap: '10px',
                 }}
               >
-                <span
+                <Check
+                  size={15}
+                  strokeWidth={2.5}
                   style={{
                     color: '#059669',
-                    fontSize: '14px',
-                    fontWeight: 800,
-                    lineHeight: 1.3,
                     flexShrink: 0,
+                    marginTop: '2px',
                   }}
-                >
-                  ✓
-                </span>
+                />
                 <div>
                   <div style={{ fontSize: '13px', fontWeight: 700, color: '#059669' }}>
                     Your bank account is linked &amp; ready for payouts
@@ -287,15 +286,16 @@ export function BankAccountPage({
                   <span style={{ fontWeight: 800, fontSize: '15px', color: '#0F172A' }}>{bankAccount.bankName}</span>
                   <span
                     style={{
-                      fontSize: '11px',
-                      fontWeight: 800,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '5px',
+                      fontSize: '12px',
+                      fontWeight: 700,
                       color: '#059669',
-                      backgroundColor: '#ECFDF5',
-                      padding: '3px 10px',
-                      borderRadius: '999px',
                     }}
                   >
-                    ● Linked · Razorpay Verified
+                    <CheckCircle2 size={14} strokeWidth={2.3} />
+                    <span>Linked · Razorpay Verified</span>
                   </span>
                 </div>
                 {bankAccount.branchName && (

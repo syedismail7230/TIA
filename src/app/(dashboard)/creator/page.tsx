@@ -4,6 +4,20 @@ import React, { useState, useEffect, useRef, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useClerk, useUser } from '@clerk/nextjs';
+import {
+  Bell,
+  Briefcase,
+  Camera,
+  Check,
+  FileText,
+  Globe,
+  Music,
+  Play,
+  Shield,
+  Star,
+  Tv,
+  Zap,
+} from 'lucide-react';
 import { BlueCheckBadge } from '@/components/ui/blue-check-badge';
 import { AIProfileStudioModal } from '@/components/creator-profile/ai-profile-studio-modal';
 import { INITIAL_CAMPAIGNS, CampaignItem } from '@/data/campaigns-data';
@@ -2249,7 +2263,7 @@ function CreatorPortalContent() {
           }
           await refreshCreatorPayments();
 
-          setCreditPurchaseSuccess(`✓ Payment of ₹${costInr.toLocaleString('en-IN')} Successful! Added ${count} Application Hashes.`);
+          setCreditPurchaseSuccess(`Payment of ₹${costInr.toLocaleString('en-IN')} Successful! Added ${count} Application Hashes.`);
           setShowBuyCreditsModal(false);
           setShowCreditsStoreView(false);
           setTimeout(() => setCreditPurchaseSuccess(null), 5000);
@@ -4429,8 +4443,9 @@ function CreatorPortalContent() {
                     <div style={{ fontSize: '11.5px', color: '#0052FF', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginTop: '1px' }}>
                       @{resolvedCreatorHandle}
                     </div>
-                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', marginTop: '5px', backgroundColor: '#EFF6FF', padding: '2px 6px', borderRadius: '4px', fontSize: '10px', fontWeight: 700, color: '#0052FF' }}>
-                      <span>✓</span> Verified Creator
+                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', marginTop: '5px', fontSize: '10.5px', fontWeight: 700, color: '#0052FF' }}>
+                      <Check size={11} strokeWidth={2.6} />
+                      <span>Verified Creator</span>
                     </div>
                   </div>
 
@@ -4929,7 +4944,10 @@ function CreatorPortalContent() {
                 }}
               >
                 <div>
-                  <div style={{ fontSize: '13.5px', fontWeight: 800, color: '#0052FF' }}>2 Application Hashes ⭐</div>
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '13.5px', fontWeight: 800, color: '#0052FF' }}>
+                    <span>2 Application Hashes</span>
+                    <Star size={13} fill="#0052FF" color="#0052FF" />
+                  </div>
                   <div style={{ fontSize: '11px', color: '#64748B' }}>₹99 per hash • Most Popular</div>
                 </div>
                 <div style={{ fontSize: '18px', fontWeight: 900, color: '#0F172A' }}>₹198</div>
@@ -5892,7 +5910,8 @@ function CreatorPortalContent() {
                     gap: '4px',
                   }}
                 >
-                  ✓ Disbursed
+                  <Check size={12} strokeWidth={2.5} />
+                  <span>Disbursed</span>
                 </span>
                 <div style={{ fontSize: '11px', color: '#94A3B8', marginTop: '4px' }}>
                   {selectedReceiptTx.disbursedAt || 'Aug 20, 2026'}
@@ -6094,11 +6113,11 @@ function CreatorPortalContent() {
                 boxShadow: '0 10px 25px rgba(5, 150, 105, 0.25)',
               }}
             >
-              ✓
+              <Check size={34} strokeWidth={2.8} />
             </div>
 
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: '#EFF6FF', color: '#0052FF', border: '1px solid #BFDBFE', padding: '4px 12px', borderRadius: '20px', fontSize: '11px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '10px' }}>
-              <span>⚡</span>
+              <Zap size={12} />
               <span>IMPS Direct Wire Settled</span>
             </div>
 
@@ -6126,8 +6145,9 @@ function CreatorPortalContent() {
               <div style={{ fontSize: '32px', fontWeight: 900, color: '#0052FF', letterSpacing: '-0.03em' }}>
                 ₹{(claimedSuccessTx.netAmount || 17390).toLocaleString('en-IN')}.00
               </div>
-              <div style={{ fontSize: '11px', color: '#059669', fontWeight: 700, marginTop: '4px' }}>
-                ✓ 100% Milestone Settled • Zero Holding Period
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11px', color: '#059669', fontWeight: 700, marginTop: '4px' }}>
+                <Check size={12} strokeWidth={2.5} />
+                <span>100% Milestone Settled • Zero Holding Period</span>
               </div>
             </div>
 
@@ -6267,7 +6287,33 @@ function CreatorPortalContent() {
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <span style={{ fontSize: '24px' }}>{connectAppModal.icon}</span>
+                <div
+                  style={{
+                    width: '36px',
+                    height: '36px',
+                    borderRadius: '10px',
+                    backgroundColor: '#EFF6FF',
+                    color: '#0052FF',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                  }}
+                >
+                  {connectAppModal.id === 'INSTAGRAM' ? (
+                    <Camera size={18} />
+                  ) : connectAppModal.id === 'YOUTUBE' ? (
+                    <Play size={18} />
+                  ) : connectAppModal.id === 'LINKEDIN' ? (
+                    <Briefcase size={18} />
+                  ) : connectAppModal.id === 'TIKTOK' ? (
+                    <Music size={18} />
+                  ) : connectAppModal.id === 'TWITCH' ? (
+                    <Tv size={18} />
+                  ) : (
+                    <Globe size={18} />
+                  )}
+                </div>
                 <div>
                   <h3 style={{ fontSize: '17px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
                     Connect {connectAppModal.name}
@@ -6345,10 +6391,19 @@ function CreatorPortalContent() {
                 }}
               >
                 <div style={{ fontWeight: 700, color: '#0F172A', marginBottom: '4px' }}>Permissions Requested:</div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-                  <span>✓ Read public subscriber/follower count</span>
-                  <span>✓ Verify engagement rate & post sentiment</span>
-                  <span>✓ Never posts without explicit creator consent</span>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                    <Check size={12} strokeWidth={2.5} color="#059669" />
+                    <span>Read public subscriber/follower count</span>
+                  </span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                    <Check size={12} strokeWidth={2.5} color="#059669" />
+                    <span>Verify engagement rate &amp; post sentiment</span>
+                  </span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                    <Check size={12} strokeWidth={2.5} color="#059669" />
+                    <span>Never posts without explicit creator consent</span>
+                  </span>
                 </div>
               </div>
 
@@ -6428,7 +6483,17 @@ function CreatorPortalContent() {
               fontSize: '15px',
             }}
           >
-            {liveToast.type === 'ESCROW' ? '🛡️' : liveToast.type === 'MATCH' ? '⭐' : liveToast.type === 'CREDIT' ? <HashIcon size={15} color="#0052FF" /> : liveToast.type === 'PROPOSAL' ? '📝' : '🔔'}
+            {liveToast.type === 'ESCROW' ? (
+              <Shield size={15} color="#0052FF" />
+            ) : liveToast.type === 'MATCH' ? (
+              <Star size={15} fill="#0052FF" color="#0052FF" />
+            ) : liveToast.type === 'CREDIT' ? (
+              <HashIcon size={15} color="#0052FF" />
+            ) : liveToast.type === 'PROPOSAL' ? (
+              <FileText size={15} color="#0052FF" />
+            ) : (
+              <Bell size={15} color="#0052FF" />
+            )}
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontSize: '12.5px', fontWeight: 800, color: '#0F172A', marginBottom: liveToast.actionLabel ? '3px' : '0' }}>
