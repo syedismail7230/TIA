@@ -9,13 +9,16 @@ import {
   Briefcase,
   Camera,
   Check,
+  ChevronRight,
   FileText,
   Globe,
+  LogOut,
   Music,
   Play,
   Shield,
   Star,
   Tv,
+  User,
   Zap,
 } from 'lucide-react';
 import { BlueCheckBadge } from '@/components/ui/blue-check-badge';
@@ -1928,7 +1931,7 @@ function CreatorPortalContent() {
             } else if (cProfile.rateCard.deliverableRates && typeof cProfile.rateCard.deliverableRates === 'object') {
               parsedDeliverableRates = cProfile.rateCard.deliverableRates;
             }
-          } catch {}
+          } catch { }
           setSettingsRates((prev) => ({
             ...prev,
             ...(parsedDeliverableRates.youtubeDedicated !== undefined ? { youtubeDedicated: Number(parsedDeliverableRates.youtubeDedicated) } : {}),
@@ -4384,33 +4387,47 @@ function CreatorPortalContent() {
                 }}
               >
                 {/* Clean Soft Circular User Avatar */}
-                <div
-                  style={{
-                    width: '32px',
-                    height: '32px',
-                    borderRadius: '50%',
-                    backgroundColor: '#F1F5F9',
-                    color: '#475569',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0,
-                  }}
-                >
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                    <circle cx="12" cy="7" r="4" />
-                  </svg>
-                </div>
+                {(() => {
+                  const headerAvatar = sanitizeAvatarUrl(
+                    customAvatarUrl || currentUser?.creatorProfile?.avatarUrl
+                  );
+                  const initials =
+                    resolvedCreatorName
+                      .split(/\s+/)
+                      .map((w: string) => w[0])
+                      .filter(Boolean)
+                      .slice(0, 2)
+                      .join('')
+                      .toUpperCase() || 'CR';
+                  return (
+                    <div
+                      style={{
+                        width: '32px',
+                        height: '32px',
+                        borderRadius: '50%',
+                        backgroundColor: headerAvatar ? 'transparent' : '#0052FF',
+                        color: '#FFFFFF',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '12px',
+                        fontWeight: 700,
+                        overflow: 'hidden',
+                        flexShrink: 0,
+                      }}
+                    >
+                      {headerAvatar ? (
+                        <img
+                          src={headerAvatar}
+                          alt={resolvedCreatorName}
+                          style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                        />
+                      ) : (
+                        <span>{initials}</span>
+                      )}
+                    </div>
+                  );
+                })()}
 
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', lineHeight: 1.2 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
@@ -4446,146 +4463,257 @@ function CreatorPortalContent() {
                 </svg>
               </button>
 
-              {/* Floating Dropdown Menu */}
-              {profileDropdownOpen && (
-                <div
-                  style={{
-                    position: 'absolute',
-                    top: 'calc(100% + 6px)',
-                    right: 0,
-                    width: '210px',
-                    backgroundColor: '#FFFFFF',
-                    borderRadius: '12px',
-                    boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.12), 0 8px 10px -6px rgba(0, 0, 0, 0.08)',
-                    border: '1px solid #E2E8F0',
-                    padding: '6px',
-                    zIndex: 1000,
-                  }}
-                >
-                  {/* User info Header */}
-                  <div style={{ padding: '8px 10px', borderBottom: '1px solid #F1F5F9', marginBottom: '4px' }}>
-                    <div style={{ fontSize: '13px', fontWeight: 800, color: '#0F172A', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {resolvedCreatorName}
-                    </div>
-                    <div style={{ fontSize: '11.5px', color: '#0052FF', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginTop: '1px' }}>
-                      @{resolvedCreatorHandle}
-                    </div>
-                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', marginTop: '5px', fontSize: '10.5px', fontWeight: 700, color: '#0052FF' }}>
-                      <Check size={11} strokeWidth={2.6} />
-                      <span>Verified Creator</span>
-                    </div>
-                  </div>
-
-                  {/* Available Credits (No box) */}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setProfileDropdownOpen(false);
-                      setShowCreditsStoreView(true);
-                      setActiveTab('payments');
-                      if (typeof window !== 'undefined') {
-                        window.history.replaceState(null, '', '/creator?tab=payments');
-                      }
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
+              {/* Floating Dropdown Menu (Organized Web Popover) */}
+              {profileDropdownOpen && (() => {
+                const menuAvatar = sanitizeAvatarUrl(
+                  customAvatarUrl || currentUser?.creatorProfile?.avatarUrl
+                );
+                const menuInitials =
+                  resolvedCreatorName
+                    .split(/\s+/)
+                    .map((w: string) => w[0])
+                    .filter(Boolean)
+                    .slice(0, 2)
+                    .join('')
+                    .toUpperCase() || 'CR';
+                return (
+                  <div
                     style={{
-                      width: '100%',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      padding: '6px 10px',
-                      marginBottom: '4px',
-                      fontSize: '11.5px',
-                      fontWeight: 600,
-                      color: applyCredits === 0 ? '#DC2626' : '#475569',
-                      backgroundColor: 'transparent',
-                      border: 'none',
-                      cursor: 'pointer',
-                      textAlign: 'left',
+                      position: 'absolute',
+                      top: 'calc(100% + 10px)',
+                      right: 0,
+                      width: '284px',
+                      backgroundColor: 'rgba(255, 255, 255, 0.98)',
+                      backdropFilter: 'blur(16px)',
+                      WebkitBackdropFilter: 'blur(16px)',
+                      borderRadius: '16px',
+                      boxShadow: '0 16px 40px -8px rgba(15, 23, 42, 0.14), 0 4px 12px rgba(15, 23, 42, 0.05)',
+                      border: '1px solid #E2E8F0',
+                      padding: '8px',
+                      zIndex: 1000,
                     }}
                   >
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                      <HashIcon size={12} color={applyCredits === 0 ? '#DC2626' : '#0052FF'} />
-                      <span>{applyCredits} {applyCredits === 1 ? 'Hash' : 'Hashes'} available</span>
-                    </span>
-                    <span style={{ color: '#0052FF', fontWeight: 700 }}>Top up →</span>
-                  </button>
-
-                  {/* View Unique Shareable Creator Profile Link */}
-                  <Link
-                    href={`/creator/${encodeURIComponent(resolvedCreatorHandle)}`}
-                    onClick={() => setProfileDropdownOpen(false)}
-                    style={{
-                      width: '100%',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '8px',
-                      padding: '8px 10px',
-                      fontSize: '12.5px',
-                      fontWeight: 700,
-                      color: '#0052FF',
-                      backgroundColor: '#EFF6FF',
-                      borderRadius: '8px',
-                      textDecoration: 'none',
-                      marginBottom: '4px',
-                      transition: 'background-color 0.15s ease',
-                    }}
-                  >
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                      <circle cx="12" cy="7" r="4" />
-                    </svg>
-                    <span>View Creator Profile →</span>
-                  </Link>
-
-                  <div style={{ height: '1px', backgroundColor: '#F1F5F9', margin: '4px 0' }}></div>
-
-                  {/* Logout Option */}
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      setProfileDropdownOpen(false);
-                      await signOut().catch(() => { });
-                      await fetch('/api/auth/logout', { method: 'POST' });
-                      router.push('/login');
-                    }}
-                    style={{
-                      width: '100%',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '8px',
-                      padding: '8px 10px',
-                      fontSize: '12.5px',
-                      fontWeight: 600,
-                      color: '#DC2626',
-                      backgroundColor: 'transparent',
-                      border: 'none',
-                      borderRadius: '8px',
-                      cursor: 'pointer',
-                      textAlign: 'left',
-                      transition: 'background-color 0.15s ease',
-                    }}
-                    onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#FEF2F2')}
-                    onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
-                  >
-                    <svg
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="#DC2626"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
+                    {/* Section 1: Organized Creator Identity Header */}
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '12px',
+                        padding: '8px 10px 12px',
+                      }}
                     >
-                      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                      <polyline points="16 17 21 12 16 7" />
-                      <line x1="21" y1="12" x2="9" y2="12" />
-                    </svg>
-                    <span>Log Out</span>
-                  </button>
-                </div>
-              )}
+                      <div
+                        style={{
+                          width: '40px',
+                          height: '40px',
+                          borderRadius: '50%',
+                          backgroundColor: menuAvatar ? 'transparent' : '#0052FF',
+                          color: '#FFFFFF',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontSize: '14px',
+                          fontWeight: 700,
+                          overflow: 'hidden',
+                          flexShrink: 0,
+                        }}
+                      >
+                        {menuAvatar ? (
+                          <img
+                            src={menuAvatar}
+                            alt={resolvedCreatorName}
+                            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                          />
+                        ) : (
+                          <span>{menuInitials}</span>
+                        )}
+                      </div>
+
+                      <div style={{ minWidth: 0, flex: 1 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                          <span
+                            style={{
+                              fontSize: '13.5px',
+                              fontWeight: 700,
+                              color: '#0F172A',
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
+                            {resolvedCreatorName}
+                          </span>
+                          <BlueCheckBadge size={14} title="Verified Creator" />
+                        </div>
+                        <div
+                          style={{
+                            fontSize: '12px',
+                            color: '#0052FF',
+                            fontWeight: 600,
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                            marginTop: '1px',
+                          }}
+                        >
+                          @{resolvedCreatorHandle}
+                        </div>
+                        {resolvedCreatorEmail && (
+                          <div
+                            style={{
+                              fontSize: '11px',
+                              color: '#64748B',
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                              whiteSpace: 'nowrap',
+                              marginTop: '1px',
+                            }}
+                          >
+                            {resolvedCreatorEmail}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Section 2: Application Hash Balance Card */}
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '10px',
+                        padding: '10px 12px',
+                        margin: '0 2px 8px',
+                        backgroundColor: '#F8FAFC',
+                        border: '1px solid #EEF2F6',
+                        borderRadius: '12px',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+                        <div
+                          style={{
+                            width: '28px',
+                            height: '28px',
+                            borderRadius: '8px',
+                            backgroundColor: applyCredits === 0 ? '#FEF2F2' : '#EFF6FF',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            flexShrink: 0,
+                          }}
+                        >
+                          <HashIcon size={14} color={applyCredits === 0 ? '#DC2626' : '#0052FF'} />
+                        </div>
+                        <div style={{ minWidth: 0 }}>
+                          <div
+                            style={{
+                              fontSize: '12.5px',
+                              fontWeight: 700,
+                              color: applyCredits === 0 ? '#DC2626' : '#0F172A',
+                              lineHeight: 1.2,
+                            }}
+                          >
+                            {applyCredits} {applyCredits === 1 ? 'Hash' : 'Hashes'}
+                          </div>
+                          <div style={{ fontSize: '10.5px', color: '#64748B', fontWeight: 500 }}>
+                            Available to apply
+                          </div>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setProfileDropdownOpen(false);
+                          setShowCreditsStoreView(true);
+                          setActiveTab('payments');
+                          if (typeof window !== 'undefined') {
+                            window.history.replaceState(null, '', '/creator?tab=payments');
+                          }
+                          window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
+                        style={{
+                          padding: '5px 11px',
+                          borderRadius: '9999px',
+                          backgroundColor: '#0052FF',
+                          color: '#FFFFFF',
+                          border: 'none',
+                          fontSize: '11.5px',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                          flexShrink: 0,
+                        }}
+                      >
+                        Top up
+                      </button>
+                    </div>
+
+                    {/* Section 3: Clean Menu Links */}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                      <Link
+                        href={`/creator/${encodeURIComponent(resolvedCreatorHandle)}`}
+                        onClick={() => setProfileDropdownOpen(false)}
+                        style={{
+                          width: '100%',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: '10px',
+                          padding: '9px 10px',
+                          fontSize: '13px',
+                          fontWeight: 600,
+                          color: '#0F172A',
+                          borderRadius: '10px',
+                          textDecoration: 'none',
+                          transition: 'background-color 0.15s ease',
+                        }}
+                        onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#F8FAFC')}
+                        onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
+                      >
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '9px' }}>
+                          <User size={15} color="#475569" strokeWidth={2} />
+                          <span>View Creator Profile</span>
+                        </span>
+                        <ChevronRight size={14} color="#94A3B8" />
+                      </Link>
+                    </div>
+
+                    <div style={{ height: '1px', backgroundColor: '#F1F5F9', margin: '6px 4px' }} />
+
+                    {/* Section 4: Log Out */}
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        setProfileDropdownOpen(false);
+                        await signOut().catch(() => { });
+                        await fetch('/api/auth/logout', { method: 'POST' });
+                        router.push('/login');
+                      }}
+                      style={{
+                        width: '100%',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '9px',
+                        padding: '9px 10px',
+                        fontSize: '13px',
+                        fontWeight: 600,
+                        color: '#DC2626',
+                        backgroundColor: 'transparent',
+                        border: 'none',
+                        borderRadius: '10px',
+                        cursor: 'pointer',
+                        textAlign: 'left',
+                        transition: 'background-color 0.15s ease',
+                      }}
+                      onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#FEF2F2')}
+                      onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
+                    >
+                      <LogOut size={15} color="#DC2626" strokeWidth={2} />
+                      <span>Log out</span>
+                    </button>
+                  </div>
+                );
+              })()}
             </div>
           </div>
         </div>
