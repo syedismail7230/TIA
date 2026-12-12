@@ -1263,12 +1263,14 @@ export function MarketplaceTab({
                   letter-spacing: -0.015em !important;
                 }
                 .tia-search-input {
+                  min-height: 48px !important;
                   border-radius: 9999px !important;
                   background: linear-gradient(135deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.28) 100%) !important;
                   border: 1px solid rgba(255, 255, 255, 0.78) !important;
                   backdrop-filter: blur(18px) saturate(160%) !important;
                   -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
-                  padding: 11px 34px 11px 38px !important;
+                  padding: 13px 36px 13px 40px !important;
+                  font-size: 14px !important;
                   box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.85), 0 4px 16px rgba(15, 23, 42, 0.06) !important;
                 }
                 .tia-search-input::placeholder {
@@ -1441,8 +1443,9 @@ export function MarketplaceTab({
                     placeholder="Search campaigns..."
                     style={{
                       width: '100%',
-                      padding: '9px 30px 9px 34px',
-                      fontSize: '13px',
+                      minHeight: '42px',
+                      padding: '10px 32px 10px 36px',
+                      fontSize: '13.5px',
                       fontWeight: 500,
                       color: '#0F172A',
                       backgroundColor: '#FFFFFF',
