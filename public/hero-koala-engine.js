@@ -32,7 +32,7 @@
     var stageEl = options && options.stageEl;
     var canvasEl = options && options.canvasEl;
     var fallbackImgEl = options && options.fallbackImgEl;
-    var spriteUrl = (options && options.spriteUrl) || '/hero-koala-sprite.jpg?v=2';
+    var spriteUrl = (options && options.spriteUrl) || '/hero-koala-sprite.jpg?v=3';
 
     if (!stageEl || !canvasEl) {
       return { destroy: function () {} };
