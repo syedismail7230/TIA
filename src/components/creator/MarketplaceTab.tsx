@@ -304,7 +304,7 @@ export function MarketplaceTab({
                   <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#0F172A', margin: 0, letterSpacing: '-0.01em' }}>
                     Profile Match Analytics
                   </h3>
-                  {match.isBestMatch ? (
+                  {socialAccounts.some((a) => a.connected) && match.isBestMatch ? (
                     <span style={{ fontSize: '10.5px', fontWeight: 700, color: '#3730A3', backgroundColor: '#E0E7FF', padding: '2px 8px', borderRadius: '9999px' }}>
                       ★ Best Match
                     </span>
@@ -2584,7 +2584,7 @@ export function MarketplaceTab({
                           <span>Verified</span>
                         </div>
 
-                        {cardMatch.isBestMatch && (
+                        {socialAccounts.some((a) => a.connected) && cardMatch.isBestMatch && (
                           <div
                             style={{
                               backgroundColor: 'rgba(224, 231, 255, 0.90)',

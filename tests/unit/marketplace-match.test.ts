@@ -123,7 +123,7 @@ test('buildCampaignTimelinePhases adapts phase durations and labels to campaign 
   assert.match(phases[2].sub, /Day \d+–17/);
 });
 
-test('evaluateCampaignBatch ensures every user is eligible for at least 10 campaigns with strictly 1 Best Match', () => {
+test('evaluateCampaignBatch requires connected socials for Best Match while keeping open-track eligibility', () => {
   const brandNewCreator: CreatorMatchContext = {
     socialAccounts: [],
     primaryNiches: [],
@@ -138,8 +138,27 @@ test('evaluateCampaignBatch ensures every user is eligible for at least 10 campa
   const blankBestMatches = blankValues.filter((m) => m.isBestMatch);
 
   assert.ok(blankEligible.length >= 10);
-  assert.equal(blankBestMatches.length, 1);
-  assert.equal(blankBestMatches[0].isEligible, true);
+  assert.equal(blankBestMatches.length, 0);
+
+  const disconnectedCreator: CreatorMatchContext = {
+    socialAccounts: [
+      {
+        platform: 'INSTAGRAM',
+        username: 'disconnected',
+        audienceSize: 50000,
+        engagementRate: 6.2,
+        connected: false,
+      },
+    ],
+    primaryNiches: ['Lifestyle'],
+    country: 'India',
+    languages: 'English',
+    hasVerifiedAccount: false,
+  };
+  const disconnectedBestMatches = Object.values(
+    evaluateCampaignBatch(INITIAL_CAMPAIGNS, disconnectedCreator, 10)
+  ).filter((m) => m.isBestMatch);
+  assert.equal(disconnectedBestMatches.length, 0);
 
   const activeCreator: CreatorMatchContext = {
     socialAccounts: [

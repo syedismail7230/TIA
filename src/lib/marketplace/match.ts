@@ -431,23 +431,32 @@ export function evaluateCampaignBatch(
     }
   }
 
-  // Pick strictly 1 highest-ranked eligible campaign as Best Match
-  const eligibleCampaigns = campaigns.filter((c) => c?.id && map[c.id]?.isEligible);
-  if (eligibleCampaigns.length > 0) {
-    eligibleCampaigns.sort((a, b) => {
-      const ma = map[a.id];
-      const mb = map[b.id];
-      if (mb.matchPct !== ma.matchPct) return mb.matchPct - ma.matchPct;
-      const sumB = mb.engScore + mb.nicheScore + mb.geoScore;
-      const sumA = ma.engScore + ma.nicheScore + ma.geoScore;
-      if (sumB !== sumA) return sumB - sumA;
-      return (Number(a.creatorsApplied) || 0) - (Number(b.creatorsApplied) || 0);
-    });
-    const bestId = eligibleCampaigns[0].id;
-    map[bestId] = {
-      ...map[bestId],
-      isBestMatch: true,
-    };
+  const hasConnectedSocials = (creator.socialAccounts || []).some((acc) => {
+    if (!acc) return false;
+    if (acc.connected === false) return false;
+    if (acc.connectionStatus && acc.connectionStatus.toUpperCase() !== 'CONNECTED') return false;
+    return true;
+  });
+
+  // Pick strictly 1 highest-ranked eligible campaign as Best Match only when at least 1 social is connected
+  if (hasConnectedSocials) {
+    const eligibleCampaigns = campaigns.filter((c) => c?.id && map[c.id]?.isEligible);
+    if (eligibleCampaigns.length > 0) {
+      eligibleCampaigns.sort((a, b) => {
+        const ma = map[a.id];
+        const mb = map[b.id];
+        if (mb.matchPct !== ma.matchPct) return mb.matchPct - ma.matchPct;
+        const sumB = mb.engScore + mb.nicheScore + mb.geoScore;
+        const sumA = ma.engScore + ma.nicheScore + ma.geoScore;
+        if (sumB !== sumA) return sumB - sumA;
+        return (Number(a.creatorsApplied) || 0) - (Number(b.creatorsApplied) || 0);
+      });
+      const bestId = eligibleCampaigns[0].id;
+      map[bestId] = {
+        ...map[bestId],
+        isBestMatch: true,
+      };
+    }
   }
 
   return map;
