@@ -845,7 +845,7 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
           .profile-container {
             padding: 0 14px;
           }
-          .header-divider-bar {
+          .header-desktop-meta {
             display: none !important;
           }
           .profile-hero-card {
@@ -882,16 +882,17 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
       `}} />
 
       {/* ==================================================================== */}
-      {/* HEADER NAVIGATION BAR (BRAND SYSTEM COMPLIANT)                       */}
+      {/* HEADER NAVIGATION BAR (SLIM FROSTED GLASS, ZERO CLIPPING)            */}
       {/* ==================================================================== */}
       <header
         style={{
           position: 'sticky',
           top: 0,
           zIndex: 40,
-          backgroundColor: '#FFFFFF',
-          borderBottom: '1px solid #E2E8F0',
-          boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
+          backgroundColor: 'rgba(255, 255, 255, 0.82)',
+          backdropFilter: 'blur(16px)',
+          WebkitBackdropFilter: 'blur(16px)',
+          borderBottom: '1px solid rgba(226, 232, 240, 0.75)',
         }}
       >
         <div
@@ -900,204 +901,119 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            height: '64px',
+            gap: '12px',
+            height: '58px',
           }}
         >
-          {/* Left Brand Identifier */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+          {/* Left Brand Mark + Desktop Single-Line Handle Pill */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
             <Link
-              href={isViewingAsOwner ? '/creator' : '/'}
+              href={isOwnerActual ? '/creator' : '/'}
               style={{
                 textDecoration: 'none',
                 display: 'flex',
                 alignItems: 'center',
+                flexShrink: 0,
               }}
             >
               <img
                 src="/logo-cropped.png"
                 alt="The Influencer's Agency"
                 style={{
-                  height: '32px',
+                  height: '28px',
                   width: 'auto',
-                  maxWidth: '160px',
+                  maxWidth: '148px',
                   objectFit: 'contain',
                   display: 'block',
                 }}
               />
             </Link>
 
-            <span className="header-divider-bar" style={{ color: '#CBD5E1' }}>|</span>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13.5px' }}>
-              <span style={{ fontWeight: 700, color: '#334155' }}>
-                {displayName}
-              </span>
-              <span style={{ color: '#64748B', fontWeight: 500 }}>
-                {handleTag}
-              </span>
-              <BlueCheckBadge size={15} title="Verified TIA Creator" />
+            <div
+              className="header-desktop-meta"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                paddingLeft: '12px',
+                borderLeft: '1px solid #E2E8F0',
+                fontSize: '13px',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <span style={{ fontWeight: 600, color: '#0F172A' }}>{displayName}</span>
+              <span style={{ color: '#64748B', fontWeight: 500 }}>{handleTag}</span>
+              <BlueCheckBadge size={14} title="Verified TIA Creator" />
             </div>
           </div>
 
-          {/* Right Action Buttons */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            {/* Share Profile Link Button */}
-            <button
-              type="button"
-              onClick={handleCopyProfileLink}
-              className="header-action-btn"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '7px 14px',
-                backgroundColor: copiedLink ? '#ECFDF5' : '#FFFFFF',
-                border: copiedLink ? '1px solid #10B981' : '1px solid #CBD5E1',
-                borderRadius: '8px',
-                fontSize: '12.5px',
-                fontWeight: 700,
-                color: copiedLink ? '#059669' : '#334155',
-                cursor: 'pointer',
-                transition: 'all 0.15s ease',
-                whiteSpace: 'nowrap',
-              }}
-              title="Share Profile Link"
-            >
-              {copiedLink ? (
-                <>
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#059669" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                  <span className="header-btn-label">Link Copied!</span>
-                </>
-              ) : (
-                <>
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-                  </svg>
-                  <span className="header-btn-label">Share Profile</span>
-                </>
-              )}
-            </button>
-
-            {/* Public View Preview Toggle Icon Button (Visible for Owner) */}
-            {isOwnerActual && (
-              <button
-                type="button"
-                onClick={() => setViewMode(viewMode === 'OWNER' ? 'PUBLIC' : 'OWNER')}
-                className="header-action-btn"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  padding: '7px 12px',
-                  backgroundColor: viewMode === 'PUBLIC' ? '#EFF6FF' : '#FFFFFF',
-                  border: viewMode === 'PUBLIC' ? '1px solid #0052FF' : '1px solid #CBD5E1',
-                  borderRadius: '8px',
-                  fontSize: '12.5px',
-                  fontWeight: 700,
-                  color: viewMode === 'PUBLIC' ? '#0052FF' : '#334155',
-                  cursor: 'pointer',
-                  transition: 'all 0.15s ease',
-                  whiteSpace: 'nowrap',
-                }}
-                title={viewMode === 'OWNER' ? 'View as Public' : 'Back to Owner View'}
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                  <circle cx="12" cy="12" r="3" />
-                </svg>
-                <span className="header-btn-label">
-                  {viewMode === 'OWNER' ? 'Public View' : 'Owner View'}
-                </span>
-              </button>
-            )}
-
-            {/* Go to Dashboard Button (Visible for Owner) */}
-            {isOwnerActual && (
-              <Link
-                href="/creator"
-                className="header-action-btn"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  padding: '7px 12px',
-                  backgroundColor: '#FFFFFF',
-                  border: '1px solid #CBD5E1',
-                  borderRadius: '8px',
-                  fontSize: '12.5px',
-                  fontWeight: 700,
-                  color: '#0F172A',
-                  textDecoration: 'none',
-                  whiteSpace: 'nowrap',
-                  transition: 'all 0.15s ease',
-                }}
-                title="Go to Creator Dashboard"
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="3" y="3" width="7" height="7" />
-                  <rect x="14" y="3" width="7" height="7" />
-                  <rect x="14" y="14" width="7" height="7" />
-                  <rect x="3" y="14" width="7" height="7" />
-                </svg>
-                <span className="header-btn-label">Dashboard</span>
-              </Link>
-            )}
-
-            {/* OWNER MODE: Edit Profile Button */}
-            {isViewingAsOwner ? (
-              <Link
-                href="/creator?tab=settings"
-                className="header-action-btn"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  padding: '7px 14px',
-                  backgroundColor: '#0052FF',
-                  border: '1px solid #0052FF',
-                  borderRadius: '8px',
-                  fontSize: '12.5px',
-                  fontWeight: 700,
-                  color: '#FFFFFF',
-                  textDecoration: 'none',
-                  whiteSpace: 'nowrap',
-                }}
-                title="Edit Profile Settings"
-              >
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M12 20h9" />
-                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-                </svg>
-                <span className="header-btn-label">Edit Profile</span>
-              </Link>
-            ) : (
-              /* PUBLIC / BRAND VISITOR MODE: Direct Brand Booking & Inquiry CTAs */
+          {/* Right Slim Pill Actions (No Mobile Wrapping / Clipping) */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+            {isOwnerActual ? (
               <>
                 <button
                   type="button"
-                  onClick={() => setIsBookmarked(!isBookmarked)}
-                  className="header-action-btn"
+                  onClick={handleCopyProfileLink}
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '6px',
-                    padding: '7px 12px',
-                    backgroundColor: isBookmarked ? '#FEF3C7' : '#FFFFFF',
-                    border: isBookmarked ? '1px solid #F59E0B' : '1px solid #CBD5E1',
-                    borderRadius: '8px',
+                    padding: '7px 13px',
+                    backgroundColor: copiedLink ? '#ECFDF5' : '#FFFFFF',
+                    border: copiedLink ? '1px solid #10B981' : '1px solid #E2E8F0',
+                    borderRadius: '9999px',
                     fontSize: '12.5px',
-                    fontWeight: 700,
+                    fontWeight: 600,
+                    color: copiedLink ? '#059669' : '#334155',
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {copiedLink ? <Check size={13} /> : <Share2 size={13} />}
+                  <span>{copiedLink ? 'Copied' : 'Share'}</span>
+                </button>
+
+                <Link
+                  href="/creator"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '7px 14px',
+                    backgroundColor: '#0052FF',
+                    borderRadius: '9999px',
+                    fontSize: '12.5px',
+                    fontWeight: 600,
+                    color: '#FFFFFF',
+                    textDecoration: 'none',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  <span>Dashboard</span>
+                </Link>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setIsBookmarked(!isBookmarked)}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                    padding: '7px 13px',
+                    backgroundColor: isBookmarked ? '#FEF3C7' : '#FFFFFF',
+                    border: isBookmarked ? '1px solid #F59E0B' : '1px solid #E2E8F0',
+                    borderRadius: '9999px',
+                    fontSize: '12.5px',
+                    fontWeight: 600,
                     color: isBookmarked ? '#B45309' : '#334155',
                     cursor: 'pointer',
                     whiteSpace: 'nowrap',
                   }}
-                  title="Bookmark Creator"
                 >
                   <StarIcon size={13} color={isBookmarked ? '#F59E0B' : '#64748B'} filled={isBookmarked} />
-                  <span className="header-btn-label">{isBookmarked ? 'Saved' : 'Save'}</span>
+                  <span>{isBookmarked ? 'Saved' : 'Save'}</span>
                 </button>
 
                 <button
@@ -1106,26 +1022,22 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
                     setSelectedPackageForInquiry('Custom Brand Campaign');
                     setShowInquiryModal(true);
                   }}
-                  className="header-action-btn"
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '6px',
-                    padding: '7px 14px',
+                    padding: '7px 15px',
                     backgroundColor: '#0052FF',
-                    border: '1px solid #0052FF',
-                    borderRadius: '8px',
+                    border: 'none',
+                    borderRadius: '9999px',
                     fontSize: '12.5px',
-                    fontWeight: 700,
+                    fontWeight: 600,
                     color: '#FFFFFF',
                     cursor: 'pointer',
                     whiteSpace: 'nowrap',
                   }}
                 >
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                  </svg>
-                  <span>Book Collaboration</span>
+                  <span>Book Creator</span>
                 </button>
               </>
             )}
