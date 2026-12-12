@@ -137,6 +137,7 @@ export function CreatorSettingsTab({
 }: CreatorSettingsTabProps) {
   const avatarFileInputRef = React.useRef<HTMLInputElement>(null);
   const [focusedRateKey, setFocusedRateKey] = React.useState<string | null>(null);
+  const [isSavingSettings, setIsSavingSettings] = React.useState<boolean>(false);
   const [showCreatorPass, setShowCreatorPass] = React.useState<boolean>(false);
   const [passOrigin, setPassOrigin] = React.useState<string>('https://www.theinfluencers.agency');
 
@@ -176,6 +177,37 @@ export function CreatorSettingsTab({
     };
   }, [creatorPassUrl]);
 
+  const compressAvatarDataUrl = (rawDataUrl: string): Promise<string> =>
+    new Promise((resolve) => {
+      if (typeof window === 'undefined' || rawDataUrl.startsWith('data:image/svg')) {
+        resolve(rawDataUrl);
+        return;
+      }
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const maxDim = 512;
+          const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+          const targetW = Math.max(1, Math.round(img.width * scale));
+          const targetH = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = targetW;
+          canvas.height = targetH;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            resolve(rawDataUrl);
+            return;
+          }
+          ctx.drawImage(img, 0, 0, targetW, targetH);
+          resolve(canvas.toDataURL('image/jpeg', 0.86));
+        } catch {
+          resolve(rawDataUrl);
+        }
+      };
+      img.onerror = () => resolve(rawDataUrl);
+      img.src = rawDataUrl;
+    });
+
   const handleAvatarFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -190,10 +222,45 @@ export function CreatorSettingsTab({
       return;
     }
     const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string' && onUpdateAvatar) {
-        onUpdateAvatar(reader.result);
-        setLiveToast?.({ title: 'Photo Updated', description: 'Your profile photo has been updated.', type: 'success' });
+    reader.onload = async () => {
+      if (typeof reader.result !== 'string') return;
+      const preparedAvatar = await compressAvatarDataUrl(reader.result);
+      onUpdateAvatar?.(preparedAvatar);
+      setCurrentUser((prev: any) =>
+        prev
+          ? {
+              ...prev,
+              avatarUrl: preparedAvatar,
+              imageUrl: preparedAvatar,
+            }
+          : prev
+      );
+      try {
+        const res = await fetch('/api/creators/profile', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ avatarUrl: preparedAvatar }),
+        });
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          setLiveToast?.({
+            title: 'Photo Save Failed',
+            description: errData?.error || 'Could not save profile photo to database.',
+            type: 'error',
+          });
+          return;
+        }
+        setLiveToast?.({
+          title: 'Photo Updated',
+          description: 'Your profile photo has been saved.',
+          type: 'success',
+        });
+      } catch {
+        setLiveToast?.({
+          title: 'Photo Save Failed',
+          description: 'Network error saving your profile photo.',
+          type: 'error',
+        });
       }
     };
     reader.readAsDataURL(file);
@@ -226,40 +293,102 @@ export function CreatorSettingsTab({
   ];
 
   const handleSaveSettingsProfile = async () => {
+    if (isSavingSettings) return;
+    setIsSavingSettings(true);
     try {
       if (settingsProfile.contactPhone) {
         localStorage.setItem('tia_user_phone', settingsProfile.contactPhone);
       }
-      await fetch('/api/creators/profile', {
+      const cleanHandle = settingsProfile.handle.replace(/^@/, '').trim();
+      const res = await fetch('/api/creators/profile', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          displayName: settingsProfile.displayName,
+          displayName: settingsProfile.displayName.trim(),
+          username: cleanHandle || undefined,
           bio: settingsProfile.bio,
           phone: settingsProfile.contactPhone,
           country: settingsProfile.location,
           categories: settingsProfile.primaryNiches,
           languages: settingsProfile.languages,
+          avatarUrl: effectiveAvatarUrl || undefined,
+          startingPrice: settingsRates.minCollabBudget,
+          deliverablePricing: settingsRates,
         }),
       });
-      setCurrentUser((prev: any) => ({
-        ...prev,
-        name: settingsProfile.displayName,
-        phone: settingsProfile.contactPhone,
-      }));
-    } catch {}
-    setSettingsSavedSuccess(true);
-    setLiveToast({
-      id: `toast-${Date.now()}`,
-      type: 'SYSTEM',
-      category: 'SYSTEM',
-      title: 'Settings Saved Successfully',
-      message: 'Your profile, niches, and preferences have been updated.',
-      timeAgo: 'Just now',
-      timestamp: Date.now(),
-      read: false,
-    });
-    setTimeout(() => setSettingsSavedSuccess(false), 3500);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setLiveToast?.({
+          id: `toast-${Date.now()}`,
+          type: 'SYSTEM',
+          category: 'SYSTEM',
+          title: 'Failed to Save Settings',
+          message: data?.error || 'Could not update your profile. Please try again.',
+          timeAgo: 'Just now',
+          timestamp: Date.now(),
+          read: false,
+        });
+        return;
+      }
+
+      const savedCreator = data?.creator;
+      const savedUser = data?.user;
+      if (savedCreator?.username) {
+        setSettingsProfile((prev) => ({
+          ...prev,
+          displayName: savedCreator.displayName || prev.displayName,
+          handle: `@${savedCreator.username}`,
+        }));
+      }
+
+      setCurrentUser((prev: any) =>
+        prev
+          ? {
+              ...prev,
+              name: savedUser?.name || settingsProfile.displayName.trim() || prev.name,
+              phone: savedUser?.phone ?? settingsProfile.contactPhone,
+              country: savedUser?.country ?? prev.country,
+              avatarUrl: savedUser?.avatarUrl ?? prev.avatarUrl,
+              creatorProfile: {
+                ...(prev.creatorProfile || {}),
+                ...(savedCreator || {}),
+                displayName: savedCreator?.displayName || settingsProfile.displayName.trim(),
+                username: savedCreator?.username || cleanHandle || prev.creatorProfile?.username,
+                bio: settingsProfile.bio,
+                phone: settingsProfile.contactPhone,
+                categories: settingsProfile.primaryNiches,
+                languages: settingsProfile.languages,
+              },
+            }
+          : prev
+      );
+
+      setSettingsSavedSuccess(true);
+      setLiveToast?.({
+        id: `toast-${Date.now()}`,
+        type: 'SYSTEM',
+        category: 'SYSTEM',
+        title: 'Settings Saved Successfully',
+        message: 'Your profile, niches, and rates have been updated.',
+        timeAgo: 'Just now',
+        timestamp: Date.now(),
+        read: false,
+      });
+      setTimeout(() => setSettingsSavedSuccess(false), 3500);
+    } catch {
+      setLiveToast?.({
+        id: `toast-${Date.now()}`,
+        type: 'SYSTEM',
+        category: 'SYSTEM',
+        title: 'Network Error',
+        message: 'Unable to save profile updates right now. Please try again.',
+        timeAgo: 'Just now',
+        timestamp: Date.now(),
+        read: false,
+      });
+    } finally {
+      setIsSavingSettings(false);
+    }
   };
 
   const renderNicheSelector = (compact = false) => (
@@ -1441,6 +1570,7 @@ export function CreatorSettingsTab({
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '8px', paddingTop: '14px', borderTop: '1px solid #F1F5F9' }}>
                     <button
                       type="button"
+                      disabled={isSavingSettings}
                       onClick={() => {
                         void handleSaveSettingsProfile();
                       }}
@@ -1457,7 +1587,8 @@ export function CreatorSettingsTab({
                         borderRadius: '8px',
                         fontSize: '13px',
                         fontWeight: 700,
-                        cursor: 'pointer',
+                        cursor: isSavingSettings ? 'not-allowed' : 'pointer',
+                        opacity: isSavingSettings ? 0.75 : 1,
                       }}
                     >
                       {settingsSavedSuccess ? (
@@ -1465,6 +1596,8 @@ export function CreatorSettingsTab({
                           <Check size={14} strokeWidth={2.5} />
                           <span>Changes Saved</span>
                         </>
+                      ) : isSavingSettings ? (
+                        'Saving...'
                       ) : (
                         'Save Changes'
                       )}
@@ -1534,6 +1667,7 @@ export function CreatorSettingsTab({
 
                   <button
                     type="button"
+                    disabled={isSavingSettings}
                     onClick={() => {
                       void handleSaveSettingsProfile();
                     }}
@@ -1548,7 +1682,8 @@ export function CreatorSettingsTab({
                       borderRadius: '8px',
                       fontSize: '12px',
                       fontWeight: 700,
-                      cursor: 'pointer',
+                      cursor: isSavingSettings ? 'not-allowed' : 'pointer',
+                      opacity: isSavingSettings ? 0.75 : 1,
                       transition: 'all 0.15s ease',
                     }}
                   >
@@ -1557,6 +1692,8 @@ export function CreatorSettingsTab({
                         <Check size={13} strokeWidth={2.5} />
                         <span>Saved!</span>
                       </>
+                    ) : isSavingSettings ? (
+                      'Saving...'
                     ) : (
                       'Save Changes'
                     )}

@@ -174,6 +174,7 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
   const [inquirySentSuccess, setInquirySentSuccess] = useState<boolean>(false);
   const [showQuickEditModal, setShowQuickEditModal] = useState<boolean>(false);
   const [isSavingQuickEdit, setIsSavingQuickEdit] = useState<boolean>(false);
+  const [quickEditError, setQuickEditError] = useState<string>('');
   const [quickEditForm, setQuickEditForm] = useState({
     displayName: '',
     phone: '',
@@ -335,12 +336,14 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
 
   const ownerAvatarSrc =
     sanitizeAvatarUrl(
-      (isOwnerActual && (currentUser?.imageUrl || currentUser?.creatorProfile?.avatarUrl)) ||
+      (isOwnerActual &&
+        (currentUser?.avatarUrl || currentUser?.imageUrl || currentUser?.creatorProfile?.avatarUrl)) ||
         publicProfileData?.avatarUrl ||
         (isSarah ? '/profile.png' : '')
     ) || '';
 
   const openQuickEditModal = () => {
+    setQuickEditError('');
     setQuickEditForm({
       displayName: displayName,
       phone: resolvedPhone || '',
@@ -358,6 +361,7 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
   const handleSaveQuickEdit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSavingQuickEdit(true);
+    setQuickEditError('');
     try {
       const res = await fetch('/api/creators/profile', {
         method: 'PUT',
@@ -375,34 +379,57 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
           categories: quickEditForm.categories,
         }),
       });
-      if (res.ok) {
-        const langsArray = quickEditForm.languages
-          .split(',')
-          .map((s) => s.trim())
-          .filter(Boolean);
-        setCurrentUser((prev: any) =>
-          prev
-            ? {
-                ...prev,
-                name: quickEditForm.displayName.trim() || prev.name,
-                phone: quickEditForm.phone.trim() || prev.phone,
-                creatorProfile: {
-                  ...(prev.creatorProfile || {}),
-                  displayName: quickEditForm.displayName.trim() || prev.creatorProfile?.displayName,
-                  phone: quickEditForm.phone.trim(),
-                  city: quickEditForm.city.trim(),
-                  country: quickEditForm.country.trim(),
-                  languages: langsArray,
-                  bio: quickEditForm.bio.trim(),
-                  categories: quickEditForm.categories,
-                },
-              }
-            : prev
-        );
-        setShowQuickEditModal(false);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setQuickEditError(data?.error || 'Failed to save profile changes.');
+        return;
       }
+
+      const langsArray = quickEditForm.languages
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const nextDisplayName =
+        data?.creator?.displayName || quickEditForm.displayName.trim();
+      const nextLocation = [quickEditForm.city.trim(), quickEditForm.country.trim()]
+        .filter(Boolean)
+        .join(', ');
+
+      setCurrentUser((prev: any) =>
+        prev
+          ? {
+              ...prev,
+              name: nextDisplayName || prev.name,
+              phone: quickEditForm.phone.trim() || prev.phone,
+              creatorProfile: {
+                ...(prev.creatorProfile || {}),
+                ...(data?.creator || {}),
+                displayName: nextDisplayName || prev.creatorProfile?.displayName,
+                phone: quickEditForm.phone.trim(),
+                city: quickEditForm.city.trim(),
+                country: quickEditForm.country.trim(),
+                languages: langsArray,
+                bio: quickEditForm.bio.trim(),
+                categories: quickEditForm.categories,
+              },
+            }
+          : prev
+      );
+      setPublicProfileData((prev: any) =>
+        prev
+          ? {
+              ...prev,
+              displayName: nextDisplayName || prev.displayName,
+              location: nextLocation || prev.location,
+              languages: langsArray,
+              bio: quickEditForm.bio.trim(),
+              nicheTags: quickEditForm.categories,
+            }
+          : prev
+      );
+      setShowQuickEditModal(false);
     } catch {
-      // Non-blocking save
+      setQuickEditError('Network error while saving profile changes.');
     } finally {
       setIsSavingQuickEdit(false);
     }
@@ -2666,6 +2693,21 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
             </div>
 
             <form onSubmit={handleSaveQuickEdit} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              {quickEditError && (
+                <div
+                  style={{
+                    padding: '9px 12px',
+                    borderRadius: '10px',
+                    backgroundColor: '#FEF2F2',
+                    border: '1px solid #FECACA',
+                    color: '#B91C1C',
+                    fontSize: '12.5px',
+                    fontWeight: 600,
+                  }}
+                >
+                  {quickEditError}
+                </div>
+              )}
               <div>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '4px' }}>
                   Full Name

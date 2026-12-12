@@ -1852,7 +1852,7 @@ function CreatorPortalContent() {
         setCurrentUser(data.user);
         const user = data.user;
         const cProfile = user.creatorProfile;
-        const finalName = user.name || cProfile?.displayName || 'Creator';
+        const finalName = cProfile?.displayName || user.name || 'Creator';
         const username = cProfile?.username || (user.email ? user.email.split('@')[0] : 'creator');
         const finalHandle = `@${username}`;
 
@@ -1902,18 +1902,46 @@ function CreatorPortalContent() {
 
         const storedPhone = (typeof window !== 'undefined' ? localStorage.getItem('tia_user_phone') : null) || '';
         const finalPhone = user.phone || cProfile?.phone || storedPhone || '';
+        const combinedLocation =
+          [cProfile?.city, cProfile?.country].filter(Boolean).join(', ') ||
+          user.country ||
+          (isDemo ? 'India' : '');
+
         setSettingsProfile((prev) => ({
           ...prev,
           displayName: finalName,
           handle: finalHandle,
           contactEmail: user.email,
           contactPhone: finalPhone,
-          location: cProfile?.country || user.country || (isDemo ? prev.location : ''),
+          location: combinedLocation || (isDemo ? prev.location : ''),
           languages: parsedLanguages || (isDemo ? prev.languages : 'English'),
           primaryNiches: parsedNiches !== null ? parsedNiches : isDemo ? prev.primaryNiches : [],
           bio: cProfile?.bio || (isDemo ? prev.bio : 'Verified Creator on The Influencer’s Agency.'),
           tagline: `${finalName} • Verified Creator`,
         }));
+
+        if (cProfile?.rateCard) {
+          let parsedDeliverableRates: Record<string, any> = {};
+          try {
+            if (typeof cProfile.rateCard.deliverableRates === 'string') {
+              parsedDeliverableRates = JSON.parse(cProfile.rateCard.deliverableRates) || {};
+            } else if (cProfile.rateCard.deliverableRates && typeof cProfile.rateCard.deliverableRates === 'object') {
+              parsedDeliverableRates = cProfile.rateCard.deliverableRates;
+            }
+          } catch {}
+          setSettingsRates((prev) => ({
+            ...prev,
+            ...(parsedDeliverableRates.youtubeDedicated !== undefined ? { youtubeDedicated: Number(parsedDeliverableRates.youtubeDedicated) } : {}),
+            ...(parsedDeliverableRates.youtubeIntegration !== undefined ? { youtubeIntegration: Number(parsedDeliverableRates.youtubeIntegration) } : {}),
+            ...(parsedDeliverableRates.instagramReel !== undefined ? { instagramReel: Number(parsedDeliverableRates.instagramReel) } : {}),
+            ...(parsedDeliverableRates.instagramStory !== undefined ? { instagramStory: Number(parsedDeliverableRates.instagramStory) } : {}),
+            ...(parsedDeliverableRates.linkedinPost !== undefined ? { linkedinPost: Number(parsedDeliverableRates.linkedinPost) } : {}),
+            ...(parsedDeliverableRates.twitterThread !== undefined ? { twitterThread: Number(parsedDeliverableRates.twitterThread) } : {}),
+            ...(typeof cProfile.rateCard.startingPrice === 'number' && cProfile.rateCard.startingPrice >= 0
+              ? { minCollabBudget: Math.round(cProfile.rateCard.startingPrice / 100) }
+              : {}),
+          }));
+        }
 
         if (isDemo) {
           setCollabs(DEMO_COLLABS);
