@@ -398,19 +398,17 @@ function RealInsightsWaveGraph({
         ? formatCompactNumber(activePointData.reach)
         : fallbackValueLabel
       : 'Link to sync';
-  const pillWidth = Math.max(46, pillLabel.length * 7.6 + 22);
-  const pillX = Math.max(
-    pillWidth / 2 + 8,
-    Math.min(width - pillWidth / 2 - 8, evaluated.x)
-  );
-  const pillY = Math.max(16, evaluated.y - 24);
+
+  const dotLeftPct = (evaluated.x / width) * 100;
+  const dotTopPct = (evaluated.y / height) * 100;
 
   return (
     <div
       style={{
-        marginTop: '6px',
-        marginLeft: '-16px',
-        marginRight: '-16px',
+        position: 'relative',
+        marginTop: '8px',
+        height: 'clamp(145px, 20vw, 225px)',
+        width: '100%',
         lineHeight: 0,
         touchAction: 'none',
         cursor: isDragging ? 'grabbing' : 'ew-resize',
@@ -447,7 +445,8 @@ function RealInsightsWaveGraph({
     >
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        style={{ width: '100%', height: '138px', overflow: 'visible', display: 'block' }}
+        preserveAspectRatio="none"
+        style={{ width: '100%', height: '100%', overflow: 'visible', display: 'block' }}
       >
         <defs>
           <linearGradient id="tiaRealWaveFill" x1="0" y1="0" x2="0" y2="1">
@@ -461,9 +460,6 @@ function RealInsightsWaveGraph({
             <stop offset="92%" stopColor="#0052FF" stopOpacity="1" />
             <stop offset="100%" stopColor="#60A5FA" stopOpacity="0.15" />
           </linearGradient>
-          <filter id="tiaPillShadow" x="-25%" y="-25%" width="150%" height="160%">
-            <feDropShadow dx="0" dy="2" stdDeviation="3" floodColor="#0F172A" floodOpacity="0.1" />
-          </filter>
         </defs>
 
         <path d={areaPath} fill="url(#tiaRealWaveFill)" />
@@ -474,54 +470,85 @@ function RealInsightsWaveGraph({
           strokeWidth="7"
           strokeOpacity="0.22"
           strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
         />
         <path
           d={linePath}
           fill="none"
           stroke="url(#tiaRealWaveEdgeStroke)"
-          strokeWidth="2.6"
+          strokeWidth="2.8"
           strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
         />
-
-        {/* Soft vertical guide line while sliding */}
-        {scrubRatio !== null && (
-          <line
-            x1={evaluated.x}
-            y1={evaluated.y}
-            x2={evaluated.x}
-            y2={height}
-            stroke="#0052FF"
-            strokeOpacity="0.22"
-            strokeWidth="1.2"
-            strokeDasharray="3 3"
-          />
-        )}
-
-        <circle cx={evaluated.x} cy={evaluated.y} r="11" fill="#0052FF" fillOpacity="0.18" />
-        <circle cx={evaluated.x} cy={evaluated.y} r="5.5" fill="#0052FF" />
-
-        <g transform={`translate(${pillX}, ${pillY})`} filter="url(#tiaPillShadow)">
-          <rect
-            x={-pillWidth / 2}
-            y="-12"
-            width={pillWidth}
-            height="23"
-            rx="11.5"
-            fill="#FFFFFF"
-          />
-          <text
-            x="0"
-            y="3"
-            textAnchor="middle"
-            fill="#0F172A"
-            fontSize="10.5"
-            fontWeight="700"
-            fontFamily="inherit"
-          >
-            {pillLabel}
-          </text>
-        </g>
       </svg>
+
+      {/* Soft vertical guide line while sliding */}
+      {scrubRatio !== null && (
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            left: `${dotLeftPct}%`,
+            top: `${dotTopPct}%`,
+            bottom: 0,
+            width: '1.5px',
+            borderLeft: '1.5px dashed rgba(0, 82, 255, 0.25)',
+            transform: 'translateX(-50%)',
+            pointerEvents: 'none',
+          }}
+        />
+      )}
+
+      {/* Glowing Circular Cobalt Node */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          left: `${dotLeftPct}%`,
+          top: `${dotTopPct}%`,
+          transform: 'translate(-50%, -50%)',
+          width: '24px',
+          height: '24px',
+          borderRadius: '50%',
+          backgroundColor: 'rgba(0, 82, 255, 0.18)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          pointerEvents: 'none',
+        }}
+      >
+        <div
+          style={{
+            width: '11px',
+            height: '11px',
+            borderRadius: '50%',
+            backgroundColor: '#0052FF',
+          }}
+        />
+      </div>
+
+      {/* Crisp Unstretched White Value Pill */}
+      <div
+        style={{
+          position: 'absolute',
+          left: `clamp(52px, ${dotLeftPct}%, calc(100% - 52px))`,
+          top: `${dotTopPct}%`,
+          transform: 'translate(-50%, calc(-100% - 14px))',
+          backgroundColor: '#FFFFFF',
+          color: '#0F172A',
+          padding: '5px 12px',
+          borderRadius: '9999px',
+          fontSize: '12px',
+          fontWeight: 700,
+          lineHeight: 1.2,
+          whiteSpace: 'nowrap',
+          boxShadow: '0 4px 12px rgba(15, 23, 42, 0.1)',
+          border: '1px solid rgba(226, 232, 240, 0.85)',
+          pointerEvents: 'none',
+        }}
+      >
+        {pillLabel}
+      </div>
     </div>
   );
 }
