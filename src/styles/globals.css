@@ -392,16 +392,14 @@ table {
   }
 
   .hero-feature-tags {
-    order: 2 !important;
     font-size: 12px !important;
     gap: 6px 10px !important;
     margin-bottom: 10px !important;
   }
 
   .hero-image-column {
-    order: 3 !important;
     width: 100% !important;
-    margin: 4px 0 16px 0 !important;
+    margin: 4px 0 12px 0 !important;
     display: flex !important;
     justify-content: center !important;
     align-items: center !important;
@@ -410,11 +408,11 @@ table {
   .hero-image-wrapper {
     position: relative !important;
     width: 100% !important;
-    height: 420px !important;
+    height: auto !important;
     display: flex !important;
     justify-content: center !important;
     align-items: center !important;
-    overflow: hidden !important;
+    overflow: visible !important;
   }
 
   .hero-graphic-img {
