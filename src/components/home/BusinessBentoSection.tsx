@@ -191,9 +191,10 @@ export const BusinessBentoSection: React.FC = () => {
             className="bento-card"
             style={{
               flex: '1 1 360px',
-              backgroundColor: '#0F172A',
-              color: '#FFFFFF',
-              border: '1px solid #1E293B',
+              background: 'linear-gradient(145deg, #F8FAFF 0%, #EFF6FF 65%, #E0ECFF 100%)',
+              color: '#0F172A',
+              border: '1px solid #BFDBFE',
+              borderRadius: '18px',
               padding: '36px clamp(20px, 3vw, 36px) 24px clamp(20px, 3vw, 36px)',
               position: 'relative',
               overflow: 'hidden',
@@ -207,7 +208,7 @@ export const BusinessBentoSection: React.FC = () => {
               <h3 style={{
                 fontSize: 'clamp(20px, 3vw, 24px)',
                 fontWeight: 700,
-                color: '#FFFFFF',
+                color: '#0F172A',
                 letterSpacing: '-0.02em',
                 marginBottom: '8px',
               }}>
@@ -215,7 +216,7 @@ export const BusinessBentoSection: React.FC = () => {
               </h3>
               <p style={{
                 fontSize: '14px',
-                color: '#93C5FD',
+                color: '#475569',
                 lineHeight: 1.5,
               }}>
                 Zero financial risk. Budgets locked in secure milestone vault and released only upon verified milestone delivery.
@@ -224,10 +225,12 @@ export const BusinessBentoSection: React.FC = () => {
 
             {/* Milestone Protection Agreement Container */}
             <div style={{
-              backgroundColor: '#1E293B',
-              border: '1px solid #334155',
+              backgroundColor: 'rgba(255, 255, 255, 0.94)',
+              backdropFilter: 'blur(12px)',
+              border: '1px solid #DBEAFE',
+              borderRadius: '14px',
               padding: '18px 20px',
-              boxShadow: '0 16px 36px rgba(0, 0, 0, 0.35)',
+              boxShadow: '0 14px 32px rgba(0, 82, 255, 0.08)',
               marginTop: '20px',
             }}>
               {/* Header Bar */}
@@ -237,21 +240,22 @@ export const BusinessBentoSection: React.FC = () => {
                 justifyContent: 'space-between',
                 marginBottom: '12px',
                 paddingBottom: '10px',
-                borderBottom: '1px solid #334155',
+                borderBottom: '1px solid #E2E8F0',
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <LockIcon size={13} color="#60A5FA" />
-                  <span style={{ fontSize: '12px', fontWeight: 800, color: '#FFFFFF' }}>
+                  <LockIcon size={13} color="#0052FF" />
+                  <span style={{ fontSize: '12px', fontWeight: 800, color: '#0F172A' }}>
                     Milestone Vault #TIA-8491
                   </span>
                 </div>
                 <span style={{
                   fontSize: '10px',
                   fontWeight: 800,
-                  backgroundColor: 'rgba(0, 82, 255, 0.25)',
-                  color: '#60A5FA',
-                  padding: '2px 8px',
-                  border: '1px solid rgba(96, 165, 250, 0.4)',
+                  backgroundColor: '#EFF6FF',
+                  color: '#0052FF',
+                  padding: '3px 9px',
+                  borderRadius: '9999px',
+                  border: '1px solid #BFDBFE',
                 }}>
                   LOCKED SAFE
                 </span>
@@ -259,8 +263,8 @@ export const BusinessBentoSection: React.FC = () => {
 
               {/* Amount */}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '14px' }}>
-                <span style={{ fontSize: '11px', color: '#94A3B8' }}>Total Campaign Value</span>
-                <span style={{ fontSize: '18px', fontWeight: 900, color: '#FFFFFF' }}>INR 1,50,000</span>
+                <span style={{ fontSize: '11.5px', color: '#64748B', fontWeight: 500 }}>Total Campaign Value</span>
+                <span style={{ fontSize: '18px', fontWeight: 900, color: '#0F172A' }}>INR 1,50,000</span>
               </div>
 
               {/* Milestones */}
@@ -269,30 +273,36 @@ export const BusinessBentoSection: React.FC = () => {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  backgroundColor: '#0F172A',
-                  padding: '8px 10px',
-                  fontSize: '11px',
+                  backgroundColor: '#ECFDF5',
+                  border: '1px solid #A7F3D0',
+                  borderRadius: '10px',
+                  padding: '9px 12px',
+                  fontSize: '11.5px',
+                  fontWeight: 600,
                 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#10B981' }}>
-                    <CheckIcon size={12} color="#10B981" />
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#059669' }}>
+                    <CheckIcon size={12} color="#059669" />
                     <span>Milestone 1: Script Review (20%)</span>
                   </div>
-                  <span style={{ color: '#10B981', fontWeight: 700 }}>PAID</span>
+                  <span style={{ color: '#059669', fontWeight: 800 }}>PAID</span>
                 </div>
 
                 <div style={{
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  backgroundColor: '#0F172A',
-                  padding: '8px 10px',
-                  fontSize: '11px',
+                  backgroundColor: '#EFF6FF',
+                  border: '1px solid #BFDBFE',
+                  borderRadius: '10px',
+                  padding: '9px 12px',
+                  fontSize: '11.5px',
+                  fontWeight: 600,
                 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#93C5FD' }}>
-                    <div style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#60A5FA' }} />
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#1E3A8A' }}>
+                    <div style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#0052FF' }} />
                     <span>Milestone 2: Final 4K Reel Post (80%)</span>
                   </div>
-                  <span style={{ color: '#60A5FA', fontWeight: 700 }}>READY</span>
+                  <span style={{ color: '#0052FF', fontWeight: 800 }}>READY</span>
                 </div>
               </div>
 
@@ -302,6 +312,7 @@ export const BusinessBentoSection: React.FC = () => {
                 backgroundColor: '#0052FF',
                 color: '#FFFFFF',
                 border: 'none',
+                borderRadius: '10px',
                 padding: '11px',
                 fontSize: '13px',
                 fontWeight: 700,
@@ -310,6 +321,7 @@ export const BusinessBentoSection: React.FC = () => {
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: '6px',
+                boxShadow: '0 4px 12px rgba(0, 82, 255, 0.22)',
               }}>
                 <span>Authorize Milestone Release</span>
                 <ArrowRightIcon size={13} color="#FFFFFF" />

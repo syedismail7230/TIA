@@ -195,22 +195,24 @@ export function HomeFaqSection() {
         <div
           style={{
             marginTop: '72px',
-            padding: '32px clamp(20px, 4vw, 40px)',
+            padding: '34px clamp(22px, 4vw, 42px)',
             borderRadius: '20px',
-            backgroundColor: '#0F172A',
-            color: '#FFFFFF',
+            background: 'linear-gradient(135deg, #F8FAFF 0%, #EFF6FF 55%, #DBEAFE 100%)',
+            border: '1px solid #BFDBFE',
+            color: '#0F172A',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             flexWrap: 'wrap',
             gap: '24px',
+            boxShadow: '0 16px 36px -12px rgba(0, 82, 255, 0.12)',
           }}
         >
           <div>
-            <h3 style={{ fontSize: '20px', fontWeight: 800, margin: '0 0 6px 0', color: '#FFFFFF' }}>
+            <h3 style={{ fontSize: '21px', fontWeight: 800, margin: '0 0 6px 0', color: '#0F172A', letterSpacing: '-0.02em' }}>
               Ready to land verified brand collaborations?
             </h3>
-            <p style={{ fontSize: '14px', color: '#94A3B8', margin: 0 }}>
+            <p style={{ fontSize: '14px', color: '#475569', margin: 0 }}>
               Join verified creators and brands discovering mutual growth on The Influencer’s Agency.
             </p>
           </div>
@@ -228,15 +230,32 @@ export function HomeFaqSection() {
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '8px',
+                boxShadow: '0 4px 14px rgba(0, 82, 255, 0.25)',
               }}
             >
               Join as Creator <ArrowRight size={15} />
             </Link>
             <Link
+              href="/brand-listing"
+              style={{
+                backgroundColor: '#FFFFFF',
+                color: '#0052FF',
+                border: '1px solid #BFDBFE',
+                padding: '12px 20px',
+                borderRadius: '10px',
+                fontSize: '13.5px',
+                fontWeight: 700,
+                textDecoration: 'none',
+              }}
+            >
+              List a Campaign
+            </Link>
+            <Link
               href="/pricing"
               style={{
-                backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                color: '#FFFFFF',
+                backgroundColor: 'rgba(255, 255, 255, 0.72)',
+                color: '#334155',
+                border: '1px solid #CBD5E1',
                 padding: '12px 20px',
                 borderRadius: '10px',
                 fontSize: '13.5px',
