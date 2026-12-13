@@ -69,6 +69,7 @@ export default function HomePage() {
               flexWrap: 'wrap',
               gap: '6px 12px',
               textAlign: 'center',
+              maxWidth: 'min(100%, calc(100vw - 32px))',
               marginBottom: '12px',
             }}
           >

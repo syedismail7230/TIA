@@ -417,7 +417,7 @@ export function HeroKoala3DStage() {
     <div
       ref={stageRef}
       style={{
-        width: 'min(100%, 540px)',
+        width: 'min(100%, calc(100vw - 32px), 540px)',
         maxWidth: '540px',
         aspectRatio: '1 / 1',
         margin: '0 auto',
