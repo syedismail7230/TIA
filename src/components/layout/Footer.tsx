@@ -6,11 +6,11 @@ import {
   ArrowRightIcon,
   CheckIcon,
 } from '@/components/ui/Icons';
+import { CookieConsentBanner } from '@/components/legal/CookieConsentBanner';
 
 export const Footer: React.FC = () => {
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
-  const [cookieAccepted, setCookieAccepted] = useState(true);
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
@@ -391,56 +391,8 @@ export const Footer: React.FC = () => {
         </div>
       </div>
 
-      {/* Clean Cookie Banner at Bottom */}
-      {cookieAccepted && (
-        <div style={{
-          maxWidth: '1440px',
-          margin: '20px auto 0 auto',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '16px',
-          fontSize: '12.5px',
-          color: '#64748B',
-          padding: '8px 16px',
-        }}>
-          <div>
-            We use cookies to ensure that we give you the best experience on our website. If you continue to use this site we will assume that you are happy with it.
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <button
-              onClick={() => setCookieAccepted(false)}
-              style={{
-                backgroundColor: '#0052FF',
-                color: '#FFFFFF',
-                border: 'none',
-                padding: '7px 18px',
-                borderRadius: '6px',
-                fontSize: '12px',
-                fontWeight: 700,
-                cursor: 'pointer',
-              }}
-            >
-              Accept
-            </button>
-            <Link
-              href="/privacy"
-              style={{
-                backgroundColor: '#003FE0',
-                color: '#FFFFFF',
-                padding: '7px 18px',
-                borderRadius: '6px',
-                fontSize: '12px',
-                fontWeight: 700,
-                textDecoration: 'none',
-              }}
-            >
-              Privacy Policy
-            </Link>
-          </div>
-        </div>
-      )}
+      {/* Industry-Standard GDPR/DPDP Cookie Consent & Preferences */}
+      <CookieConsentBanner />
     </footer>
   );
 };
