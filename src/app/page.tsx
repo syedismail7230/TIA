@@ -42,8 +42,8 @@ export default function HomePage() {
             className="hero-image-column"
             style={{
               width: 'min(100%, calc(100vw - 32px), 680px)',
-              height: 'min(66vh, 600px)',
-              minHeight: '480px',
+              height: 'min(68vh, 620px)',
+              minHeight: '520px',
               display: 'flex',
               justifyContent: 'center',
               alignItems: 'center',
@@ -51,13 +51,13 @@ export default function HomePage() {
             }}
           >
             <iframe
-              src="https://ais-pre-izigney3wdi5qnfki3ovcl-110062327323.asia-southeast1.run.app/?embed=1&bg=transparent"
+              src="https://tia-hero.pages.dev/?embed=1&bg=transparent"
               title="Interactive 3D TIA Hero"
               loading="eager"
               style={{
                 width: '100%',
                 height: '100%',
-                minHeight: '480px',
+                minHeight: '520px',
                 border: 0,
                 display: 'block',
                 background: 'transparent',
