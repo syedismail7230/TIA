@@ -26,16 +26,13 @@ export async function GET(request: Request) {
 
     if (!creator) {
       return NextResponse.json({
-        id: 'creator-default',
-        displayName: session.name || 'Creator',
-        username: 'creator_handle',
-        bio: 'Creative storyteller and influencer.',
-        country: 'India',
-        city: 'Mumbai',
-        categories: ['Lifestyle', 'Technology'],
-        startingPrice: 5000000,
-        currency: 'INR',
-        socialAccounts: [],
+        creator: null,
+        user: {
+          id: session.id,
+          name: session.name,
+          email: session.email,
+          country: session.country || 'India',
+        },
       });
     }
 
@@ -252,10 +249,13 @@ export async function PUT(request: Request) {
       });
     }
 
-    // Upsert connected social accounts
+    // Upsert connected social accounts cleanly without inventing placeholder follower/ER numbers
     if (Array.isArray(body.socialAccounts)) {
       for (const sa of body.socialAccounts) {
-        if (sa.platform && sa.username) {
+        if (sa.platform && sa.username && String(sa.username).toLowerCase() !== 'not connected') {
+          const parsedFollowers = Math.max(0, Number(sa.audienceSize) || 0);
+          const parsedEr = Math.max(0, Number(sa.engagementRate) || 0);
+          const parsedViews = Math.max(0, Number(sa.averageViews) || 0);
           try {
             await prisma.socialAccount.upsert({
               where: {
@@ -265,8 +265,10 @@ export async function PUT(request: Request) {
                 },
               },
               update: {
+                creatorId: creator.id,
                 username: sa.username,
-                audienceSize: sa.audienceSize || 100000,
+                audienceSize: parsedFollowers,
+                engagementRate: parsedEr,
                 connectionStatus: 'CONNECTED',
                 lastSyncedAt: new Date(),
               },
@@ -276,10 +278,10 @@ export async function PUT(request: Request) {
                 platformAccountId: sa.platformAccountId || `${sa.platform}_${sa.username}`,
                 username: sa.username,
                 profileUrl: `https://${sa.platform.toLowerCase()}.com/${sa.username}`,
-                audienceSize: sa.audienceSize || 100000,
-                engagementRate: sa.engagementRate || 4.5,
-                averageViews: Math.round((sa.audienceSize || 100000) * 0.2),
-                contentCount: 150,
+                audienceSize: parsedFollowers,
+                engagementRate: parsedEr,
+                averageViews: parsedViews,
+                contentCount: 0,
                 connectionStatus: 'CONNECTED',
               },
             });
@@ -292,7 +294,7 @@ export async function PUT(request: Request) {
 
     const fullCreator = await prisma.creator.findFirst({
       where: { id: creator.id },
-      include: { rateCard: true },
+      include: { rateCard: true, socialAccounts: true },
     });
 
     return NextResponse.json({

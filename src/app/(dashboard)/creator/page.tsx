@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useClerk, useUser } from '@clerk/nextjs';
+import { useAuth, useClerk, useUser } from '@clerk/nextjs';
 import {
   Bell,
   Briefcase,
@@ -373,11 +373,20 @@ function mapApiToPlatformNotification(n: ApiNotificationRecord): PlatformNotific
 function CreatorPortalContent() {
   const router = useRouter();
   const { signOut } = useClerk();
+  const { isLoaded: isAuthLoaded, userId: authUserId } = useAuth();
   const { user: clerkUser } = useUser();
   const searchParams = useSearchParams();
   const initialTab = (searchParams.get('tab') as TabType) || 'marketplace';
 
   const [activeTab, setActiveTab] = useState<TabType>(initialTab);
+  const [hasOpenedSocialTab, setHasOpenedSocialTab] = useState<boolean>(
+    initialTab === 'social-media'
+  );
+  useEffect(() => {
+    if (activeTab === 'social-media') {
+      setHasOpenedSocialTab(true);
+    }
+  }, [activeTab]);
   const [collabFilter, setCollabFilter] = useState<CollabFilter>('awaiting');
   const [collabFilterDropdownOpen, setCollabFilterDropdownOpen] = useState(false);
   const [selectedCollabId, setSelectedCollabId] = useState<string>('collab-1');
@@ -412,13 +421,13 @@ function CreatorPortalContent() {
   // Settings Tab State & Preferences
   const [settingsActiveSubTab, setSettingsActiveSubTab] = useState<'profile' | 'rates' | 'payouts' | 'notifications' | 'security'>('profile');
   const [settingsProfile, setSettingsProfile] = useState({
-    displayName: 'Creator',
-    handle: '@creator',
-    tagline: 'Verified TIA Content Creator',
-    bio: 'Verified Content Creator on The Influencer’s Agency.',
-    primaryNiches: ['Consumer Tech', 'AI Tools & SaaS', 'Lifestyle'],
-    languages: 'English, Hindi',
-    location: 'India',
+    displayName: '',
+    handle: '',
+    tagline: '',
+    bio: '',
+    primaryNiches: [] as string[],
+    languages: '',
+    location: '',
     contactEmail: '',
     contactPhone: '',
     website: '',
@@ -642,13 +651,14 @@ function CreatorPortalContent() {
     };
   }, [profileDropdownOpen, countryDropdownOpen, notificationsDropdownOpen]);
 
-  // Application Credits & Persistent Hash Ledger State
-  const [applyCredits, setApplyCredits] = useState<number>(1);
+  // Application Credits & Persistent Hash Ledger State (never flash fake 1 before DB loads)
+  const [applyCredits, setApplyCredits] = useState<number>(0);
+  const [hashesLoaded, setHashesLoaded] = useState<boolean>(false);
   const [hashSummary, setHashSummary] = useState<{
     availableHashes: number;
     totalCredited: number;
     totalUtilized: number;
-  }>({ availableHashes: 1, totalCredited: 1, totalUtilized: 0 });
+  }>({ availableHashes: 0, totalCredited: 0, totalUtilized: 0 });
   const [totalAppliesCount, setTotalAppliesCount] = useState<number>(0);
   const [appliedCampaigns, setAppliedCampaigns] = useState<
     Record<string, { appliedAt: string; proposedRate: string; deliveryDays?: string; collabId?: string }>
@@ -732,8 +742,9 @@ function CreatorPortalContent() {
   const [advancedFilterExpanded, setAdvancedFilterExpanded] = useState<boolean>(false);
   const [sortBy, setSortBy] = useState<'success_rate' | 'payout_high' | 'applicants' | 'newest'>('success_rate');
 
-  // Social accounts state & Credibility Studio
-  const [socialAccounts, setSocialAccounts] = useState<any[]>([
+  // Social accounts state (starts empty for real users; demo seeded only for demo@creator.com)
+  const [socialAccounts, setSocialAccounts] = useState<any[]>([]);
+  const DEMO_SOCIAL_ACCOUNTS = [
     {
       platform: 'INSTAGRAM',
       name: 'Instagram Creator',
@@ -812,7 +823,7 @@ function CreatorPortalContent() {
       lastSynced: '1h ago',
       apiEndpoint: 'X Developer API v2',
     },
-  ]);
+  ];
 
   const [socialAnalyticsTab, setSocialAnalyticsTab] = useState<'OVERVIEW' | 'INSTAGRAM' | 'YOUTUBE' | 'X'>('OVERVIEW');
   const [isSyncingSocial, setIsSyncingSocial] = useState<boolean>(false);
@@ -1835,8 +1846,9 @@ function CreatorPortalContent() {
 
   const lastCollabsSyncRef = useRef<number>(0);
 
-  // Load User Session & Dashboard Data in Parallel (eliminating serial fetch waterfalls)
+  // Load User Session & Dashboard Data in Parallel once auth state settles (eliminating double fetches)
   useEffect(() => {
+    if (!isAuthLoaded) return;
     let cancelled = false;
     async function loadUser() {
       try {
@@ -1949,6 +1961,9 @@ function CreatorPortalContent() {
         if (isDemo) {
           setCollabs(DEMO_COLLABS);
           setPayments(DEMO_PAYMENTS);
+          setSocialAccounts(DEMO_SOCIAL_ACCOUNTS);
+          setApplyCredits(1);
+          setHashesLoaded(true);
           setCustomAvatarUrl('/profile.png');
           setBankAccount(DEMO_BANK);
           setBankForm({
@@ -1976,7 +1991,10 @@ function CreatorPortalContent() {
         const dbSocials = Array.isArray(cProfile?.socialAccounts) ? cProfile.socialAccounts : [];
         for (const acc of dbSocials) {
           const platKey = String(acc.platform || '').toUpperCase();
-          if (!platKey) continue;
+          const normalizedHandle = String(acc.username || '').trim().toLowerCase();
+          if (!platKey || !normalizedHandle || normalizedHandle === 'not connected') continue;
+          const isConn = String(acc.connectionStatus || '').toUpperCase() === 'CONNECTED';
+          if (!isConn) continue;
           realSocialMap.set(platKey, {
             platform: platKey,
             name: `${platKey.charAt(0)}${platKey.slice(1).toLowerCase()} Account`,
@@ -1984,23 +2002,21 @@ function CreatorPortalContent() {
             audienceSize: Number(acc.audienceSize) || 0,
             engagementRate: Number(acc.engagementRate) || 0,
             monthlyReach: (Number(acc.averageViews) || 0) * 10,
-            connected: String(acc.connectionStatus || 'CONNECTED').toUpperCase() === 'CONNECTED',
-            connectionStatus: acc.connectionStatus || 'CONNECTED',
+            connected: true,
+            connectionStatus: 'CONNECTED',
             lastSynced: acc.lastSyncedAt ? 'Synced' : 'Connected',
           });
         }
-        if (realSocialMap.size > 0) {
-          const initialSocials = Array.from(realSocialMap.values());
-          setSocialAccounts(initialSocials);
-          const initialPlatSet = new Set(initialSocials.filter((s) => s.connected).map((s) => s.platform));
-          setConnectedAccounts({
-            YouTube: initialPlatSet.has('YOUTUBE'),
-            Instagram: initialPlatSet.has('INSTAGRAM'),
-            Facebook: initialPlatSet.has('FACEBOOK'),
-            LinkedIn: initialPlatSet.has('LINKEDIN'),
-            'X (Twitter)': initialPlatSet.has('X') || initialPlatSet.has('X_TWITTER'),
-          });
-        }
+        const initialSocials = Array.from(realSocialMap.values());
+        setSocialAccounts(initialSocials);
+        const initialPlatSet = new Set(initialSocials.filter((s) => s.connected).map((s) => s.platform));
+        setConnectedAccounts({
+          YouTube: initialPlatSet.has('YOUTUBE'),
+          Instagram: initialPlatSet.has('INSTAGRAM'),
+          Facebook: initialPlatSet.has('FACEBOOK'),
+          LinkedIn: initialPlatSet.has('LINKEDIN'),
+          'X (Twitter)': initialPlatSet.has('X') || initialPlatSet.has('X_TWITTER'),
+        });
 
         // Apply concurrent API responses independently as they settle
         const applyCollabs = collabsPromise
@@ -2017,6 +2033,7 @@ function CreatorPortalContent() {
             if (collabsData?.hashSummary) {
               setApplyCredits(Number(collabsData.hashSummary.availableHashes ?? 0));
               setHashSummary(collabsData.hashSummary);
+              setHashesLoaded(true);
             }
             const nextApplied: Record<string, { appliedAt: string; proposedRate: string; deliveryDays?: string; collabId?: string }> = {};
             for (const th of realThreads) {
@@ -2093,6 +2110,7 @@ function CreatorPortalContent() {
             if (payoutsData?.hashSummary) {
               setApplyCredits(Number(payoutsData.hashSummary.availableHashes ?? 0));
               setHashSummary(payoutsData.hashSummary);
+              setHashesLoaded(true);
             }
           })
           .catch(() => { });
@@ -2103,11 +2121,12 @@ function CreatorPortalContent() {
             const syncData = await syncRes.json();
             if (cancelled) return;
             const results = syncData?.results || {};
+            const syncedMap = new Map<string, any>();
             for (const [rawKey, snap] of Object.entries<any>(results)) {
               if (!snap || snap.status !== 'connected') continue;
               const platKey = rawKey.toUpperCase();
               const prev = realSocialMap.get(platKey) || {};
-              realSocialMap.set(platKey, {
+              syncedMap.set(platKey, {
                 ...prev,
                 platform: platKey,
                 name: snap.displayName || prev.name || `${platKey} Account`,
@@ -2120,9 +2139,9 @@ function CreatorPortalContent() {
                 lastSynced: snap.syncedAt || 'Synced',
               });
             }
-            const hydratedSocials = Array.from(realSocialMap.values());
+            const hydratedSocials = Array.from(syncedMap.values());
             setSocialAccounts(hydratedSocials);
-            const activePlatSet = new Set(hydratedSocials.filter((s) => s.connected).map((s) => s.platform));
+            const activePlatSet = new Set(hydratedSocials.map((s) => s.platform));
             setConnectedAccounts({
               YouTube: activePlatSet.has('YOUTUBE'),
               Instagram: activePlatSet.has('INSTAGRAM'),
@@ -2142,7 +2161,7 @@ function CreatorPortalContent() {
     return () => {
       cancelled = true;
     };
-  }, [clerkUser?.id]);
+  }, [isAuthLoaded, authUserId]);
 
   // Listen for real OAuth messages
   useEffect(() => {
@@ -4438,7 +4457,11 @@ function CreatorPortalContent() {
                   </div>
                   <span style={{ fontSize: '11px', color: applyCredits === 0 ? '#DC2626' : '#64748B', fontWeight: 600, whiteSpace: 'nowrap', marginTop: '2px', display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
                     <HashIcon size={10} color={applyCredits === 0 ? '#DC2626' : '#0052FF'} />
-                    <span>{applyCredits} {applyCredits === 1 ? 'Hash' : 'Hashes'} available</span>
+                    <span>
+                      {hashesLoaded
+                        ? `${applyCredits} ${applyCredits === 1 ? 'Hash' : 'Hashes'} available`
+                        : 'Loading Hashes...'}
+                    </span>
                   </span>
                 </div>
 
@@ -4584,67 +4607,67 @@ function CreatorPortalContent() {
                     </button>
                   </div>
 
-                    {/* Section 3: Clean Menu Links */}
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                      <Link
-                        href={`/creator/${encodeURIComponent(resolvedCreatorHandle)}`}
-                        onClick={() => setProfileDropdownOpen(false)}
-                        style={{
-                          width: '100%',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          gap: '10px',
-                          padding: '9px 10px',
-                          fontSize: '13px',
-                          fontWeight: 600,
-                          color: '#0F172A',
-                          borderRadius: '10px',
-                          textDecoration: 'none',
-                          transition: 'background-color 0.15s ease',
-                        }}
-                        onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#F8FAFC')}
-                        onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
-                      >
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '9px' }}>
-                          <User size={15} color="#475569" strokeWidth={2} />
-                          <span>View Creator Profile</span>
-                        </span>
-                        <ChevronRight size={14} color="#94A3B8" />
-                      </Link>
-                    </div>
-
-                    <div style={{ height: '1px', backgroundColor: '#F1F5F9', margin: '6px 4px' }} />
-
-                    {/* Section 4: Log Out */}
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        setProfileDropdownOpen(false);
-                        await signOut().catch(() => { });
-                        await fetch('/api/auth/logout', { method: 'POST' });
-                        router.push('/login');
-                      }}
+                  {/* Section 3: Clean Menu Links */}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                    <Link
+                      href={`/creator/${encodeURIComponent(resolvedCreatorHandle)}`}
+                      onClick={() => setProfileDropdownOpen(false)}
                       style={{
                         width: '100%',
                         display: 'flex',
                         alignItems: 'center',
-                        gap: '9px',
+                        justifyContent: 'space-between',
+                        gap: '10px',
                         padding: '9px 10px',
                         fontSize: '13px',
                         fontWeight: 600,
-                        color: '#DC2626',
-                        backgroundColor: 'transparent',
-                        border: 'none',
+                        color: '#0F172A',
                         borderRadius: '10px',
-                        cursor: 'pointer',
-                        textAlign: 'left',
+                        textDecoration: 'none',
                         transition: 'background-color 0.15s ease',
                       }}
-                      onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#FEF2F2')}
+                      onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#F8FAFC')}
                       onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
                     >
-                      <LogOut size={15} color="#DC2626" strokeWidth={2} />
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '9px' }}>
+                        <User size={15} color="#475569" strokeWidth={2} />
+                        <span>View Creator Profile</span>
+                      </span>
+                      <ChevronRight size={14} color="#94A3B8" />
+                    </Link>
+                  </div>
+
+                  <div style={{ height: '1px', backgroundColor: '#F1F5F9', margin: '6px 4px' }} />
+
+                  {/* Section 4: Log Out */}
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      setProfileDropdownOpen(false);
+                      await signOut().catch(() => { });
+                      await fetch('/api/auth/logout', { method: 'POST' });
+                      router.push('/login');
+                    }}
+                    style={{
+                      width: '100%',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '9px',
+                      padding: '9px 10px',
+                      fontSize: '13px',
+                      fontWeight: 600,
+                      color: '#DC2626',
+                      backgroundColor: 'transparent',
+                      border: 'none',
+                      borderRadius: '10px',
+                      cursor: 'pointer',
+                      textAlign: 'left',
+                      transition: 'background-color 0.15s ease',
+                    }}
+                    onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#FEF2F2')}
+                    onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
+                  >
+                    <LogOut size={15} color="#DC2626" strokeWidth={2} />
                     <span>Log out</span>
                   </button>
                 </div>
@@ -4871,61 +4894,73 @@ function CreatorPortalContent() {
             )}
 
             {/* ==================================================================== */}
-            {/* TAB 4: SOCIAL MEDIA (MODULAR COMPONENT) */}
+            {/* TAB 4: SOCIAL MEDIA (KEPT MOUNTED ONCE OPENED SO SWITCHING IS INSTANT) */}
             {/* ==================================================================== */}
-            {activeTab === 'social-media' && (
-              <SocialMediaTab
-                connectedAccounts={connectedAccounts}
-                onConnectAccount={(name) => {
-                  setConnectedAccounts((prev) => ({ ...prev, [name]: true }));
-                  fetch('/api/social/sync-all', { cache: 'no-store' })
-                    .then((r) => (r.ok ? r.json() : null))
-                    .then((syncData) => {
-                      const results = syncData?.results || {};
-                      const nextList: any[] = [];
-                      for (const [rawKey, snap] of Object.entries<any>(results)) {
-                        if (!snap || snap.status !== 'connected') continue;
-                        nextList.push({
-                          platform: rawKey.toUpperCase(),
-                          name: snap.displayName || `${rawKey.toUpperCase()} Account`,
-                          username: snap.handle || settingsProfile.handle.replace(/^@/, ''),
-                          audienceSize: Number(snap.followers) || 0,
-                          engagementRate: Number(snap.engagementMetrics?.engagementRate) || 0,
-                          monthlyReach: Number(snap.engagementMetrics?.reach30d) || Number(snap.totalViews) || 0,
-                          connected: true,
-                          connectionStatus: 'CONNECTED',
-                        });
-                      }
-                      if (nextList.length > 0) setSocialAccounts(nextList);
-                    })
-                    .catch(() => { });
-                  setLiveToast({
-                    id: `toast-${Date.now()}`,
-                    type: 'SYSTEM',
-                    category: 'SYSTEM',
-                    title: `${name} Connected`,
-                    message: `Connected ${name} sync with real-time analytics.`,
-                    timeAgo: 'Just now',
-                    timestamp: Date.now(),
-                    read: false,
-                  });
-                }}
-                onDisconnectAccount={(name) => {
-                  setConnectedAccounts((prev) => ({ ...prev, [name]: false }));
-                  setLiveToast({
-                    id: `toast-${Date.now()}`,
-                    type: 'SYSTEM',
-                    category: 'SYSTEM',
-                    title: `${name} Disconnected`,
-                    message: `Disconnected ${name} sync from your creator profile.`,
-                    timeAgo: 'Just now',
-                    timestamp: Date.now(),
-                    read: false,
-                  });
-                }}
-                isDemoUser={isDemoUser}
-                settingsProfile={settingsProfile}
-              />
+            {hasOpenedSocialTab && (
+              <div style={{ display: activeTab === 'social-media' ? 'block' : 'none' }}>
+                <SocialMediaTab
+                  connectedAccounts={connectedAccounts}
+                  onConnectAccount={(name) => {
+                    setConnectedAccounts((prev) => ({ ...prev, [name]: true }));
+                    fetch('/api/social/sync-all', { cache: 'no-store' })
+                      .then((r) => (r.ok ? r.json() : null))
+                      .then((syncData) => {
+                        const results = syncData?.results || {};
+                        const nextList: any[] = [];
+                        for (const [rawKey, snap] of Object.entries<any>(results)) {
+                          if (!snap || snap.status !== 'connected') continue;
+                          nextList.push({
+                            platform: rawKey.toUpperCase(),
+                            name: snap.displayName || `${rawKey.toUpperCase()} Account`,
+                            username: snap.handle || settingsProfile.handle.replace(/^@/, ''),
+                            audienceSize: Number(snap.followers) || 0,
+                            engagementRate: Number(snap.engagementMetrics?.engagementRate) || 0,
+                            monthlyReach: Number(snap.engagementMetrics?.reach30d) || Number(snap.totalViews) || 0,
+                            connected: true,
+                            connectionStatus: 'CONNECTED',
+                          });
+                        }
+                        setSocialAccounts(nextList);
+                      })
+                      .catch(() => { });
+                    setLiveToast({
+                      id: `toast-${Date.now()}`,
+                      type: 'SYSTEM',
+                      category: 'SYSTEM',
+                      title: `${name} Connected`,
+                      message: `Connected ${name} sync with real-time analytics.`,
+                      timeAgo: 'Just now',
+                      timestamp: Date.now(),
+                      read: false,
+                    });
+                  }}
+                  onDisconnectAccount={(name) => {
+                    setConnectedAccounts((prev) => ({ ...prev, [name]: false }));
+                    const upperPlat = name.toLowerCase().includes('youtube')
+                      ? 'YOUTUBE'
+                      : name.toLowerCase().includes('instagram')
+                        ? 'INSTAGRAM'
+                        : name.toLowerCase().includes('facebook')
+                          ? 'FACEBOOK'
+                          : 'X';
+                    setSocialAccounts((prev) =>
+                      prev.filter((acc) => String(acc.platform || '').toUpperCase() !== upperPlat)
+                    );
+                    setLiveToast({
+                      id: `toast-${Date.now()}`,
+                      type: 'SYSTEM',
+                      category: 'SYSTEM',
+                      title: `${name} Disconnected`,
+                      message: `Disconnected ${name} sync from your creator profile.`,
+                      timeAgo: 'Just now',
+                      timestamp: Date.now(),
+                      read: false,
+                    });
+                  }}
+                  isDemoUser={isDemoUser}
+                  settingsProfile={settingsProfile}
+                />
+              </div>
             )}
 
             {/* ==================================================================== */}

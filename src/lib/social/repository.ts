@@ -105,7 +105,11 @@ export async function upsertSocialAnalyticsSnapshot(
   }
 
   const accountId = snapshot.accountId || snapshot.handle;
-  if (!accountId) {
+  if (
+    !accountId ||
+    accountId.toLowerCase() === 'not connected' ||
+    snapshot.handle.toLowerCase() === 'not connected'
+  ) {
     return { ...snapshot, persisted: false };
   }
 
@@ -183,6 +187,17 @@ export async function upsertSocialAnalyticsSnapshot(
       select: { id: true },
     });
 
+    // Disconnect any stale duplicate rows for the same creator+platform so old handles never overwrite the newly linked channel
+    await prisma.socialAccount.updateMany({
+      where: {
+        creatorId,
+        platform: dbPlatform,
+        id: { not: savedAccount.id },
+        connectionStatus: { in: ['CONNECTED', 'PENDING'] },
+      },
+      data: { connectionStatus: 'DISCONNECTED' },
+    });
+
     if (snapshot.recentContent.length > 0) {
       await prisma.contentMetric.deleteMany({
         where: { socialAccountId: savedAccount.id },
@@ -251,13 +266,24 @@ export async function getStoredSocialSnapshots(
       },
     });
 
-    const result: Partial<Record<SupportedSocialProvider, NormalizedSocialAnalytics>> = {
-      ...memorySnapshots,
-    };
+    // Only populate from PostgreSQL when DB query succeeds (never mix stale process-local memory on top of DB truth)
+    const result: Partial<Record<SupportedSocialProvider, NormalizedSocialAnalytics>> = {};
 
     for (const account of accounts) {
       const platform = DB_TO_PLATFORM[account.platform.toUpperCase()];
       if (!platform) continue;
+
+      const normalizedHandle = String(account.username || '').trim().toLowerCase();
+      const normalizedAccountId = String(account.platformAccountId || '').trim().toLowerCase();
+      if (!normalizedHandle || normalizedHandle === 'not connected' || normalizedAccountId === 'not connected') {
+        continue;
+      }
+
+      // accounts are ordered by updatedAt desc: preserve the newest active record (prefer CONNECTED over PENDING)
+      const existingEntry = result[platform];
+      if (existingEntry && (existingEntry.status === 'connected' || account.connectionStatus === 'PENDING')) {
+        continue;
+      }
 
       let parsedMeta: Record<string, unknown> = {};
       if (account.accountMetadata) {

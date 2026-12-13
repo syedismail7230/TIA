@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   Bell,
   Briefcase,
@@ -132,10 +133,11 @@ export function CreatorSettingsTab({
   setCurrentUser,
   customAvatarUrl,
   setLiveToast,
-  applyCredits = 1,
+  applyCredits = 0,
   onTopUpHashes,
   onLogout,
 }: CreatorSettingsTabProps) {
+  const router = useRouter();
   const avatarFileInputRef = React.useRef<HTMLInputElement>(null);
   const [focusedRateKey, setFocusedRateKey] = React.useState<string | null>(null);
   const [isSavingSettings, setIsSavingSettings] = React.useState<boolean>(false);
@@ -256,6 +258,7 @@ export function CreatorSettingsTab({
           description: 'Your profile photo has been saved.',
           type: 'success',
         });
+        router.refresh();
       } catch {
         setLiveToast?.({
           title: 'Photo Save Failed',
@@ -365,6 +368,7 @@ export function CreatorSettingsTab({
       );
 
       setSettingsSavedSuccess(true);
+      router.refresh();
       setLiveToast?.({
         id: `toast-${Date.now()}`,
         type: 'SYSTEM',

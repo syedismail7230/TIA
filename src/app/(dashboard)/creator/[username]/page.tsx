@@ -1,6 +1,10 @@
 import React from 'react';
 import { Metadata } from 'next';
 import { CreatorProfileView } from '@/components/creator-profile/creator-profile-view';
+import { getPublicCreatorProfileByUsername } from '@/lib/creators/public-profile';
+import { getCurrentUser } from '@/lib/auth/session';
+
+export const dynamic = 'force-dynamic';
 
 interface Props {
   params: {
@@ -66,12 +70,36 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default function DynamicCreatorProfilePage({ params }: Props) {
+export default async function DynamicCreatorProfilePage({ params }: Props) {
   const cleanUsername = decodeURIComponent(params.username).replace(/^@/, '');
   const isSarah = cleanUsername === 'creator.official' || cleanUsername === 'sarahjenkins';
-  const displayName = isSarah
-    ? 'Sarah Jenkins'
-    : cleanUsername.replace(/[._-]/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
+
+  const [{ profile }, sessionUser] = await Promise.all([
+    getPublicCreatorProfileByUsername(cleanUsername),
+    getCurrentUser().catch(() => null),
+  ]);
+
+  const normalizedTarget = cleanUsername.toLowerCase();
+  const isCreatorAccount = Boolean(
+    sessionUser &&
+      (String(sessionUser.role || '').toUpperCase() === 'CREATOR' || Boolean(sessionUser.creatorProfile))
+  );
+  const ownerCandidates =
+    isCreatorAccount && sessionUser
+      ? [
+          sessionUser.creatorProfile?.username,
+          sessionUser.email?.split('@')[0],
+        ]
+          .filter((v): v is string => typeof v === 'string' && v.trim().length > 0)
+          .map((v) => v.trim().toLowerCase())
+      : [];
+  const initialIsOwner = isCreatorAccount && ownerCandidates.includes(normalizedTarget);
+
+  const displayName =
+    profile?.displayName ||
+    (isSarah
+      ? 'Sarah Jenkins'
+      : cleanUsername.replace(/[._-]/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase()));
 
   // Rich JSON-LD Structured Data for Google Search Engine indexing
   const jsonLd = {
@@ -85,7 +113,7 @@ export default function DynamicCreatorProfilePage({ params }: Props) {
       description: isSarah
         ? `Verified creator on The Influencer's Agency with 615K+ combined audience reach.`
         : `Verified creator profile on The Influencer's Agency.`,
-      image: 'https://www.theinfluencers.agency/main-logo-cropped.png',
+      image: profile?.avatarUrl || 'https://www.theinfluencers.agency/main-logo-cropped.png',
       url: `https://www.theinfluencers.agency/creator/${cleanUsername}`,
       ...(isSarah
         ? {
@@ -113,9 +141,14 @@ export default function DynamicCreatorProfilePage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      
+
       {/* Interactive Dual-Mode Profile Component */}
-      <CreatorProfileView username={params.username} />
+      <CreatorProfileView
+        username={params.username}
+        initialProfile={profile}
+        initialIsOwner={initialIsOwner}
+        initialOwnerUser={initialIsOwner ? sessionUser : null}
+      />
     </>
   );
 }

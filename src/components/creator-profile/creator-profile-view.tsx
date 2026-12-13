@@ -175,25 +175,39 @@ const ActivityIcon: React.FC<{ size?: number; color?: string }> = ({ size = 15, 
 interface CreatorProfileViewProps {
   username?: string;
   initialProfile?: any;
+  initialIsOwner?: boolean;
+  initialOwnerUser?: any;
 }
 
-export function CreatorProfileView({ username = 'creator.official', initialProfile }: CreatorProfileViewProps) {
+export function CreatorProfileView({
+  username = 'creator.official',
+  initialProfile,
+  initialIsOwner,
+  initialOwnerUser,
+}: CreatorProfileViewProps) {
   const router = useRouter();
   const cleanUsername = (username || 'creator.official').replace(/^@/, '');
+  const hasServerSnapshot = initialProfile !== undefined;
 
   // Auth & Session State
-  const [currentUser, setCurrentUser] = useState<any>(null);
-  const [publicProfileData, setPublicProfileData] = useState<any>(initialProfile || null);
-  const [profileNotFound, setProfileNotFound] = useState<boolean>(false);
+  const [currentUser, setCurrentUser] = useState<any>(initialOwnerUser ?? null);
+  const [publicProfileData, setPublicProfileData] = useState<any>(initialProfile ?? null);
+  const [profileNotFound, setProfileNotFound] = useState<boolean>(
+    hasServerSnapshot &&
+      !initialProfile &&
+      !initialIsOwner &&
+      cleanUsername.toLowerCase() !== 'creator.official' &&
+      cleanUsername.toLowerCase() !== 'sarahjenkins'
+  );
   const [isLoadingProfile, setIsLoadingProfile] = useState<boolean>(
-    !initialProfile &&
+    !hasServerSnapshot &&
     cleanUsername.toLowerCase() !== 'creator.official' &&
     cleanUsername.toLowerCase() !== 'sarahjenkins'
   );
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
-  const [isOwnerActual, setIsOwnerActual] = useState<boolean>(false);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(Boolean(initialOwnerUser));
+  const [isOwnerActual, setIsOwnerActual] = useState<boolean>(Boolean(initialIsOwner));
   // View Mode: 'OWNER' | 'PUBLIC' (Allows owner to preview what public/brands see)
-  const [viewMode, setViewMode] = useState<'OWNER' | 'PUBLIC'>('OWNER');
+  const [viewMode, setViewMode] = useState<'OWNER' | 'PUBLIC'>(initialIsOwner ? 'OWNER' : 'PUBLIC');
 
   const [copiedLink, setCopiedLink] = useState(false);
   const [isBookmarked, setIsBookmarked] = useState(false);
@@ -222,21 +236,54 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
     campaignGoals: '',
   });
 
-  // Fetch session ownership and public creator profile data
+  // Sync state when SSR props update (e.g., via router.refresh() after saving edits)
   useEffect(() => {
+    if (initialProfile !== undefined) {
+      setPublicProfileData(initialProfile);
+      setIsLoadingProfile(false);
+      if (initialProfile) {
+        setProfileNotFound(false);
+      }
+    }
+  }, [initialProfile]);
+
+  useEffect(() => {
+    if (initialOwnerUser !== undefined) {
+      setCurrentUser(initialOwnerUser);
+      setIsAuthenticated(Boolean(initialOwnerUser));
+    }
+    if (initialIsOwner !== undefined) {
+      setIsOwnerActual(Boolean(initialIsOwner));
+      setViewMode(initialIsOwner ? 'OWNER' : 'PUBLIC');
+      if (initialIsOwner) {
+        setProfileNotFound(false);
+      }
+    }
+  }, [initialIsOwner, initialOwnerUser]);
+
+  // Fetch session ownership and public creator profile data only if SSR snapshot was not already provided
+  useEffect(() => {
+    if (initialProfile !== undefined && initialOwnerUser !== undefined) {
+      return;
+    }
+
     let active = true;
     async function loadProfileAndSession() {
       const [authResult, publicResult] = await Promise.allSettled([
-        fetch('/api/auth/me'),
-        fetch(`/api/creators/${encodeURIComponent(cleanUsername)}`),
+        initialOwnerUser !== undefined
+          ? Promise.resolve(null)
+          : fetch('/api/auth/me', { cache: 'no-store' }),
+        initialProfile !== undefined
+          ? Promise.resolve(null)
+          : fetch(`/api/creators/${encodeURIComponent(cleanUsername)}`, { cache: 'no-store' }),
       ]);
 
       if (!active) return;
 
       setProfileNotFound(false);
 
-      let fetchedPublicOk = false;
-      if (publicResult.status === 'fulfilled') {
+      let fetchedPublicOk = Boolean(initialProfile);
+      if (publicResult.status === 'fulfilled' && publicResult.value) {
         if (publicResult.value.ok) {
           try {
             const pubJson = await publicResult.value.json();
@@ -250,7 +297,7 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
         }
       }
 
-      if (authResult.status === 'fulfilled' && authResult.value.ok) {
+      if (authResult.status === 'fulfilled' && authResult.value && authResult.value.ok) {
         try {
           const data = await authResult.value.json();
           if (data?.authenticated && data?.user && active) {
@@ -286,15 +333,17 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
       if (!fetchedPublicOk && cleanUsername.toLowerCase() !== 'creator.official' && cleanUsername.toLowerCase() !== 'sarahjenkins') {
         setProfileNotFound(true);
       }
-      setIsAuthenticated(false);
-      setIsOwnerActual(false);
-      setViewMode('PUBLIC');
+      if (initialOwnerUser === undefined) {
+        setIsAuthenticated(false);
+        setIsOwnerActual(false);
+        setViewMode('PUBLIC');
+      }
     }
     void loadProfileAndSession();
     return () => {
       active = false;
     };
-  }, [cleanUsername]);
+  }, [cleanUsername, initialOwnerUser, initialProfile]);
 
   const isViewingAsOwner = isOwnerActual && viewMode === 'OWNER';
   const ownerName = currentUser?.name || currentUser?.creatorProfile?.displayName;
@@ -476,6 +525,7 @@ export function CreatorProfileView({ username = 'creator.official', initialProfi
           : prev
       );
       setShowQuickEditModal(false);
+      router.refresh();
     } catch {
       setQuickEditError('Network error while saving profile changes.');
     } finally {

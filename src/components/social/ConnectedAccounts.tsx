@@ -1255,7 +1255,7 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
           const hasStaleOrMissing = activeProviders.some((p) => {
             const snap = data.results?.[p];
             if (!snap?.syncedAt) return true;
-            return now - new Date(snap.syncedAt).getTime() > 60 * 1000;
+            return now - new Date(snap.syncedAt).getTime() > 10 * 60 * 1000;
           });
           if (hasStaleOrMissing) {
             autoSyncTriggeredRef.current = true;

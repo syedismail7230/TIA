@@ -405,28 +405,8 @@ const resolveCurrentUser = withRequestCache(async (minimal: boolean): Promise<Cu
       avatarUrl: clerkUser.hasImage ? sanitizeAvatarUrl(clerkUser.imageUrl) : undefined,
       creatorId: fallbackCreatorId,
       organizationId: fallbackOrgId,
-      creatorProfile:
-        resolvedRole === 'CREATOR'
-          ? {
-              id: fallbackCreatorId,
-              displayName: resolvedName,
-              username: resolvedEmail.split('@')[0],
-              verificationStatus: 'EMAIL_VERIFIED',
-              bio: 'Verified Creator • India',
-            }
-          : null,
-      orgMemberships: resolvedRole.startsWith('BRAND_')
-        ? [
-            {
-              role: 'OWNER',
-              organization: {
-                id: fallbackOrgId,
-                name: `${resolvedName}'s Brand`,
-                verificationStatus: 'PENDING',
-              },
-            },
-          ]
-        : [],
+      creatorProfile: null,
+      orgMemberships: [],
     };
   } catch {
     return null;
