@@ -312,12 +312,20 @@ export function parseSocialHandleOrUrl(
 
 function decodeHtmlEntities(input: string): string {
   return input
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => {
+      const code = Number.parseInt(hex, 16);
+      return Number.isFinite(code) ? String.fromCodePoint(code) : _;
+    })
+    .replace(/&#(\d+);/g, (_, dec) => {
+      const code = Number.parseInt(dec, 10);
+      return Number.isFinite(code) ? String.fromCodePoint(code) : _;
+    })
     .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
-    .replace(/&#x27;/g, "'")
+    .replace(/&apos;/g, "'")
     .replace(/&nbsp;/g, ' ');
 }
 
@@ -428,11 +436,15 @@ async function fetchWithTimeout(
   }
 }
 
+const PUBLIC_META_HEADERS: Record<string, string> = {
+  Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+  'Accept-Language': 'en-US,en;q=0.9',
+};
+
 const BROWSER_HEADERS: Record<string, string> = {
   'User-Agent':
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-  Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-  'Accept-Language': 'en-US,en;q=0.9',
+  ...PUBLIC_META_HEADERS,
 };
 
 class PublicFetchError extends Error {
@@ -608,7 +620,93 @@ async function fetchInstagramPublicProfile(
 ): Promise<FetchedPublicProfile> {
   const username = target.lookupValue;
 
-  // 1. Try public Instagram web profile JSON endpoint first
+  // 1. Fetch public Instagram profile HTML with standard headers FIRST.
+  // Note: Sending a generic desktop Chrome UA without session cookies causes Instagram
+  // to serve an empty SPA shell without SSR meta tags; standard Accept headers receive
+  // the public SSR <meta name="description"> & <meta property="og:description"> tags.
+  let sawLoginWall = false;
+  for (const headers of [PUBLIC_META_HEADERS, BROWSER_HEADERS]) {
+    const htmlRes = await fetchWithTimeout(target.profileUrl, { headers }, fetchImpl);
+    if (htmlRes.status === 404) {
+      throw new PublicFetchError('NOT_FOUND', `Instagram account @${username} was not found.`);
+    }
+    if (htmlRes.status === 429) {
+      throw new PublicFetchError(
+        'RATE_LIMITED',
+        'Instagram temporarily rate-limited public profile checks from this server. Please wait 1–2 minutes and try again.'
+      );
+    }
+
+    const contentType = (htmlRes.headers.get('content-type') || '').toLowerCase();
+    if (contentType.includes('application/json')) {
+      continue;
+    }
+
+    const finalUrl = htmlRes.url || target.profileUrl;
+    const html = await htmlRes.text();
+    if (html.trimStart().startsWith('{')) {
+      continue;
+    }
+    if (finalUrl.includes('/accounts/login') || /"require_login":true/i.test(html)) {
+      sawLoginWall = true;
+      continue;
+    }
+
+    const meta = extractMetaTags(html);
+    const metaDesc = meta.description || '';
+    const ogDesc = meta['og:description'] || '';
+    const ogTitle = meta['og:title'] || meta.title || '';
+
+    const combinedMetaDesc = [metaDesc, ogDesc].filter(Boolean).join('\n');
+    const followerMatch = combinedMetaDesc.match(/([\d.,]+\s*[KMB]?)\s+Followers?/i);
+    const postMatch = combinedMetaDesc.match(/([\d.,]+\s*[KMB]?)\s+Posts?/i);
+    const followers = followerMatch?.[1] ? parseCompactCount(followerMatch[1]) : 0;
+    const contentCount = postMatch?.[1] ? parseCompactCount(postMatch[1]) : undefined;
+
+    // Extract bio quoted in Instagram meta description: `... on Instagram: "bio text"`
+    const metaBioMatch = metaDesc.match(/on Instagram:\s*"([\s\S]*)"$/i);
+    const jsonBioMatch = html.match(/"biography":"((?:[^"\\]|\\.)*)"/);
+    let decodedJsonBio = '';
+    if (jsonBioMatch?.[1]) {
+      try {
+        decodedJsonBio = JSON.parse(`"${jsonBioMatch[1]}"`) as string;
+      } catch {
+        decodedJsonBio = jsonBioMatch[1];
+      }
+    }
+
+    const combinedBio = [
+      decodedJsonBio,
+      metaBioMatch?.[1] || '',
+      metaDesc,
+      ogDesc,
+    ]
+      .filter((v, idx, arr) => Boolean(v) && arr.indexOf(v) === idx)
+      .join('\n');
+
+    if (combinedBio || ogTitle.toLowerCase().includes(username.toLowerCase())) {
+      const displayName =
+        ogTitle.replace(/\s*\(@[^)]+\)\s*[•·-]\s*Instagram.*$/i, '').trim() ||
+        `@${username}`;
+
+      return {
+        platform: 'instagram',
+        accountId: username,
+        handle: `@${username}`,
+        displayName,
+        bio: combinedBio,
+        profileUrl: target.profileUrl,
+        profileImageUrl: meta['og:image'],
+        followers,
+        totalViews: 0,
+        contentCount,
+        recentContent: [],
+        source: 'instagram_public_html',
+      };
+    }
+  }
+
+  // 2. Secondary fallback: try web_profile_info JSON (used in unit tests or unlocked sessions)
   try {
     const apiRes = await fetchWithTimeout(
       `https://www.instagram.com/api/v1/users/web_profile_info/?username=${encodeURIComponent(username)}`,
@@ -622,10 +720,6 @@ async function fetchInstagramPublicProfile(
       },
       fetchImpl
     );
-
-    if (apiRes.status === 404) {
-      throw new PublicFetchError('NOT_FOUND', `Instagram account @${username} was not found.`);
-    }
 
     if (apiRes.ok) {
       const payload = (await apiRes.json()) as {
@@ -710,79 +804,16 @@ async function fetchInstagramPublicProfile(
         };
       }
     }
-  } catch (err) {
-    if (err instanceof PublicFetchError && err.code === 'NOT_FOUND') {
-      throw err;
-    }
+  } catch {
+    // Fall through to explicit LOGIN_WALL error below
   }
 
-  // 2. Fallback to public HTML og:description / meta parsing
-  const htmlRes = await fetchWithTimeout(target.profileUrl, { headers: BROWSER_HEADERS }, fetchImpl);
-  if (htmlRes.status === 404) {
-    throw new PublicFetchError('NOT_FOUND', `Instagram account @${username} was not found.`);
-  }
-  if (htmlRes.status === 429) {
-    throw new PublicFetchError(
-      'RATE_LIMITED',
-      'Instagram temporarily rate-limited public profile checks from this server. Please wait 1–2 minutes and try again.'
-    );
-  }
-
-  const finalUrl = htmlRes.url || target.profileUrl;
-  const html = await htmlRes.text();
-  if (finalUrl.includes('/accounts/login') || /"require_login":true/i.test(html)) {
-    throw new PublicFetchError(
-      'LOGIN_WALL',
-      'Instagram blocked unauthenticated public lookup with a login wall from this server IP. Ensure your profile is Public and retry in a few moments.'
-    );
-  }
-
-  const meta = extractMetaTags(html);
-  const ogDesc = meta['og:description'] || meta.description || '';
-  const ogTitle = meta['og:title'] || '';
-
-  // Instagram og:description commonly looks like:
-  // "12.4K Followers, 412 Following, 89 Posts - See Instagram photos and videos from Name (@handle)"
-  const followerMatch = ogDesc.match(/([\d.,]+\s*[KMB]?)\s+Followers?/i);
-  const postMatch = ogDesc.match(/([\d.,]+\s*[KMB]?)\s+Posts?/i);
-  const followers = followerMatch?.[1] ? parseCompactCount(followerMatch[1]) : 0;
-  const contentCount = postMatch?.[1] ? parseCompactCount(postMatch[1]) : undefined;
-
-  const jsonBioMatch = html.match(/"biography":"((?:[^"\\]|\\.)*)"/);
-  let decodedBio = '';
-  if (jsonBioMatch?.[1]) {
-    try {
-      decodedBio = JSON.parse(`"${jsonBioMatch[1]}"`) as string;
-    } catch {
-      decodedBio = jsonBioMatch[1];
-    }
-  }
-
-  const combinedBio = [decodedBio, ogDesc].filter(Boolean).join('\n');
-  if (!combinedBio && !ogTitle.toLowerCase().includes(username.toLowerCase())) {
-    throw new PublicFetchError(
-      'LOGIN_WALL',
-      'Instagram did not expose public bio text for this lookup (login wall or private account).'
-    );
-  }
-
-  const displayName =
-    ogTitle.replace(/\s*\(@[^)]+\)\s*•\s*Instagram.*$/i, '').trim() || `@${username}`;
-
-  return {
-    platform: 'instagram',
-    accountId: username,
-    handle: `@${username}`,
-    displayName,
-    bio: combinedBio,
-    profileUrl: target.profileUrl,
-    profileImageUrl: meta['og:image'],
-    followers,
-    totalViews: 0,
-    contentCount,
-    recentContent: [],
-    source: 'instagram_public_html',
-  };
+  throw new PublicFetchError(
+    'LOGIN_WALL',
+    sawLoginWall
+      ? 'Instagram blocked unauthenticated public lookup with a login wall from this server IP. Ensure your profile is Public and retry in a few moments.'
+      : 'Instagram did not expose public profile bio metadata from this server IP (datacenter IP restriction or login wall).'
+  );
 }
 
 async function fetchFacebookPublicProfile(
@@ -798,7 +829,7 @@ async function fetchFacebookPublicProfile(
   let lastNotFound = false;
 
   for (const url of urlsToTry) {
-    const res = await fetchWithTimeout(url, { headers: BROWSER_HEADERS }, fetchImpl);
+    const res = await fetchWithTimeout(url, { headers: PUBLIC_META_HEADERS }, fetchImpl);
     if (res.status === 404) {
       lastNotFound = true;
       continue;

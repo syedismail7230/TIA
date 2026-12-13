@@ -131,9 +131,33 @@ test('verifyBioOwnership verifies YouTube public channel when code is present an
   }
 });
 
-test('verifyBioOwnership handles Instagram web_profile_info success and honest login-wall failure', async () => {
+test('verifyBioOwnership handles Instagram SSR meta HTML, web_profile_info success, and login-wall failure', async () => {
   const userId = 'user_ig_test';
   const expectedCode = generateBioVerificationCode(userId, 'instagram');
+
+  // Realistic SSR HTML returned to standard meta fetch (entities encoded, content before name)
+  const igSsrHtml = `
+    <html>
+      <head>
+        <title>Creator Hub (&#064;creatorhub) &#x2022; Instagram photos and videos</title>
+        <meta property="og:title" content="Creator Hub (&#064;creatorhub) &#x2022; Instagram photos and videos" />
+        <meta property="og:description" content="14.2K Followers, 210 Following, 89 Posts - See Instagram photos and videos from Creator Hub (&#064;creatorhub)" />
+        <meta content="14.2K Followers, 210 Following, 89 Posts - Creator Hub (&#064;creatorhub) on Instagram: &quot;Design &amp; Video ${expectedCode}&quot;" name="description" />
+      </head>
+    </html>
+  `;
+
+  const htmlPass = await verifyBioOwnership({
+    userId,
+    platform: 'instagram',
+    handleOrUrl: 'creatorhub',
+    fetchImpl: async () => new Response(igSsrHtml, { status: 200 }),
+  });
+
+  assert.equal(htmlPass.verified, true);
+  assert.equal(htmlPass.snapshot?.displayName, 'Creator Hub');
+  assert.equal(htmlPass.snapshot?.followers, 14200);
+  assert.equal(htmlPass.snapshot?.contentCount, 89);
 
   const igJson = {
     data: {
