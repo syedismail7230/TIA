@@ -1,5 +1,4 @@
 import React from 'react';
-import { HeroKoala3DStage } from '@/components/home/HeroKoala3DStage';
 import { FeatureCardsSwiper } from '@/components/home/FeatureCardsSwiper';
 import { BrandLogos } from '@/components/home/BrandLogos';
 import { CreatorSpotlightSection } from '@/components/home/CreatorSpotlightSection';
@@ -10,10 +9,9 @@ import { HomeMobileStickyCta } from '@/components/home/HomeHeroCta';
 export default function HomePage() {
   return (
     <div style={{ backgroundColor: '#FFFFFF', minHeight: '100vh', overflowX: 'hidden', position: 'relative' }}>
-      {/* Clean Centered Pure-White Hero with Interactive 3D Koala */}
+      {/* Clean Centered Pure-White Hero with Interactive 3D Embed */}
       <section
         className="hero-section"
-        data-koala-zone="true"
         style={{
           position: 'relative',
           width: '100%',
@@ -43,15 +41,28 @@ export default function HomePage() {
           <div
             className="hero-image-column"
             style={{
-              width: '100%',
-              maxWidth: '580px',
+              width: 'min(100%, calc(100vw - 32px), 680px)',
+              height: 'min(66vh, 600px)',
+              minHeight: '480px',
               display: 'flex',
               justifyContent: 'center',
               alignItems: 'center',
               position: 'relative',
             }}
           >
-            <HeroKoala3DStage />
+            <iframe
+              src="https://ais-pre-izigney3wdi5qnfki3ovcl-110062327323.asia-southeast1.run.app/?embed=1&bg=transparent"
+              title="Interactive 3D TIA Hero"
+              loading="eager"
+              style={{
+                width: '100%',
+                height: '100%',
+                minHeight: '480px',
+                border: 0,
+                display: 'block',
+                background: 'transparent',
+              }}
+            />
           </div>
 
           <div
