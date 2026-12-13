@@ -137,7 +137,15 @@ export function HeroKoala3DStage() {
     let targetX = 0;
     let targetY = 0;
     let isPointerActive = false;
+    let idleHoldTimer: number | null = null;
     let lastTime = performance.now();
+
+    const clearIdleHold = () => {
+      if (idleHoldTimer !== null) {
+        window.clearTimeout(idleHoldTimer);
+        idleHoldTimer = null;
+      }
+    };
 
     const parentQuatScratch = new THREE.Quaternion();
     const deltaQuatScratch = new THREE.Quaternion();
@@ -182,8 +190,8 @@ export function HeroKoala3DStage() {
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
 
-      const headSpeed = isPointerActive ? 12.5 : 4.5;
-      const earSpeed = isPointerActive ? 7.2 : 3.4;
+      const headSpeed = isPointerActive ? 13.5 : 4.5;
+      const earSpeed = isPointerActive ? 7.8 : 3.4;
       const headFactor = 1 - Math.exp(-headSpeed * dt);
       const earFactor = 1 - Math.exp(-earSpeed * dt);
 
@@ -210,30 +218,46 @@ export function HeroKoala3DStage() {
 
     const resetToIdle = () => {
       if (destroyed) return;
+      clearIdleHold();
       isPointerActive = false;
       targetX = 0;
       targetY = 0;
       scheduleTick();
     };
 
-    const handlePointerMove = (e: PointerEvent) => {
+    const scheduleDelayedIdleReturn = (delayMs = 420) => {
+      if (destroyed) return;
+      clearIdleHold();
+      idleHoldTimer = window.setTimeout(() => {
+        idleHoldTimer = null;
+        resetToIdle();
+      }, delayMs);
+    };
+
+    const updateTargetFromCoords = (clientX: number, clientY: number) => {
       if (destroyed || (reducedMotionQuery && reducedMotionQuery.matches)) return;
       const stageRect = stageEl.getBoundingClientRect();
       const zoneRect = zoneEl.getBoundingClientRect();
       if (!stageRect.width || !zoneRect.height) return;
 
-      if (e.clientY > zoneRect.bottom + 140) {
+      if (clientY > zoneRect.bottom + 140) {
         if (isPointerActive) resetToIdle();
         return;
       }
 
+      clearIdleHold();
       const centerX = stageRect.left + stageRect.width * 0.5;
       const centerY = stageRect.top + stageRect.height * 0.44;
-      const spanX = Math.min(460, Math.max(210, window.innerWidth * 0.34));
-      const spanY = Math.min(320, Math.max(170, stageRect.height * 0.58));
+      const isCompact = window.innerWidth < 768;
+      const spanX = isCompact
+        ? Math.max(125, stageRect.width * 0.42)
+        : Math.min(460, Math.max(210, window.innerWidth * 0.34));
+      const spanY = isCompact
+        ? Math.max(115, stageRect.height * 0.42)
+        : Math.min(320, Math.max(170, stageRect.height * 0.58));
 
-      let nx = (e.clientX - centerX) / spanX;
-      let ny = (e.clientY - centerY) / spanY;
+      let nx = (clientX - centerX) / spanX;
+      let ny = (clientY - centerY) / spanY;
       const mag = Math.hypot(nx, ny);
       if (mag > 1) {
         nx /= mag;
@@ -249,6 +273,43 @@ export function HeroKoala3DStage() {
         targetY = ny;
       }
       scheduleTick();
+    };
+
+    const handlePointerMove = (e: PointerEvent) => {
+      updateTargetFromCoords(e.clientX, e.clientY);
+    };
+
+    const handlePointerEnd = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') {
+        scheduleDelayedIdleReturn(420);
+      }
+    };
+
+    const handleStageTouchStart = (e: TouchEvent) => {
+      if (destroyed || (reducedMotionQuery && reducedMotionQuery.matches)) return;
+      const t = e.touches && e.touches[0];
+      if (!t) return;
+      if (e.cancelable) e.preventDefault();
+      updateTargetFromCoords(t.clientX, t.clientY);
+    };
+
+    const handleStageTouchMove = (e: TouchEvent) => {
+      if (destroyed || (reducedMotionQuery && reducedMotionQuery.matches)) return;
+      const t = e.touches && e.touches[0];
+      if (!t) return;
+      if (e.cancelable) e.preventDefault();
+      updateTargetFromCoords(t.clientX, t.clientY);
+    };
+
+    const handleGlobalTouch = (e: TouchEvent) => {
+      if (destroyed || (reducedMotionQuery && reducedMotionQuery.matches)) return;
+      const t = e.touches && e.touches[0];
+      if (!t) return;
+      updateTargetFromCoords(t.clientX, t.clientY);
+    };
+
+    const handleTouchEnd = () => {
+      scheduleDelayedIdleReturn(420);
     };
 
     const handleResize = () => {
@@ -299,21 +360,36 @@ export function HeroKoala3DStage() {
 
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
     window.addEventListener('pointerdown', handlePointerMove, { passive: true });
+    window.addEventListener('pointerup', handlePointerEnd, { passive: true });
+    window.addEventListener('pointercancel', handlePointerEnd, { passive: true });
+    stageEl.addEventListener('touchstart', handleStageTouchStart, { passive: false });
+    stageEl.addEventListener('touchmove', handleStageTouchMove, { passive: false });
+    window.addEventListener('touchstart', handleGlobalTouch, { passive: true });
+    window.addEventListener('touchmove', handleGlobalTouch, { passive: true });
+    window.addEventListener('touchend', handleTouchEnd, { passive: true });
+    window.addEventListener('touchcancel', handleTouchEnd, { passive: true });
     document.addEventListener('mouseleave', resetToIdle, { passive: true });
-    zoneEl.addEventListener('pointercancel', resetToIdle, { passive: true });
     window.addEventListener('blur', resetToIdle, { passive: true });
     window.addEventListener('resize', handleResize, { passive: true });
 
     return () => {
       destroyed = true;
+      clearIdleHold();
       if (rafId !== null) {
         window.cancelAnimationFrame(rafId);
         rafId = null;
       }
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerdown', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerEnd);
+      window.removeEventListener('pointercancel', handlePointerEnd);
+      stageEl.removeEventListener('touchstart', handleStageTouchStart);
+      stageEl.removeEventListener('touchmove', handleStageTouchMove);
+      window.removeEventListener('touchstart', handleGlobalTouch);
+      window.removeEventListener('touchmove', handleGlobalTouch);
+      window.removeEventListener('touchend', handleTouchEnd);
+      window.removeEventListener('touchcancel', handleTouchEnd);
       document.removeEventListener('mouseleave', resetToIdle);
-      zoneEl.removeEventListener('pointercancel', resetToIdle);
       window.removeEventListener('blur', resetToIdle);
       window.removeEventListener('resize', handleResize);
 
@@ -348,7 +424,7 @@ export function HeroKoala3DStage() {
         position: 'relative',
         backgroundColor: '#FFFFFF',
         userSelect: 'none',
-        touchAction: 'pan-y',
+        touchAction: 'none',
       }}
     >
       {/* Matching First-Paint Studio Poster (zero layout shift while GLB loads) */}
@@ -378,6 +454,7 @@ export function HeroKoala3DStage() {
           width: '100%',
           height: '100%',
           display: 'block',
+          touchAction: 'none',
           transition: 'opacity 0.25s ease',
           opacity: webglReady ? 1 : 0,
         }}
