@@ -41,7 +41,7 @@ export interface EngagementMetricsSummary {
 
 export interface NormalizedSocialAnalytics {
   platform: SupportedSocialProvider;
-  status: 'connected' | 'needs_reauthorization' | 'not_connected' | 'not_linked' | 'error';
+  status: 'connected' | 'pending_review' | 'needs_reauthorization' | 'not_connected' | 'not_linked' | 'error';
   accountId?: string;
   handle: string;
   displayName?: string;

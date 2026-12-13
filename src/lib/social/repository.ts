@@ -96,7 +96,11 @@ export async function upsertSocialAnalyticsSnapshot(
   existingMap[snapshot.platform] = snapshot;
   fallbackMemoryStore.set(clerkUserId, existingMap);
 
-  if (snapshot.status !== 'connected' && snapshot.status !== 'needs_reauthorization') {
+  if (
+    snapshot.status !== 'connected' &&
+    snapshot.status !== 'needs_reauthorization' &&
+    snapshot.status !== 'pending_review'
+  ) {
     return { ...snapshot, persisted: false };
   }
 
@@ -104,6 +108,10 @@ export async function upsertSocialAnalyticsSnapshot(
   if (!accountId) {
     return { ...snapshot, persisted: false };
   }
+
+  const dbConnectionStatus = snapshot.status === 'pending_review' ? 'PENDING' : 'CONNECTED';
+  const dbPermissionStatus =
+    snapshot.status === 'connected' ? 'AUTHORIZED' : 'LIMITED';
 
   try {
     const creatorId = await ensureCreatorIdForClerkUser(clerkUserId);
@@ -144,9 +152,8 @@ export async function upsertSocialAnalyticsSnapshot(
         profileUrl: snapshot.profileUrl ?? null,
         profileImageUrl: snapshot.profileImageUrl ?? null,
         accountMetadata: metadataJson,
-        connectionStatus: 'CONNECTED',
-        permissionStatus:
-          snapshot.status === 'needs_reauthorization' ? 'LIMITED' : 'AUTHORIZED',
+        connectionStatus: dbConnectionStatus,
+        permissionStatus: dbPermissionStatus,
         audienceSize: Math.max(0, Math.round(snapshot.followers)),
         engagementRate: Number(snapshot.engagementMetrics.engagementRate.toFixed(2)),
         averageViews: Math.max(0, derivedAvgViews),
@@ -162,9 +169,8 @@ export async function upsertSocialAnalyticsSnapshot(
         profileUrl: snapshot.profileUrl ?? null,
         profileImageUrl: snapshot.profileImageUrl ?? null,
         accountMetadata: metadataJson,
-        connectionStatus: 'CONNECTED',
-        permissionStatus:
-          snapshot.status === 'needs_reauthorization' ? 'LIMITED' : 'AUTHORIZED',
+        connectionStatus: dbConnectionStatus,
+        permissionStatus: dbPermissionStatus,
         audienceSize: Math.max(0, Math.round(snapshot.followers)),
         engagementRate: Number(snapshot.engagementMetrics.engagementRate.toFixed(2)),
         averageViews: Math.max(0, derivedAvgViews),
@@ -234,8 +240,9 @@ export async function getStoredSocialSnapshots(
     const accounts = await prisma.socialAccount.findMany({
       where: {
         creatorId,
-        connectionStatus: 'CONNECTED',
+        connectionStatus: { in: ['CONNECTED', 'PENDING'] },
       },
+      orderBy: { updatedAt: 'desc' },
       include: {
         contentMetrics: {
           orderBy: { publishedAt: 'desc' },
@@ -283,7 +290,11 @@ export async function getStoredSocialSnapshots(
       result[platform] = {
         platform,
         status:
-          account.permissionStatus === 'LIMITED' ? 'needs_reauthorization' : 'connected',
+          account.connectionStatus === 'PENDING'
+            ? 'pending_review'
+            : account.permissionStatus === 'LIMITED'
+              ? 'needs_reauthorization'
+              : 'connected',
         accountId: account.platformAccountId,
         handle: account.username,
         displayName:

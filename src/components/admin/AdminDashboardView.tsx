@@ -51,7 +51,7 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
 
   // Active Navigation Tab
   const [activeTab, setActiveTab] = useState<
-    'OVERVIEW' | 'USERS' | 'CREATORS' | 'ORGS' | 'CAMPAIGNS' | 'COLLABS' | 'FINANCIALS' | 'DISPUTES' | 'MODERATION' | 'AUDIT'
+    'OVERVIEW' | 'USERS' | 'CREATORS' | 'ORGS' | 'CAMPAIGNS' | 'COLLABS' | 'FINANCIALS' | 'DISPUTES' | 'MODERATION' | 'SOCIAL_QUEUE' | 'AUDIT'
   >('OVERVIEW');
 
   // Loading & Global States
@@ -71,6 +71,10 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
   const [transactions, setTransactions] = useState<any[]>([]);
   const [disputes, setDisputes] = useState<any[]>([]);
   const [moderation, setModeration] = useState<any[]>([]);
+  const [socialQueue, setSocialQueue] = useState<any[]>([]);
+  const [socialPendingCount, setSocialPendingCount] = useState<number>(0);
+  const [socialReviewEdits, setSocialReviewEdits] = useState<Record<string, { followers?: string; er?: string; note?: string }>>({});
+  const [socialActionLoadingId, setSocialActionLoadingId] = useState<string | null>(null);
   const [auditLogs, setAuditLogs] = useState<any[]>([]);
 
   // Search & Filter States
@@ -192,6 +196,57 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
     }
   }, []);
 
+  const fetchSocialQueue = useCallback(async (status = 'PENDING') => {
+    setLoading(true);
+    try {
+      const res = await fetch(`/api/admin/social-verifications?status=${encodeURIComponent(status)}`, { cache: 'no-store' });
+      const data = await res.json();
+      if (data.success) {
+        setSocialQueue(data.items || []);
+        setSocialPendingCount(Number(data.pendingCount) || 0);
+      }
+    } catch (e: any) {
+      showToast(e.message, 'error');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  const handleReviewSocialBio = async (
+    socialAccountId: string,
+    decision: 'APPROVE' | 'REJECT'
+  ) => {
+    setSocialActionLoadingId(socialAccountId);
+    try {
+      const edits = socialReviewEdits[socialAccountId] || {};
+      const followersNum = edits.followers ? Number(edits.followers) : undefined;
+      const erNum = edits.er ? Number(edits.er) : undefined;
+      const res = await fetch('/api/admin/social-verifications', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          socialAccountId,
+          decision,
+          followers: Number.isFinite(followersNum) ? followersNum : undefined,
+          engagementRate: Number.isFinite(erNum) ? erNum : undefined,
+          note: edits.note,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Action failed');
+      showToast(
+        decision === 'APPROVE'
+          ? 'Creator channel approved and marked Bio Verified!'
+          : 'Submission rejected'
+      );
+      await fetchSocialQueue('PENDING');
+    } catch (err: any) {
+      showToast(err.message, 'error');
+    } finally {
+      setSocialActionLoadingId(null);
+    }
+  };
+
   const fetchCollabThreads = useCallback(async () => {
     setLoading(true);
     try {
@@ -270,8 +325,9 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
     if (activeTab === 'FINANCIALS') fetchTransactions();
     if (activeTab === 'DISPUTES') fetchDisputes();
     if (activeTab === 'MODERATION') fetchModeration();
+    if (activeTab === 'SOCIAL_QUEUE') fetchSocialQueue('PENDING');
     if (activeTab === 'AUDIT') fetchAuditLogs();
-  }, [activeTab, fetchOverview, fetchUsers, fetchCreators, fetchOrgs, fetchCampaigns, fetchCollabThreads, fetchTransactions, fetchDisputes, fetchModeration, fetchAuditLogs]);
+  }, [activeTab, fetchOverview, fetchUsers, fetchCreators, fetchOrgs, fetchCampaigns, fetchCollabThreads, fetchTransactions, fetchDisputes, fetchModeration, fetchSocialQueue, fetchAuditLogs]);
 
   // Logout Handler
   const handleLogout = async () => {
@@ -664,6 +720,7 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
             { id: 'FINANCIALS', label: 'Protection & Financials', icon: CreditCard },
             { id: 'DISPUTES', label: 'Disputes & Governance', icon: Scale, count: overview?.stats?.disputeCount, badgeColor: '#EF4444' },
             { id: 'MODERATION', label: 'Moderation Queue', icon: ShieldAlert, count: overview?.stats?.flaggedCount, badgeColor: '#F59E0B' },
+            { id: 'SOCIAL_QUEUE', label: 'Bio Verification Queue', icon: ShieldCheck, count: socialPendingCount, badgeColor: '#F59E0B' },
             { id: 'AUDIT', label: 'System Audit Log', icon: FileText },
           ].map((item) => {
             const Icon = item.icon;
@@ -723,6 +780,7 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
               if (activeTab === 'FINANCIALS') fetchTransactions();
               if (activeTab === 'DISPUTES') fetchDisputes();
               if (activeTab === 'MODERATION') fetchModeration();
+              if (activeTab === 'SOCIAL_QUEUE') fetchSocialQueue('PENDING');
               if (activeTab === 'AUDIT') fetchAuditLogs();
               showToast('Data refreshed');
             }}
@@ -2126,6 +2184,168 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
                     <tr>
                       <td colSpan={5} style={{ padding: '40px', textAlign: 'center', color: '#64748B' }}>
                         Zero flagged anti-circumvention violations in queue.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {/* =========================================================
+            TAB 8B: SOCIAL BIO CODE VERIFICATION QUEUE
+           ========================================================= */}
+        {activeTab === 'SOCIAL_QUEUE' && (
+          <div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
+              <div>
+                <h1 style={{ fontSize: '22px', fontWeight: 800, margin: 0 }}>Bio Code Verification Queue</h1>
+                <p style={{ fontSize: '13px', color: '#64748B', margin: '4px 0 0 0' }}>
+                  Manual backup queue for creators whose Instagram/Facebook Bio Code lookup was login-walled on cloud servers. Open the profile link, confirm the code matches, and approve.
+                </p>
+              </div>
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <button
+                  onClick={() => fetchSocialQueue('PENDING')}
+                  style={{ background: '#EFF6FF', border: '1px solid #BFDBFE', color: '#0052FF', padding: '7px 14px', borderRadius: '8px', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}
+                >
+                  Pending Only
+                </button>
+                <button
+                  onClick={() => fetchSocialQueue('ALL')}
+                  style={{ background: '#F8FAFC', border: '1px solid #CBD5E1', color: '#475569', padding: '7px 14px', borderRadius: '8px', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}
+                >
+                  Show History
+                </button>
+              </div>
+            </div>
+
+            <div className="admin-table-container">
+              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
+                <thead>
+                  <tr style={{ background: '#F8FAFC', borderBottom: '1px solid #E2E8F0', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>
+                    <th style={{ padding: '14px 16px' }}>Creator</th>
+                    <th style={{ padding: '14px 16px' }}>Channel &amp; Bio Code</th>
+                    <th style={{ padding: '14px 16px' }}>Observed Stats (Optional)</th>
+                    <th style={{ padding: '14px 16px' }}>Status</th>
+                    <th style={{ padding: '14px 16px', textAlign: 'right' }}>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {socialQueue.map((item) => {
+                    const rowEdit = socialReviewEdits[item.id] || {};
+                    const busy = socialActionLoadingId === item.id;
+                    return (
+                      <tr key={item.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
+                        <td style={{ padding: '14px 16px' }}>
+                          <div style={{ fontWeight: 700, color: '#0F172A' }}>{item.creatorName}</div>
+                          <div style={{ fontSize: '11.5px', color: '#64748B' }}>{item.creatorEmail || `@${item.creatorUsername}`}</div>
+                        </td>
+                        <td style={{ padding: '14px 16px' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                            <span style={{ fontSize: '11px', fontWeight: 800, background: '#EFF6FF', color: '#0052FF', padding: '2px 8px', borderRadius: '6px' }}>
+                              {item.platform}
+                            </span>
+                            <span style={{ fontWeight: 700 }}>{item.username}</span>
+                            {item.profileUrl && (
+                              <a
+                                href={item.profileUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                style={{ fontSize: '11.5px', fontWeight: 700, color: '#0052FF', textDecoration: 'underline' }}
+                              >
+                                Open Profile &rarr;
+                              </a>
+                            )}
+                          </div>
+                          {item.expectedBioCode && (
+                            <div style={{ marginTop: '5px', fontSize: '12px', color: '#475569' }}>
+                              Expected code:{' '}
+                              <code style={{ background: '#F1F5F9', padding: '2px 7px', borderRadius: '6px', fontWeight: 800, color: '#0F172A' }}>
+                                {item.expectedBioCode}
+                              </code>
+                            </div>
+                          )}
+                        </td>
+                        <td style={{ padding: '14px 16px' }}>
+                          {item.connectionStatus === 'PENDING' ? (
+                            <div style={{ display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap' }}>
+                              <input
+                                type="number"
+                                min="0"
+                                placeholder="Followers"
+                                value={rowEdit.followers ?? ''}
+                                onChange={(e) =>
+                                  setSocialReviewEdits((prev) => ({
+                                    ...prev,
+                                    [item.id]: { ...prev[item.id], followers: e.target.value },
+                                  }))
+                                }
+                                style={{ width: '92px', padding: '5px 8px', borderRadius: '6px', border: '1px solid #CBD5E1', fontSize: '12px' }}
+                              />
+                              <input
+                                type="number"
+                                min="0"
+                                step="0.1"
+                                placeholder="ER %"
+                                value={rowEdit.er ?? ''}
+                                onChange={(e) =>
+                                  setSocialReviewEdits((prev) => ({
+                                    ...prev,
+                                    [item.id]: { ...prev[item.id], er: e.target.value },
+                                  }))
+                                }
+                                style={{ width: '68px', padding: '5px 8px', borderRadius: '6px', border: '1px solid #CBD5E1', fontSize: '12px' }}
+                              />
+                            </div>
+                          ) : (
+                            <span style={{ fontSize: '12px', color: '#475569', fontWeight: 600 }}>
+                              {Number(item.audienceSize || 0).toLocaleString()} followers &bull; {Number(item.engagementRate || 0).toFixed(1)}% ER
+                            </span>
+                          )}
+                        </td>
+                        <td style={{ padding: '14px 16px' }}>
+                          <span style={{
+                            fontSize: '11px',
+                            fontWeight: 700,
+                            padding: '3px 8px',
+                            borderRadius: '6px',
+                            background: item.connectionStatus === 'CONNECTED' ? '#DCFCE7' : item.connectionStatus === 'PENDING' ? '#FEF3C7' : '#F1F5F9',
+                            color: item.connectionStatus === 'CONNECTED' ? '#15803D' : item.connectionStatus === 'PENDING' ? '#B45309' : '#64748B',
+                          }}>
+                            {item.connectionStatus}
+                          </span>
+                        </td>
+                        <td style={{ padding: '14px 16px', textAlign: 'right' }}>
+                          {item.connectionStatus === 'PENDING' ? (
+                            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '6px' }}>
+                              <button
+                                disabled={busy}
+                                onClick={() => handleReviewSocialBio(item.id, 'APPROVE')}
+                                style={{ background: '#059669', color: '#FFFFFF', border: 'none', padding: '6px 12px', borderRadius: '6px', fontSize: '11.5px', fontWeight: 700, cursor: busy ? 'not-allowed' : 'pointer' }}
+                              >
+                                Verify &amp; Approve
+                              </button>
+                              <button
+                                disabled={busy}
+                                onClick={() => handleReviewSocialBio(item.id, 'REJECT')}
+                                style={{ background: '#F1F5F9', border: '1px solid #CBD5E1', color: '#DC2626', padding: '6px 10px', borderRadius: '6px', fontSize: '11.5px', fontWeight: 600, cursor: busy ? 'not-allowed' : 'pointer' }}
+                              >
+                                Reject
+                              </button>
+                            </div>
+                          ) : (
+                            <span style={{ fontSize: '11.5px', color: '#64748B' }}>Reviewed</span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                  {socialQueue.length === 0 && !loading && (
+                    <tr>
+                      <td colSpan={5} style={{ padding: '40px', textAlign: 'center', color: '#64748B' }}>
+                        No pending Bio Code verification requests in queue.
                       </td>
                     </tr>
                   )}

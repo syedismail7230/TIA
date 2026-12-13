@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import {
   BIO_VERIFICATION_PLATFORMS,
+  buildPendingReviewSnapshot,
+  generateBioVerificationCode,
   getAllBioVerificationCodes,
   refreshBioVerifiedSnapshot,
   verifyBioOwnership,
@@ -17,6 +19,7 @@ import {
 import type { SupportedSocialProvider } from '@/lib/social/types';
 
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
 
 function isSupportedPlatform(value: unknown): value is SupportedSocialProvider {
   return (
@@ -68,7 +71,7 @@ export async function POST(request: Request) {
     const body = (await request.json().catch(() => null)) as {
       platform?: string;
       handleOrUrl?: string;
-      action?: 'verify' | 'refresh';
+      action?: 'verify' | 'refresh' | 'submit_review';
     } | null;
 
     const rawPlatform = body?.platform?.toLowerCase();
@@ -118,6 +121,35 @@ export async function POST(request: Request) {
       );
     }
 
+    if (body?.action === 'submit_review') {
+      try {
+        const expectedCode = generateBioVerificationCode(userId, rawPlatform);
+        const pendingSnapshot = buildPendingReviewSnapshot({
+          platform: rawPlatform,
+          handleOrUrl,
+          bioCode: expectedCode,
+        });
+        const persisted = await upsertSocialAnalyticsSnapshot(userId, pendingSnapshot);
+        return NextResponse.json({
+          verified: false,
+          pendingReview: true,
+          platform: rawPlatform,
+          expectedCode,
+          snapshot: persisted,
+        });
+      } catch (err) {
+        return NextResponse.json(
+          {
+            verified: false,
+            errorCode: 'INVALID_HANDLE',
+            errorMessage:
+              err instanceof Error ? err.message : 'Enter a valid handle or public URL.',
+          },
+          { status: 400 }
+        );
+      }
+    }
+
     const outcome = await verifyBioOwnership({
       userId,
       platform: rawPlatform,
@@ -134,9 +166,15 @@ export async function POST(request: Request) {
               ? 429
               : 422;
 
+      const canFallbackToReview =
+        outcome.errorCode === 'LOGIN_WALL' ||
+        outcome.errorCode === 'RATE_LIMITED' ||
+        outcome.errorCode === 'FETCH_FAILED';
+
       return NextResponse.json(
         {
           verified: false,
+          canFallbackToReview,
           platform: outcome.platform,
           expectedCode: outcome.expectedCode,
           errorCode: outcome.errorCode,

@@ -447,6 +447,327 @@ const BROWSER_HEADERS: Record<string, string> = {
   ...PUBLIC_META_HEADERS,
 };
 
+const BRIGHTDATA_TIMEOUT_MS = 25_000;
+const BRIGHTDATA_MCP_URL = 'https://mcp.brightdata.com/mcp';
+const BRIGHTDATA_IG_DATASET_ID = 'gd_l1vikfch901nx3by4';
+const BRIGHTDATA_FB_DATASET_ID = 'gd_mf124a0511bauquyow';
+
+function getBrightDataToken(): string | undefined {
+  return (
+    process.env.BRIGHTDATA_API_KEY?.trim() ||
+    process.env.BRIGHTDATA_API_TOKEN?.trim() ||
+    undefined
+  );
+}
+
+function parseBrightDataMcpText(rawSseOrJson: string): string {
+  const dataLines = rawSseOrJson
+    .split(/\r?\n/)
+    .filter((line) => line.startsWith('data: '))
+    .map((line) => line.slice(6).trim());
+
+  const payloadStr =
+    dataLines.length > 0 ? dataLines[dataLines.length - 1]! : rawSseOrJson.trim();
+  const parsed = JSON.parse(payloadStr) as {
+    error?: { message?: string };
+    result?: { content?: Array<{ type?: string; text?: string }>; isError?: boolean };
+  };
+
+  if (parsed.error?.message) {
+    throw new Error(parsed.error.message);
+  }
+  const text = parsed.result?.content?.[0]?.text || '';
+  if (parsed.result?.isError) {
+    throw new Error(text || 'Bright Data tool returned an error.');
+  }
+
+  // Strip Bright Data SECURITY NOTICE / UNTRUSTED marker envelope if present
+  const beginIdx = text.indexOf('BEGIN=====\n');
+  if (beginIdx !== -1) {
+    const start = beginIdx + 'BEGIN=====\n'.length;
+    const endIdx = text.lastIndexOf('\n=====UNTRUSTED_');
+    return endIdx > start ? text.slice(start, endIdx) : text.slice(start);
+  }
+  return text;
+}
+
+async function callBrightDataMcp(params: {
+  apiKey: string;
+  method: string;
+  rpcParams: Record<string, unknown>;
+  sessionId?: string;
+  fetchImpl: typeof fetch;
+}): Promise<{ sessionId?: string; text: string }> {
+  const endpoint = `${BRIGHTDATA_MCP_URL}?token=${encodeURIComponent(params.apiKey)}`;
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    Accept: 'application/json, text/event-stream',
+  };
+  if (params.sessionId) {
+    headers['mcp-session-id'] = params.sessionId;
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), BRIGHTDATA_TIMEOUT_MS);
+  try {
+    const res = await params.fetchImpl(endpoint, {
+      method: 'POST',
+      headers,
+      signal: controller.signal,
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: Date.now(),
+        method: params.method,
+        params: params.rpcParams,
+      }),
+    });
+
+    if (!res.ok) {
+      throw new Error(`Bright Data HTTP ${res.status}`);
+    }
+
+    const raw = await res.text();
+    return {
+      sessionId: res.headers.get('mcp-session-id') || params.sessionId,
+      text: parseBrightDataMcpText(raw),
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function fetchViaBrightData(
+  platform: 'instagram' | 'facebook',
+  target: ParsedSocialTarget,
+  fetchImpl: typeof fetch = fetch
+): Promise<FetchedPublicProfile | null> {
+  const apiKey = getBrightDataToken();
+  if (!apiKey) return null;
+
+  try {
+    const init = await callBrightDataMcp({
+      apiKey,
+      method: 'initialize',
+      rpcParams: {
+        protocolVersion: '2024-11-05',
+        capabilities: {},
+        clientInfo: { name: 'tia-bio-verifier', version: '1.0' },
+      },
+      fetchImpl,
+    });
+    const sessionId = init.sessionId;
+
+    const datasetId =
+      platform === 'instagram' ? BRIGHTDATA_IG_DATASET_ID : BRIGHTDATA_FB_DATASET_ID;
+
+    const runRes = await callBrightDataMcp({
+      apiKey,
+      sessionId,
+      method: 'tools/call',
+      rpcParams: {
+        name: 'run_scraper',
+        arguments: {
+          dataset_id: datasetId,
+          method: 'collect_by_url',
+          input: [{ url: target.profileUrl }],
+        },
+      },
+      fetchImpl,
+    });
+
+    let scraperPayload = JSON.parse(runRes.text) as {
+      snapshot_id?: string;
+      status?: string;
+      data?: Array<Record<string, unknown>>;
+    };
+
+    // Poll briefly if Bright Data returned an async snapshot_id still in progress
+    if (
+      (!Array.isArray(scraperPayload.data) || scraperPayload.data.length === 0) &&
+      scraperPayload.snapshot_id
+    ) {
+      for (let attempt = 0; attempt < 4; attempt++) {
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+        const progRes = await callBrightDataMcp({
+          apiKey,
+          sessionId,
+          method: 'tools/call',
+          rpcParams: {
+            name: 'get_scraper_progress',
+            arguments: { snapshot_id: scraperPayload.snapshot_id },
+          },
+          fetchImpl,
+        });
+        const progJson = JSON.parse(progRes.text) as { status?: string };
+        if (progJson.status === 'ready') {
+          const dataRes = await callBrightDataMcp({
+            apiKey,
+            sessionId,
+            method: 'tools/call',
+            rpcParams: {
+              name: 'get_scraper_results',
+              arguments: { snapshot_id: scraperPayload.snapshot_id },
+            },
+            fetchImpl,
+          });
+          const rawResults = JSON.parse(dataRes.text) as
+            | Array<Record<string, unknown>>
+            | { data?: Array<Record<string, unknown>> };
+          scraperPayload = {
+            status: 'ready',
+            data: Array.isArray(rawResults) ? rawResults : rawResults.data || [],
+          };
+          break;
+        }
+        if (progJson.status === 'failed') break;
+      }
+    }
+
+    const row = Array.isArray(scraperPayload.data) ? scraperPayload.data[0] : undefined;
+    if (row && !row.error) {
+      if (platform === 'instagram') {
+        const handleRaw =
+          (typeof row.account === 'string' && row.account) || target.lookupValue;
+        const followers = Number(row.followers ?? row.followers_count) || 0;
+        const postsRaw = Array.isArray(row.posts)
+          ? (row.posts as Array<Record<string, unknown>>)
+          : [];
+
+        const recentContent: NormalizedContentItem[] = postsRaw.slice(0, 6).map((p, idx) => {
+          const likes = Number(p.likes ?? p.likes_count) || 0;
+          const comments = Number(p.num_comments ?? p.comments_count ?? p.comments) || 0;
+          const views = Number(p.video_view_count ?? p.views ?? p.play_count) || 0;
+          const caption = typeof p.caption === 'string' ? p.caption : '';
+          const er =
+            followers > 0 ? Number((((likes + comments) / followers) * 100).toFixed(2)) : 0;
+
+          return {
+            id: String(p.id || p.shortcode || `bd_ig_${idx}`),
+            platform: 'instagram',
+            title: caption ? caption.slice(0, 90) : 'Instagram Post',
+            mediaType: views > 0 || p.content_type === 'Video' ? 'REELS' : 'IMAGE',
+            url: typeof p.url === 'string' ? p.url : target.profileUrl,
+            thumbnailUrl: typeof p.image_url === 'string' ? p.image_url : undefined,
+            publishedAt:
+              typeof p.datetime === 'string' ? p.datetime : new Date().toISOString(),
+            views,
+            likes,
+            comments,
+            shares: 0,
+            engagementRate: er,
+          };
+        });
+
+        const totalViews = recentContent.reduce((sum, item) => sum + item.views, 0);
+        return {
+          platform: 'instagram',
+          accountId: String(row.id || row.fbid || handleRaw),
+          handle: `@${handleRaw.replace(/^@/, '')}`,
+          displayName:
+            (typeof row.full_name === 'string' && row.full_name) || `@${handleRaw}`,
+          bio:
+            (typeof row.biography === 'string' && row.biography) ||
+            (typeof row.bio === 'string' ? row.bio : ''),
+          profileUrl: `https://www.instagram.com/${handleRaw.replace(/^@/, '')}/`,
+          profileImageUrl:
+            typeof row.profile_image_link === 'string' ? row.profile_image_link : undefined,
+          followers,
+          totalViews,
+          contentCount: Number(row.posts_count) || undefined,
+          recentContent,
+          source: 'brightdata_instagram_profile',
+        };
+      }
+
+      // Facebook Pages & Profiles
+      const pageName =
+        (typeof row.page_name === 'string' && row.page_name) ||
+        (typeof row.name === 'string' && row.name) ||
+        (typeof row.title === 'string' && row.title) ||
+        target.handle;
+      const fbBio = [row.about, row.intro, row.bio, row.description, row.page_intro]
+        .filter((v): v is string => typeof v === 'string' && v.trim().length > 0)
+        .join('\n');
+      const fbFollowers =
+        parseCompactCount(
+          (row.followers as string | number | undefined) ??
+            (row.followers_count as string | number | undefined) ??
+            (row.likes as string | number | undefined) ??
+            (row.likes_count as string | number | undefined)
+        ) || 0;
+
+      return {
+        platform: 'facebook',
+        accountId: String(row.page_id || row.id || target.lookupValue),
+        handle: target.handle,
+        displayName: pageName,
+        bio: fbBio,
+        profileUrl:
+          (typeof row.url === 'string' && row.url) || target.profileUrl,
+        profileImageUrl:
+          (typeof row.avatar_image_url === 'string' && row.avatar_image_url) ||
+          (typeof row.profile_image_link === 'string' && row.profile_image_link) ||
+          undefined,
+        followers: fbFollowers,
+        totalViews: 0,
+        recentContent: [],
+        source: 'brightdata_facebook_page',
+      };
+    }
+
+    // Secondary Bright Data fallback: web_fetch HTML parser
+    const wfRes = await callBrightDataMcp({
+      apiKey,
+      sessionId,
+      method: 'tools/call',
+      rpcParams: {
+        name: 'web_fetch',
+        arguments: { url: target.profileUrl, format: 'html' },
+      },
+      fetchImpl,
+    });
+    const wfJson = JSON.parse(wfRes.text) as { title?: string; content?: string };
+    const html = wfJson.content || '';
+    if (html) {
+      const meta = extractMetaTags(html);
+      const metaDesc = meta.description || '';
+      const ogDesc = meta['og:description'] || '';
+      const combinedMeta = [metaDesc, ogDesc].filter(Boolean).join('\n');
+      const followerMatch = combinedMeta.match(/([\d.,]+\s*[KMB]?)\s+(?:Followers?|likes?)/i);
+      const followers = followerMatch?.[1] ? parseCompactCount(followerMatch[1]) : 0;
+      const metaBioMatch = metaDesc.match(/on Instagram:\s*"([\s\S]*)"$/i);
+      const bio = [metaBioMatch?.[1] || '', metaDesc, ogDesc]
+        .filter((v, idx, arr) => Boolean(v) && arr.indexOf(v) === idx)
+        .join('\n');
+
+      if (bio || (wfJson.title && !/^log\s*in/i.test(wfJson.title))) {
+        return {
+          platform,
+          accountId: target.lookupValue,
+          handle: target.handle,
+          displayName:
+            (wfJson.title || meta['og:title'] || target.handle)
+              .replace(/\s*\(@[^)]+\)\s*[•·-]\s*Instagram.*$/i, '')
+              .replace(/\s*\|\s*Facebook$/i, '')
+              .trim() || target.handle,
+          bio,
+          profileUrl: target.profileUrl,
+          profileImageUrl: meta['og:image'],
+          followers,
+          totalViews: 0,
+          recentContent: [],
+          source: 'brightdata_web_fetch',
+        };
+      }
+    }
+  } catch (err) {
+    console.warn(`[BrightData ${platform}] fallback error:`, err);
+    return null;
+  }
+
+  return null;
+}
+
 class PublicFetchError extends Error {
   constructor(
     public readonly code: Exclude<BioVerificationErrorCode, 'CODE_NOT_FOUND'>,
@@ -616,7 +937,8 @@ async function fetchYouTubePublicProfile(
 
 async function fetchInstagramPublicProfile(
   target: ParsedSocialTarget,
-  fetchImpl: typeof fetch = fetch
+  fetchImpl: typeof fetch = fetch,
+  allowThirdPartyLookup = true
 ): Promise<FetchedPublicProfile> {
   const username = target.lookupValue;
 
@@ -808,17 +1130,26 @@ async function fetchInstagramPublicProfile(
     // Fall through to explicit LOGIN_WALL error below
   }
 
+  // 3. Production fallback: Bright Data free-tier lookup when direct cloud IP is login-walled
+  if (allowThirdPartyLookup) {
+    const bdProfile = await fetchViaBrightData('instagram', target, fetchImpl);
+    if (bdProfile) {
+      return bdProfile;
+    }
+  }
+
   throw new PublicFetchError(
     'LOGIN_WALL',
     sawLoginWall
-      ? 'Instagram blocked unauthenticated public lookup with a login wall from this server IP. Ensure your profile is Public and retry in a few moments.'
-      : 'Instagram did not expose public profile bio metadata from this server IP (datacenter IP restriction or login wall).'
+      ? 'Instagram blocked automated lookup from this server IP. Click "Submit for Manual Bio Check" below for fast free verification.'
+      : 'Instagram did not expose public profile metadata from this server. Click "Submit for Manual Bio Check" below for fast free verification.'
   );
 }
 
 async function fetchFacebookPublicProfile(
   target: ParsedSocialTarget,
-  fetchImpl: typeof fetch = fetch
+  fetchImpl: typeof fetch = fetch,
+  allowThirdPartyLookup = true
 ): Promise<FetchedPublicProfile> {
   const urlsToTry = [
     target.profileUrl,
@@ -908,10 +1239,18 @@ async function fetchFacebookPublicProfile(
       `Facebook Page "${target.handle}" was not found or is not publicly visible.`
     );
   }
+
+  if (allowThirdPartyLookup) {
+    const bdProfile = await fetchViaBrightData('facebook', target, fetchImpl);
+    if (bdProfile) {
+      return bdProfile;
+    }
+  }
+
   if (lastLoginWall) {
     throw new PublicFetchError(
       'LOGIN_WALL',
-      'Facebook blocked unauthenticated public page lookup with a login wall from this server IP. Confirm your Page is published as Public and retry.'
+      'Facebook blocked automated lookup from this server IP. Click "Submit for Manual Bio Check" below for fast free verification.'
     );
   }
 
@@ -1041,20 +1380,55 @@ async function fetchXPublicProfile(
 export async function fetchPublicSocialProfile(
   platform: SupportedSocialProvider,
   rawHandleOrUrl: string,
-  fetchImpl: typeof fetch = fetch
+  fetchImpl: typeof fetch = fetch,
+  options: { allowThirdPartyLookup?: boolean } = {}
 ): Promise<FetchedPublicProfile> {
   const target = parseSocialHandleOrUrl(platform, rawHandleOrUrl);
+  const allowThirdParty = options.allowThirdPartyLookup ?? true;
 
   switch (platform) {
     case 'youtube':
       return fetchYouTubePublicProfile(target, fetchImpl);
     case 'instagram':
-      return fetchInstagramPublicProfile(target, fetchImpl);
+      return fetchInstagramPublicProfile(target, fetchImpl, allowThirdParty);
     case 'facebook':
-      return fetchFacebookPublicProfile(target, fetchImpl);
+      return fetchFacebookPublicProfile(target, fetchImpl, allowThirdParty);
     case 'x':
       return fetchXPublicProfile(target, fetchImpl);
   }
+}
+
+export function buildPendingReviewSnapshot(params: {
+  platform: SupportedSocialProvider;
+  handleOrUrl: string;
+  bioCode: string;
+}): NormalizedSocialAnalytics {
+  const target = parseSocialHandleOrUrl(params.platform, params.handleOrUrl);
+  const now = new Date().toISOString();
+
+  return {
+    platform: params.platform,
+    status: 'pending_review',
+    accountId: target.lookupValue,
+    handle: target.handle,
+    displayName: target.handle,
+    profileUrl: target.profileUrl,
+    followers: 0,
+    totalViews: 0,
+    engagementMetrics: {
+      engagementRate: 0,
+    },
+    recentContent: [],
+    grantedScopes: ['bio_code_pending_review'],
+    syncedAt: now,
+    metadata: {
+      authSource: 'bio_code',
+      bioCode: params.bioCode,
+      pendingReview: true,
+      submittedAt: now,
+      requestedInput: params.handleOrUrl.trim(),
+    },
+  };
 }
 
 export function buildBioVerifiedSnapshot(params: {
@@ -1189,7 +1563,8 @@ export async function refreshBioVerifiedSnapshot(params: {
     const fresh = await fetchPublicSocialProfile(
       existing.platform,
       target,
-      params.fetchImpl ?? fetch
+      params.fetchImpl ?? fetch,
+      { allowThirdPartyLookup: false }
     );
     const updated = buildBioVerifiedSnapshot({
       profile: {

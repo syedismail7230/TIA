@@ -763,10 +763,13 @@ interface BioVerifyPanelProps {
   inputValue: string;
   copied: boolean;
   verifying: boolean;
+  submittingReview?: boolean;
+  canSubmitManualReview?: boolean;
   error?: string;
   onInputChange: (value: string) => void;
   onCopyCode: () => void;
   onVerify: () => void;
+  onSubmitManualReview?: () => void;
   onCancel?: () => void;
 }
 
@@ -776,10 +779,13 @@ function BioVerifyPanel({
   inputValue,
   copied,
   verifying,
+  submittingReview,
+  canSubmitManualReview,
   error,
   onInputChange,
   onCopyCode,
   onVerify,
+  onSubmitManualReview,
   onCancel,
 }: BioVerifyPanelProps) {
   return (
@@ -894,7 +900,7 @@ function BioVerifyPanel({
           <button
             type="button"
             onClick={onVerify}
-            disabled={verifying || !inputValue.trim()}
+            disabled={verifying || submittingReview || !inputValue.trim()}
             style={{
               padding: '9px 18px',
               backgroundColor: '#0052FF',
@@ -903,12 +909,12 @@ function BioVerifyPanel({
               borderRadius: '9999px',
               fontSize: '12.5px',
               fontWeight: 700,
-              cursor: verifying || !inputValue.trim() ? 'not-allowed' : 'pointer',
-              opacity: verifying || !inputValue.trim() ? 0.7 : 1,
+              cursor: verifying || submittingReview || !inputValue.trim() ? 'not-allowed' : 'pointer',
+              opacity: verifying || submittingReview || !inputValue.trim() ? 0.7 : 1,
               boxShadow: '0 4px 12px rgba(0, 82, 255, 0.2)',
             }}
           >
-            {verifying ? 'Checking Bio...' : 'Verify Bio Code'}
+            {verifying ? 'Verifying Profile...' : 'Verify Bio Code'}
           </button>
         </div>
       </div>
@@ -917,9 +923,9 @@ function BioVerifyPanel({
         <div
           style={{
             display: 'flex',
-            alignItems: 'flex-start',
-            gap: '6px',
-            padding: '9px 11px',
+            flexDirection: 'column',
+            gap: '8px',
+            padding: '10px 12px',
             borderRadius: '10px',
             backgroundColor: '#FEF2F2',
             border: '1px solid #FECACA',
@@ -929,8 +935,34 @@ function BioVerifyPanel({
             lineHeight: 1.4,
           }}
         >
-          <AlertCircle size={14} style={{ flexShrink: 0, marginTop: '2px' }} />
-          <span>{error}</span>
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '6px' }}>
+            <AlertCircle size={14} style={{ flexShrink: 0, marginTop: '2px' }} />
+            <span>{error}</span>
+          </div>
+          {canSubmitManualReview && onSubmitManualReview && (
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', paddingTop: '6px', borderTop: '1px solid #FECACA' }}>
+              <span style={{ fontSize: '11.5px', color: '#7F1D1D', fontWeight: 500 }}>
+                Need instant fallback? Submit your handle &amp; Bio Code to our admin team:
+              </span>
+              <button
+                type="button"
+                onClick={onSubmitManualReview}
+                disabled={Boolean(submittingReview || !inputValue.trim())}
+                style={{
+                  padding: '6px 14px',
+                  borderRadius: '9999px',
+                  backgroundColor: '#0F172A',
+                  color: '#FFFFFF',
+                  border: 'none',
+                  fontSize: '11.5px',
+                  fontWeight: 700,
+                  cursor: submittingReview ? 'not-allowed' : 'pointer',
+                }}
+              >
+                {submittingReview ? 'Submitting...' : 'Submit for Manual Bio Check'}
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>
@@ -980,6 +1012,12 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
   const [expandedVerifyPlatform, setExpandedVerifyPlatform] = useState<PlatformKey | null>(null);
   const [copiedCodePlatform, setCopiedCodePlatform] = useState<PlatformKey | null>(null);
   const [cardErrors, setCardErrors] = useState<Partial<Record<PlatformKey, string>>>({});
+  const [fallbackEligiblePlatforms, setFallbackEligiblePlatforms] = useState<
+    Partial<Record<PlatformKey, boolean>>
+  >({});
+  const [submittingReviewPlatform, setSubmittingReviewPlatform] = useState<PlatformKey | null>(
+    null
+  );
   const [syncingPlatform, setSyncingPlatform] = useState<PlatformKey | 'all' | null>(null);
   const [connectingPlatform, setConnectingPlatform] = useState<PlatformKey | null>(null);
   const [selectedInsightsPlatform, setSelectedInsightsPlatform] = useState<PlatformKey | null>(null);
@@ -1266,6 +1304,7 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
       delete next[platform];
       return next;
     });
+    setFallbackEligiblePlatforms((prev) => ({ ...prev, [platform]: false }));
 
     try {
       const res = await fetch('/api/social/bio', {
@@ -1275,6 +1314,7 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
       });
       const data = (await res.json()) as {
         verified?: boolean;
+        canFallbackToReview?: boolean;
         expectedCode?: string;
         snapshot?: NormalizedSocialAnalytics;
         errorMessage?: string;
@@ -1288,6 +1328,9 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
         const msg =
           data.errorMessage || 'Could not confirm the Bio Code on that public profile.';
         setCardErrors((prev) => ({ ...prev, [platform]: msg }));
+        if (data.canFallbackToReview) {
+          setFallbackEligiblePlatforms((prev) => ({ ...prev, [platform]: true }));
+        }
         setBannerMessage({ type: 'error', text: msg });
         return;
       }
@@ -1317,6 +1360,64 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
       setBannerMessage({ type: 'error', text: msg });
     } finally {
       setConnectingPlatform(null);
+    }
+  };
+
+  const handleSubmitManualReview = async (platform: PlatformKey) => {
+    if (!user) return;
+    const handleOrUrl = (
+      bioInputs[platform] ||
+      snapshots[platform]?.profileUrl ||
+      snapshots[platform]?.handle ||
+      ''
+    ).trim();
+    if (!handleOrUrl) {
+      setCardErrors((prev) => ({
+        ...prev,
+        [platform]: 'Enter your channel @handle or profile URL first.',
+      }));
+      return;
+    }
+
+    setSubmittingReviewPlatform(platform);
+    setBannerMessage(null);
+    try {
+      const res = await fetch('/api/social/bio', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ platform, handleOrUrl, action: 'submit_review' }),
+      });
+      const data = (await res.json()) as {
+        pendingReview?: boolean;
+        expectedCode?: string;
+        snapshot?: NormalizedSocialAnalytics;
+        errorMessage?: string;
+      };
+
+      if (!res.ok || !data.pendingReview || !data.snapshot) {
+        throw new Error(data.errorMessage || 'Could not submit for review.');
+      }
+
+      const pendingSnap = data.snapshot;
+      setSnapshots((prev) => ({ ...prev, [platform]: pendingSnap }));
+      setExpandedVerifyPlatform(null);
+      setFallbackEligiblePlatforms((prev) => ({ ...prev, [platform]: false }));
+      setCardErrors((prev) => {
+        const next = { ...prev };
+        delete next[platform];
+        return next;
+      });
+
+      setBannerMessage({
+        type: 'info',
+        text: `${PLATFORM_CARDS.find((c) => c.key === platform)?.title || platform} submitted (${pendingSnap.handle})! Keep ${data.expectedCode || bioCodes[platform] || 'your Bio Code'} in your bio while an admin verifies it.`,
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Unable to submit review request.';
+      setCardErrors((prev) => ({ ...prev, [platform]: msg }));
+      setBannerMessage({ type: 'error', text: msg });
+    } finally {
+      setSubmittingReviewPlatform(null);
     }
   };
 
@@ -1736,12 +1837,15 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
                 inputValue={bioInputs[selectedCard.key] || ''}
                 copied={copiedCodePlatform === selectedCard.key}
                 verifying={connectingPlatform === selectedCard.key}
+                submittingReview={submittingReviewPlatform === selectedCard.key}
+                canSubmitManualReview={Boolean(fallbackEligiblePlatforms[selectedCard.key])}
                 error={cardErrors[selectedCard.key]}
                 onInputChange={(val) =>
                   setBioInputs((prev) => ({ ...prev, [selectedCard.key]: val }))
                 }
                 onCopyCode={() => void handleCopyBioCode(selectedCard.key)}
                 onVerify={() => void handleVerifyBioCode(selectedCard.key)}
+                onSubmitManualReview={() => void handleSubmitManualReview(selectedCard.key)}
               />
             </div>
           </div>
@@ -2449,6 +2553,7 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
           {PLATFORM_CARDS.map((card) => {
             const snapshot = snapshots[card.key];
+            const isPendingReview = snapshot?.status === 'pending_review';
             const hasConnection =
               Boolean(snapshot && snapshot.status === 'connected') ||
               linkedProviders.includes(card.key);
@@ -2477,9 +2582,11 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
                   boxShadow: '0 8px 26px rgba(15, 23, 42, 0.045)',
                   border: isConnected
                     ? '1px solid #DBEAFE'
-                    : isExpanded
-                      ? '1px solid #93C5FD'
-                      : '1px solid rgba(241, 245, 249, 0.9)',
+                    : isPendingReview
+                      ? '1px solid #FDE68A'
+                      : isExpanded
+                        ? '1px solid #93C5FD'
+                        : '1px solid rgba(241, 245, 249, 0.9)',
                   cursor: 'pointer',
                   display: 'flex',
                   flexDirection: 'column',
@@ -2507,20 +2614,25 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
                       <span style={{ fontSize: '15px', fontWeight: 700, color: '#0F172A', letterSpacing: '-0.01em' }}>
                         {card.title}
                       </span>
-                      {!hasConnection ? (
-                        <span style={{ fontSize: '11.5px', fontWeight: 600, color: '#94A3B8' }}>
-                          Not linked
-                        </span>
-                      ) : (
+                      {isConnected ? (
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11.5px', fontWeight: 700, color: '#15803D' }}>
                           <ShieldCheck size={12} />
                           <span>Bio Verified</span>
                         </span>
+                      ) : isPendingReview ? (
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11.5px', fontWeight: 700, color: '#B45309' }}>
+                          <AlertCircle size={12} />
+                          <span>Pending Review</span>
+                        </span>
+                      ) : (
+                        <span style={{ fontSize: '11.5px', fontWeight: 600, color: '#94A3B8' }}>
+                          Not linked
+                        </span>
                       )}
                     </div>
                     <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {hasConnection && connectedHandle ? (
-                        <span style={{ color: '#0052FF', fontWeight: 700 }}>
+                      {(hasConnection || isPendingReview) && connectedHandle ? (
+                        <span style={{ color: isPendingReview ? '#B45309' : '#0052FF', fontWeight: 700 }}>
                           {connectedHandle.startsWith('@') || connectedHandle.includes(' ')
                             ? connectedHandle
                             : `@${connectedHandle}`}
@@ -2535,45 +2647,101 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
                 {/* Card Bottom Action Row */}
                 <div onClick={(e) => e.stopPropagation()} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                   {!hasConnection ? (
-                    <>
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '8px' }}>
-                        <button
-                          type="button"
-                          onClick={() => handleConnect(card.key)}
-                          disabled={!isSignedIn || connectingPlatform !== null}
-                          style={{
-                            padding: '8px 20px',
-                            backgroundColor: isExpanded ? '#EFF6FF' : '#0052FF',
-                            color: isExpanded ? '#0052FF' : '#FFFFFF',
-                            border: isExpanded ? '1px solid #BFDBFE' : 'none',
-                            borderRadius: '9999px',
-                            fontSize: '12.5px',
-                            fontWeight: 700,
-                            cursor: !isSignedIn || connectingPlatform !== null ? 'not-allowed' : 'pointer',
-                            boxShadow: isExpanded ? 'none' : '0 4px 12px rgba(0, 82, 255, 0.22)',
-                          }}
-                        >
-                          {isExpanded ? 'Hide Verification' : 'Verify via Bio Code'}
-                        </button>
+                    isPendingReview && !isExpanded ? (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', padding: '12px', borderRadius: '14px', backgroundColor: '#FFFBEB', border: '1px solid #FDE68A' }}>
+                        <div style={{ fontSize: '12px', color: '#92400E', fontWeight: 600, lineHeight: 1.45 }}>
+                          Submitted for quick manual Bio Code verification. Please keep{' '}
+                          <code style={{ fontWeight: 800, backgroundColor: '#FEF3C7', padding: '1px 6px', borderRadius: '5px' }}>
+                            {(typeof snapshot?.metadata?.bioCode === 'string' && snapshot.metadata.bioCode) || bioCodes[card.key] || 'your Bio Code'}
+                          </code>{' '}
+                          in your bio until approved.
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setBioInputs((prev) => ({
+                                ...prev,
+                                [card.key]: snapshot?.profileUrl || snapshot?.handle || prev[card.key] || '',
+                              }));
+                              handleConnect(card.key);
+                            }}
+                            style={{
+                              padding: '6px 12px',
+                              borderRadius: '9999px',
+                              backgroundColor: '#FFFFFF',
+                              border: '1px solid #F59E0B',
+                              color: '#B45309',
+                              fontSize: '11.5px',
+                              fontWeight: 700,
+                              cursor: 'pointer',
+                            }}
+                          >
+                            Retry Auto-Verify
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void handleDisconnectBioPlatform(card.key)}
+                            disabled={syncingPlatform !== null}
+                            style={{
+                              padding: '6px 10px',
+                              backgroundColor: 'transparent',
+                              color: '#64748B',
+                              border: '1px solid #CBD5E1',
+                              borderRadius: '9999px',
+                              fontSize: '11.5px',
+                              fontWeight: 600,
+                              cursor: syncingPlatform !== null ? 'not-allowed' : 'pointer',
+                            }}
+                          >
+                            Cancel Request
+                          </button>
+                        </div>
                       </div>
+                    ) : (
+                      <>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '8px' }}>
+                          <button
+                            type="button"
+                            onClick={() => handleConnect(card.key)}
+                            disabled={!isSignedIn || connectingPlatform !== null}
+                            style={{
+                              padding: '8px 20px',
+                              backgroundColor: isExpanded ? '#EFF6FF' : '#0052FF',
+                              color: isExpanded ? '#0052FF' : '#FFFFFF',
+                              border: isExpanded ? '1px solid #BFDBFE' : 'none',
+                              borderRadius: '9999px',
+                              fontSize: '12.5px',
+                              fontWeight: 700,
+                              cursor: !isSignedIn || connectingPlatform !== null ? 'not-allowed' : 'pointer',
+                              boxShadow: isExpanded ? 'none' : '0 4px 12px rgba(0, 82, 255, 0.22)',
+                            }}
+                          >
+                            {isExpanded ? 'Hide Verification' : 'Verify via Bio Code'}
+                          </button>
+                        </div>
 
-                      {isExpanded && (
-                        <BioVerifyPanel
-                          card={card}
-                          code={bioCodes[card.key]}
-                          inputValue={bioInputs[card.key] || ''}
-                          copied={copiedCodePlatform === card.key}
-                          verifying={connectingPlatform === card.key}
-                          error={cardErrors[card.key]}
-                          onInputChange={(val) =>
-                            setBioInputs((prev) => ({ ...prev, [card.key]: val }))
-                          }
-                          onCopyCode={() => void handleCopyBioCode(card.key)}
-                          onVerify={() => void handleVerifyBioCode(card.key)}
-                          onCancel={() => setExpandedVerifyPlatform(null)}
-                        />
-                      )}
-                    </>
+                        {isExpanded && (
+                          <BioVerifyPanel
+                            card={card}
+                            code={bioCodes[card.key]}
+                            inputValue={bioInputs[card.key] || ''}
+                            copied={copiedCodePlatform === card.key}
+                            verifying={connectingPlatform === card.key}
+                            submittingReview={submittingReviewPlatform === card.key}
+                            canSubmitManualReview={Boolean(fallbackEligiblePlatforms[card.key])}
+                            error={cardErrors[card.key]}
+                            onInputChange={(val) =>
+                              setBioInputs((prev) => ({ ...prev, [card.key]: val }))
+                            }
+                            onCopyCode={() => void handleCopyBioCode(card.key)}
+                            onVerify={() => void handleVerifyBioCode(card.key)}
+                            onSubmitManualReview={() => void handleSubmitManualReview(card.key)}
+                            onCancel={() => setExpandedVerifyPlatform(null)}
+                          />
+                        )}
+                      </>
+                    )
                   ) : !snapshot && (syncingPlatform === card.key || syncingPlatform === 'all') ? (
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
                       <Skeleton width="100%" height="28px" borderRadius="8px" />

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   bioContainsCode,
+  buildPendingReviewSnapshot,
   generateBioVerificationCode,
   parseCompactCount,
   parseSocialHandleOrUrl,
@@ -264,4 +265,88 @@ test('verifyBioOwnership verifies Facebook public page and refresh preserves sna
 
   assert.equal(preserved.status, 'connected');
   assert.equal(preserved.followers, 18200);
+});
+
+test('verifyBioOwnership uses Bright Data MCP fallback when direct Instagram is login-walled', async () => {
+  const userId = 'user_bd_test';
+  const expectedCode = generateBioVerificationCode(userId, 'instagram');
+  const prevKey = process.env.BRIGHTDATA_API_KEY;
+  process.env.BRIGHTDATA_API_KEY = 'test-brightdata-token';
+
+  try {
+    const bdEnvelope =
+      'SECURITY NOTICE\n=====UNTRUSTED_abc123_BEGIN=====\n' +
+      JSON.stringify({
+        snapshot_id: 'sd_test123',
+        status: 'ready',
+        data: [
+          {
+            account: 'zawrindustries',
+            id: '41732949733',
+            full_name: 'Zawr Industries',
+            followers: 15,
+            posts_count: 1,
+            biography: `Building industries · ${expectedCode}`,
+            posts: [{ id: 'p1', likes: 3, comments: 0, caption: 'Launch' }],
+          },
+        ],
+      }) +
+      '\n=====UNTRUSTED_abc123_END=====';
+
+    const mockFetch: typeof fetch = async (input, init) => {
+      const url = String(input);
+      if (url.startsWith('https://mcp.brightdata.com/mcp')) {
+        const body = JSON.parse(String(init?.body || '{}')) as { method?: string };
+        if (body.method === 'initialize') {
+          return new Response(
+            'event: message\ndata: {"jsonrpc":"2.0","id":1,"result":{"capabilities":{}}}\n\n',
+            { status: 200, headers: { 'mcp-session-id': 'sid_1' } }
+          );
+        }
+        return new Response(
+          `event: message\ndata: ${JSON.stringify({
+            jsonrpc: '2.0',
+            id: 2,
+            result: { content: [{ type: 'text', text: bdEnvelope }] },
+          })}\n\n`,
+          { status: 200 }
+        );
+      }
+      // Simulate datacenter login wall on direct fetch
+      const wall = new Response('<html><title>Login</title></html>', { status: 200 });
+      Object.defineProperty(wall, 'url', {
+        value: 'https://www.instagram.com/accounts/login/',
+      });
+      return wall;
+    };
+
+    const outcome = await verifyBioOwnership({
+      userId,
+      platform: 'instagram',
+      handleOrUrl: 'https://www.instagram.com/zawrindustries/',
+      fetchImpl: mockFetch,
+    });
+
+    assert.equal(outcome.verified, true);
+    assert.equal(outcome.profile?.source, 'brightdata_instagram_profile');
+    assert.equal(outcome.snapshot?.followers, 15);
+    assert.equal(outcome.snapshot?.engagementMetrics.engagementRate, 20);
+  } finally {
+    if (prevKey === undefined) delete process.env.BRIGHTDATA_API_KEY;
+    else process.env.BRIGHTDATA_API_KEY = prevKey;
+  }
+});
+
+test('buildPendingReviewSnapshot creates isolated pending_review status for Option 3 Admin queue', () => {
+  const snap = buildPendingReviewSnapshot({
+    platform: 'instagram',
+    handleOrUrl: 'https://www.instagram.com/zawrindustries/',
+    bioCode: 'TIA-6VZSXN',
+  });
+
+  assert.equal(snap.status, 'pending_review');
+  assert.equal(snap.handle, '@zawrindustries');
+  assert.equal(snap.followers, 0);
+  assert.equal(snap.metadata?.bioCode, 'TIA-6VZSXN');
+  assert.equal(snap.metadata?.pendingReview, true);
 });
