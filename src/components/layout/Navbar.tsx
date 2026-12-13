@@ -250,7 +250,7 @@ export const Navbar: React.FC<NavbarProps> = ({ user }) => {
 
               {/* 2. Agency */}
               <Link
-                href="/brand"
+                href="/brand-listing"
                 onClick={closeMenu}
                 style={{ fontSize: '14.5px', fontWeight: 600, color: '#1E293B', textDecoration: 'none' }}
               >
@@ -721,7 +721,7 @@ export const Navbar: React.FC<NavbarProps> = ({ user }) => {
 
                 {/* Card 2: Manage Programs */}
                 <Link
-                  href="/brand"
+                  href="/brand-listing"
                   onClick={closeMenu}
                   style={{
                     textDecoration: 'none',
@@ -872,17 +872,17 @@ export const Navbar: React.FC<NavbarProps> = ({ user }) => {
                     Use Cases
                   </div>
 
-                  <Link href="/brand" onClick={closeMenu} style={{ fontSize: '13px', fontWeight: 600, color: '#334155', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '8px' }} className="mega-link-hover">
+                  <Link href="/brand-listing" onClick={closeMenu} style={{ fontSize: '13px', fontWeight: 600, color: '#334155', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '8px' }} className="mega-link-hover">
                     <TagIcon size={14} color="#0052FF" />
                     <span>For E-Commerce & D2C</span>
                   </Link>
 
-                  <Link href="/brand" onClick={closeMenu} style={{ fontSize: '13px', fontWeight: 600, color: '#334155', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '8px' }} className="mega-link-hover">
+                  <Link href="/brand-listing" onClick={closeMenu} style={{ fontSize: '13px', fontWeight: 600, color: '#334155', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '8px' }} className="mega-link-hover">
                     <ShoppingBagIcon size={14} color="#0052FF" />
                     <span>For Affiliate Programs</span>
                   </Link>
 
-                  <Link href="/brand" onClick={closeMenu} style={{ fontSize: '13px', fontWeight: 600, color: '#334155', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '8px' }} className="mega-link-hover">
+                  <Link href="/brand-listing" onClick={closeMenu} style={{ fontSize: '13px', fontWeight: 600, color: '#334155', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '8px' }} className="mega-link-hover">
                     <MegaphoneIcon size={14} color="#0052FF" />
                     <span>For Marketing Agencies</span>
                   </Link>
@@ -1148,7 +1148,7 @@ export const Navbar: React.FC<NavbarProps> = ({ user }) => {
           }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', paddingBottom: '12px', borderBottom: '1px solid #E2E8F0' }}>
               <Link href="/brand/creators" onClick={closeMenu} style={{ fontSize: '14px', fontWeight: 600 }}>Product: Creator Intelligence</Link>
-              <Link href="/brand" onClick={closeMenu} style={{ fontSize: '14px', fontWeight: 600 }}>Agency</Link>
+              <Link href="/brand-listing" onClick={closeMenu} style={{ fontSize: '14px', fontWeight: 600 }}>Agency</Link>
               <Link href="/pricing" onClick={closeMenu} style={{ fontSize: '14px', fontWeight: 600 }}>Pricing</Link>
               <Link href="/legal" onClick={closeMenu} style={{ fontSize: '14px', fontWeight: 600 }}>Resources: Legal Hub</Link>
               <Link href="/creator" onClick={closeMenu} style={{ fontSize: '14px', fontWeight: 600 }}>For Creators</Link>
