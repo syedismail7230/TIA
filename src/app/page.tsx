@@ -5,10 +5,11 @@ import { CreatorSpotlightSection } from '@/components/home/CreatorSpotlightSecti
 import { BusinessBentoSection } from '@/components/home/BusinessBentoSection';
 import { HomeFaqSection } from '@/components/home/HomeFaqSection';
 import { HomeMobileStickyCta } from '@/components/home/HomeHeroCta';
+import { HeroEmbed, HeroScrollCue } from '@/components/home/HeroEmbed';
 
 export default function HomePage() {
   return (
-    <div style={{ backgroundColor: '#FFFFFF', minHeight: '100vh', overflowX: 'hidden', position: 'relative' }}>
+    <div style={{ backgroundColor: '#FFFFFF', minHeight: '100vh', overflowX: 'clip', position: 'relative' }}>
       {/* Clean Centered Pure-White Hero with Interactive 3D Embed */}
       <section
         className="hero-section"
@@ -38,33 +39,9 @@ export default function HomePage() {
             flex: '1 0 auto',
           }}
         >
-          <div
-            className="hero-image-column"
-            style={{
-              width: '100%',
-              maxWidth: '1440px',
-              height: 'min(68vh, 620px)',
-              minHeight: '520px',
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              position: 'relative',
-            }}
-          >
-            <iframe
-              src="https://tia-hero.pages.dev/?embed=1&bg=transparent"
-              title="Interactive 3D TIA Hero"
-              loading="eager"
-              style={{
-                width: '100%',
-                height: '100%',
-                minHeight: '520px',
-                border: 0,
-                display: 'block',
-                background: 'transparent',
-              }}
-            />
-          </div>
+          <HeroEmbed />
+
+          <HeroScrollCue targetId="home-next-section" />
 
           <div
             className="hero-feature-tags"
@@ -94,7 +71,10 @@ export default function HomePage() {
         </div>
 
         {/* Feature Cards Swiper Carousel */}
-        <div style={{ maxWidth: '1440px', margin: '12px auto 0 auto', width: '100%' }}>
+        <div
+          id="home-next-section"
+          style={{ maxWidth: '1440px', margin: '12px auto 0 auto', width: '100%', scrollMarginTop: '92px' }}
+        >
           <FeatureCardsSwiper />
         </div>
       </section>
