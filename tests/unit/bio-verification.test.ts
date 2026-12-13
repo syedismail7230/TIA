@@ -240,9 +240,11 @@ test('verifyBioOwnership verifies Facebook public page and refresh preserves sna
       <head>
         <title>Syd Studio | Facebook</title>
         <meta property="og:title" content="Syd Studio | Facebook" />
-        <meta property="og:description" content="Syd Studio. 18.2K likes · Art studio ${expectedCode}" />
+        <meta property="og:description" content="Syd Studio. 18.2K likes · Art studio truncated..." />
       </head>
-      <body></body>
+      <body>
+        <script type="application/json">{"text":"Long page intro past og truncation limit. ${expectedCode}"}</script>
+      </body>
     </html>
   `;
 

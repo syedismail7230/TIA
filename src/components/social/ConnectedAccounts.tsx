@@ -763,6 +763,7 @@ interface BioVerifyPanelProps {
   inputValue: string;
   copied: boolean;
   verifying: boolean;
+  cooldownSeconds?: number;
   submittingReview?: boolean;
   canSubmitManualReview?: boolean;
   error?: string;
@@ -779,6 +780,7 @@ function BioVerifyPanel({
   inputValue,
   copied,
   verifying,
+  cooldownSeconds = 0,
   submittingReview,
   canSubmitManualReview,
   error,
@@ -788,6 +790,12 @@ function BioVerifyPanel({
   onSubmitManualReview,
   onCancel,
 }: BioVerifyPanelProps) {
+  const isCoolingDown = cooldownSeconds > 0;
+  const formatCooldown = (secs: number) => {
+    const mins = Math.floor(secs / 60);
+    const rem = secs % 60;
+    return mins > 0 ? `${mins}:${String(rem).padStart(2, '0')}` : `${secs}s`;
+  };
   return (
     <div
       style={{
@@ -879,7 +887,7 @@ function BioVerifyPanel({
             value={inputValue}
             onChange={(e) => onInputChange(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === 'Enter' && !verifying) {
+              if (e.key === 'Enter' && !verifying && !isCoolingDown && !submittingReview) {
                 e.preventDefault();
                 onVerify();
               }
@@ -900,21 +908,28 @@ function BioVerifyPanel({
           <button
             type="button"
             onClick={onVerify}
-            disabled={verifying || submittingReview || !inputValue.trim()}
+            disabled={verifying || isCoolingDown || submittingReview || !inputValue.trim()}
             style={{
               padding: '9px 18px',
-              backgroundColor: '#0052FF',
-              color: '#FFFFFF',
+              backgroundColor: isCoolingDown ? '#CBD5E1' : '#0052FF',
+              color: isCoolingDown ? '#475569' : '#FFFFFF',
               border: 'none',
               borderRadius: '9999px',
               fontSize: '12.5px',
               fontWeight: 700,
-              cursor: verifying || submittingReview || !inputValue.trim() ? 'not-allowed' : 'pointer',
+              cursor:
+                verifying || isCoolingDown || submittingReview || !inputValue.trim()
+                  ? 'not-allowed'
+                  : 'pointer',
               opacity: verifying || submittingReview || !inputValue.trim() ? 0.7 : 1,
-              boxShadow: '0 4px 12px rgba(0, 82, 255, 0.2)',
+              boxShadow: isCoolingDown ? 'none' : '0 4px 12px rgba(0, 82, 255, 0.2)',
             }}
           >
-            {verifying ? 'Verifying Profile...' : 'Verify Bio Code'}
+            {verifying
+              ? 'Verifying Profile...'
+              : isCoolingDown
+                ? `Try again in ${formatCooldown(cooldownSeconds)}`
+                : 'Verify Bio Code'}
           </button>
         </div>
       </div>
@@ -939,6 +954,11 @@ function BioVerifyPanel({
             <AlertCircle size={14} style={{ flexShrink: 0, marginTop: '2px' }} />
             <span>{error}</span>
           </div>
+          {isCoolingDown && (
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '5px 10px', borderRadius: '8px', backgroundColor: '#FFFBEB', border: '1px solid #FDE68A', color: '#B45309', fontSize: '11.5px', fontWeight: 700, alignSelf: 'flex-start' }}>
+              <span>Please wait — you can retry verification in {formatCooldown(cooldownSeconds)}</span>
+            </div>
+          )}
           {canSubmitManualReview && onSubmitManualReview && (
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', paddingTop: '6px', borderTop: '1px solid #FECACA' }}>
               <span style={{ fontSize: '11.5px', color: '#7F1D1D', fontWeight: 500 }}>
@@ -1018,6 +1038,27 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
   const [submittingReviewPlatform, setSubmittingReviewPlatform] = useState<PlatformKey | null>(
     null
   );
+  const [cooldownUntilByPlatform, setCooldownUntilByPlatform] = useState<
+    Partial<Record<PlatformKey, number>>
+  >(() => {
+    if (typeof window === 'undefined') return {};
+    try {
+      const raw = window.localStorage.getItem('tia_bio_cooldowns_v1');
+      if (!raw) return {};
+      const parsed = JSON.parse(raw) as Partial<Record<PlatformKey, number>>;
+      const now = Date.now();
+      const active: Partial<Record<PlatformKey, number>> = {};
+      for (const [k, ts] of Object.entries(parsed)) {
+        if (typeof ts === 'number' && ts > now) {
+          active[k as PlatformKey] = ts;
+        }
+      }
+      return active;
+    } catch {
+      return {};
+    }
+  });
+  const [cooldownNow, setCooldownNow] = useState<number>(() => Date.now());
   const [syncingPlatform, setSyncingPlatform] = useState<PlatformKey | 'all' | null>(null);
   const [connectingPlatform, setConnectingPlatform] = useState<PlatformKey | null>(null);
   const [selectedInsightsPlatform, setSelectedInsightsPlatform] = useState<PlatformKey | null>(null);
@@ -1036,6 +1077,45 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
   linkedProvidersRef.current = linkedProviders;
   const syncingPlatformRef = useRef(syncingPlatform);
   syncingPlatformRef.current = syncingPlatform;
+
+  // Tick active retry cooldown timers every second cleanly
+  const hasActiveCooldown = Object.values(cooldownUntilByPlatform).some(
+    (ts) => typeof ts === 'number' && ts > cooldownNow
+  );
+  useEffect(() => {
+    if (!hasActiveCooldown) return;
+    const id = window.setInterval(() => {
+      setCooldownNow(Date.now());
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [hasActiveCooldown]);
+
+  const getCooldownSeconds = useCallback(
+    (platform: PlatformKey): number => {
+      const until = cooldownUntilByPlatform[platform];
+      if (!until || until <= cooldownNow) return 0;
+      return Math.ceil((until - cooldownNow) / 1000);
+    },
+    [cooldownUntilByPlatform, cooldownNow]
+  );
+
+  const startPlatformCooldown = useCallback((platform: PlatformKey, seconds: number) => {
+    if (seconds <= 0) return;
+    const now = Date.now();
+    const until = now + seconds * 1000;
+    setCooldownNow(now);
+    setCooldownUntilByPlatform((prev) => {
+      const next = { ...prev, [platform]: until };
+      if (typeof window !== 'undefined') {
+        try {
+          window.localStorage.setItem('tia_bio_cooldowns_v1', JSON.stringify(next));
+        } catch {
+          // ignore storage quota errors
+        }
+      }
+      return next;
+    });
+  }, []);
 
   // Surface Meta / Instagram direct OAuth callback feedback and clean URL query params
   useEffect(() => {
@@ -1288,6 +1368,17 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
       return;
     }
 
+    const remaining = getCooldownSeconds(platform);
+    if (remaining > 0) {
+      setCardErrors((prev) => ({
+        ...prev,
+        [platform]:
+          prev[platform] ||
+          `Please wait ${remaining}s before retrying Bio Code verification.`,
+      }));
+      return;
+    }
+
     const handleOrUrl = (bioInputs[platform] || '').trim();
     if (!handleOrUrl) {
       setCardErrors((prev) => ({
@@ -1315,6 +1406,8 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
       const data = (await res.json()) as {
         verified?: boolean;
         canFallbackToReview?: boolean;
+        retryAfterSeconds?: number;
+        errorCode?: string;
         expectedCode?: string;
         snapshot?: NormalizedSocialAnalytics;
         errorMessage?: string;
@@ -1326,10 +1419,20 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
 
       if (!res.ok || !data.verified || !data.snapshot) {
         const msg =
-          data.errorMessage || 'Could not confirm the Bio Code on that public profile.';
+          data.errorMessage ||
+          'Could not confirm the Bio Code on that public profile. Please try again after some time.';
         setCardErrors((prev) => ({ ...prev, [platform]: msg }));
         if (data.canFallbackToReview) {
           setFallbackEligiblePlatforms((prev) => ({ ...prev, [platform]: true }));
+        }
+        const retrySecs =
+          typeof data.retryAfterSeconds === 'number' && data.retryAfterSeconds > 0
+            ? data.retryAfterSeconds
+            : data.errorCode === 'CODE_NOT_FOUND' || data.errorCode === 'RATE_LIMITED'
+              ? 60
+              : 0;
+        if (retrySecs > 0) {
+          startPlatformCooldown(platform, retrySecs);
         }
         setBannerMessage({ type: 'error', text: msg });
         return;
@@ -1837,6 +1940,7 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
                 inputValue={bioInputs[selectedCard.key] || ''}
                 copied={copiedCodePlatform === selectedCard.key}
                 verifying={connectingPlatform === selectedCard.key}
+                cooldownSeconds={getCooldownSeconds(selectedCard.key)}
                 submittingReview={submittingReviewPlatform === selectedCard.key}
                 canSubmitManualReview={Boolean(fallbackEligiblePlatforms[selectedCard.key])}
                 error={cardErrors[selectedCard.key]}
@@ -2728,6 +2832,7 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
                             inputValue={bioInputs[card.key] || ''}
                             copied={copiedCodePlatform === card.key}
                             verifying={connectingPlatform === card.key}
+                            cooldownSeconds={getCooldownSeconds(card.key)}
                             submittingReview={submittingReviewPlatform === card.key}
                             canSubmitManualReview={Boolean(fallbackEligiblePlatforms[card.key])}
                             error={cardErrors[card.key]}

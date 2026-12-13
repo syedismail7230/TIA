@@ -1201,18 +1201,27 @@ async function fetchFacebookPublicProfile(
 
     const followers = parseCompactCount(followerMatch?.[1] || likesMatch?.[1]);
 
-    // Extract any intro/bio blocks present in Facebook HTML JSON
-    const bioMatch = html.match(/"bio_text":\{"text":"((?:[^"\\]|\\.)*)"\}/);
-    let parsedBioText = '';
-    if (bioMatch?.[1]) {
+    // Extract full non-truncated intro/bio blocks present in Facebook HTML JSON
+    // (og:description truncates bios around ~140 chars; full Page Intros live inside
+    //  ProfileCometTileView / "bio_text":{"text":"..."} or "text":"..." JSON nodes)
+    const fbJsonTexts: string[] = [];
+    const textRegex = /"(?:bio_text"\s*:\s*\{\s*")?text"\s*:\s*"((?:[^"\\]|\\.)*)"/g;
+    let textMatch: RegExpExecArray | null;
+    while ((textMatch = textRegex.exec(html)) !== null) {
+      if (!textMatch[1]) continue;
       try {
-        parsedBioText = JSON.parse(`"${bioMatch[1]}"`) as string;
+        const decoded = JSON.parse(`"${textMatch[1]}"`) as string;
+        if (decoded && decoded.trim().length > 2) {
+          fbJsonTexts.push(decoded.trim());
+        }
       } catch {
-        parsedBioText = bioMatch[1];
+        // Ignore unparseable fragment
       }
     }
 
-    const bio = [parsedBioText, ogDesc].filter(Boolean).join('\n');
+    const bio = [...fbJsonTexts, ogDesc]
+      .filter((v, idx, arr) => Boolean(v) && arr.indexOf(v) === idx)
+      .join('\n');
     if (!bio && /^facebook$/i.test(ogTitle.trim())) {
       lastLoginWall = true;
       continue;
@@ -1507,8 +1516,8 @@ export async function verifyBioOwnership(params: {
         profile,
         errorCode: 'CODE_NOT_FOUND',
         errorMessage: bioPreview
-          ? `Found ${profile.handle}, but code ${expectedCode} was not in your public bio yet (read: "${bioPreview}${profile.bio.length > 140 ? '…' : ''}").`
-          : `Found ${profile.handle}, but no public bio text containing ${expectedCode} was visible. Make sure your bio/description is saved as Public.`,
+          ? `Found ${profile.handle}, but code ${expectedCode} wasn't visible yet (read: "${bioPreview}${profile.bio.length > 140 ? '…' : ''}"). Please make sure it's saved in your public bio and try again after some time.`
+          : `Found ${profile.handle}, but no public bio containing ${expectedCode} was visible yet. Make sure your bio is saved as Public and try again after some time.`,
       };
     }
 

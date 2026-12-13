@@ -171,10 +171,19 @@ export async function POST(request: Request) {
         outcome.errorCode === 'RATE_LIMITED' ||
         outcome.errorCode === 'FETCH_FAILED';
 
+      const retryAfterSeconds =
+        outcome.errorCode === 'CODE_NOT_FOUND' ||
+        outcome.errorCode === 'RATE_LIMITED' ||
+        outcome.errorCode === 'LOGIN_WALL' ||
+        outcome.errorCode === 'FETCH_FAILED'
+          ? 60
+          : 0;
+
       return NextResponse.json(
         {
           verified: false,
           canFallbackToReview,
+          retryAfterSeconds,
           platform: outcome.platform,
           expectedCode: outcome.expectedCode,
           errorCode: outcome.errorCode,
