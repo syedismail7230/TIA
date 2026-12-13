@@ -1434,7 +1434,6 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
         if (retrySecs > 0) {
           startPlatformCooldown(platform, retrySecs);
         }
-        setBannerMessage({ type: 'error', text: msg });
         return;
       }
 
@@ -1460,7 +1459,6 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
           ? err.message
           : 'Network error while verifying Bio Code.';
       setCardErrors((prev) => ({ ...prev, [platform]: msg }));
-      setBannerMessage({ type: 'error', text: msg });
     } finally {
       setConnectingPlatform(null);
     }
@@ -1518,7 +1516,6 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Unable to submit review request.';
       setCardErrors((prev) => ({ ...prev, [platform]: msg }));
-      setBannerMessage({ type: 'error', text: msg });
     } finally {
       setSubmittingReviewPlatform(null);
     }
