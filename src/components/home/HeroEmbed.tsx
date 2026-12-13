@@ -1,11 +1,119 @@
 'use client';
 
-import React from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
+
+const HERO_EMBED_ORIGIN = 'https://tia-hero.pages.dev';
+
+function clampUnit(value: number): number {
+  return Math.max(-1, Math.min(1, value));
+}
 
 export function HeroEmbed() {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const resetTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (resetTimerRef.current !== null) {
+        window.clearTimeout(resetTimerRef.current);
+      }
+    };
+  }, []);
+
+  const postToHero = useCallback((payload: Record<string, unknown>) => {
+    try {
+      iframeRef.current?.contentWindow?.postMessage(payload, HERO_EMBED_ORIGIN);
+    } catch {
+      // Non-blocking if iframe hasn't finished mounting
+    }
+  }, []);
+
+  const forwardPoint = useCallback(
+    (clientX: number, clientY: number, active = true) => {
+      const el = containerRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+
+      const x = clampUnit(((clientX - rect.left) / rect.width) * 2 - 1);
+      const y = clampUnit(-((clientY - rect.top) / rect.height) * 2 + 1);
+
+      if (resetTimerRef.current !== null) {
+        window.clearTimeout(resetTimerRef.current);
+        resetTimerRef.current = null;
+      }
+
+      postToHero({ type: 'tia-pointer', x, y, active });
+    },
+    [postToHero]
+  );
+
+  const scheduleCenterReset = useCallback(() => {
+    if (resetTimerRef.current !== null) {
+      window.clearTimeout(resetTimerRef.current);
+    }
+    resetTimerRef.current = window.setTimeout(() => {
+      postToHero({ type: 'tia-pointer', x: 0, y: 0, active: false });
+      resetTimerRef.current = null;
+    }, 900);
+  }, [postToHero]);
+
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    const touch = e.touches[0];
+    if (!touch) return;
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+    forwardPoint(touch.clientX, touch.clientY, true);
+  };
+
+  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    const touch = e.touches[0];
+    if (!touch) return;
+    forwardPoint(touch.clientX, touch.clientY, true);
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    const touch = e.changedTouches[0];
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+
+    if (touch && start) {
+      const dist = Math.hypot(touch.clientX - start.x, touch.clientY - start.y);
+      if (dist < 12) {
+        forwardPoint(touch.clientX, touch.clientY, true);
+        postToHero({ type: 'tia-greet' });
+      }
+    }
+    scheduleCenterReset();
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'touch') return;
+    forwardPoint(e.clientX, e.clientY, true);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'touch') return;
+    forwardPoint(e.clientX, e.clientY, true);
+  };
+
+  const handlePointerLeave = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'touch') return;
+    postToHero({ type: 'tia-pointer', x: 0, y: 0, active: false });
+  };
+
   return (
     <div
+      ref={containerRef}
       className="hero-image-column"
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+      onTouchCancel={scheduleCenterReset}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
       style={{
         width: '100%',
         maxWidth: '1440px',
@@ -17,7 +125,8 @@ export function HeroEmbed() {
       }}
     >
       <iframe
-        src="https://tia-hero.pages.dev/?embed=1&bg=transparent"
+        ref={iframeRef}
+        src={`${HERO_EMBED_ORIGIN}/?embed=1&bg=transparent`}
         title="Interactive 3D TIA Hero"
         loading="eager"
         className="hero-embed-iframe"
