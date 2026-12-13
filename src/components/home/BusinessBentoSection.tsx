@@ -14,12 +14,12 @@ export const BusinessBentoSection: React.FC = () => {
       width: '100%',
       backgroundColor: '#FFFFFF',
       borderTop: '1px solid #E2E8F0',
-      padding: '80px clamp(16px, 4vw, 80px)',
+      padding: 'clamp(76px, 9vw, 128px) clamp(16px, 4vw, 80px)',
       position: 'relative',
       overflow: 'hidden',
     }}>
       {/* Header Container */}
-      <div style={{ maxWidth: '840px', margin: '0 auto 48px auto', textAlign: 'center', padding: '0 12px' }}>
+      <div style={{ maxWidth: '840px', margin: '0 auto clamp(48px, 6vw, 72px) auto', textAlign: 'center', padding: '0 12px' }}>
         <h2 style={{
           fontSize: 'clamp(28px, 4.5vw, 48px)',
           fontWeight: 400,
@@ -67,7 +67,7 @@ export const BusinessBentoSection: React.FC = () => {
         margin: '0 auto',
         display: 'flex',
         flexDirection: 'column',
-        gap: '24px',
+        gap: '32px',
       }}>
         {/* ROW 1: Two Large Cards (60% / 40%) */}
         <div style={{

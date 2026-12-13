@@ -11,7 +11,7 @@ export const CreatorSpotlightSection: React.FC = () => {
       backgroundColor: '#FFFFFF',
       borderTop: '1px solid #F1F5F9',
       borderBottom: '1px solid #F1F5F9',
-      padding: '80px clamp(24px, 5vw, 96px)',
+      padding: 'clamp(76px, 9vw, 128px) clamp(24px, 5vw, 96px)',
       position: 'relative',
       overflow: 'hidden',
     }}>
@@ -22,7 +22,7 @@ export const CreatorSpotlightSection: React.FC = () => {
         alignItems: 'center',
         justifyContent: 'space-between',
         flexWrap: 'wrap',
-        gap: '48px 64px',
+        gap: '56px 72px',
       }}>
         {/* Left Column: Creator Image (Clean, No Card / No BG Box) */}
         <div style={{

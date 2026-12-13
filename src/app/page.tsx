@@ -17,7 +17,7 @@ export default function HomePage() {
           position: 'relative',
           width: '100%',
           margin: '0 auto',
-          padding: '28px clamp(20px, 4vw, 80px) 48px clamp(20px, 4vw, 80px)',
+          padding: '32px clamp(20px, 4vw, 80px) clamp(64px, 8vw, 108px) clamp(20px, 4vw, 80px)',
           minHeight: 'calc(100vh - 88px)',
           display: 'flex',
           flexDirection: 'column',
@@ -73,7 +73,7 @@ export default function HomePage() {
         {/* Feature Cards Swiper Carousel */}
         <div
           id="home-next-section"
-          style={{ maxWidth: '1440px', margin: '12px auto 0 auto', width: '100%', scrollMarginTop: '92px' }}
+          style={{ maxWidth: '1440px', margin: 'clamp(40px, 6vw, 72px) auto 0 auto', width: '100%', scrollMarginTop: '92px' }}
         >
           <FeatureCardsSwiper />
         </div>

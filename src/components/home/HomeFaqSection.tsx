@@ -58,7 +58,7 @@ export function HomeFaqSection() {
     <section
       style={{
         backgroundColor: '#FFFFFF',
-        padding: '80px clamp(20px, 4vw, 80px)',
+        padding: 'clamp(76px, 9vw, 128px) clamp(20px, 4vw, 80px)',
         borderTop: '1px solid #F1F5F9',
       }}
       aria-label="Frequently Asked Questions & Platform Authority"
@@ -116,7 +116,7 @@ export function HomeFaqSection() {
             margin: '0 auto',
             display: 'flex',
             flexDirection: 'column',
-            gap: '14px',
+            gap: '16px',
           }}
         >
           {FAQS.map((faq, index) => {
@@ -194,7 +194,7 @@ export function HomeFaqSection() {
         {/* CTA Bar */}
         <div
           style={{
-            marginTop: '56px',
+            marginTop: '72px',
             padding: '32px clamp(20px, 4vw, 40px)',
             borderRadius: '20px',
             backgroundColor: '#0F172A',

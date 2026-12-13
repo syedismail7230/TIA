@@ -50,7 +50,7 @@ export const BrandLogos: React.FC = () => {
       borderTop: '1px solid #E2E8F0',
       borderBottom: '1px solid #E2E8F0',
       backgroundColor: '#F8FAFC',
-      padding: '40px 0',
+      padding: 'clamp(48px, 6vw, 76px) 0',
       width: '100%',
       overflow: 'hidden',
       position: 'relative',
@@ -61,7 +61,7 @@ export const BrandLogos: React.FC = () => {
           fontWeight: 600,
           color: '#64748B',
           letterSpacing: '0.04em',
-          marginBottom: '24px',
+          marginBottom: '28px',
           padding: '0 20px',
         }}>
           Trusted by the world’s most innovative consumer brands, product companies & creator teams
