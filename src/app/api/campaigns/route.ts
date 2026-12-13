@@ -10,24 +10,30 @@ import { logAuditEvent } from '@/lib/audit/logger';
 import { handleApiError, AuthenticationError, ForbiddenError } from '@/lib/errors/api-error';
 import { enforceRateLimit, getClientIp, RATE_LIMIT_TIERS } from '@/lib/security/rate-limiter';
 import { validateRequest, createCampaignSchema } from '@/lib/validations';
+import {
+  ensureMarketplaceCatalogSeeded,
+  serializeDbCampaignToMarketplaceItem,
+} from '@/lib/campaigns/marketplace-store';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: Request) {
   try {
+    await ensureMarketplaceCatalogSeeded();
     const user = await getCurrentUser({ minimal: true });
     const { searchParams } = new URL(request.url);
     const category = searchParams.get('category') || undefined;
     const status = searchParams.get('status') || undefined;
     const search = searchParams.get('q') || undefined;
+    const marketplaceMode = searchParams.get('marketplace') === '1';
 
     const whereClause: any = {};
 
-    if (user?.role === 'CREATOR') {
+    if (user?.role === 'CREATOR' || marketplaceMode) {
       whereClause.status = status ? status : { in: ['PUBLISHED', 'ACCEPTING_APPLICATIONS'] };
-    } else if (user?.role === 'BRAND_ADMIN' || user?.role === 'BRAND_USER') {
+    } else if (!marketplaceMode && (user?.role === 'BRAND_ADMIN' || user?.role === 'BRAND_USER')) {
       const orgId = user.orgMemberships?.[0]?.organizationId;
-      if (orgId) whereClause.organizationId = orgId;
+      whereClause.organizationId = orgId || '__no_org__';
       if (status) whereClause.status = status;
     } else if (status) {
       whereClause.status = status;
@@ -47,11 +53,26 @@ export async function GET(request: Request) {
         organization: {
           select: { id: true, name: true, verificationStatus: true, reputationScore: true },
         },
-        applications: true,
-        contracts: true,
+        _count: {
+          select: { applications: true },
+        },
       },
       orderBy: { createdAt: 'desc' },
     });
+
+    if (marketplaceMode) {
+      const marketplaceCampaigns = campaigns
+        .map(serializeDbCampaignToMarketplaceItem)
+        .sort((a: any, b: any) => {
+          const aNum = a._sortIndex;
+          const bNum = b._sortIndex;
+          if (Number.isFinite(aNum) && Number.isFinite(bNum)) return aNum - bNum;
+          if (Number.isFinite(aNum)) return 1;
+          if (Number.isFinite(bNum)) return -1;
+          return 0;
+        });
+      return NextResponse.json({ success: true, campaigns, marketplaceCampaigns });
+    }
 
     return NextResponse.json({ success: true, campaigns });
   } catch (error) {

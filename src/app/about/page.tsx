@@ -75,7 +75,7 @@ export default function AboutPage() {
 
           <div style={{ display: 'flex', justifyContent: 'center', gap: '14px', flexWrap: 'wrap' }}>
             <Link
-              href="/register?role=BRAND_ADMIN"
+              href="/brand-listing"
               style={{
                 backgroundColor: '#0052FF',
                 color: '#FFFFFF',
@@ -89,7 +89,7 @@ export default function AboutPage() {
                 gap: '8px',
               }}
             >
-              Partner as a Brand <ArrowRight size={16} />
+              List a Brand Campaign <ArrowRight size={16} />
             </Link>
             <Link
               href="/pricing"

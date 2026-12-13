@@ -57,7 +57,7 @@ export const Navbar: React.FC<NavbarProps> = ({ user }) => {
           });
         }
       })
-      .catch(() => {});
+      .catch(() => { });
     return () => {
       cancelled = true;
     };
@@ -89,9 +89,9 @@ export const Navbar: React.FC<NavbarProps> = ({ user }) => {
 
   const handleLogout = async () => {
     try {
-      await signOut().catch(() => {});
+      await signOut().catch(() => { });
       await fetch('/api/auth/logout', { method: 'POST' });
-    } catch {}
+    } catch { }
     setMobileMenuOpen(false);
     setActiveDropdown(null);
     setGetStartedOpen(false);
@@ -493,7 +493,7 @@ export const Navbar: React.FC<NavbarProps> = ({ user }) => {
                           </Link>
 
                           <Link
-                            href="/register?role=BRAND_ADMIN"
+                            href="/brand-listing"
                             onClick={() => setGetStartedOpen(false)}
                             style={{
                               display: 'flex',
@@ -531,11 +531,11 @@ export const Navbar: React.FC<NavbarProps> = ({ user }) => {
                             </div>
                             <div style={{ flex: 1 }}>
                               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                                <span style={{ fontSize: '13.5px', fontWeight: 700, color: '#0F172A' }}>I&apos;m a Brand / Agency</span>
+                                <span style={{ fontSize: '13.5px', fontWeight: 700, color: '#0F172A' }}>List a Campaign (Brands)</span>
                                 <ArrowRight style={{ width: '14px', height: '14px', color: '#0052FF' }} />
                               </div>
                               <p style={{ margin: '3px 0 0 0', fontSize: '11.5px', color: '#64748B', lineHeight: 1.35 }}>
-                                Hire creators, manage campaigns &amp; protected milestones
+                                Submit your brand brief &amp; we will contact you for listing
                               </p>
                             </div>
                           </Link>
@@ -1218,9 +1218,9 @@ export const Navbar: React.FC<NavbarProps> = ({ user }) => {
                   <Sparkles size={16} color="#FFFFFF" />
                   <span>Join as Creator / Talent</span>
                 </Link>
-                <Link href="/register?role=BRAND_ADMIN" onClick={closeMenu} className="tia-btn-secondary" style={{ textAlign: 'center', padding: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', color: '#0052FF', borderColor: '#BFDBFE', background: '#EFF6FF' }}>
+                <Link href="/brand-listing" onClick={closeMenu} className="tia-btn-secondary" style={{ textAlign: 'center', padding: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', color: '#0052FF', borderColor: '#BFDBFE', background: '#EFF6FF' }}>
                   <Building2 size={16} color="#0052FF" />
-                  <span>Join as Brand / Agency</span>
+                  <span>List a Campaign (Brands)</span>
                 </Link>
               </div>
             </Show>

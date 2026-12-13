@@ -1062,8 +1062,8 @@ function CreatorPortalContent() {
     }
   };
 
-  // Clean Reference-Matched Campaigns Data (156 Rich Campaigns with Localized Currency & Language)
-  const [campaigns] = useState<CampaignItem[]>(INITIAL_CAMPAIGNS);
+  // Clean Reference-Matched Campaigns Data (Overhauled with realistic market rates & Admin DB sync)
+  const [campaigns, setCampaigns] = useState<CampaignItem[]>(INITIAL_CAMPAIGNS);
 
   // Filter Categories & Countries Configuration
   const filterCategories = [
@@ -1094,10 +1094,10 @@ function CreatorPortalContent() {
 
   const filterBudgetTiers = [
     { id: 'ALL', label: 'All Payouts' },
-    { id: 'UNDER_35K', label: '< ₹35,000' },
-    { id: '35K_60K', label: '₹35,000 – ₹60,000' },
-    { id: '60K_100K', label: '₹60,000 – ₹1,00,000' },
-    { id: 'ABOVE_100K', label: '₹1,00,000+ High Value' },
+    { id: 'UNDER_10K', label: '< ₹10,000' },
+    { id: '10K_20K', label: '₹10,000 – ₹20,000' },
+    { id: '20K_35K', label: '₹20,000 – ₹35,000' },
+    { id: 'ABOVE_35K', label: '₹35,000+ High Value' },
   ];
 
   const filterMatchTiers = [
@@ -1252,18 +1252,18 @@ function CreatorPortalContent() {
       // 6. Budget Tier Filter
       if (selectedBudgetTier !== 'ALL') {
         const numericAmount = parseInt(camp.payoutAmount.replace(/[^0-9]/g, ''), 10) || 0;
-        if (selectedBudgetTier === 'UNDER_35K') {
-          if (camp.currencyCode === 'INR' && numericAmount >= 35000) return false;
-          if (camp.currencyCode !== 'INR' && numericAmount >= 1000) return false;
-        } else if (selectedBudgetTier === '35K_60K') {
-          if (camp.currencyCode === 'INR' && (numericAmount < 35000 || numericAmount > 60000)) return false;
-          if (camp.currencyCode !== 'INR' && (numericAmount < 500 || numericAmount > 1500)) return false;
-        } else if (selectedBudgetTier === '60K_100K') {
-          if (camp.currencyCode === 'INR' && (numericAmount < 60000 || numericAmount > 100000)) return false;
-          if (camp.currencyCode !== 'INR' && (numericAmount < 1500 || numericAmount > 3000)) return false;
-        } else if (selectedBudgetTier === 'ABOVE_100K') {
-          if (camp.currencyCode === 'INR' && numericAmount < 100000) return false;
-          if (camp.currencyCode !== 'INR' && numericAmount < 2000) return false;
+        if (selectedBudgetTier === 'UNDER_10K') {
+          if (camp.currencyCode === 'INR' && numericAmount >= 10000) return false;
+          if (camp.currencyCode !== 'INR' && numericAmount >= 450) return false;
+        } else if (selectedBudgetTier === '10K_20K') {
+          if (camp.currencyCode === 'INR' && (numericAmount < 10000 || numericAmount > 20000)) return false;
+          if (camp.currencyCode !== 'INR' && (numericAmount < 450 || numericAmount > 750)) return false;
+        } else if (selectedBudgetTier === '20K_35K') {
+          if (camp.currencyCode === 'INR' && (numericAmount < 20000 || numericAmount > 35000)) return false;
+          if (camp.currencyCode !== 'INR' && (numericAmount < 750 || numericAmount > 1200)) return false;
+        } else if (selectedBudgetTier === 'ABOVE_35K') {
+          if (camp.currencyCode === 'INR' && numericAmount < 35000) return false;
+          if (camp.currencyCode !== 'INR' && numericAmount < 1200) return false;
         }
       }
 
@@ -1852,13 +1852,23 @@ function CreatorPortalContent() {
     let cancelled = false;
     async function loadUser() {
       try {
-        // Kick off session + dashboard endpoints concurrently on mount
+        // Kick off session + marketplace + dashboard endpoints concurrently on mount
         const mePromise = fetch('/api/auth/me', { cache: 'no-store' });
+        const campaignsPromise = fetch('/api/campaigns?marketplace=1', { cache: 'no-store' })
+          .then(async (campRes) => {
+            if (!campRes.ok || cancelled) return;
+            const campData = await campRes.json();
+            if (!cancelled && Array.isArray(campData?.marketplaceCampaigns) && campData.marketplaceCampaigns.length > 0) {
+              setCampaigns(campData.marketplaceCampaigns);
+            }
+          })
+          .catch(() => {});
         const collabsPromise = fetch('/api/collabs', { cache: 'no-store' });
         const bankPromise = fetch('/api/bank-accounts', { cache: 'no-store' });
         const payoutsPromise = fetch('/api/payments/payout', { cache: 'no-store' });
         const syncPromise = fetch('/api/social/sync-all', { cache: 'no-store' });
 
+        void campaignsPromise;
         const res = await mePromise;
         if (!res.ok || cancelled) return;
         const data = await res.json();

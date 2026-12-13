@@ -50,6 +50,8 @@ export interface CampaignItem {
   applyBy?: string;
   projectTimeline: string;
   requirementLabel: string;
+  minFollowers?: number;
+  minReach?: number;
   language: string;
   country: string;
   countryCode: string;
@@ -73,7 +75,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #059669 0%, #047857 100%)",
     "commercialType": "COMMISSION",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "A$1,650",
+    "payoutAmount": "A$680",
     "currencySymbol": "A$",
     "currencyCode": "AUD",
     "payType": "Fixed Pay",
@@ -91,7 +93,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Dec 11, 2026 • 9:15 AM",
     "applyBy": "Dec 16, 2026",
     "projectTimeline": "Dec 19 – Dec 31, 2026",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 35K Followers · 180K Reach",
     "language": "English",
     "country": "Australia",
     "countryCode": "AU",
@@ -123,7 +125,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@green_culinary",
         "country": "Australia",
         "flag": "🇦🇺",
-        "bid": "A$1,650",
+        "bid": "A$680",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -134,9 +136,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Sustainability Showcase Follow-up Campaign",
-        "payout": "A$1,650 Fixed Pay"
+        "payout": "A$578 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 35000,
+    "minReach": 180000
   },
   {
     "id": "camp-2",
@@ -147,11 +151,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #E2E8F0 0%, #94A3B8 50%, #475569 100%)",
     "commercialType": "COMMISSION",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "€650",
+    "payoutAmount": "€480",
     "currencySymbol": "€",
     "currencyCode": "EUR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "7 Posts • 7 Stories • 7 Reels",
+    "deliverablesSummary": "2 Reels • 3 Stories • 1 Unboxing Post",
     "creatorsApplied": 24,
     "acceptanceChance": 92,
     "eligibilityRate": 98,
@@ -164,7 +168,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Dec 7, 2026 • 5:25 PM",
     "applyBy": "Dec 22, 2026",
     "projectTimeline": "Dec 26 – Jan 11, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 35K Followers · 180K Reach",
     "language": "Italian / English",
     "country": "Italy",
     "countryCode": "IT",
@@ -174,7 +178,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
       "PINTEREST",
       "YOUTUBE"
     ],
-    "description": "Review artisan gift hampers and holiday snack collections with dedicated link-in-bio attribution.",
+    "description": "Create 2x festive unboxing Reels, 3 Story frames with tasting notes, and 1 curated feed post highlighting artisanal holiday gourmet hampers.",
     "scopeOfWork": [
       {
         "title": "Artisan Hamper Unboxing Reel",
@@ -197,7 +201,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@aria_lifestyle",
         "country": "Italy",
         "flag": "🇮🇹",
-        "bid": "€650",
+        "bid": "€480",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -208,9 +212,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Festivals Showcase Follow-up Campaign",
-        "payout": "€650 Fixed Pay"
+        "payout": "€408 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 35000,
+    "minReach": 180000
   },
   {
     "id": "camp-3",
@@ -221,7 +227,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #10B981 0%, #059669 100%)",
     "commercialType": "FLAT_FEE",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "$1,800",
+    "payoutAmount": "$950",
     "currencySymbol": "$",
     "currencyCode": "USD",
     "payType": "Fixed Pay",
@@ -238,7 +244,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Dec 3, 2026 • 1:50 PM",
     "applyBy": "Dec 28, 2026",
     "projectTimeline": "Jan 2 – Jan 22, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 50K Followers · 250K Reach",
     "language": "English",
     "country": "United States",
     "countryCode": "US",
@@ -270,7 +276,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@holistic_david",
         "country": "United States",
         "flag": "🇺🇸",
-        "bid": "$1,800",
+        "bid": "$950",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -281,9 +287,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Health Showcase Follow-up Campaign",
-        "payout": "$1,800 Fixed Pay"
+        "payout": "$808 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 50000,
+    "minReach": 250000
   },
   {
     "id": "camp-4",
@@ -294,11 +302,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #0052FF 0%, #002B99 100%)",
     "commercialType": "FLAT_FEE",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹85,000",
+    "payoutAmount": "₹38,000",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 1 YouTube Short • 3 Stories",
+    "deliverablesSummary": "1 4K Camera Reel • 1 YouTube Short • 3 Stories",
     "creatorsApplied": 42,
     "acceptanceChance": 82,
     "eligibilityRate": 91,
@@ -311,7 +319,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Nov 29, 2026 • 9:15 AM",
     "applyBy": "Dec 16, 2026",
     "projectTimeline": "Dec 22 – Jan 15, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 35K Followers · 180K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -343,7 +351,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@tech_guru_karan",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹85,000",
+        "bid": "₹36,100",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -354,9 +362,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Technology Showcase Follow-up Campaign",
-        "payout": "₹85,000 Fixed Pay"
+        "payout": "₹32,300 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 35000,
+    "minReach": 180000
   },
   {
     "id": "camp-5",
@@ -367,7 +377,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #1E293B 0%, #0F172A 100%)",
     "commercialType": "COMMISSION",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹35,000",
+    "payoutAmount": "₹14,000",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
@@ -384,7 +394,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Dec 9, 2026 • 1:50 PM",
     "applyBy": "Dec 18, 2026",
     "projectTimeline": "Dec 25 – Jan 18, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 8K Followers · 40K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -415,7 +425,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@audio_vibes_rohit",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹35,000",
+        "bid": "₹13,300",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -426,9 +436,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Technology Showcase Follow-up Campaign",
-        "payout": "₹35,000 Fixed Pay"
+        "payout": "₹11,900 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 8000,
+    "minReach": 40000
   },
   {
     "id": "camp-6",
@@ -439,11 +451,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #10B981 0%, #047857 100%)",
     "commercialType": "COMMISSION",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹40,000",
+    "payoutAmount": "₹11,000",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 Routine Reel • 2 Stories",
+    "deliverablesSummary": "1 AM/PM Routine Reel • 2 Stories",
     "creatorsApplied": 47,
     "acceptanceChance": 89,
     "eligibilityRate": 95,
@@ -456,7 +468,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Dec 10, 2026 • 9:15 AM",
     "applyBy": "Dec 24, 2026",
     "projectTimeline": "Dec 27 – Jan 9, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 5K Followers · 24K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -487,7 +499,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@shreya_skintalks",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹40,000",
+        "bid": "₹10,450",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -498,9 +510,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Beauty Showcase Follow-up Campaign",
-        "payout": "₹40,000 Fixed Pay"
+        "payout": "₹9,350 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 5000,
+    "minReach": 24000
   },
   {
     "id": "camp-7",
@@ -511,11 +525,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #18181B 0%, #27272A 100%)",
     "commercialType": "COMMISSION",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹45,000",
+    "payoutAmount": "₹12,000",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 Style Transitions Reel • 3 Stories",
+    "deliverablesSummary": "1 Styling Transitions Reel • 3 Stories",
     "creatorsApplied": 48,
     "acceptanceChance": 87,
     "eligibilityRate": 94,
@@ -528,7 +542,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Dec 6, 2026 • 5:25 PM",
     "applyBy": "Dec 30, 2026",
     "projectTimeline": "Jan 3 – Jan 20, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 8K Followers · 40K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -560,7 +574,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@ayush_fits",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹45,000",
+        "bid": "₹11,400",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -571,9 +585,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Fashion Showcase Follow-up Campaign",
-        "payout": "₹45,000 Fixed Pay"
+        "payout": "₹10,200 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 8000,
+    "minReach": 40000
   },
   {
     "id": "camp-8",
@@ -584,11 +600,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #10B981 0%, #047857 100%)",
     "commercialType": "FLAT_FEE",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹1,10,000",
+    "payoutAmount": "₹42,000",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 1 YouTube Short • 3 Stories",
+    "deliverablesSummary": "1 Ride Test Reel • 1 YouTube Short • 3 Stories",
     "creatorsApplied": 31,
     "acceptanceChance": 78,
     "eligibilityRate": 89,
@@ -601,7 +617,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Dec 2, 2026 • 1:50 PM",
     "applyBy": "Dec 18, 2026",
     "projectTimeline": "Dec 23 – Jan 13, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 35K Followers · 180K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -633,7 +649,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@ev_explorer_raj",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹1,10,000",
+        "bid": "₹39,900",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -644,9 +660,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Automobile Showcase Follow-up Campaign",
-        "payout": "₹1,10,000 Fixed Pay"
+        "payout": "₹35,700 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 35000,
+    "minReach": 180000
   },
   {
     "id": "camp-9",
@@ -657,11 +675,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #F59E0B 0%, #B45309 100%)",
     "commercialType": "COMMISSION",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹38,000",
+    "payoutAmount": "₹10,500",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 Routine Reel • 2 Stories",
+    "deliverablesSummary": "1 Texture & Glow Reel • 2 Stories",
     "creatorsApplied": 44,
     "acceptanceChance": 90,
     "eligibilityRate": 95,
@@ -673,7 +691,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Nov 28, 2026 • 5:25 PM",
     "applyBy": "Dec 20, 2026",
     "projectTimeline": "Dec 26 – Jan 16, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 5K Followers · 24K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -704,7 +722,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@priya_skinglow",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹38,000",
+        "bid": "₹9,975",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -715,9 +733,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Beauty Showcase Follow-up Campaign",
-        "payout": "₹38,000 Fixed Pay"
+        "payout": "₹8,925 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 5000,
+    "minReach": 24000
   },
   {
     "id": "camp-10",
@@ -728,11 +748,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #0284C7 0%, #0369A1 100%)",
     "commercialType": "COMMISSION",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹42,000",
+    "payoutAmount": "₹11,500",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 Educational Reel • 2 Stories",
+    "deliverablesSummary": "1 Ingredient Breakdown Reel • 2 Stories",
     "creatorsApplied": 39,
     "acceptanceChance": 89,
     "eligibilityRate": 94,
@@ -745,7 +765,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Dec 8, 2026 • 1:50 PM",
     "applyBy": "Dec 26, 2026",
     "projectTimeline": "Jan 2 – Jan 27, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 5K Followers · 24K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -777,7 +797,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@dermat_insights",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹42,000",
+        "bid": "₹10,925",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -788,9 +808,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Beauty Showcase Follow-up Campaign",
-        "payout": "₹42,000 Fixed Pay"
+        "payout": "₹9,775 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 5000,
+    "minReach": 24000
   },
   {
     "id": "camp-11",
@@ -801,11 +823,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #FB7185 0%, #E11D48 100%)",
     "commercialType": "COMMISSION",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹35,000",
+    "payoutAmount": "₹9,500",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 Dewy Skin Reel • 2 Stories",
+    "deliverablesSummary": "1 No-White-Cast Reel • 2 Stories",
     "creatorsApplied": 48,
     "acceptanceChance": 92,
     "eligibilityRate": 97,
@@ -817,7 +839,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Dec 9, 2026 • 9:15 AM",
     "applyBy": "Jan 1, 2027",
     "projectTimeline": "Jan 4 – Jan 18, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 5K Followers · 24K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -848,7 +870,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@tanya_glowdiaries",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹35,000",
+        "bid": "₹9,025",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -859,9 +881,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Beauty Showcase Follow-up Campaign",
-        "payout": "₹35,000 Fixed Pay"
+        "payout": "₹8,075 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 5000,
+    "minReach": 24000
   },
   {
     "id": "camp-12",
@@ -872,11 +896,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #78350F 0%, #451A03 100%)",
     "commercialType": "COMMISSION",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹60,000",
+    "payoutAmount": "₹15,000",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 Purity Burn Test Reel • 2 Stories",
+    "deliverablesSummary": "1 Purity & Dissolve Reel • 2 Stories",
     "creatorsApplied": 28,
     "acceptanceChance": 84,
     "eligibilityRate": 90,
@@ -889,7 +913,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Dec 5, 2026 • 5:25 PM",
     "applyBy": "Dec 20, 2026",
     "projectTimeline": "Dec 24 – Jan 11, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 8K Followers · 40K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -921,7 +945,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@rahul_fitness_yogi",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹60,000",
+        "bid": "₹14,250",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -932,9 +956,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Health Showcase Follow-up Campaign",
-        "payout": "₹60,000 Fixed Pay"
+        "payout": "₹12,750 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 8000,
+    "minReach": 40000
   },
   {
     "id": "camp-13",
@@ -945,11 +971,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #EC4899 0%, #8B5CF6 100%)",
     "commercialType": "COMMISSION",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹45,000",
+    "payoutAmount": "₹10,500",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 Fun Comfort Reel • 3 Stories",
+    "deliverablesSummary": "1 Comfort Fit Reel • 3 Stories",
     "creatorsApplied": 32,
     "acceptanceChance": 87,
     "eligibilityRate": 93,
@@ -962,7 +988,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Dec 1, 2026 • 9:15 AM",
     "applyBy": "Dec 22, 2026",
     "projectTimeline": "Dec 27 – Jan 14, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 5K Followers · 24K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -993,7 +1019,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@fun_with_adit",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹45,000",
+        "bid": "₹9,975",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -1004,9 +1030,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Fashion Showcase Follow-up Campaign",
-        "payout": "₹45,000 Fixed Pay"
+        "payout": "₹8,925 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 5000,
+    "minReach": 24000
   },
   {
     "id": "camp-14",
@@ -1017,7 +1045,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #16A34A 0%, #15803D 100%)",
     "commercialType": "COMMISSION",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹32,000",
+    "payoutAmount": "₹6,500",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
@@ -1034,7 +1062,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Dec 11, 2026 • 5:25 PM",
     "applyBy": "Dec 28, 2026",
     "projectTimeline": "Jan 3 – Jan 25, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 2.5K Followers · 12K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -1065,7 +1093,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@chef_neha_fit",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹32,000",
+        "bid": "₹6,175",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -1076,9 +1104,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Food Showcase Follow-up Campaign",
-        "payout": "₹32,000 Fixed Pay"
+        "payout": "₹5,525 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 2500,
+    "minReach": 12000
   },
   {
     "id": "camp-15",
@@ -1089,11 +1119,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #F59E0B 0%, #D97706 100%)",
     "commercialType": "COMMISSION",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹38,000",
+    "payoutAmount": "₹7,500",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 Kids Breakfast Reel • 2 Stories",
+    "deliverablesSummary": "1 Family Breakfast Reel • 2 Stories",
     "creatorsApplied": 33,
     "acceptanceChance": 91,
     "eligibilityRate": 96,
@@ -1106,7 +1136,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Dec 7, 2026 • 1:50 PM",
     "applyBy": "Dec 16, 2026",
     "projectTimeline": "Dec 23 – Jan 18, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 2.5K Followers · 12K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -1137,7 +1167,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@mom_and_munchkin",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹38,000",
+        "bid": "₹7,125",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -1148,9 +1178,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Food Showcase Follow-up Campaign",
-        "payout": "₹38,000 Fixed Pay"
+        "payout": "₹6,375 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 2500,
+    "minReach": 12000
   },
   {
     "id": "camp-16",
@@ -1161,11 +1193,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #E11D48 0%, #BE123C 100%)",
     "commercialType": "COMMISSION",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹48,000",
+    "payoutAmount": "₹14,500",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 Aesthetic Draping Reel • 3 Stories",
+    "deliverablesSummary": "1 Draping & Styling Reel • 3 Stories",
     "creatorsApplied": 38,
     "acceptanceChance": 89,
     "eligibilityRate": 94,
@@ -1178,7 +1210,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Dec 8, 2026 • 9:15 AM",
     "applyBy": "Dec 22, 2026",
     "projectTimeline": "Dec 25 – Jan 9, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 8K Followers · 40K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -1210,7 +1242,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@pallu_and_poetry",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹48,000",
+        "bid": "₹13,775",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -1221,9 +1253,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Fashion Showcase Follow-up Campaign",
-        "payout": "₹48,000 Fixed Pay"
+        "payout": "₹12,325 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 8000,
+    "minReach": 40000
   },
   {
     "id": "camp-17",
@@ -1234,7 +1268,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #92400E 0%, #78350F 100%)",
     "commercialType": "FLAT_FEE",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹65,000",
+    "payoutAmount": "₹24,000",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
@@ -1251,7 +1285,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Dec 4, 2026 • 1:50 PM",
     "applyBy": "Dec 24, 2026",
     "projectTimeline": "Dec 28 – Jan 12, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 15K Followers · 75K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -1283,7 +1317,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@royal_ethnics_dev",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹65,000",
+        "bid": "₹22,800",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -1294,9 +1328,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Fashion Showcase Follow-up Campaign",
-        "payout": "₹65,000 Fixed Pay"
+        "payout": "₹20,400 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 15000,
+    "minReach": 75000
   },
   {
     "id": "camp-18",
@@ -1307,11 +1343,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #1E1E1E 0%, #121212 100%)",
     "commercialType": "FLAT_FEE",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹75,000",
+    "payoutAmount": "₹22,000",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 Editorial Reel • 1 Carousel • 2 Stories",
+    "deliverablesSummary": "1 Editorial Reel • 1 Carousel Post • 2 Stories",
     "creatorsApplied": 24,
     "acceptanceChance": 79,
     "eligibilityRate": 88,
@@ -1324,7 +1360,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Nov 30, 2026 • 9:15 AM",
     "applyBy": "Dec 30, 2026",
     "projectTimeline": "Jan 4 – Jan 23, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 15K Followers · 75K Reach",
     "language": "English / Hindi",
     "country": "India",
     "countryCode": "IN",
@@ -1356,7 +1392,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@siddharth_style",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹75,000",
+        "bid": "₹20,900",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -1367,9 +1403,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Fashion Showcase Follow-up Campaign",
-        "payout": "₹75,000 Fixed Pay"
+        "payout": "₹18,700 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 15000,
+    "minReach": 75000
   },
   {
     "id": "camp-19",
@@ -1380,11 +1418,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #15803D 0%, #166534 100%)",
     "commercialType": "COMMISSION",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹30,000",
+    "payoutAmount": "₹5,500",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 Travel Chai Reel • 2 Stories",
+    "deliverablesSummary": "1 Travel Pour Reel • 2 Stories",
     "creatorsApplied": 42,
     "acceptanceChance": 93,
     "eligibilityRate": 98,
@@ -1397,7 +1435,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Dec 10, 2026 • 5:25 PM",
     "applyBy": "Dec 18, 2026",
     "projectTimeline": "Dec 24 – Jan 16, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 1K Followers · 5K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -1428,7 +1466,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@travel_chai_lover",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹30,000",
+        "bid": "₹5,225",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -1439,9 +1477,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Food Showcase Follow-up Campaign",
-        "payout": "₹30,000 Fixed Pay"
+        "payout": "₹4,675 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 1000,
+    "minReach": 5000
   },
   {
     "id": "camp-20",
@@ -1452,11 +1492,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #15803D 0%, #14532D 100%)",
     "commercialType": "FLAT_FEE",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹55,000",
+    "payoutAmount": "₹16,000",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 Tea Ritual Reel • 1 YouTube Short • 2 Stories",
+    "deliverablesSummary": "1 Brewing Ritual Reel • 1 YouTube Short • 2 Stories",
     "creatorsApplied": 25,
     "acceptanceChance": 83,
     "eligibilityRate": 90,
@@ -1469,7 +1509,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Dec 6, 2026 • 1:50 PM",
     "applyBy": "Dec 24, 2026",
     "projectTimeline": "Dec 31 – Jan 12, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 8K Followers · 40K Reach",
     "language": "English / Hindi",
     "country": "India",
     "countryCode": "IN",
@@ -1501,7 +1541,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@tarun_tea_sommelier",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹55,000",
+        "bid": "₹15,200",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -1512,9 +1552,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Food Showcase Follow-up Campaign",
-        "payout": "₹55,000 Fixed Pay"
+        "payout": "₹13,600 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 8000,
+    "minReach": 40000
   },
   {
     "id": "camp-21",
@@ -1525,11 +1567,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #EF4444 0%, #B91C1C 100%)",
     "commercialType": "COMMISSION",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹48,000",
+    "payoutAmount": "₹11,000",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 Seafood Cooking Reel • 2 Stories",
+    "deliverablesSummary": "1 Recipe Cook Reel • 2 Stories",
     "creatorsApplied": 30,
     "acceptanceChance": 87,
     "eligibilityRate": 93,
@@ -1542,7 +1584,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Dec 7, 2026 • 5:25 PM",
     "applyBy": "Dec 26, 2026",
     "projectTimeline": "Dec 29 – Jan 10, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 5K Followers · 24K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -1574,7 +1616,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@chef_samir_cooks",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹48,000",
+        "bid": "₹10,450",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -1585,9 +1627,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Food Showcase Follow-up Campaign",
-        "payout": "₹48,000 Fixed Pay"
+        "payout": "₹9,350 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 5000,
+    "minReach": 24000
   },
   {
     "id": "camp-22",
@@ -1598,11 +1642,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #EAB308 0%, #CA8A04 100%)",
     "commercialType": "COMMISSION",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹42,000",
+    "payoutAmount": "₹8,500",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 10-Minute Delivery & Cook Reel • 2 Stories",
+    "deliverablesSummary": "1 Unboxing & Cook Reel • 2 Stories",
     "creatorsApplied": 39,
     "acceptanceChance": 90,
     "eligibilityRate": 95,
@@ -1615,7 +1659,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Dec 3, 2026 • 1:50 PM",
     "applyBy": "Jan 1, 2027",
     "projectTimeline": "Jan 5 – Jan 21, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 2.5K Followers · 12K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -1646,7 +1690,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@biryani_diaries_hyderabad",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹42,000",
+        "bid": "₹8,075",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -1657,9 +1701,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Food Showcase Follow-up Campaign",
-        "payout": "₹42,000 Fixed Pay"
+        "payout": "₹7,225 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 2500,
+    "minReach": 12000
   },
   {
     "id": "camp-23",
@@ -1670,11 +1716,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #F59E0B 0%, #B45309 100%)",
     "commercialType": "COMMISSION",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹50,000",
+    "payoutAmount": "₹15,000",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 Educational Reel • 2 Stories",
+    "deliverablesSummary": "1 Explainer Reel • 2 Stories",
     "creatorsApplied": 35,
     "acceptanceChance": 86,
     "eligibilityRate": 91,
@@ -1687,7 +1733,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Nov 29, 2026 • 9:15 AM",
     "applyBy": "Dec 20, 2026",
     "projectTimeline": "Dec 25 – Jan 14, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 8K Followers · 40K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -1719,7 +1765,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@fin_literate_rohit",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹50,000",
+        "bid": "₹14,250",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -1730,9 +1776,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Finance Showcase Follow-up Campaign",
-        "payout": "₹50,000 Fixed Pay"
+        "payout": "₹12,750 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 8000,
+    "minReach": 40000
   },
   {
     "id": "camp-24",
@@ -1743,11 +1791,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #0284C7 0%, #0369A1 100%)",
     "commercialType": "FLAT_FEE",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹70,000",
+    "payoutAmount": "₹26,000",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 Whiteboard Educational Reel • 1 Carousel",
+    "deliverablesSummary": "1 Whiteboard Explainer Reel • 1 Carousel Post",
     "creatorsApplied": 22,
     "acceptanceChance": 77,
     "eligibilityRate": 86,
@@ -1760,7 +1808,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Dec 9, 2026 • 5:25 PM",
     "applyBy": "Dec 26, 2026",
     "projectTimeline": "Jan 1 – Jan 25, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 25K Followers · 120K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -1793,7 +1841,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@crypto_tech_varun",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹70,000",
+        "bid": "₹24,700",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -1804,9 +1852,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Finance Showcase Follow-up Campaign",
-        "payout": "₹70,000 Fixed Pay"
+        "payout": "₹22,100 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 25000,
+    "minReach": 120000
   },
   {
     "id": "camp-25",
@@ -1817,11 +1867,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #FB7185 0%, #E11D48 100%)",
     "commercialType": "COMMISSION",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹42,000",
+    "payoutAmount": "₹9,500",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 Comfort Review Reel • 2 Stories",
+    "deliverablesSummary": "1 Comfort Try-On Reel • 2 Stories",
     "creatorsApplied": 35,
     "acceptanceChance": 89,
     "eligibilityRate": 94,
@@ -1834,7 +1884,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Dec 5, 2026 • 9:15 AM",
     "applyBy": "Dec 28, 2026",
     "projectTimeline": "Jan 4 – Jan 28, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 5K Followers · 24K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -1865,7 +1915,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@rhea_bodylove",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹42,000",
+        "bid": "₹9,025",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -1876,9 +1926,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Fashion Showcase Follow-up Campaign",
-        "payout": "₹42,000 Fixed Pay"
+        "payout": "₹8,075 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 5000,
+    "minReach": 24000
   },
   {
     "id": "camp-26",
@@ -1889,11 +1941,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #FBBF24 0%, #D97706 100%)",
     "commercialType": "COMMISSION",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹36,000",
+    "payoutAmount": "₹6,500",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 Fragrance Spritz Reel • 2 Stories",
+    "deliverablesSummary": "1 Scent Notes Reel • 2 Stories",
     "creatorsApplied": 44,
     "acceptanceChance": 92,
     "eligibilityRate": 96,
@@ -1906,7 +1958,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Dec 6, 2026 • 5:25 PM",
     "applyBy": "Dec 16, 2026",
     "projectTimeline": "Dec 19 – Jan 1, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 2.5K Followers · 12K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -1937,7 +1989,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@fragrance_diaries_simran",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹36,000",
+        "bid": "₹6,175",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -1948,9 +2000,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Beauty Showcase Follow-up Campaign",
-        "payout": "₹36,000 Fixed Pay"
+        "payout": "₹5,525 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 2500,
+    "minReach": 12000
   },
   {
     "id": "camp-27",
@@ -1961,7 +2015,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #F43F5E 0%, #9F1239 100%)",
     "commercialType": "COMMISSION",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹38,000",
+    "payoutAmount": "₹9,000",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
@@ -1977,7 +2031,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Dec 2, 2026 • 1:50 PM",
     "applyBy": "Dec 22, 2026",
     "projectTimeline": "Dec 26 – Jan 12, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 5K Followers · 24K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -2008,7 +2062,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@swatches_by_divya",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹38,000",
+        "bid": "₹8,550",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -2019,9 +2073,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Beauty Showcase Follow-up Campaign",
-        "payout": "₹38,000 Fixed Pay"
+        "payout": "₹7,650 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 5000,
+    "minReach": 24000
   },
   {
     "id": "camp-28",
@@ -2032,11 +2088,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #18181B 0%, #09090B 100%)",
     "commercialType": "COMMISSION",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹34,000",
+    "payoutAmount": "₹8,000",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 Perfect Wing Tutorial Reel • 2 Stories",
+    "deliverablesSummary": "1 Wing Tutorial Reel • 2 Stories",
     "creatorsApplied": 37,
     "acceptanceChance": 91,
     "eligibilityRate": 96,
@@ -2049,7 +2105,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Nov 28, 2026 • 9:15 AM",
     "applyBy": "Dec 28, 2026",
     "projectTimeline": "Jan 2 – Jan 23, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 2.5K Followers · 12K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -2080,7 +2136,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@eye_art_by_pooja",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹34,000",
+        "bid": "₹7,600",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -2091,9 +2147,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Beauty Showcase Follow-up Campaign",
-        "payout": "₹34,000 Fixed Pay"
+        "payout": "₹6,800 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 2500,
+    "minReach": 12000
   },
   {
     "id": "camp-29",
@@ -2104,11 +2162,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #F59E0B 0%, #D97706 100%)",
     "commercialType": "FLAT_FEE",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹40,000",
+    "payoutAmount": "₹6,000",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 Storytelling Reel • 2 Stories",
+    "deliverablesSummary": "1 Summer Cooler Reel • 2 Stories",
     "creatorsApplied": 45,
     "acceptanceChance": 93,
     "eligibilityRate": 97,
@@ -2121,7 +2179,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Dec 8, 2026 • 1:50 PM",
     "applyBy": "Dec 30, 2026",
     "projectTimeline": "Jan 5 – Jan 26, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 1K Followers · 5K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -2152,7 +2210,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@nostalgia_tales_amit",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹40,000",
+        "bid": "₹5,700",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -2163,9 +2221,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Food Showcase Follow-up Campaign",
-        "payout": "₹40,000 Fixed Pay"
+        "payout": "₹5,100 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 1000,
+    "minReach": 5000
   },
   {
     "id": "camp-30",
@@ -2176,11 +2236,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #E2E8F0 0%, #CBD5E1 100%)",
     "commercialType": "FLAT_FEE",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹85,000",
+    "payoutAmount": "₹28,000",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 Luxury Styling Reel • 3 Stories",
+    "deliverablesSummary": "1 Luxury Styling Reel • 1 Wrist-Shot Post • 3 Stories",
     "creatorsApplied": 22,
     "acceptanceChance": 80,
     "eligibilityRate": 88,
@@ -2193,7 +2253,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Dec 4, 2026 • 9:15 AM",
     "applyBy": "Dec 18, 2026",
     "projectTimeline": "Dec 25 – Jan 19, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 25K Followers · 120K Reach",
     "language": "English / Hindi",
     "country": "India",
     "countryCode": "IN",
@@ -2225,7 +2285,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@anushka_luxury_style",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹85,000",
+        "bid": "₹26,600",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -2236,9 +2296,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Fashion Showcase Follow-up Campaign",
-        "payout": "₹85,000 Fixed Pay"
+        "payout": "₹23,800 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 25000,
+    "minReach": 120000
   },
   {
     "id": "camp-31",
@@ -2249,11 +2311,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #0284C7 0%, #0369A1 100%)",
     "commercialType": "COMMISSION",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹32,000",
+    "payoutAmount": "₹7,500",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 Road Trip Reel • 2 Stories",
+    "deliverablesSummary": "1 Road Trip Try-On Reel • 2 Stories",
     "creatorsApplied": 36,
     "acceptanceChance": 91,
     "eligibilityRate": 96,
@@ -2266,7 +2328,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Dec 5, 2026 • 5:25 PM",
     "applyBy": "Dec 24, 2026",
     "projectTimeline": "Dec 27 – Jan 10, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 2.5K Followers · 12K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -2297,7 +2359,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@road_tripper_karan",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹32,000",
+        "bid": "₹7,125",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -2308,9 +2370,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Fashion Showcase Follow-up Campaign",
-        "payout": "₹32,000 Fixed Pay"
+        "payout": "₹6,375 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 2500,
+    "minReach": 12000
   },
   {
     "id": "camp-32",
@@ -2321,11 +2385,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #475569 0%, #1E293B 100%)",
     "commercialType": "FLAT_FEE",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹55,000",
+    "payoutAmount": "₹13,500",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 Science-First Hair Reel • 2 Stories",
+    "deliverablesSummary": "1 Science-First Scalp Reel • 2 Stories",
     "creatorsApplied": 31,
     "acceptanceChance": 85,
     "eligibilityRate": 92,
@@ -2338,7 +2402,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Dec 1, 2026 • 1:50 PM",
     "applyBy": "Dec 30, 2026",
     "projectTimeline": "Jan 3 – Jan 21, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 8K Followers · 40K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -2370,7 +2434,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@tricho_science_rahul",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹55,000",
+        "bid": "₹12,825",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -2381,9 +2445,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Beauty Showcase Follow-up Campaign",
-        "payout": "₹55,000 Fixed Pay"
+        "payout": "₹11,475 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 8000,
+    "minReach": 40000
   },
   {
     "id": "camp-33",
@@ -2394,11 +2460,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #EC4899 0%, #BE185D 100%)",
     "commercialType": "COMMISSION",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹35,000",
+    "payoutAmount": "₹8,500",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 12-Hr Wear Reel • 2 Stories",
+    "deliverablesSummary": "1 12-Hr Wear Test Reel • 2 Stories",
     "creatorsApplied": 46,
     "acceptanceChance": 91,
     "eligibilityRate": 96,
@@ -2410,7 +2476,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Dec 11, 2026 • 5:25 PM",
     "applyBy": "Jan 1, 2027",
     "projectTimeline": "Jan 6 – Jan 24, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 2.5K Followers · 12K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -2441,7 +2507,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@tanya_glam_studio",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹35,000",
+        "bid": "₹8,075",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -2452,9 +2518,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Beauty Showcase Follow-up Campaign",
-        "payout": "₹35,000 Fixed Pay"
+        "payout": "₹7,225 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 2500,
+    "minReach": 12000
   },
   {
     "id": "camp-34",
@@ -2465,11 +2533,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #000000 0%, #1A1A1A 100%)",
     "commercialType": "FLAT_FEE",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹1,40,000",
+    "payoutAmount": "₹32,000",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Cinematic Fashion Reel • 1 Carousel",
+    "deliverablesSummary": "1 4K Lookbook Reel • 1 Carousel Post • 2 Stories",
     "creatorsApplied": 18,
     "acceptanceChance": 65,
     "eligibilityRate": 80,
@@ -2482,7 +2550,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Dec 7, 2026 • 1:50 PM",
     "applyBy": "Dec 20, 2026",
     "projectTimeline": "Dec 26 – Jan 17, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 25K Followers · 120K Reach",
     "language": "English",
     "country": "India",
     "countryCode": "IN",
@@ -2514,7 +2582,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@cinematic_kartik",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹1,40,000",
+        "bid": "₹30,400",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -2525,9 +2593,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Fashion Showcase Follow-up Campaign",
-        "payout": "₹1,40,000 Fixed Pay"
+        "payout": "₹27,200 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 25000,
+    "minReach": 120000
   },
   {
     "id": "camp-35",
@@ -2538,7 +2608,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #1E3A8A 0%, #172554 100%)",
     "commercialType": "COMMISSION",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹38,000",
+    "payoutAmount": "₹11,000",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
@@ -2555,7 +2625,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Dec 3, 2026 • 9:15 AM",
     "applyBy": "Dec 26, 2026",
     "projectTimeline": "Jan 2 – Jan 28, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 5K Followers · 24K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -2586,7 +2656,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@biker_denim_dev",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹38,000",
+        "bid": "₹10,450",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -2597,9 +2667,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Fashion Showcase Follow-up Campaign",
-        "payout": "₹38,000 Fixed Pay"
+        "payout": "₹9,350 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 5000,
+    "minReach": 24000
   },
   {
     "id": "camp-36",
@@ -2610,11 +2682,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #10B981 0%, #047857 100%)",
     "commercialType": "COMMISSION",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹30,000",
+    "payoutAmount": "₹5,500",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 Crunchy Breakfast Reel • 2 Stories",
+    "deliverablesSummary": "1 Morning Crunch Reel • 2 Stories",
     "creatorsApplied": 35,
     "acceptanceChance": 93,
     "eligibilityRate": 98,
@@ -2627,7 +2699,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Dec 4, 2026 • 5:25 PM",
     "applyBy": "Jan 1, 2027",
     "projectTimeline": "Jan 4 – Jan 19, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 1K Followers · 5K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -2658,7 +2730,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@moms_healthy_plate",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹30,000",
+        "bid": "₹5,225",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -2669,9 +2741,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Food Showcase Follow-up Campaign",
-        "payout": "₹30,000 Fixed Pay"
+        "payout": "₹4,675 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 1000,
+    "minReach": 5000
   },
   {
     "id": "camp-37",
@@ -2682,7 +2756,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #F59E0B 0%, #D97706 100%)",
     "commercialType": "COMMISSION",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹34,000",
+    "payoutAmount": "₹6,500",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
@@ -2699,7 +2773,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Nov 30, 2026 • 9:15 AM",
     "applyBy": "Dec 16, 2026",
     "projectTimeline": "Dec 20 – Jan 4, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 2.5K Followers · 12K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -2730,7 +2804,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@tarun_fitcoach",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹34,000",
+        "bid": "₹6,175",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -2741,9 +2815,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Fitness Showcase Follow-up Campaign",
-        "payout": "₹34,000 Fixed Pay"
+        "payout": "₹5,525 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 2500,
+    "minReach": 12000
   },
   {
     "id": "camp-38",
@@ -2754,11 +2830,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #059669 0%, #047857 100%)",
     "commercialType": "FLAT_FEE",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹36,000",
+    "payoutAmount": "₹6,000",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 Paneer Softness Reel • 2 Stories",
+    "deliverablesSummary": "1 Quick Recipe Reel • 2 Stories",
     "creatorsApplied": 34,
     "acceptanceChance": 92,
     "eligibilityRate": 97,
@@ -2771,7 +2847,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Dec 10, 2026 • 5:25 PM",
     "applyBy": "Dec 22, 2026",
     "projectTimeline": "Dec 27 – Jan 15, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 1K Followers · 5K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -2802,7 +2878,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@rasoi_magic_anjali",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹36,000",
+        "bid": "₹5,700",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -2813,9 +2889,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Food Showcase Follow-up Campaign",
-        "payout": "₹36,000 Fixed Pay"
+        "payout": "₹5,100 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 1000,
+    "minReach": 5000
   },
   {
     "id": "camp-39",
@@ -2826,11 +2904,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #0F172A 0%, #0284C7 100%)",
     "commercialType": "FLAT_FEE",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹45,000",
+    "payoutAmount": "₹12,000",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 Deep Clean ASMR Reel • 2 Stories",
+    "deliverablesSummary": "1 Before/After ASMR Reel • 2 Stories",
     "creatorsApplied": 29,
     "acceptanceChance": 88,
     "eligibilityRate": 94,
@@ -2843,7 +2921,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Dec 6, 2026 • 1:50 PM",
     "applyBy": "Dec 28, 2026",
     "projectTimeline": "Jan 3 – Jan 26, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 8K Followers · 40K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -2874,7 +2952,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@satisfying_clean_india",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹45,000",
+        "bid": "₹11,400",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -2885,9 +2963,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Lifestyle Showcase Follow-up Campaign",
-        "payout": "₹45,000 Fixed Pay"
+        "payout": "₹10,200 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 8000,
+    "minReach": 40000
   },
   {
     "id": "camp-40",
@@ -2898,11 +2978,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #EC4899 0%, #831843 100%)",
     "commercialType": "FLAT_FEE",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "£1,450",
+    "payoutAmount": "£540",
     "currencySymbol": "£",
     "currencyCode": "GBP",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Styling Reel • 3 Stories",
+    "deliverablesSummary": "1 4K Hair Styling Reel • 3 Stories",
     "creatorsApplied": 18,
     "acceptanceChance": 74,
     "eligibilityRate": 85,
@@ -2915,7 +2995,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Dec 2, 2026 • 9:15 AM",
     "applyBy": "Dec 16, 2026",
     "projectTimeline": "Dec 23 – Jan 4, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 50K Followers · 250K Reach",
     "language": "English",
     "country": "United Kingdom",
     "countryCode": "GB",
@@ -2947,7 +3027,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@chloe_hairartist",
         "country": "United Kingdom",
         "flag": "🇬🇧",
-        "bid": "£1,450",
+        "bid": "£540",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -2958,9 +3038,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Technology Showcase Follow-up Campaign",
-        "payout": "£1,450 Fixed Pay"
+        "payout": "£459 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 50000,
+    "minReach": 250000
   },
   {
     "id": "camp-41",
@@ -2971,11 +3053,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
     "commercialType": "COMMISSION",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "£850",
+    "payoutAmount": "£460",
     "currencySymbol": "£",
     "currencyCode": "GBP",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "2 High-Energy Gym Reels • 4 Stories",
+    "deliverablesSummary": "2 Gym Wear-Test Reels • 4 Stories",
     "creatorsApplied": 24,
     "acceptanceChance": 82,
     "eligibilityRate": 90,
@@ -2988,7 +3070,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Dec 3, 2026 • 1:50 PM",
     "applyBy": "Dec 18, 2026",
     "projectTimeline": "Dec 21 – Jan 2, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 35K Followers · 180K Reach",
     "language": "English",
     "country": "United Kingdom",
     "countryCode": "GB",
@@ -3020,7 +3102,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@fitt_with_emma",
         "country": "United Kingdom",
         "flag": "🇬🇧",
-        "bid": "£850",
+        "bid": "£460",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -3031,9 +3113,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Fitness Showcase Follow-up Campaign",
-        "payout": "£850 Fixed Pay"
+        "payout": "£391 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 35000,
+    "minReach": 180000
   },
   {
     "id": "camp-42",
@@ -3044,7 +3128,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #FB7185 0%, #F43F5E 100%)",
     "commercialType": "COMMISSION",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "$1,650",
+    "payoutAmount": "$480",
     "currencySymbol": "$",
     "currencyCode": "USD",
     "payType": "Fixed Pay",
@@ -3061,7 +3145,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Nov 29, 2026 • 9:15 AM",
     "applyBy": "Dec 24, 2026",
     "projectTimeline": "Dec 28 – Jan 13, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 35K Followers · 180K Reach",
     "language": "English",
     "country": "United States",
     "countryCode": "US",
@@ -3093,7 +3177,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@maya_cleanbeauty",
         "country": "United States",
         "flag": "🇺🇸",
-        "bid": "$1,650",
+        "bid": "$480",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -3104,9 +3188,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Beauty Showcase Follow-up Campaign",
-        "payout": "$1,650 Fixed Pay"
+        "payout": "$408 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 35000,
+    "minReach": 180000
   },
   {
     "id": "camp-43",
@@ -3117,7 +3203,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #1E293B 0%, #0F172A 100%)",
     "commercialType": "FLAT_FEE",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "$2,200",
+    "payoutAmount": "$650",
     "currencySymbol": "$",
     "currencyCode": "USD",
     "payType": "Fixed Pay",
@@ -3134,7 +3220,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Dec 9, 2026 • 5:25 PM",
     "applyBy": "Dec 30, 2026",
     "projectTimeline": "Jan 4 – Jan 24, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 35K Followers · 180K Reach",
     "language": "English",
     "country": "United States",
     "countryCode": "US",
@@ -3166,7 +3252,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@sophia_mindfulflow",
         "country": "United States",
         "flag": "🇺🇸",
-        "bid": "$2,200",
+        "bid": "$650",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -3177,9 +3263,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Fitness Showcase Follow-up Campaign",
-        "payout": "$2,200 Fixed Pay"
+        "payout": "$553 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 35000,
+    "minReach": 180000
   },
   {
     "id": "camp-44",
@@ -3190,11 +3278,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #78350F 0%, #451A03 100%)",
     "commercialType": "COMMISSION",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "€950",
+    "payoutAmount": "€360",
     "currencySymbol": "€",
     "currencyCode": "EUR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 1-Touch Barista Reel • 2 Stories",
+    "deliverablesSummary": "1 Single-Touch Espresso Reel • 2 Stories",
     "creatorsApplied": 21,
     "acceptanceChance": 81,
     "eligibilityRate": 89,
@@ -3207,7 +3295,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Dec 5, 2026 • 1:50 PM",
     "applyBy": "Dec 18, 2026",
     "projectTimeline": "Dec 24 – Jan 17, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 25K Followers · 120K Reach",
     "language": "French / English",
     "country": "France",
     "countryCode": "FR",
@@ -3239,7 +3327,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@lucas_cafe_paris",
         "country": "France",
         "flag": "🇫🇷",
-        "bid": "€950",
+        "bid": "€360",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -3250,9 +3338,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Food Showcase Follow-up Campaign",
-        "payout": "€950 Fixed Pay"
+        "payout": "€306 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 25000,
+    "minReach": 120000
   },
   {
     "id": "camp-45",
@@ -3263,11 +3353,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #64748B 0%, #334155 100%)",
     "commercialType": "FLAT_FEE",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "€1,850",
+    "payoutAmount": "€820",
     "currencySymbol": "€",
     "currencyCode": "EUR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Cinematic Travel Reel • 1 YouTube Vlog",
+    "deliverablesSummary": "1 4K Travel Reel • 1 YouTube Vlog Integration",
     "creatorsApplied": 15,
     "acceptanceChance": 68,
     "eligibilityRate": 82,
@@ -3280,7 +3370,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Dec 1, 2026 • 5:25 PM",
     "applyBy": "Dec 20, 2026",
     "projectTimeline": "Dec 27 – Jan 20, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 50K Followers · 250K Reach",
     "language": "German / English",
     "country": "Germany",
     "countryCode": "DE",
@@ -3312,7 +3402,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@maximilian_voyage",
         "country": "Germany",
         "flag": "🇩🇪",
-        "bid": "€1,850",
+        "bid": "€820",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -3323,9 +3413,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Travel Showcase Follow-up Campaign",
-        "payout": "€1,850 Fixed Pay"
+        "payout": "€697 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 50000,
+    "minReach": 250000
   },
   {
     "id": "camp-46",
@@ -3336,11 +3428,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #EA580C 0%, #C2410C 100%)",
     "commercialType": "FLAT_FEE",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "€750",
+    "payoutAmount": "€410",
     "currencySymbol": "€",
     "currencyCode": "EUR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 Slow-Cooked Stew Reel • 2 Stories",
+    "deliverablesSummary": "1 Slow-Cooked Recipe Reel • 2 Stories",
     "creatorsApplied": 19,
     "acceptanceChance": 84,
     "eligibilityRate": 91,
@@ -3353,7 +3445,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Dec 2, 2026 • 1:50 PM",
     "applyBy": "Dec 26, 2026",
     "projectTimeline": "Dec 29 – Jan 11, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 35K Followers · 180K Reach",
     "language": "French / English",
     "country": "France",
     "countryCode": "FR",
@@ -3384,7 +3476,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@julie_frenchtable",
         "country": "France",
         "flag": "🇫🇷",
-        "bid": "€750",
+        "bid": "€410",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -3395,9 +3487,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Food Showcase Follow-up Campaign",
-        "payout": "€750 Fixed Pay"
+        "payout": "€349 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 35000,
+    "minReach": 180000
   },
   {
     "id": "camp-47",
@@ -3408,11 +3502,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #0284C7 0%, #0369A1 100%)",
     "commercialType": "FLAT_FEE",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "¥240,000",
+    "payoutAmount": "¥115,000",
     "currencySymbol": "¥",
     "currencyCode": "JPY",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Dedicated Camera Review • 2 Shorts",
+    "deliverablesSummary": "1 4K Camera Review • 2 YouTube Shorts",
     "creatorsApplied": 17,
     "acceptanceChance": 70,
     "eligibilityRate": 83,
@@ -3425,7 +3519,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "postedAt": "Nov 28, 2026 • 9:15 AM",
     "applyBy": "Jan 1, 2027",
     "projectTimeline": "Jan 5 – Jan 22, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 50K Followers · 250K Reach",
     "language": "Japanese / English",
     "country": "Japan",
     "countryCode": "JP",
@@ -3457,7 +3551,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@kenji_cinematics",
         "country": "Japan",
         "flag": "🇯🇵",
-        "bid": "¥240,000",
+        "bid": "¥115,000",
         "days": "8",
         "rating": "5.0",
         "reviews": 96,
@@ -3468,9 +3562,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Technology Showcase Follow-up Campaign",
-        "payout": "¥240,000 Fixed Pay"
+        "payout": "¥97,750 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 50000,
+    "minReach": 250000
   },
   {
     "id": "camp-48",
@@ -3481,24 +3577,24 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
     "commercialType": "FLAT_FEE",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹42,000",
+    "payoutAmount": "₹9,500",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
+    "deliverablesSummary": "1 Zero-Oil Cooking Reel • 2 Stories",
     "creatorsApplied": 47,
     "acceptanceChance": 93,
     "eligibilityRate": 95,
     "categories": [
-      "Fashion",
-      "Lifestyle",
-      "CreatorCollab"
+      "Food",
+      "Cooking",
+      "Home"
     ],
     "isNew": true,
     "postedAt": "Dec 8, 2026 • 5:25 PM",
     "applyBy": "Dec 20, 2026",
     "projectTimeline": "Dec 25 – Jan 15, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 5K Followers · 24K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -3507,18 +3603,22 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
       "INSTAGRAM",
       "YOUTUBE"
     ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our fashion campaign with trackable link-in-bio attribution.",
+    "description": "Film a crisp top-down cooking reel testing non-stick sear release and easy wipe-clean maintenance on our matte ceramic sauté pan.",
     "scopeOfWork": [
       {
-        "title": "Fashion Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
+        "title": "Zero-Oil Sear Test Reel",
+        "detail": "Cook eggs or paneer without oil to demonstrate effortless ceramic non-stick release."
+      },
+      {
+        "title": "Swipe-Up Care Story Frames",
+        "detail": "Share 2 Story frames covering heat distribution and coupon link."
       }
     ],
     "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FashionReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
+      "tone": "Clean, appetizing, practical, and authentic.",
+      "videoSetup": "Overhead stovetop tripod angle with crisp sizzle audio and warm kitchen daylight.",
+      "hashtags": "#HealthyCooking #KitchenUpgrades #CeramicCookware #Ad",
+      "audio": "Natural pan sizzle ASMR blended with light instrumental groove."
     },
     "milestones": [
       "1. Brief and storyboard approval",
@@ -3530,7 +3630,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@creator_fashion",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹42,000",
+        "bid": "₹9,025",
         "days": "7",
         "rating": "5.0",
         "reviews": 85,
@@ -3541,9 +3641,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Fashion Seasonal Launch Campaign",
-        "payout": "₹42,000 Fixed Pay"
+        "payout": "₹8,075 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 5000,
+    "minReach": 24000
   },
   {
     "id": "camp-49",
@@ -3554,24 +3656,24 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
     "commercialType": "COMMISSION",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹38,000",
+    "payoutAmount": "₹8,000",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
+    "deliverablesSummary": "1 Champi Routine Reel • 2 Stories",
     "creatorsApplied": 48,
     "acceptanceChance": 82,
     "eligibilityRate": 96,
     "categories": [
       "Beauty",
-      "Lifestyle",
-      "CreatorCollab"
+      "Hair Care",
+      "Lifestyle"
     ],
     "isNew": true,
     "postedAt": "Dec 4, 2026 • 9:15 AM",
     "applyBy": "Dec 22, 2026",
     "projectTimeline": "Dec 28 – Jan 18, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 2.5K Followers · 12K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -3579,18 +3681,18 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "socials": [
       "INSTAGRAM"
     ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our beauty campaign with trackable link-in-bio attribution.",
+    "description": "Share an authentic evening hair oiling ritual showcasing lightweight absorption and shine using our cold-pressed sweet almond oil.",
     "scopeOfWork": [
       {
-        "title": "Beauty Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
+        "title": "Weekly Hair Oil Ritual Reel",
+        "detail": "Demonstrate scalp massage application and post-wash frizz control."
       }
     ],
     "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#BeautyReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
+      "tone": "Warm, soothing, self-care focused, and relatable.",
+      "videoSetup": "Soft bedroom vanity lighting with close-up hair texture transition.",
+      "hashtags": "#HairCareRitual #ColdPressedOil #HealthyHair #Ad",
+      "audio": "Calm lo-fi acoustic bed with voiceover tips."
     },
     "milestones": [
       "1. Brief and storyboard approval",
@@ -3602,7 +3704,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@creator_beauty",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹38,000",
+        "bid": "₹7,600",
         "days": "7",
         "rating": "5.0",
         "reviews": 85,
@@ -3613,9 +3715,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Beauty Seasonal Launch Campaign",
-        "payout": "₹38,000 Fixed Pay"
+        "payout": "₹6,800 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 2500,
+    "minReach": 12000
   },
   {
     "id": "camp-50",
@@ -3626,24 +3730,24 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
     "commercialType": "FLAT_FEE",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹35,000",
+    "payoutAmount": "₹7,500",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
+    "deliverablesSummary": "1 Fabric Feel & Fit Reel • 2 Stories",
     "creatorsApplied": 49,
     "acceptanceChance": 83,
     "eligibilityRate": 97,
     "categories": [
       "Fashion",
-      "Lifestyle",
-      "CreatorCollab"
+      "Comfort",
+      "Lifestyle"
     ],
     "isNew": true,
     "postedAt": "Nov 30, 2026 • 5:25 PM",
     "applyBy": "Dec 28, 2026",
     "projectTimeline": "Jan 4 – Jan 29, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 2.5K Followers · 12K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -3651,18 +3755,18 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "socials": [
       "INSTAGRAM"
     ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our fashion campaign with trackable link-in-bio attribution.",
+    "description": "Highlight breathability, stretch recovery, and everyday all-day comfort of bamboo viscose essentials through creative flat-lays and fit B-roll.",
     "scopeOfWork": [
       {
-        "title": "Fashion Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
+        "title": "Fabric Breathability Reel",
+        "detail": "Compare weight, stretch, and cooling weave for Indian humid weather."
       }
     ],
     "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FashionReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
+      "tone": "Fresh, direct, everyday comfort focused.",
+      "videoSetup": "Bright daylight macro fabric weave close-ups and clean lifestyle transitions.",
+      "hashtags": "#EverydayComfort #BambooEssentials #MenswearIndia #Ad",
+      "audio": "Crisp percussive beat with concise on-screen callouts."
     },
     "milestones": [
       "1. Brief and storyboard approval",
@@ -3674,7 +3778,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@creator_fashion",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹35,000",
+        "bid": "₹7,125",
         "days": "7",
         "rating": "5.0",
         "reviews": 85,
@@ -3685,9 +3789,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Fashion Seasonal Launch Campaign",
-        "payout": "₹35,000 Fixed Pay"
+        "payout": "₹6,375 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 2500,
+    "minReach": 12000
   },
   {
     "id": "camp-51",
@@ -3698,24 +3804,24 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
     "commercialType": "COMMISSION",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹55,000",
+    "payoutAmount": "₹16,500",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
+    "deliverablesSummary": "1 Air Fryer Recipe Reel • 1 Carousel • 2 Stories",
     "creatorsApplied": 25,
     "acceptanceChance": 84,
     "eligibilityRate": 88,
     "categories": [
-      "Food",
-      "Lifestyle",
-      "CreatorCollab"
+      "Home",
+      "Cooking",
+      "Technology"
     ],
     "isNew": true,
     "postedAt": "Dec 1, 2026 • 1:50 PM",
     "applyBy": "Dec 16, 2026",
     "projectTimeline": "Dec 19 – Jan 2, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 8K Followers · 40K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -3724,18 +3830,22 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
       "INSTAGRAM",
       "YOUTUBE"
     ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our food campaign with trackable link-in-bio attribution.",
+    "description": "Prepare crispy samosas and roasted veggies with 85% less oil using digital presets on our smart touchscreen air fryer.",
     "scopeOfWork": [
       {
-        "title": "Food Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
+        "title": "Crunch & Timer Demo Reel",
+        "detail": "Show digital touchscreen preset selection and final golden crunch test."
+      },
+      {
+        "title": "3-Slide Nutrition Carousel",
+        "detail": "Break down oil saved and cook times vs deep frying."
       }
     ],
     "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FoodReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
+      "tone": "Upbeat, kitchen-practical, and snack-craving friendly.",
+      "videoSetup": "Kitchen counter dual-angle framing showing touchscreen controls and basket reveal.",
+      "hashtags": "#SmartKitchen #AirFryerRecipes #HealthySnacks #Ad",
+      "audio": "Satisfying crunch sound effect + energetic upbeat track."
     },
     "milestones": [
       "1. Brief and storyboard approval",
@@ -3747,7 +3857,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@creator_food",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹55,000",
+        "bid": "₹15,675",
         "days": "7",
         "rating": "5.0",
         "reviews": 85,
@@ -3758,9 +3868,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Food Seasonal Launch Campaign",
-        "payout": "₹55,000 Fixed Pay"
+        "payout": "₹14,025 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 8000,
+    "minReach": 40000
   },
   {
     "id": "camp-52",
@@ -3771,24 +3883,24 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
     "commercialType": "FLAT_FEE",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹60,000",
+    "payoutAmount": "₹21,000",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
+    "deliverablesSummary": "1 Assembly & Posture Reel • 1 Desk Carousel • 2 Stories",
     "creatorsApplied": 26,
     "acceptanceChance": 85,
     "eligibilityRate": 89,
     "categories": [
       "Home",
       "Lifestyle",
-      "CreatorCollab"
+      "Technology"
     ],
     "isNew": true,
     "postedAt": "Dec 11, 2026 • 9:15 AM",
     "applyBy": "Dec 22, 2026",
     "projectTimeline": "Dec 26 – Jan 13, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 15K Followers · 75K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -3797,18 +3909,22 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
       "INSTAGRAM",
       "YOUTUBE"
     ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our home campaign with trackable link-in-bio attribution.",
+    "description": "Document unboxing, 15-minute assembly, lumbar tilt adjustment, and an honest WFH 8-hour comfort review in your home desk setup.",
     "scopeOfWork": [
       {
-        "title": "Home Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
+        "title": "Speed-Assembly & Posture Reel",
+        "detail": "Time-lapse assembly followed by mesh breathability and 135° recline lock test."
+      },
+      {
+        "title": "Desk Setup Carousel",
+        "detail": "Include close-ups of 3D armrests and adjustable lumbar tension."
       }
     ],
     "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#HomeReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
+      "tone": "Honest, workspace-focused, practical, and sharp.",
+      "videoSetup": "Clean desk aesthetic with side-profile posture shot.",
+      "hashtags": "#WFHSetup #ErgonomicChair #DeskUpgrade #Ad",
+      "audio": "Clean desk Foley sounds mixed with crisp voiceover."
     },
     "milestones": [
       "1. Brief and storyboard approval",
@@ -3820,7 +3936,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@creator_home",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹60,000",
+        "bid": "₹19,950",
         "days": "7",
         "rating": "5.0",
         "reviews": 85,
@@ -3831,9 +3947,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Home Seasonal Launch Campaign",
-        "payout": "₹60,000 Fixed Pay"
+        "payout": "₹17,850 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 15000,
+    "minReach": 75000
   },
   {
     "id": "camp-53",
@@ -3844,24 +3962,24 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
     "commercialType": "COMMISSION",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹32,000",
+    "payoutAmount": "₹5,500",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
+    "deliverablesSummary": "1 30-Sec Pour Reel • 2 Stories",
     "creatorsApplied": 27,
     "acceptanceChance": 86,
     "eligibilityRate": 90,
     "categories": [
       "Food",
-      "Lifestyle",
-      "CreatorCollab"
+      "Coffee",
+      "Lifestyle"
     ],
     "isNew": true,
     "postedAt": "Dec 7, 2026 • 1:50 PM",
     "applyBy": "Dec 24, 2026",
     "projectTimeline": "Dec 29 – Jan 16, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 1K Followers · 5K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -3869,18 +3987,18 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "socials": [
       "INSTAGRAM"
     ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our food campaign with trackable link-in-bio attribution.",
+    "description": "Capture the effortless 30-second morning filter coffee pour—froth, chicory aroma, and brass tumbler swirl without messy boiling.",
     "scopeOfWork": [
       {
-        "title": "Food Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
+        "title": "Morning Filter Coffee Reel",
+        "detail": "Pour chilled milk or hot water over concentrated decoction in authentic davara tumbler."
       }
     ],
     "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FoodReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
+      "tone": "Cozy, sensory, morning-ritual aesthetic.",
+      "videoSetup": "Warm morning sunlight pouring in, slow-motion coffee swirl shot.",
+      "hashtags": "#FilterCoffee #MorningRitual #SouthIndianCoffee #Ad",
+      "audio": "Clink of spoon + gentle morning lo-fi guitar."
     },
     "milestones": [
       "1. Brief and storyboard approval",
@@ -3892,7 +4010,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@creator_food",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹32,000",
+        "bid": "₹5,225",
         "days": "7",
         "rating": "5.0",
         "reviews": 85,
@@ -3903,9 +4021,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Food Seasonal Launch Campaign",
-        "payout": "₹32,000 Fixed Pay"
+        "payout": "₹4,675 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 1000,
+    "minReach": 5000
   },
   {
     "id": "camp-54",
@@ -3916,24 +4036,24 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
     "commercialType": "FLAT_FEE",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹65,000",
+    "payoutAmount": "₹24,000",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
+    "deliverablesSummary": "1 10K Run Test Reel • 1 YouTube Short • 2 Stories",
     "creatorsApplied": 28,
     "acceptanceChance": 87,
     "eligibilityRate": 91,
     "categories": [
       "Fitness",
-      "Lifestyle",
-      "CreatorCollab"
+      "Fashion",
+      "Lifestyle"
     ],
     "isNew": true,
     "postedAt": "Dec 3, 2026 • 9:15 AM",
     "applyBy": "Dec 30, 2026",
     "projectTimeline": "Jan 5 – Jan 27, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 15K Followers · 75K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -3942,18 +4062,22 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
       "INSTAGRAM",
       "YOUTUBE"
     ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our fitness campaign with trackable link-in-bio attribution.",
+    "description": "Put carbon-plated distance runners through an outdoor morning track session—document heel rebound, breathable upper, and pace splits.",
     "scopeOfWork": [
       {
-        "title": "Fitness Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
+        "title": "Track Tempo & Bounce Reel",
+        "detail": "Show ground contact slow-mo, lace lock-down, and Strava split recap."
+      },
+      {
+        "title": "YouTube Short Cutdown",
+        "detail": "Cross-post vertical wear-test summary for runners."
       }
     ],
     "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FitnessReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
+      "tone": "Athletic, gritty, data-backed, and motivating.",
+      "videoSetup": "Golden-hour track/road run tracking shots with watch pace overlay.",
+      "hashtags": "#RunIndia #CarbonRunning #MarathonTraining #Ad",
+      "audio": "Driving running cadence beat with crisp mic narration."
     },
     "milestones": [
       "1. Brief and storyboard approval",
@@ -3965,7 +4089,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@creator_fitness",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹65,000",
+        "bid": "₹22,800",
         "days": "7",
         "rating": "5.0",
         "reviews": 85,
@@ -3976,9 +4100,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Fitness Seasonal Launch Campaign",
-        "payout": "₹65,000 Fixed Pay"
+        "payout": "₹20,400 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 15000,
+    "minReach": 75000
   },
   {
     "id": "camp-55",
@@ -3989,24 +4115,24 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
     "commercialType": "COMMISSION",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹36,000",
+    "payoutAmount": "₹9,000",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
+    "deliverablesSummary": "1 PM Barrier Mask Reel • 2 Stories",
     "creatorsApplied": 29,
     "acceptanceChance": 88,
     "eligibilityRate": 92,
     "categories": [
       "Beauty",
-      "Lifestyle",
-      "CreatorCollab"
+      "Skincare",
+      "Clean Beauty"
     ],
     "isNew": true,
     "postedAt": "Nov 29, 2026 • 5:25 PM",
     "applyBy": "Dec 18, 2026",
     "projectTimeline": "Dec 25 – Jan 20, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 5K Followers · 24K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -4014,18 +4140,18 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "socials": [
       "INSTAGRAM"
     ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our beauty campaign with trackable link-in-bio attribution.",
+    "description": "Show your nighttime skincare lock-in routine featuring our fermented rice water & ceramide sleeping mask for morning bounce.",
     "scopeOfWork": [
       {
-        "title": "Beauty Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
+        "title": "Night Routine & Morning Bounce Reel",
+        "detail": "Apply gel-cream texture at night and film morning skin hydration check."
       }
     ],
     "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#BeautyReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
+      "tone": "Soothing, dermatologist-informed, minimalist skincare.",
+      "videoSetup": "Soft bathroom mirror lighting, macro texture scoop on fingers.",
+      "hashtags": "#BarrierRepair #RiceWaterSkincare #NightRoutine #Ad",
+      "audio": "Dreamy ambient synth with calm skincare commentary."
     },
     "milestones": [
       "1. Brief and storyboard approval",
@@ -4037,7 +4163,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@creator_beauty",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹36,000",
+        "bid": "₹8,550",
         "days": "7",
         "rating": "5.0",
         "reviews": 85,
@@ -4048,9 +4174,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Beauty Seasonal Launch Campaign",
-        "payout": "₹36,000 Fixed Pay"
+        "payout": "₹7,650 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 5000,
+    "minReach": 24000
   },
   {
     "id": "camp-56",
@@ -4061,24 +4189,24 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
     "commercialType": "FLAT_FEE",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹48,000",
+    "payoutAmount": "₹14,500",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
+    "deliverablesSummary": "1 Desk & Travel Charge Reel • 2 Stories",
     "creatorsApplied": 30,
     "acceptanceChance": 89,
     "eligibilityRate": 93,
     "categories": [
       "Technology",
-      "Lifestyle",
-      "CreatorCollab"
+      "Gadgets",
+      "Lifestyle"
     ],
     "isNew": true,
     "postedAt": "Nov 30, 2026 • 1:50 PM",
     "applyBy": "Dec 24, 2026",
     "projectTimeline": "Dec 27 – Jan 11, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 8K Followers · 40K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -4087,18 +4215,18 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
       "INSTAGRAM",
       "YOUTUBE"
     ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our technology campaign with trackable link-in-bio attribution.",
+    "description": "Demonstrate charging your phone, watch, and earbuds simultaneously on one foldable 65W GaN MagSafe stand with thermal check.",
     "scopeOfWork": [
       {
-        "title": "Technology Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
+        "title": "3-in-1 Cable-Free Desk Reel",
+        "detail": "Show magnetic snap alignment, folding portability, and charging speed overlay."
       }
     ],
     "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#TechnologyReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
+      "tone": "Minimalist tech, crisp visual transitions, practical.",
+      "videoSetup": "Overhead desk clean-up transformation removing messy cables.",
+      "hashtags": "#TechEDC #MagSafeCharger #DeskSetup #Ad",
+      "audio": "Crisp magnetic click sound effects with lo-fi electronic bed."
     },
     "milestones": [
       "1. Brief and storyboard approval",
@@ -4110,7 +4238,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@creator_technology",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹48,000",
+        "bid": "₹13,775",
         "days": "7",
         "rating": "5.0",
         "reviews": 85,
@@ -4121,9 +4249,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Technology Seasonal Launch Campaign",
-        "payout": "₹48,000 Fixed Pay"
+        "payout": "₹12,325 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 8000,
+    "minReach": 40000
   },
   {
     "id": "camp-57",
@@ -4134,24 +4264,24 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
     "commercialType": "COMMISSION",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹34,000",
+    "payoutAmount": "₹6,500",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
+    "deliverablesSummary": "1 Home Brew Reel • 2 Stories",
     "creatorsApplied": 31,
     "acceptanceChance": 90,
     "eligibilityRate": 94,
     "categories": [
       "Food",
-      "Lifestyle",
-      "CreatorCollab"
+      "Coffee",
+      "Sustainability"
     ],
     "isNew": true,
     "postedAt": "Dec 10, 2026 • 5:25 PM",
     "applyBy": "Dec 26, 2026",
     "projectTimeline": "Dec 30 – Jan 14, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 2.5K Followers · 12K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -4159,18 +4289,18 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "socials": [
       "INSTAGRAM"
     ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our food campaign with trackable link-in-bio attribution.",
+    "description": "Grind and brew single-estate Chikmagalur dark roast via French press or AeroPress while highlighting direct-trade estate traceability.",
     "scopeOfWork": [
       {
-        "title": "Food Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
+        "title": "Estate-to-Cup Pour Reel",
+        "detail": "Highlight roast bloom, crema, and QR origin lot tag on pouch."
       }
     ],
     "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FoodReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
+      "tone": "Artisanal, coffee-nerd friendly, warm.",
+      "videoSetup": "Macro bloom bubbles and moody cafe-style kitchen framing.",
+      "hashtags": "#SpecialtyCoffee #ChikmagalurCoffee #HomeBarista #Ad",
+      "audio": "Burr grinder crunch + soothing pour sounds."
     },
     "milestones": [
       "1. Brief and storyboard approval",
@@ -4182,7 +4312,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@creator_food",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹34,000",
+        "bid": "₹6,175",
         "days": "7",
         "rating": "5.0",
         "reviews": 85,
@@ -4193,9 +4323,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Food Seasonal Launch Campaign",
-        "payout": "₹34,000 Fixed Pay"
+        "payout": "₹5,525 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 2500,
+    "minReach": 12000
   },
   {
     "id": "camp-58",
@@ -4206,24 +4338,24 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
     "commercialType": "FLAT_FEE",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹58,000",
+    "payoutAmount": "₹19,500",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
+    "deliverablesSummary": "1 Install & Night-Vision Reel • 1 Feature Carousel • 2 Stories",
     "creatorsApplied": 32,
     "acceptanceChance": 91,
     "eligibilityRate": 95,
     "categories": [
       "Technology",
-      "Lifestyle",
-      "CreatorCollab"
+      "Home",
+      "Lifestyle"
     ],
     "isNew": true,
     "postedAt": "Dec 6, 2026 • 1:50 PM",
     "applyBy": "Jan 1, 2027",
     "projectTimeline": "Jan 6 – Jan 25, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 15K Followers · 75K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -4232,18 +4364,18 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
       "INSTAGRAM",
       "YOUTUBE"
     ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our technology campaign with trackable link-in-bio attribution.",
+    "description": "Mount wire-free dual-lens solar security camera outside your balcony or gate and test 4K color night vision & smartphone alerts.",
     "scopeOfWork": [
       {
-        "title": "Technology Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
+        "title": "5-Min Mount & App Alerts Reel",
+        "detail": "Demonstrate wire-free mounting, solar panel link, and live night-vision playback."
       }
     ],
     "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#TechnologyReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
+      "tone": "Reassuring, tech-literate, clear step-by-step.",
+      "videoSetup": "Day/night split comparison showing clear license plate & courtyard visibility.",
+      "hashtags": "#SmartHomeIndia #SolarSecurity #HomeTech #Ad",
+      "audio": "Clean tech explainer narration."
     },
     "milestones": [
       "1. Brief and storyboard approval",
@@ -4255,7 +4387,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@creator_technology",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹58,000",
+        "bid": "₹18,525",
         "days": "7",
         "rating": "5.0",
         "reviews": 85,
@@ -4266,9 +4398,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Technology Seasonal Launch Campaign",
-        "payout": "₹58,000 Fixed Pay"
+        "payout": "₹16,575 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 15000,
+    "minReach": 75000
   },
   {
     "id": "camp-59",
@@ -4279,24 +4413,24 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
     "commercialType": "COMMISSION",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹30,000",
+    "payoutAmount": "₹6,000",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
+    "deliverablesSummary": "1 Morning Hydration Reel • 2 Stories",
     "creatorsApplied": 33,
     "acceptanceChance": 92,
     "eligibilityRate": 96,
     "categories": [
       "Health",
-      "Lifestyle",
-      "CreatorCollab"
+      "Wellness",
+      "Lifestyle"
     ],
     "isNew": true,
     "postedAt": "Dec 2, 2026 • 9:15 AM",
     "applyBy": "Dec 20, 2026",
     "projectTimeline": "Dec 26 – Jan 18, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 1K Followers · 5K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -4304,18 +4438,18 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "socials": [
       "INSTAGRAM"
     ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our health campaign with trackable link-in-bio attribution.",
+    "description": "Introduce the Ayurvedic morning tamra jal routine with pure hammered copper bottle—including quick lemon-salt cleaning maintenance.",
     "scopeOfWork": [
       {
-        "title": "Health Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
+        "title": "Ayurvedic Morning Pour & Care Reel",
+        "detail": "Show overnight copper-charged water ritual and shine-clean care tip."
       }
     ],
     "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#HealthReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
+      "tone": "Grounded, wellness-oriented, calm morning energy.",
+      "videoSetup": "Soft sunrise kitchen glow showing hammered copper texture.",
+      "hashtags": "#AyurvedaLifestyle #TamraJal #MorningWellness #Ad",
+      "audio": "Gentle flute / ambient acoustic chime."
     },
     "milestones": [
       "1. Brief and storyboard approval",
@@ -4327,7 +4461,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@creator_health",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹30,000",
+        "bid": "₹5,700",
         "days": "7",
         "rating": "5.0",
         "reviews": 85,
@@ -4338,9 +4472,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Health Seasonal Launch Campaign",
-        "payout": "₹30,000 Fixed Pay"
+        "payout": "₹5,100 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 1000,
+    "minReach": 5000
   },
   {
     "id": "camp-60",
@@ -4351,24 +4487,24 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
     "commercialType": "FLAT_FEE",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹52,000",
+    "payoutAmount": "₹14,000",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
+    "deliverablesSummary": "1 3-Ways-To-Style Reel • 1 Fit Carousel • 2 Stories",
     "creatorsApplied": 34,
     "acceptanceChance": 93,
     "eligibilityRate": 97,
     "categories": [
       "Fashion",
-      "Lifestyle",
-      "CreatorCollab"
+      "Streetwear",
+      "Lifestyle"
     ],
     "isNew": true,
     "postedAt": "Nov 28, 2026 • 5:25 PM",
     "applyBy": "Dec 26, 2026",
     "projectTimeline": "Jan 2 – Jan 14, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 8K Followers · 40K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -4377,18 +4513,18 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
       "INSTAGRAM",
       "PINTEREST"
     ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our fashion campaign with trackable link-in-bio attribution.",
+    "description": "Style raw 14oz Japanese selvedge indigo denim from smart-casual Friday to weekend sneakers while highlighting chain-stitch cuff detail.",
     "scopeOfWork": [
       {
-        "title": "Fashion Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
+        "title": "Denim Weight & 3 Outfits Reel",
+        "detail": "Show red-line selvedge ID cuff, fabric stiffness, and 3 versatile looks."
       }
     ],
     "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FashionReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
+      "tone": "Sharp menswear editorial, detail-obsessed.",
+      "videoSetup": "Outdoor natural street light with macro stitching cutaways.",
+      "hashtags": "#SelvedgeDenim #MensStyle #RawDenim #Ad",
+      "audio": "Mid-tempo indie hip-hop / jazz instrumental."
     },
     "milestones": [
       "1. Brief and storyboard approval",
@@ -4400,7 +4536,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@creator_fashion",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹52,000",
+        "bid": "₹13,300",
         "days": "7",
         "rating": "5.0",
         "reviews": 85,
@@ -4411,9 +4547,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Fashion Seasonal Launch Campaign",
-        "payout": "₹52,000 Fixed Pay"
+        "payout": "₹11,900 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 8000,
+    "minReach": 40000
   },
   {
     "id": "camp-61",
@@ -4424,24 +4562,24 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
     "commercialType": "COMMISSION",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹33,000",
+    "payoutAmount": "₹8,000",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
+    "deliverablesSummary": "1 Waterproof Melt Test Reel • 2 Stories",
     "creatorsApplied": 35,
     "acceptanceChance": 82,
     "eligibilityRate": 88,
     "categories": [
       "Beauty",
-      "Lifestyle",
-      "CreatorCollab"
+      "Skincare",
+      "Cosmetics"
     ],
     "isNew": true,
     "postedAt": "Nov 29, 2026 • 9:15 AM",
     "applyBy": "Dec 28, 2026",
     "projectTimeline": "Dec 31 – Jan 12, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 2.5K Followers · 12K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -4449,18 +4587,18 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "socials": [
       "INSTAGRAM"
     ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our beauty campaign with trackable link-in-bio attribution.",
+    "description": "Remove stubborn waterproof liner and matte liquid lipstick in 20 seconds using our vitamin E cleansing balm—zero eye sting.",
     "scopeOfWork": [
       {
-        "title": "Beauty Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
+        "title": "One-Swipe Makeup Melt Reel",
+        "detail": "Film unedited split-face melt test showing clean emulsification with water."
       }
     ],
     "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#BeautyReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
+      "tone": "Satisfying, unfiltered beauty test, transparent.",
+      "videoSetup": "Ring-light vanity close-up with continuous unedited melt clip.",
+      "hashtags": "#DoubleCleanse #CleansingBalm #SkincareTest #Ad",
+      "audio": "Upbeat beauty transition audio + honest reaction voiceover."
     },
     "milestones": [
       "1. Brief and storyboard approval",
@@ -4472,7 +4610,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@creator_beauty",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹33,000",
+        "bid": "₹7,600",
         "days": "7",
         "rating": "5.0",
         "reviews": 85,
@@ -4483,9 +4621,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Beauty Seasonal Launch Campaign",
-        "payout": "₹33,000 Fixed Pay"
+        "payout": "₹6,800 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 2500,
+    "minReach": 12000
   },
   {
     "id": "camp-62",
@@ -4496,24 +4636,24 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
     "commercialType": "FLAT_FEE",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹46,000",
+    "payoutAmount": "₹15,500",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
+    "deliverablesSummary": "1 Aim Test Short • 1 Setup Carousel • 2 Stories",
     "creatorsApplied": 36,
     "acceptanceChance": 83,
     "eligibilityRate": 89,
     "categories": [
       "Gaming",
-      "Lifestyle",
-      "CreatorCollab"
+      "Technology",
+      "Esports"
     ],
     "isNew": true,
     "postedAt": "Dec 9, 2026 • 5:25 PM",
     "applyBy": "Dec 16, 2026",
     "projectTimeline": "Dec 20 – Jan 5, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 8K Followers · 40K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -4522,18 +4662,18 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
       "TWITCH",
       "YOUTUBE"
     ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our gaming campaign with trackable link-in-bio attribution.",
+    "description": "Test a 49g wireless 8000Hz polling gaming mouse in live Valorant / CS2 flick drills—cover sensor glide, click latency, and battery life.",
     "scopeOfWork": [
       {
-        "title": "Gaming Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
+        "title": "Flick Drill & Weight Test Short",
+        "detail": "Combine kitchen scale weight reveal with high-FPS mousecam gameplay."
       }
     ],
     "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#GamingReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
+      "tone": "High-energy, competitive gamer, spec-accurate.",
+      "videoSetup": "RGB desk mat overhead mousecam + crisp gameplay overlay.",
+      "hashtags": "#GamingSetup #EsportsGear #8KPolling #Ad",
+      "audio": "Crisp tactile switch clicks + synthwave bed."
     },
     "milestones": [
       "1. Brief and storyboard approval",
@@ -4545,7 +4685,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@creator_gaming",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹46,000",
+        "bid": "₹14,725",
         "days": "7",
         "rating": "5.0",
         "reviews": 85,
@@ -4556,9 +4696,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Gaming Seasonal Launch Campaign",
-        "payout": "₹46,000 Fixed Pay"
+        "payout": "₹13,175 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 8000,
+    "minReach": 40000
   },
   {
     "id": "camp-63",
@@ -4569,24 +4711,24 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
     "commercialType": "COMMISSION",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹70,000",
+    "payoutAmount": "₹22,000",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
+    "deliverablesSummary": "1 Upper-Body Circuit Reel • 1 Gear Review Short • 2 Stories",
     "creatorsApplied": 37,
     "acceptanceChance": 84,
     "eligibilityRate": 90,
     "categories": [
       "Fitness",
-      "Lifestyle",
-      "CreatorCollab"
+      "Health",
+      "Home"
     ],
     "isNew": true,
     "postedAt": "Dec 5, 2026 • 1:50 PM",
     "applyBy": "Dec 22, 2026",
     "projectTimeline": "Dec 27 – Jan 16, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 15K Followers · 75K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -4595,18 +4737,18 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
       "INSTAGRAM",
       "YOUTUBE"
     ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our fitness campaign with trackable link-in-bio attribution.",
+    "description": "Showcase a full 4-exercise apartment workout swapping weights from 2.5 kg to 24 kg in 2 seconds with one-hand dial adjustable dumbbells.",
     "scopeOfWork": [
       {
-        "title": "Fitness Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
+        "title": "One-Dial Drop-Set Reel",
+        "detail": "Demonstrate mid-set weight drop and compact corner rack storage."
       }
     ],
     "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FitnessReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
+      "tone": "Energetic, space-saving home-fitness focused.",
+      "videoSetup": "Clean living-room gym setup with dial close-up and full-body form framing.",
+      "hashtags": "#HomeGymIndia #AdjustableDumbbells #FitnessSetup #Ad",
+      "audio": "Rhythmic workout beat with clear form cues."
     },
     "milestones": [
       "1. Brief and storyboard approval",
@@ -4618,7 +4760,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@creator_fitness",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹70,000",
+        "bid": "₹20,900",
         "days": "7",
         "rating": "5.0",
         "reviews": 85,
@@ -4629,9 +4771,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Fitness Seasonal Launch Campaign",
-        "payout": "₹70,000 Fixed Pay"
+        "payout": "₹18,700 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 15000,
+    "minReach": 75000
   },
   {
     "id": "camp-64",
@@ -4642,24 +4786,24 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
     "commercialType": "FLAT_FEE",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹28,000",
+    "payoutAmount": "₹5,000",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
+    "deliverablesSummary": "1 Pet Chew Reaction Reel • 2 Stories",
     "creatorsApplied": 38,
     "acceptanceChance": 85,
     "eligibilityRate": 91,
     "categories": [
-      "Food",
       "Lifestyle",
-      "CreatorCollab"
+      "Pets",
+      "Food"
     ],
     "isNew": true,
     "postedAt": "Dec 1, 2026 • 9:15 AM",
     "applyBy": "Dec 28, 2026",
     "projectTimeline": "Jan 3 – Jan 27, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 1K Followers · 5K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -4667,18 +4811,18 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "socials": [
       "INSTAGRAM"
     ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our food campaign with trackable link-in-bio attribution.",
+    "description": "Capture your dog’s genuine reaction to 100% natural single-ingredient Himalayan yak cheese chew—plus the microwave puff end-piece hack.",
     "scopeOfWork": [
       {
-        "title": "Food Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
+        "title": "Chew Duration & Puff Hack Reel",
+        "detail": "Film first sniff, chew session, and puffing leftover nub into crunchy treat."
       }
     ],
     "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FoodReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
+      "tone": "Playful, heartwarming, pet-parent authentic.",
+      "videoSetup": "Floor-level pet POV framing in natural living-room light.",
+      "hashtags": "#DogTreatsIndia #PetParents #YakChews #Ad",
+      "audio": "Playful upbeat ukulele / acoustic track with natural crunch."
     },
     "milestones": [
       "1. Brief and storyboard approval",
@@ -4690,7 +4834,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@creator_food",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹28,000",
+        "bid": "₹4,750",
         "days": "7",
         "rating": "5.0",
         "reviews": 85,
@@ -4701,9 +4845,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Food Seasonal Launch Campaign",
-        "payout": "₹28,000 Fixed Pay"
+        "payout": "₹4,250 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 1000,
+    "minReach": 5000
   },
   {
     "id": "camp-65",
@@ -4714,24 +4860,24 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
     "commercialType": "COMMISSION",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹40,000",
+    "payoutAmount": "₹11,000",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
+    "deliverablesSummary": "1 Splash & Pack-Out Reel • 2 Stories",
     "creatorsApplied": 39,
     "acceptanceChance": 86,
     "eligibilityRate": 92,
     "categories": [
       "Fashion",
-      "Lifestyle",
-      "CreatorCollab"
+      "Travel",
+      "Technology"
     ],
     "isNew": true,
     "postedAt": "Dec 11, 2026 • 1:50 PM",
     "applyBy": "Dec 30, 2026",
     "projectTimeline": "Jan 6 – Jan 30, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 5K Followers · 24K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -4740,18 +4886,18 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
       "INSTAGRAM",
       "YOUTUBE"
     ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our fashion campaign with trackable link-in-bio attribution.",
+    "description": "Pack a full 16\" laptop, camera cube, and rain shell inside a water-repellent commuter backpack and test waterproof zipper splash defense.",
     "scopeOfWork": [
       {
-        "title": "Fashion Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
+        "title": "Rain Splash & What-Fits Reel",
+        "detail": "Show smart compartments, hidden passport pocket, and live water beading test."
       }
     ],
     "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FashionReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
+      "tone": "Smart commuter, functional everyday carry.",
+      "videoSetup": "Indoor flat-lay pack-out followed by outdoor monsoon splash shot.",
+      "hashtags": "#DailyCarry #TechBackpack #CommuterGear #Ad",
+      "audio": "Snappy packing transitions + modern lo-fi beat."
     },
     "milestones": [
       "1. Brief and storyboard approval",
@@ -4763,7 +4909,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@creator_fashion",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹40,000",
+        "bid": "₹10,450",
         "days": "7",
         "rating": "5.0",
         "reviews": 85,
@@ -4774,9 +4920,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Fashion Seasonal Launch Campaign",
-        "payout": "₹40,000 Fixed Pay"
+        "payout": "₹9,350 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 5000,
+    "minReach": 24000
   },
   {
     "id": "camp-66",
@@ -4787,24 +4935,24 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
     "commercialType": "FLAT_FEE",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹65,000",
+    "payoutAmount": "₹28,000",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
+    "deliverablesSummary": "1 Airport Forex Comparison Reel • 1 App Walkthrough Story Series",
     "creatorsApplied": 40,
     "acceptanceChance": 87,
     "eligibilityRate": 93,
     "categories": [
       "Finance",
-      "Lifestyle",
-      "CreatorCollab"
+      "Travel",
+      "Technology"
     ],
     "isNew": true,
     "postedAt": "Nov 28, 2026 • 9:15 AM",
     "applyBy": "Dec 18, 2026",
     "projectTimeline": "Dec 21 – Jan 3, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 25K Followers · 120K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -4813,18 +4961,18 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
       "INSTAGRAM",
       "YOUTUBE"
     ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our finance campaign with trackable link-in-bio attribution.",
+    "description": "Tap a zero-forex travel debit card at duty-free or coffee abroad and compare real-time INR settlement vs traditional bank FX markup.",
     "scopeOfWork": [
       {
-        "title": "Finance Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
+        "title": "Zero-Forex Tap & Fee Math Reel",
+        "detail": "Show real app notification receipt comparing live interbank rate with bank 3.5% markup."
       }
     ],
     "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FinanceReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
+      "tone": "Smart, transparent, money-saving travel hack.",
+      "videoSetup": "Airport terminal B-roll + clean screen-recording overlay of live FX rate.",
+      "hashtags": "#ZeroForex #TravelFinance #SmartTravel #Ad",
+      "audio": "Crisp voiceover explanation over light travel chill beat."
     },
     "milestones": [
       "1. Brief and storyboard approval",
@@ -4836,7 +4984,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@creator_finance",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹65,000",
+        "bid": "₹26,600",
         "days": "7",
         "rating": "5.0",
         "reviews": 85,
@@ -4847,9 +4995,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Finance Seasonal Launch Campaign",
-        "payout": "₹65,000 Fixed Pay"
+        "payout": "₹23,800 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 25000,
+    "minReach": 120000
   },
   {
     "id": "camp-67",
@@ -4860,24 +5010,24 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
     "commercialType": "COMMISSION",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹35,000",
+    "payoutAmount": "₹8,500",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
+    "deliverablesSummary": "1 Bare-vs-Coated Lash Reel • 2 Stories",
     "creatorsApplied": 41,
     "acceptanceChance": 88,
     "eligibilityRate": 94,
     "categories": [
       "Beauty",
-      "Lifestyle",
-      "CreatorCollab"
+      "Cosmetics",
+      "Clean Beauty"
     ],
     "isNew": true,
     "postedAt": "Dec 8, 2026 • 5:25 PM",
     "applyBy": "Dec 24, 2026",
     "projectTimeline": "Dec 28 – Jan 14, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 2.5K Followers · 12K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -4885,18 +5035,18 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "socials": [
       "INSTAGRAM"
     ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our beauty campaign with trackable link-in-bio attribution.",
+    "description": "Show instant lengthening lift and clump-free separation on one eye vs bare lashes using our botanical peptide tubing mascara.",
     "scopeOfWork": [
       {
-        "title": "Beauty Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
+        "title": "One-Coat vs Two-Coat Comparison Reel",
+        "detail": "Close-up macro lash curl before/after + warm-water smudge-free removal."
       }
     ],
     "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#BeautyReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
+      "tone": "Crisp beauty tutorial, genuine close-up results.",
+      "videoSetup": "Window-light eye macro framing without heavy beauty filters.",
+      "hashtags": "#CleanMascara #LashLift #BeautyReview #Ad",
+      "audio": "Soft R&B beauty groove."
     },
     "milestones": [
       "1. Brief and storyboard approval",
@@ -4908,7 +5058,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@creator_beauty",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹35,000",
+        "bid": "₹8,075",
         "days": "7",
         "rating": "5.0",
         "reviews": 85,
@@ -4919,9 +5069,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Beauty Seasonal Launch Campaign",
-        "payout": "₹35,000 Fixed Pay"
+        "payout": "₹7,225 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 2500,
+    "minReach": 12000
   },
   {
     "id": "camp-68",
@@ -4932,24 +5084,24 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
     "commercialType": "FLAT_FEE",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹85,000",
+    "payoutAmount": "₹36,000",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
+    "deliverablesSummary": "1 Hill-Climb Ride Reel • 1 Range Breakdown Short • 3 Stories",
     "creatorsApplied": 42,
     "acceptanceChance": 89,
     "eligibilityRate": 95,
     "categories": [
       "Automobile",
-      "Lifestyle",
-      "CreatorCollab"
+      "Fitness",
+      "Sustainability"
     ],
     "isNew": true,
     "postedAt": "Dec 4, 2026 • 1:50 PM",
     "applyBy": "Dec 30, 2026",
     "projectTimeline": "Jan 4 – Jan 25, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 35K Followers · 180K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -4958,18 +5110,22 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
       "INSTAGRAM",
       "YOUTUBE"
     ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our automobile campaign with trackable link-in-bio attribution.",
+    "description": "Take a high-torque pedal-assist electric cycle up a steep weekend climb—film throttle assist responsiveness, removable battery charge, and real range.",
     "scopeOfWork": [
       {
-        "title": "Automobile Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
+        "title": "Gradient Climb & Throttle Test Reel",
+        "detail": "Show incline meter overlay, suspension compression, and removable battery lock."
+      },
+      {
+        "title": "Commute Cost Short",
+        "detail": "Break down ₹10 full-charge cost vs daily petrol commute."
       }
     ],
     "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#AutomobileReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
+      "tone": "Adventurous, eco-commute practical, energetic.",
+      "videoSetup": "Handlebar GoPro + roadside pass-by action tracking shots.",
+      "hashtags": "#ElectricCycle #EBikeIndia #UrbanCommute #Ad",
+      "audio": "Energetic outdoor indie rock / electronic track."
     },
     "milestones": [
       "1. Brief and storyboard approval",
@@ -4981,7 +5137,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@creator_automobile",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹85,000",
+        "bid": "₹34,200",
         "days": "7",
         "rating": "5.0",
         "reviews": 85,
@@ -4992,9 +5148,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Automobile Seasonal Launch Campaign",
-        "payout": "₹85,000 Fixed Pay"
+        "payout": "₹30,600 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 35000,
+    "minReach": 180000
   },
   {
     "id": "camp-69",
@@ -5005,24 +5163,24 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
     "commercialType": "COMMISSION",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹40,000",
+    "payoutAmount": "₹6,500",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
+    "deliverablesSummary": "1 Bilona Ghee Cooking Reel • 2 Stories",
     "creatorsApplied": 43,
     "acceptanceChance": 90,
     "eligibilityRate": 96,
     "categories": [
       "Food",
-      "Lifestyle",
-      "CreatorCollab"
+      "Cooking",
+      "Health"
     ],
     "isNew": true,
     "postedAt": "Nov 30, 2026 • 5:25 PM",
     "applyBy": "Jan 1, 2027",
     "projectTimeline": "Jan 7 – Jan 28, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 2.5K Followers · 12K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -5030,18 +5188,18 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "socials": [
       "INSTAGRAM"
     ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our food campaign with trackable link-in-bio attribution.",
+    "description": "Cook a fragrant morning paratha or dal tadka highlighting granular texture and clean bilona aroma of stone-ground A2 Gir cow ghee.",
     "scopeOfWork": [
       {
-        "title": "Food Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
+        "title": "Dal Tadka Aroma & Grain Reel",
+        "detail": "Macro spoon scoop showing danedar grain texture before sizzling tadka."
       }
     ],
     "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FoodReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
+      "tone": "Wholesome, home-kitchen warm, family trusted.",
+      "videoSetup": "Natural kitchen daylight with close-up spice tempering sizzle.",
+      "hashtags": "#A2Ghee #BilonaGhee #DesiKitchen #Ad",
+      "audio": "Satisfying tadka sizzle + soft Indian acoustic strings."
     },
     "milestones": [
       "1. Brief and storyboard approval",
@@ -5053,7 +5211,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@creator_food",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹40,000",
+        "bid": "₹6,175",
         "days": "7",
         "rating": "5.0",
         "reviews": 85,
@@ -5064,9 +5222,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Food Seasonal Launch Campaign",
-        "payout": "₹40,000 Fixed Pay"
+        "payout": "₹5,525 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 2500,
+    "minReach": 12000
   },
   {
     "id": "camp-70",
@@ -5077,24 +5237,24 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
     "commercialType": "FLAT_FEE",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹50,000",
+    "payoutAmount": "₹16,000",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
+    "deliverablesSummary": "1 Fan-Noise Mic Comparison Reel • 2 Stories",
     "creatorsApplied": 44,
     "acceptanceChance": 91,
     "eligibilityRate": 97,
     "categories": [
       "Technology",
-      "Lifestyle",
-      "CreatorCollab"
+      "Music",
+      "Audio"
     ],
     "isNew": true,
     "postedAt": "Dec 10, 2026 • 1:50 PM",
     "applyBy": "Dec 20, 2026",
     "projectTimeline": "Dec 27 – Jan 21, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 8K Followers · 40K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -5103,18 +5263,18 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
       "INSTAGRAM",
       "YOUTUBE"
     ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our technology campaign with trackable link-in-bio attribution.",
+    "description": "Compare raw ceiling-fan / laptop-speaker voice audio against USB-C + XLR broadcast clarity on a cardioid boom microphone.",
     "scopeOfWork": [
       {
-        "title": "Technology Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
+        "title": "Room-Noise Cancellation Mic Test Reel",
+        "detail": "A/B audio test toggling ceiling fan noise vs cardioid isolation."
       }
     ],
     "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#TechnologyReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
+      "tone": "Creator-to-creator practical, crisp audio proof.",
+      "videoSetup": "Split-screen A/B microphone distance & gain test in real room.",
+      "hashtags": "#CreatorGear #PodcastMic #AudioUpgrade #Ad",
+      "audio": "Raw unprocessed vs processed voice sample (critical!)."
     },
     "milestones": [
       "1. Brief and storyboard approval",
@@ -5126,7 +5286,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@creator_technology",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹50,000",
+        "bid": "₹15,200",
         "days": "7",
         "rating": "5.0",
         "reviews": 85,
@@ -5137,9 +5297,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Technology Seasonal Launch Campaign",
-        "payout": "₹50,000 Fixed Pay"
+        "payout": "₹13,600 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 8000,
+    "minReach": 40000
   },
   {
     "id": "camp-71",
@@ -5150,24 +5312,24 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
     "commercialType": "COMMISSION",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹45,000",
+    "payoutAmount": "₹10,000",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
+    "deliverablesSummary": "1 Cotton-vs-Silk Morning Hair Reel • 2 Stories",
     "creatorsApplied": 45,
     "acceptanceChance": 92,
     "eligibilityRate": 88,
     "categories": [
-      "Fashion",
-      "Lifestyle",
-      "CreatorCollab"
+      "Beauty",
+      "Hair Care",
+      "Lifestyle"
     ],
     "isNew": true,
     "postedAt": "Dec 11, 2026 • 9:15 AM",
     "applyBy": "Dec 26, 2026",
     "projectTimeline": "Dec 29 – Jan 12, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 5K Followers · 24K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -5175,18 +5337,18 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "socials": [
       "INSTAGRAM"
     ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our fashion campaign with trackable link-in-bio attribution.",
+    "description": "Test a 22-momme 100% pure mulberry silk pillowcase for 7 nights and show reduced morning hair static, frizz, and crease marks.",
     "scopeOfWork": [
       {
-        "title": "Fashion Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
+        "title": "7-Night Frizz Comparison Reel",
+        "detail": "Document hair & cheek texture after cotton vs mulberry silk sleep."
       }
     ],
     "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FashionReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
+      "tone": "Soft morning luxury, informative beauty tip.",
+      "videoSetup": "Clean white bedding, soft window light, close-up fabric sheen.",
+      "hashtags": "#SilkPillowcase #HairFrizz #BeautySleep #Ad",
+      "audio": "Gentle morning ambient chill beat."
     },
     "milestones": [
       "1. Brief and storyboard approval",
@@ -5198,7 +5360,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@creator_fashion",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹45,000",
+        "bid": "₹9,500",
         "days": "7",
         "rating": "5.0",
         "reviews": 85,
@@ -5209,9 +5371,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Fashion Seasonal Launch Campaign",
-        "payout": "₹45,000 Fixed Pay"
+        "payout": "₹8,500 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 5000,
+    "minReach": 24000
   },
   {
     "id": "camp-72",
@@ -5222,24 +5386,24 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
     "commercialType": "FLAT_FEE",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹42,000",
+    "payoutAmount": "₹8,500",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
+    "deliverablesSummary": "1 Smooth Blend & Taste Reel • 2 Stories",
     "creatorsApplied": 46,
     "acceptanceChance": 93,
     "eligibilityRate": 89,
     "categories": [
       "Fitness",
-      "Lifestyle",
-      "CreatorCollab"
+      "Health",
+      "Food"
     ],
     "isNew": true,
     "postedAt": "Dec 7, 2026 • 5:25 PM",
     "applyBy": "Jan 1, 2027",
     "projectTimeline": "Jan 5 – Jan 23, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 2.5K Followers · 12K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -5247,18 +5411,18 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "socials": [
       "INSTAGRAM"
     ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our fitness campaign with trackable link-in-bio attribution.",
+    "description": "Mix fermented vegan pea & brown rice protein isolate in chilled water/almond milk—review zero-chalkiness, digestion comfort, and 25g protein macros.",
     "scopeOfWork": [
       {
-        "title": "Fitness Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
+        "title": "Zero-Lump Shaker & Honest Taste Reel",
+        "detail": "10-second shaker shake test + pour showing smooth consistency."
       }
     ],
     "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FitnessReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
+      "tone": "Honest gym nutrition review, zero hype.",
+      "videoSetup": "Clear glass pour shot after shaker mix so viewers see smoothness.",
+      "hashtags": "#PlantProtein #VeganFitness #CleanNutrition #Ad",
+      "audio": "Upbeat post-gym groove with voiceover review."
     },
     "milestones": [
       "1. Brief and storyboard approval",
@@ -5270,7 +5434,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@creator_fitness",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹42,000",
+        "bid": "₹8,075",
         "days": "7",
         "rating": "5.0",
         "reviews": 85,
@@ -5281,9 +5445,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Fitness Seasonal Launch Campaign",
-        "payout": "₹42,000 Fixed Pay"
+        "payout": "₹7,225 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 2500,
+    "minReach": 12000
   },
   {
     "id": "camp-73",
@@ -5294,24 +5460,24 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
     "commercialType": "COMMISSION",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹48,000",
+    "payoutAmount": "₹13,500",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
+    "deliverablesSummary": "1 14-Day Basil Growth Time-Lapse Reel • 2 Stories",
     "creatorsApplied": 47,
     "acceptanceChance": 82,
     "eligibilityRate": 90,
     "categories": [
       "Home",
-      "Lifestyle",
-      "CreatorCollab"
+      "Sustainability",
+      "Lifestyle"
     ],
     "isNew": true,
     "postedAt": "Dec 3, 2026 • 9:15 AM",
     "applyBy": "Dec 16, 2026",
     "projectTimeline": "Dec 21 – Jan 8, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 8K Followers · 40K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -5320,18 +5486,18 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
       "INSTAGRAM",
       "YOUTUBE"
     ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our home campaign with trackable link-in-bio attribution.",
+    "description": "Set up a compact LED smart indoor herb pod on your kitchen counter and film germination to fresh basil harvest for homemade pasta.",
     "scopeOfWork": [
       {
-        "title": "Home Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
+        "title": "Seed-to-Plate 14-Day Reel",
+        "detail": "Short setup clip + growth milestone progression ending in fresh garnish harvest."
       }
     ],
     "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#HomeReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
+      "tone": "Cozy urban gardening, satisfying progress.",
+      "videoSetup": "Locked tripod kitchen counter shots stitched across days 1, 5, 10, 14.",
+      "hashtags": "#IndoorGarden #GrowYourOwn #UrbanHome #Ad",
+      "audio": "Warm acoustic indie loop."
     },
     "milestones": [
       "1. Brief and storyboard approval",
@@ -5343,7 +5509,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@creator_home",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹48,000",
+        "bid": "₹12,825",
         "days": "7",
         "rating": "5.0",
         "reviews": 85,
@@ -5354,9 +5520,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Home Seasonal Launch Campaign",
-        "payout": "₹48,000 Fixed Pay"
+        "payout": "₹11,475 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 8000,
+    "minReach": 40000
   },
   {
     "id": "camp-74",
@@ -5367,24 +5535,24 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
     "commercialType": "FLAT_FEE",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹37,000",
+    "payoutAmount": "₹9,500",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
+    "deliverablesSummary": "1 Brow & Lash Routine Reel • 2 Stories",
     "creatorsApplied": 48,
     "acceptanceChance": 83,
     "eligibilityRate": 91,
     "categories": [
       "Beauty",
-      "Lifestyle",
-      "CreatorCollab"
+      "Skincare",
+      "Cosmetics"
     ],
     "isNew": true,
     "postedAt": "Nov 29, 2026 • 5:25 PM",
     "applyBy": "Dec 22, 2026",
     "projectTimeline": "Dec 28 – Jan 19, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 5K Followers · 24K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -5392,18 +5560,18 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "socials": [
       "INSTAGRAM"
     ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our beauty campaign with trackable link-in-bio attribution.",
+    "description": "Demonstrate lightweight daily applicator glide along lash line and sparse brows with a prostaglandin-free tri-peptide serum.",
     "scopeOfWork": [
       {
-        "title": "Beauty Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
+        "title": "Zero-Irritation Night Application Reel",
+        "detail": "Explain peptide blend vs harsh serums with clean macro application."
       }
     ],
     "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#BeautyReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
+      "tone": "Educational clean beauty, gentle application.",
+      "videoSetup": "Macro brush applicator shot under soft mirror light.",
+      "hashtags": "#LashSerum #PeptideBeauty #CleanSkincare #Ad",
+      "audio": "Gentle soft-pop night routine loop."
     },
     "milestones": [
       "1. Brief and storyboard approval",
@@ -5415,7 +5583,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@creator_beauty",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹37,000",
+        "bid": "₹9,025",
         "days": "7",
         "rating": "5.0",
         "reviews": 85,
@@ -5426,9 +5594,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Beauty Seasonal Launch Campaign",
-        "payout": "₹37,000 Fixed Pay"
+        "payout": "₹8,075 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 5000,
+    "minReach": 24000
   },
   {
     "id": "camp-75",
@@ -5439,24 +5609,24 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
     "commercialType": "COMMISSION",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹95,000",
+    "payoutAmount": "₹34,000",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
+    "deliverablesSummary": "1 Sub-249g 4K Aerial Reel • 1 YouTube Short • 3 Stories",
     "creatorsApplied": 49,
     "acceptanceChance": 84,
     "eligibilityRate": 92,
     "categories": [
       "Travel",
-      "Lifestyle",
-      "CreatorCollab"
+      "Technology",
+      "Photography"
     ],
     "isNew": true,
     "postedAt": "Dec 9, 2026 • 1:50 PM",
     "applyBy": "Dec 28, 2026",
     "projectTimeline": "Jan 4 – Jan 30, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 25K Followers · 120K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -5465,18 +5635,22 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
       "INSTAGRAM",
       "YOUTUBE"
     ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our travel campaign with trackable link-in-bio attribution.",
+    "description": "Capture vertical 4K/60fps coastal or hill sunset reveals with a palm-sized folding travel drone—plus quick backpack pack-out.",
     "scopeOfWork": [
       {
-        "title": "Travel Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
+        "title": "Palm-Launch Sunset Reveal Reel",
+        "detail": "Show folding pocket footprint -> palm takeoff -> sweeping 4K vertical shot."
+      },
+      {
+        "title": "Creator Travel Pack Stories",
+        "detail": "Share 3 Stories on controller weight and battery flight time."
       }
     ],
     "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#TravelReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
+      "tone": "Cinematic adventure, awe-inspiring travel storytelling.",
+      "videoSetup": "Golden hour scenic outdoor overlook with seamless handheld-to-drone cut.",
+      "hashtags": "#TravelDrone #4KAerial #TravelCreator #Ad",
+      "audio": "Expansive cinematic travel build-up track."
     },
     "milestones": [
       "1. Brief and storyboard approval",
@@ -5488,7 +5662,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@creator_travel",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹95,000",
+        "bid": "₹32,300",
         "days": "7",
         "rating": "5.0",
         "reviews": 85,
@@ -5499,9 +5673,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Travel Seasonal Launch Campaign",
-        "payout": "₹95,000 Fixed Pay"
+        "payout": "₹28,900 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 25000,
+    "minReach": 120000
   },
   {
     "id": "camp-76",
@@ -5512,24 +5688,24 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
     "commercialType": "FLAT_FEE",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹34,000",
+    "payoutAmount": "₹6,500",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
+    "deliverablesSummary": "1 15-Min Keto Cookie Bake Reel • 2 Stories",
     "creatorsApplied": 25,
     "acceptanceChance": 85,
     "eligibilityRate": 93,
     "categories": [
       "Food",
-      "Lifestyle",
-      "CreatorCollab"
+      "Cooking",
+      "Health"
     ],
     "isNew": true,
     "postedAt": "Dec 10, 2026 • 9:15 AM",
     "applyBy": "Dec 16, 2026",
     "projectTimeline": "Dec 19 – Jan 3, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 2.5K Followers · 12K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -5537,18 +5713,18 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "socials": [
       "INSTAGRAM"
     ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our food campaign with trackable link-in-bio attribution.",
+    "description": "Bake crisp golden almond-flour chocolate chunk cookies in 15 minutes using zero refined sugar—complete with texture snap close-up.",
     "scopeOfWork": [
       {
-        "title": "Food Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
+        "title": "Warm Cookie Snap & Macro Reel",
+        "detail": "Mix, bake, and break open warm cookie on camera with macro breakdown."
       }
     ],
     "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FoodReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
+      "tone": "Cozy home baker, guilt-free dessert delight.",
+      "videoSetup": "Overhead mixing bowl + close-up gooey cookie break.",
+      "hashtags": "#AlmondFlourBaking #SugarFreeTreats #HealthyBaking #Ad",
+      "audio": "Light jazz piano baking vibe."
     },
     "milestones": [
       "1. Brief and storyboard approval",
@@ -5560,7 +5736,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@creator_food",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹34,000",
+        "bid": "₹6,175",
         "days": "7",
         "rating": "5.0",
         "reviews": 85,
@@ -5571,9 +5747,11 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Food Seasonal Launch Campaign",
-        "payout": "₹34,000 Fixed Pay"
+        "payout": "₹5,525 Fixed Pay"
       }
-    ]
+    ],
+    "minFollowers": 2500,
+    "minReach": 12000
   },
   {
     "id": "camp-77",
@@ -5584,24 +5762,24 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
     "commercialType": "COMMISSION",
     "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹36,000",
+    "payoutAmount": "₹7,500",
     "currencySymbol": "₹",
     "currencyCode": "INR",
     "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
+    "deliverablesSummary": "1 Slim Pocket & Card Test Reel • 2 Stories",
     "creatorsApplied": 26,
     "acceptanceChance": 86,
     "eligibilityRate": 94,
     "categories": [
       "Fashion",
-      "Lifestyle",
-      "CreatorCollab"
+      "Accessories",
+      "Technology"
     ],
     "isNew": true,
     "postedAt": "Dec 6, 2026 • 1:50 PM",
     "applyBy": "Dec 18, 2026",
     "projectTimeline": "Dec 22 – Jan 6, 2027",
-    "requirementLabel": "Requirement not met",
+    "requirementLabel": "Min 2.5K Followers · 12K Reach",
     "language": "Hindi / English",
     "country": "India",
     "countryCode": "IN",
@@ -5609,18 +5787,18 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "socials": [
       "INSTAGRAM"
     ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our fashion campaign with trackable link-in-bio attribution.",
+    "description": "Load 6 cards + folded notes into our slim RFID-shielded full-grain leather bifold and compare pocket bulge vs an old stuffed wallet.",
     "scopeOfWork": [
       {
-        "title": "Fashion Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
+        "title": "Pocket Bulk Comparison Reel",
+        "detail": "Side-by-side slimness test + metro/NFC tap protection demo."
       }
     ],
     "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FashionReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
+      "tone": "Minimalist EDC, crisp everyday upgrade.",
+      "videoSetup": "Clean desk leather macro + slim chino pocket fit clip.",
+      "hashtags": "#MinimalistWallet #RFIDWallet #MensEDC #Ad",
+      "audio": "Crisp leather snap sounds + clean beat."
     },
     "milestones": [
       "1. Brief and storyboard approval",
@@ -5632,7 +5810,7 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
         "handle": "@creator_fashion",
         "country": "India",
         "flag": "🇮🇳",
-        "bid": "₹36,000",
+        "bid": "₹7,125",
         "days": "7",
         "rating": "5.0",
         "reviews": 85,
@@ -5643,5737 +5821,10 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "otherJobs": [
       {
         "title": "Fashion Seasonal Launch Campaign",
-        "payout": "₹36,000 Fixed Pay"
+        "payout": "₹6,375 Fixed Pay"
       }
-    ]
-  },
-  {
-    "id": "camp-78",
-    "title": "Matte Ceramic Coated Non-Stick Sauté Pan Cooking Test",
-    "brandName": "Premium Culinary Cookware Enterprise (Verified)",
-    "partnerLogo": "/logos/amazon-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "FLAT_FEE",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹42,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 27,
-    "acceptanceChance": 87,
-    "eligibilityRate": 95,
-    "categories": [
-      "Fashion",
-      "Lifestyle",
-      "CreatorCollab"
     ],
-    "isNew": true,
-    "postedAt": "Dec 2, 2026 • 9:15 AM",
-    "applyBy": "Dec 24, 2026",
-    "projectTimeline": "Dec 29 – Jan 17, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM",
-      "YOUTUBE"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our fashion campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Fashion Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FashionReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_fashion",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹42,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Fashion reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Fashion Seasonal Launch Campaign",
-        "payout": "₹42,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-79",
-    "title": "100% Pure Cold-Pressed Sweet Almond Hair Oil Ritual",
-    "brandName": "Ayurvedic Hair & Scalp Therapeutics Brand (Verified)",
-    "partnerLogo": "/logos/canva-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1527799820374-dcf8d9d4a388?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "COMMISSION",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹38,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 28,
-    "acceptanceChance": 88,
-    "eligibilityRate": 96,
-    "categories": [
-      "Beauty",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": true,
-    "postedAt": "Nov 28, 2026 • 5:25 PM",
-    "applyBy": "Dec 30, 2026",
-    "projectTimeline": "Jan 5 – Jan 28, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our beauty campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Beauty Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#BeautyReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_beauty",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹38,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Beauty reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Beauty Seasonal Launch Campaign",
-        "payout": "₹38,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-80",
-    "title": "Ultra-Breathable Bamboo Viscose Underwear Comfort Challenge",
-    "brandName": "Modern Sustainable Essentials Label (Verified)",
-    "partnerLogo": "/logos/zara-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "FLAT_FEE",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹35,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 29,
-    "acceptanceChance": 89,
-    "eligibilityRate": 97,
-    "categories": [
-      "Fashion",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": true,
-    "postedAt": "Dec 8, 2026 • 1:50 PM",
-    "applyBy": "Dec 18, 2026",
-    "projectTimeline": "Dec 25 – Jan 6, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our fashion campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Fashion Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FashionReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_fashion",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹35,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Fashion reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Fashion Seasonal Launch Campaign",
-        "payout": "₹35,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-81",
-    "title": "Smart Touchscreen Air Fryer Healthy Samosa Challenge",
-    "brandName": "Smart Kitchen Appliances Enterprise (Verified)",
-    "partnerLogo": "/logos/amazon-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1526367790999-0150786686a2?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "COMMISSION",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹55,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 30,
-    "acceptanceChance": 90,
-    "eligibilityRate": 88,
-    "categories": [
-      "Food",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": true,
-    "postedAt": "Dec 9, 2026 • 5:25 PM",
-    "applyBy": "Dec 20, 2026",
-    "projectTimeline": "Dec 23 – Jan 4, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM",
-      "YOUTUBE"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our food campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Food Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FoodReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_food",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹55,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Food reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Food Seasonal Launch Campaign",
-        "payout": "₹55,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-82",
-    "title": "Ergonomic Lumbar Support Mesh Office Chair Assembly & Review",
-    "brandName": "Ergonomic Workspace Solutions (Verified)",
-    "partnerLogo": "/logos/notion.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "FLAT_FEE",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹60,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 31,
-    "acceptanceChance": 91,
-    "eligibilityRate": 89,
-    "categories": [
-      "Home",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": true,
-    "postedAt": "Dec 5, 2026 • 1:50 PM",
-    "applyBy": "Dec 26, 2026",
-    "projectTimeline": "Dec 30 – Jan 15, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM",
-      "YOUTUBE"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our home campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Home Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#HomeReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_home",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹60,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Home reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Home Seasonal Launch Campaign",
-        "payout": "₹60,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-83",
-    "title": "Instant Filter Coffee Decoction 30-Second Morning Pour",
-    "brandName": "South Indian Artisanal Coffee Brand (Verified)",
-    "partnerLogo": "/logos/starbucks-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "COMMISSION",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹32,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 32,
-    "acceptanceChance": 92,
-    "eligibilityRate": 90,
-    "categories": [
-      "Food",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": true,
-    "postedAt": "Dec 1, 2026 • 9:15 AM",
-    "applyBy": "Jan 1, 2027",
-    "projectTimeline": "Jan 6 – Jan 26, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our food campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Food Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FoodReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_food",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹32,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Food reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Food Seasonal Launch Campaign",
-        "payout": "₹32,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-84",
-    "title": "High-Cushion Carbon Plate Running Shoes 10K Time Trial",
-    "brandName": "Performance Athletic Footwear Label (Verified)",
-    "partnerLogo": "/logos/nike-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "FLAT_FEE",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹65,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 33,
-    "acceptanceChance": 93,
-    "eligibilityRate": 91,
-    "categories": [
-      "Fitness",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": true,
-    "postedAt": "Dec 11, 2026 • 5:25 PM",
-    "applyBy": "Dec 20, 2026",
-    "projectTimeline": "Dec 26 – Jan 19, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM",
-      "YOUTUBE"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our fitness campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Fitness Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FitnessReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_fitness",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹65,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Fitness reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Fitness Seasonal Launch Campaign",
-        "payout": "₹65,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-85",
-    "title": "Hydrating Rice Water & Ceramide Night Barrier Moisture Mask",
-    "brandName": "Derma-Approved Clean Cosmetics (Verified)",
-    "partnerLogo": "/logos/canva.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "COMMISSION",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹36,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 34,
-    "acceptanceChance": 82,
-    "eligibilityRate": 92,
-    "categories": [
-      "Beauty",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": true,
-    "postedAt": "Dec 7, 2026 • 9:15 AM",
-    "applyBy": "Dec 22, 2026",
-    "projectTimeline": "Dec 29 – Jan 22, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our beauty campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Beauty Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#BeautyReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_beauty",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹36,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Beauty reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Beauty Seasonal Launch Campaign",
-        "payout": "₹36,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-86",
-    "title": "Wireless 65W Fast MagSafe Multi-Device Charging Station",
-    "brandName": "Next-Gen Mobile Accessories Brand (Verified)",
-    "partnerLogo": "/logos/apple-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "FLAT_FEE",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹48,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 35,
-    "acceptanceChance": 83,
-    "eligibilityRate": 93,
-    "categories": [
-      "Technology",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": true,
-    "postedAt": "Dec 8, 2026 • 5:25 PM",
-    "applyBy": "Dec 28, 2026",
-    "projectTimeline": "Dec 31 – Jan 13, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM",
-      "YOUTUBE"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our technology campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Technology Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#TechnologyReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_technology",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹48,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Technology reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Technology Seasonal Launch Campaign",
-        "payout": "₹48,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-87",
-    "title": "Direct-Trade Single-Origin Chikmagalur Dark Roast Beans",
-    "brandName": "Specialty Coffee Roasters (Verified)",
-    "partnerLogo": "/logos/starbucks-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "COMMISSION",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹34,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 36,
-    "acceptanceChance": 84,
-    "eligibilityRate": 94,
-    "categories": [
-      "Food",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": true,
-    "postedAt": "Dec 4, 2026 • 1:50 PM",
-    "applyBy": "Dec 16, 2026",
-    "projectTimeline": "Dec 20 – Jan 6, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our food campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Food Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FoodReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_food",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹34,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Food reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Food Seasonal Launch Campaign",
-        "payout": "₹34,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-88",
-    "title": "4K Wireless Security Cam Dual-Lens Solar Powered Guard",
-    "brandName": "Smart Home Automation Unicorn (Verified)",
-    "partnerLogo": "/logos/google-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "FLAT_FEE",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹58,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 37,
-    "acceptanceChance": 85,
-    "eligibilityRate": 95,
-    "categories": [
-      "Technology",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": true,
-    "postedAt": "Nov 30, 2026 • 9:15 AM",
-    "applyBy": "Dec 22, 2026",
-    "projectTimeline": "Dec 27 – Jan 17, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM",
-      "YOUTUBE"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our technology campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Technology Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#TechnologyReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_technology",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹58,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Technology reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Technology Seasonal Launch Campaign",
-        "payout": "₹58,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-89",
-    "title": "Pure Copper Hammered Water Bottle Ayurvedic Daily Ritual",
-    "brandName": "Heritage Copper & Brass Artisans (Verified)",
-    "partnerLogo": "/logos/patreon.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "COMMISSION",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹30,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 38,
-    "acceptanceChance": 86,
-    "eligibilityRate": 96,
-    "categories": [
-      "Health",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": true,
-    "postedAt": "Dec 10, 2026 • 1:50 PM",
-    "applyBy": "Dec 24, 2026",
-    "projectTimeline": "Dec 30 – Jan 20, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our health campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Health Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#HealthReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_health",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹30,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Health reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Health Seasonal Launch Campaign",
-        "payout": "₹30,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-90",
-    "title": "Classic Japanese Selvedge Raw Indigo Jeans Break-In Test",
-    "brandName": "Denim Artisanal Workshop (Verified)",
-    "partnerLogo": "/logos/adidas-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "FLAT_FEE",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹52,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 39,
-    "acceptanceChance": 87,
-    "eligibilityRate": 97,
-    "categories": [
-      "Fashion",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": true,
-    "postedAt": "Dec 6, 2026 • 9:15 AM",
-    "applyBy": "Dec 30, 2026",
-    "projectTimeline": "Jan 6 – Jan 31, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM",
-      "PINTEREST"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our fashion campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Fashion Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FashionReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_fashion",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹52,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Fashion reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Fashion Seasonal Launch Campaign",
-        "payout": "₹52,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-91",
-    "title": "Dual-Phase Vitamin E Cleansing Balm Makeup Melt Test",
-    "brandName": "Clean Skincare Lab (Verified)",
-    "partnerLogo": "/logos/shopify.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "COMMISSION",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹33,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 40,
-    "acceptanceChance": 88,
-    "eligibilityRate": 88,
-    "categories": [
-      "Beauty",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": true,
-    "postedAt": "Dec 7, 2026 • 5:25 PM",
-    "applyBy": "Dec 18, 2026",
-    "projectTimeline": "Dec 21 – Jan 4, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our beauty campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Beauty Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#BeautyReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_beauty",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹33,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Beauty reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Beauty Seasonal Launch Campaign",
-        "payout": "₹33,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-92",
-    "title": "Lightweight Honeycomb Shell 8000Hz Polling Rate Gaming Mouse",
-    "brandName": "Pro Gaming Gear (Verified)",
-    "partnerLogo": "/logos/twitch.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "FLAT_FEE",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹46,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 41,
-    "acceptanceChance": 89,
-    "eligibilityRate": 89,
-    "categories": [
-      "Gaming",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": true,
-    "postedAt": "Dec 3, 2026 • 1:50 PM",
-    "applyBy": "Dec 24, 2026",
-    "projectTimeline": "Dec 28 – Jan 15, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "TWITCH",
-      "YOUTUBE"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our gaming campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Gaming Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#GamingReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_gaming",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹46,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Gaming reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Gaming Seasonal Launch Campaign",
-        "payout": "₹46,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-93",
-    "title": "Adjustable Quick-Lock Dumbbells Home Gym Space Saving Tour",
-    "brandName": "Home Fitness Equipment Innovators (Verified)",
-    "partnerLogo": "/logos/nike-official.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "COMMISSION",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹70,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 42,
-    "acceptanceChance": 90,
-    "eligibilityRate": 90,
-    "categories": [
-      "Fitness",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": true,
-    "postedAt": "Nov 29, 2026 • 5:25 PM",
-    "applyBy": "Dec 26, 2026",
-    "projectTimeline": "Dec 31 – Jan 18, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM",
-      "YOUTUBE"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our fitness campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Fitness Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FitnessReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_fitness",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹70,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Fitness reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Fitness Seasonal Launch Campaign",
-        "payout": "₹70,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-94",
-    "title": "Artisanal Himalayan Yak Cheese Churpi Chews Dog Treats",
-    "brandName": "Natural Pet Nutrition Brand (Verified)",
-    "partnerLogo": "/logos/shopify-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1590080875515-8a3a8dc5735e?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "FLAT_FEE",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹28,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 43,
-    "acceptanceChance": 91,
-    "eligibilityRate": 91,
-    "categories": [
-      "Food",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": true,
-    "postedAt": "Dec 9, 2026 • 1:50 PM",
-    "applyBy": "Jan 1, 2027",
-    "projectTimeline": "Jan 7 – Jan 29, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our food campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Food Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FoodReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_food",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹28,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Food reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Food Seasonal Launch Campaign",
-        "payout": "₹28,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-95",
-    "title": "Water-Repellent Commuter Laptop Backpack Weather Test",
-    "brandName": "Urban Travel & EDC Gear (Verified)",
-    "partnerLogo": "/logos/puma-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1565026057447-bc90a3dceb87?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "COMMISSION",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹40,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 44,
-    "acceptanceChance": 92,
-    "eligibilityRate": 92,
-    "categories": [
-      "Fashion",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": true,
-    "postedAt": "Dec 5, 2026 • 9:15 AM",
-    "applyBy": "Dec 20, 2026",
-    "projectTimeline": "Dec 27 – Jan 22, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM",
-      "YOUTUBE"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our fashion campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Fashion Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FashionReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_fashion",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹40,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Fashion reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Fashion Seasonal Launch Campaign",
-        "payout": "₹40,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-96",
-    "title": "Zero-Forex Markup Global Travel Debit Card Airport Test",
-    "brandName": "Neo-Banking Fintech Platform (Verified)",
-    "partnerLogo": "/logos/wise-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "FLAT_FEE",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹65,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 45,
-    "acceptanceChance": 93,
-    "eligibilityRate": 93,
-    "categories": [
-      "Finance",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": true,
-    "postedAt": "Dec 6, 2026 • 5:25 PM",
-    "applyBy": "Dec 26, 2026",
-    "projectTimeline": "Dec 29 – Jan 13, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM",
-      "YOUTUBE"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our finance campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Finance Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FinanceReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_finance",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹65,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Finance reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Finance Seasonal Launch Campaign",
-        "payout": "₹65,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-97",
-    "title": "Cruelty-Free Botanical Lash Growth Peptide Mascara",
-    "brandName": "Clean Cosmetics Innovators (Verified)",
-    "partnerLogo": "/logos/figma.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "COMMISSION",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹35,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 46,
-    "acceptanceChance": 82,
-    "eligibilityRate": 94,
-    "categories": [
-      "Beauty",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": true,
-    "postedAt": "Dec 2, 2026 • 9:15 AM",
-    "applyBy": "Dec 28, 2026",
-    "projectTimeline": "Jan 1 – Jan 16, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our beauty campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Beauty Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#BeautyReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_beauty",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹35,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Beauty reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Beauty Seasonal Launch Campaign",
-        "payout": "₹35,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-98",
-    "title": "High-Torque Electric Cycle All-Terrain Hill Climb Test",
-    "brandName": "Sustainable Smart Mobility (Verified)",
-    "partnerLogo": "/logos/tesla-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "FLAT_FEE",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹85,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 47,
-    "acceptanceChance": 83,
-    "eligibilityRate": 95,
-    "categories": [
-      "Automobile",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": true,
-    "postedAt": "Nov 28, 2026 • 5:25 PM",
-    "applyBy": "Dec 16, 2026",
-    "projectTimeline": "Dec 21 – Jan 9, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM",
-      "YOUTUBE"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our automobile campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Automobile Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#AutomobileReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_automobile",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹85,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Automobile reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Automobile Seasonal Launch Campaign",
-        "payout": "₹85,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-99",
-    "title": "Organic Stone-Ground A2 Cow Ghee Tadka Aroma Test",
-    "brandName": "Certified Organic Farm Dairy (Verified)",
-    "partnerLogo": "/logos/amazon-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "COMMISSION",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹40,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 48,
-    "acceptanceChance": 84,
-    "eligibilityRate": 96,
-    "categories": [
-      "Food",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": true,
-    "postedAt": "Dec 8, 2026 • 1:50 PM",
-    "applyBy": "Dec 22, 2026",
-    "projectTimeline": "Dec 28 – Jan 20, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our food campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Food Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FoodReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_food",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹40,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Food reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Food Seasonal Launch Campaign",
-        "payout": "₹40,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-100",
-    "title": "Noise-Cancelling Studio Boom Mic Podcast Audio Test",
-    "brandName": "Creator Studio Acoustics (Verified)",
-    "partnerLogo": "/logos/spotify.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "FLAT_FEE",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹50,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 49,
-    "acceptanceChance": 85,
-    "eligibilityRate": 97,
-    "categories": [
-      "Technology",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": true,
-    "postedAt": "Dec 4, 2026 • 9:15 AM",
-    "applyBy": "Dec 28, 2026",
-    "projectTimeline": "Jan 4 – Jan 16, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM",
-      "YOUTUBE"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our technology campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Technology Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#TechnologyReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_technology",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹50,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Technology reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Technology Seasonal Launch Campaign",
-        "payout": "₹50,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-101",
-    "title": "Pure Mulberry Silk Pillowcase Hair Frizz Reduction Test",
-    "brandName": "Luxury Sleep & Silk Essentials (Verified)",
-    "partnerLogo": "/logos/zara-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "COMMISSION",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹45,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 25,
-    "acceptanceChance": 86,
-    "eligibilityRate": 88,
-    "categories": [
-      "Fashion",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": true,
-    "postedAt": "Dec 5, 2026 • 1:50 PM",
-    "applyBy": "Dec 30, 2026",
-    "projectTimeline": "Jan 2 – Jan 14, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our fashion campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Fashion Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FashionReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_fashion",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹45,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Fashion reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Fashion Seasonal Launch Campaign",
-        "payout": "₹45,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-102",
-    "title": "Plant-Based Fermented Pea Protein Shake Taste Test",
-    "brandName": "Vegan Sports Nutrition (Verified)",
-    "partnerLogo": "/logos/nike.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "FLAT_FEE",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹42,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 26,
-    "acceptanceChance": 87,
-    "eligibilityRate": 89,
-    "categories": [
-      "Fitness",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": true,
-    "postedAt": "Dec 1, 2026 • 9:15 AM",
-    "applyBy": "Dec 18, 2026",
-    "projectTimeline": "Dec 22 – Jan 7, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our fitness campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Fitness Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FitnessReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_fitness",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹42,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Fitness reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Fitness Seasonal Launch Campaign",
-        "payout": "₹42,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-103",
-    "title": "Smart Self-Watering Indoor Herb Garden Time-Lapse",
-    "brandName": "Urban Hydroponic Living (Verified)",
-    "partnerLogo": "/logos/shopify.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "COMMISSION",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹48,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 27,
-    "acceptanceChance": 88,
-    "eligibilityRate": 90,
-    "categories": [
-      "Home",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": true,
-    "postedAt": "Dec 11, 2026 • 5:25 PM",
-    "applyBy": "Dec 24, 2026",
-    "projectTimeline": "Dec 29 – Jan 18, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM",
-      "YOUTUBE"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our home campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Home Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#HomeReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_home",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹48,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Home reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Home Seasonal Launch Campaign",
-        "payout": "₹48,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-104",
-    "title": "Multi-Peptide Lash & Brow Enhancing Density Serum",
-    "brandName": "Clinical Cosmetics (Verified)",
-    "partnerLogo": "/logos/canva.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1586495777744-4413f21062fa?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "FLAT_FEE",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹37,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 28,
-    "acceptanceChance": 89,
-    "eligibilityRate": 91,
-    "categories": [
-      "Beauty",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": true,
-    "postedAt": "Dec 7, 2026 • 1:50 PM",
-    "applyBy": "Dec 30, 2026",
-    "projectTimeline": "Jan 5 – Jan 29, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our beauty campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Beauty Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#BeautyReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_beauty",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹37,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Beauty reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Beauty Seasonal Launch Campaign",
-        "payout": "₹37,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-105",
-    "title": "Compact Folding Ultra-Light Drone 4K Sunset Flight",
-    "brandName": "Consumer Drone & Robotics (Verified)",
-    "partnerLogo": "/logos/sony-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "COMMISSION",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹95,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 29,
-    "acceptanceChance": 90,
-    "eligibilityRate": 92,
-    "categories": [
-      "Travel",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": true,
-    "postedAt": "Dec 3, 2026 • 5:25 PM",
-    "applyBy": "Jan 1, 2027",
-    "projectTimeline": "Jan 8 – Feb 1, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM",
-      "YOUTUBE"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our travel campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Travel Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#TravelReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_travel",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹95,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Travel reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Travel Seasonal Launch Campaign",
-        "payout": "₹95,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-106",
-    "title": "Gluten-Free Almond Flour Keto Cookie Baking Session",
-    "brandName": "Healthy Gourmet Bakery (Verified)",
-    "partnerLogo": "/logos/starbucks-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "FLAT_FEE",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹34,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 30,
-    "acceptanceChance": 91,
-    "eligibilityRate": 93,
-    "categories": [
-      "Food",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": true,
-    "postedAt": "Dec 4, 2026 • 1:50 PM",
-    "applyBy": "Dec 20, 2026",
-    "projectTimeline": "Dec 23 – Jan 5, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our food campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Food Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FoodReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_food",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹34,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Food reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Food Seasonal Launch Campaign",
-        "payout": "₹34,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-107",
-    "title": "Anti-Theft RFID Blocking Minimalist Leather Bifold",
-    "brandName": "Heritage Leathercraft Studio (Verified)",
-    "partnerLogo": "/logos/puma-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "COMMISSION",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹36,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 31,
-    "acceptanceChance": 92,
-    "eligibilityRate": 94,
-    "categories": [
-      "Fashion",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": true,
-    "postedAt": "Nov 30, 2026 • 9:15 AM",
-    "applyBy": "Dec 26, 2026",
-    "projectTimeline": "Dec 30 – Jan 16, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our fashion campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Fashion Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FashionReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_fashion",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹36,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Fashion reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Fashion Seasonal Launch Campaign",
-        "payout": "₹36,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-108",
-    "title": "Matte Ceramic Coated Non-Stick Sauté Pan Cooking Test",
-    "brandName": "Premium Culinary Cookware Enterprise (Verified)",
-    "partnerLogo": "/logos/amazon-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "FLAT_FEE",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹42,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 32,
-    "acceptanceChance": 93,
-    "eligibilityRate": 95,
-    "categories": [
-      "Fashion",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": true,
-    "postedAt": "Dec 10, 2026 • 5:25 PM",
-    "applyBy": "Jan 1, 2027",
-    "projectTimeline": "Jan 6 – Jan 27, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM",
-      "YOUTUBE"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our fashion campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Fashion Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FashionReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_fashion",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹42,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Fashion reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Fashion Seasonal Launch Campaign",
-        "payout": "₹42,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-109",
-    "title": "100% Pure Cold-Pressed Sweet Almond Hair Oil Ritual",
-    "brandName": "Ayurvedic Hair & Scalp Therapeutics Brand (Verified)",
-    "partnerLogo": "/logos/canva-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1527799820374-dcf8d9d4a388?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "COMMISSION",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹38,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 33,
-    "acceptanceChance": 82,
-    "eligibilityRate": 96,
-    "categories": [
-      "Beauty",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": true,
-    "postedAt": "Dec 6, 2026 • 9:15 AM",
-    "applyBy": "Dec 16, 2026",
-    "projectTimeline": "Dec 22 – Jan 12, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our beauty campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Beauty Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#BeautyReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_beauty",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹38,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Beauty reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Beauty Seasonal Launch Campaign",
-        "payout": "₹38,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-110",
-    "title": "Ultra-Breathable Bamboo Viscose Underwear Comfort Challenge",
-    "brandName": "Modern Sustainable Essentials Label (Verified)",
-    "partnerLogo": "/logos/zara-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "FLAT_FEE",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹35,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 34,
-    "acceptanceChance": 83,
-    "eligibilityRate": 97,
-    "categories": [
-      "Fashion",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": true,
-    "postedAt": "Dec 2, 2026 • 5:25 PM",
-    "applyBy": "Dec 22, 2026",
-    "projectTimeline": "Dec 29 – Jan 23, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our fashion campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Fashion Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FashionReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_fashion",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹35,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Fashion reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Fashion Seasonal Launch Campaign",
-        "payout": "₹35,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-111",
-    "title": "Smart Touchscreen Air Fryer Healthy Samosa Challenge",
-    "brandName": "Smart Kitchen Appliances Enterprise (Verified)",
-    "partnerLogo": "/logos/amazon-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1526367790999-0150786686a2?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "COMMISSION",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹55,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 35,
-    "acceptanceChance": 84,
-    "eligibilityRate": 88,
-    "categories": [
-      "Food",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Dec 3, 2026 • 1:50 PM",
-    "applyBy": "Dec 28, 2026",
-    "projectTimeline": "Dec 31 – Jan 14, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM",
-      "YOUTUBE"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our food campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Food Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FoodReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_food",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹55,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Food reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Food Seasonal Launch Campaign",
-        "payout": "₹55,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-112",
-    "title": "Ergonomic Lumbar Support Mesh Office Chair Assembly & Review",
-    "brandName": "Ergonomic Workspace Solutions (Verified)",
-    "partnerLogo": "/logos/notion.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "FLAT_FEE",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹60,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 36,
-    "acceptanceChance": 85,
-    "eligibilityRate": 89,
-    "categories": [
-      "Home",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Nov 29, 2026 • 9:15 AM",
-    "applyBy": "Dec 16, 2026",
-    "projectTimeline": "Dec 20 – Jan 7, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM",
-      "YOUTUBE"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our home campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Home Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#HomeReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_home",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹60,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Home reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Home Seasonal Launch Campaign",
-        "payout": "₹60,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-113",
-    "title": "Instant Filter Coffee Decoction 30-Second Morning Pour",
-    "brandName": "South Indian Artisanal Coffee Brand (Verified)",
-    "partnerLogo": "/logos/starbucks-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "COMMISSION",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹32,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 37,
-    "acceptanceChance": 86,
-    "eligibilityRate": 90,
-    "categories": [
-      "Food",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Dec 9, 2026 • 1:50 PM",
-    "applyBy": "Dec 18, 2026",
-    "projectTimeline": "Dec 23 – Jan 10, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our food campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Food Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FoodReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_food",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹32,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Food reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Food Seasonal Launch Campaign",
-        "payout": "₹32,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-114",
-    "title": "High-Cushion Carbon Plate Running Shoes 10K Time Trial",
-    "brandName": "Performance Athletic Footwear Label (Verified)",
-    "partnerLogo": "/logos/nike-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "FLAT_FEE",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹65,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 38,
-    "acceptanceChance": 87,
-    "eligibilityRate": 91,
-    "categories": [
-      "Fitness",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Dec 5, 2026 • 9:15 AM",
-    "applyBy": "Dec 24, 2026",
-    "projectTimeline": "Dec 30 – Jan 21, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM",
-      "YOUTUBE"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our fitness campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Fitness Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FitnessReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_fitness",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹65,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Fitness reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Fitness Seasonal Launch Campaign",
-        "payout": "₹65,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-115",
-    "title": "Hydrating Rice Water & Ceramide Night Barrier Moisture Mask",
-    "brandName": "Derma-Approved Clean Cosmetics (Verified)",
-    "partnerLogo": "/logos/canva.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "COMMISSION",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹36,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 39,
-    "acceptanceChance": 88,
-    "eligibilityRate": 92,
-    "categories": [
-      "Beauty",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Dec 1, 2026 • 5:25 PM",
-    "applyBy": "Dec 30, 2026",
-    "projectTimeline": "Jan 6 – Feb 1, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our beauty campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Beauty Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#BeautyReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_beauty",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹36,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Beauty reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Beauty Seasonal Launch Campaign",
-        "payout": "₹36,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-116",
-    "title": "Wireless 65W Fast MagSafe Multi-Device Charging Station",
-    "brandName": "Next-Gen Mobile Accessories Brand (Verified)",
-    "partnerLogo": "/logos/apple-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "FLAT_FEE",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹48,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 40,
-    "acceptanceChance": 89,
-    "eligibilityRate": 93,
-    "categories": [
-      "Technology",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Dec 2, 2026 • 1:50 PM",
-    "applyBy": "Dec 18, 2026",
-    "projectTimeline": "Dec 21 – Jan 5, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM",
-      "YOUTUBE"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our technology campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Technology Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#TechnologyReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_technology",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹48,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Technology reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Technology Seasonal Launch Campaign",
-        "payout": "₹48,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-117",
-    "title": "Direct-Trade Single-Origin Chikmagalur Dark Roast Beans",
-    "brandName": "Specialty Coffee Roasters (Verified)",
-    "partnerLogo": "/logos/starbucks-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "COMMISSION",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹34,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 41,
-    "acceptanceChance": 90,
-    "eligibilityRate": 94,
-    "categories": [
-      "Food",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Nov 28, 2026 • 5:25 PM",
-    "applyBy": "Dec 20, 2026",
-    "projectTimeline": "Dec 24 – Jan 8, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our food campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Food Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FoodReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_food",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹34,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Food reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Food Seasonal Launch Campaign",
-        "payout": "₹34,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-118",
-    "title": "4K Wireless Security Cam Dual-Lens Solar Powered Guard",
-    "brandName": "Smart Home Automation Unicorn (Verified)",
-    "partnerLogo": "/logos/google-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "FLAT_FEE",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹58,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 42,
-    "acceptanceChance": 91,
-    "eligibilityRate": 95,
-    "categories": [
-      "Technology",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Dec 8, 2026 • 1:50 PM",
-    "applyBy": "Dec 26, 2026",
-    "projectTimeline": "Dec 31 – Jan 19, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM",
-      "YOUTUBE"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our technology campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Technology Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#TechnologyReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_technology",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹58,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Technology reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Technology Seasonal Launch Campaign",
-        "payout": "₹58,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-119",
-    "title": "Pure Copper Hammered Water Bottle Ayurvedic Daily Ritual",
-    "brandName": "Heritage Copper & Brass Artisans (Verified)",
-    "partnerLogo": "/logos/patreon.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "COMMISSION",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹30,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 43,
-    "acceptanceChance": 92,
-    "eligibilityRate": 96,
-    "categories": [
-      "Health",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Dec 4, 2026 • 9:15 AM",
-    "applyBy": "Jan 1, 2027",
-    "projectTimeline": "Jan 7 – Jan 30, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our health campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Health Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#HealthReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_health",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹30,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Health reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Health Seasonal Launch Campaign",
-        "payout": "₹30,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-120",
-    "title": "Classic Japanese Selvedge Raw Indigo Jeans Break-In Test",
-    "brandName": "Denim Artisanal Workshop (Verified)",
-    "partnerLogo": "/logos/adidas-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "FLAT_FEE",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹52,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 44,
-    "acceptanceChance": 93,
-    "eligibilityRate": 97,
-    "categories": [
-      "Fashion",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Nov 30, 2026 • 5:25 PM",
-    "applyBy": "Dec 20, 2026",
-    "projectTimeline": "Dec 27 – Jan 8, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM",
-      "PINTEREST"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our fashion campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Fashion Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FashionReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_fashion",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹52,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Fashion reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Fashion Seasonal Launch Campaign",
-        "payout": "₹52,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-121",
-    "title": "Dual-Phase Vitamin E Cleansing Balm Makeup Melt Test",
-    "brandName": "Clean Skincare Lab (Verified)",
-    "partnerLogo": "/logos/shopify.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "COMMISSION",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹33,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 45,
-    "acceptanceChance": 82,
-    "eligibilityRate": 88,
-    "categories": [
-      "Beauty",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Dec 1, 2026 • 9:15 AM",
-    "applyBy": "Dec 22, 2026",
-    "projectTimeline": "Dec 25 – Jan 6, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our beauty campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Beauty Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#BeautyReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_beauty",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹33,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Beauty reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Beauty Seasonal Launch Campaign",
-        "payout": "₹33,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-122",
-    "title": "Lightweight Honeycomb Shell 8000Hz Polling Rate Gaming Mouse",
-    "brandName": "Pro Gaming Gear (Verified)",
-    "partnerLogo": "/logos/twitch.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "FLAT_FEE",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹46,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 46,
-    "acceptanceChance": 83,
-    "eligibilityRate": 89,
-    "categories": [
-      "Gaming",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Dec 11, 2026 • 5:25 PM",
-    "applyBy": "Dec 28, 2026",
-    "projectTimeline": "Jan 1 – Jan 17, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "TWITCH",
-      "YOUTUBE"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our gaming campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Gaming Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#GamingReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_gaming",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹46,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Gaming reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Gaming Seasonal Launch Campaign",
-        "payout": "₹46,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-123",
-    "title": "Adjustable Quick-Lock Dumbbells Home Gym Space Saving Tour",
-    "brandName": "Home Fitness Equipment Innovators (Verified)",
-    "partnerLogo": "/logos/nike-official.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "COMMISSION",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹70,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 47,
-    "acceptanceChance": 84,
-    "eligibilityRate": 90,
-    "categories": [
-      "Fitness",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Dec 7, 2026 • 1:50 PM",
-    "applyBy": "Dec 16, 2026",
-    "projectTimeline": "Dec 21 – Jan 10, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM",
-      "YOUTUBE"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our fitness campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Fitness Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FitnessReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_fitness",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹70,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Fitness reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Fitness Seasonal Launch Campaign",
-        "payout": "₹70,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-124",
-    "title": "Artisanal Himalayan Yak Cheese Churpi Chews Dog Treats",
-    "brandName": "Natural Pet Nutrition Brand (Verified)",
-    "partnerLogo": "/logos/shopify-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1590080875515-8a3a8dc5735e?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "FLAT_FEE",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹28,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 48,
-    "acceptanceChance": 85,
-    "eligibilityRate": 91,
-    "categories": [
-      "Food",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Dec 3, 2026 • 9:15 AM",
-    "applyBy": "Dec 22, 2026",
-    "projectTimeline": "Dec 28 – Jan 21, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our food campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Food Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FoodReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_food",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹28,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Food reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Food Seasonal Launch Campaign",
-        "payout": "₹28,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-125",
-    "title": "Water-Repellent Commuter Laptop Backpack Weather Test",
-    "brandName": "Urban Travel & EDC Gear (Verified)",
-    "partnerLogo": "/logos/puma-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1565026057447-bc90a3dceb87?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "COMMISSION",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹40,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 49,
-    "acceptanceChance": 86,
-    "eligibilityRate": 92,
-    "categories": [
-      "Fashion",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Nov 29, 2026 • 1:50 PM",
-    "applyBy": "Dec 24, 2026",
-    "projectTimeline": "Dec 31 – Jan 24, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM",
-      "YOUTUBE"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our fashion campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Fashion Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FashionReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_fashion",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹40,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Fashion reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Fashion Seasonal Launch Campaign",
-        "payout": "₹40,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-126",
-    "title": "Zero-Forex Markup Global Travel Debit Card Airport Test",
-    "brandName": "Neo-Banking Fintech Platform (Verified)",
-    "partnerLogo": "/logos/wise-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "FLAT_FEE",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹65,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 25,
-    "acceptanceChance": 87,
-    "eligibilityRate": 93,
-    "categories": [
-      "Finance",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Nov 30, 2026 • 9:15 AM",
-    "applyBy": "Dec 30, 2026",
-    "projectTimeline": "Jan 2 – Jan 15, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM",
-      "YOUTUBE"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our finance campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Finance Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FinanceReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_finance",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹65,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Finance reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Finance Seasonal Launch Campaign",
-        "payout": "₹65,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-127",
-    "title": "Cruelty-Free Botanical Lash Growth Peptide Mascara",
-    "brandName": "Clean Cosmetics Innovators (Verified)",
-    "partnerLogo": "/logos/figma.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "COMMISSION",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹35,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 26,
-    "acceptanceChance": 88,
-    "eligibilityRate": 94,
-    "categories": [
-      "Beauty",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Dec 10, 2026 • 5:25 PM",
-    "applyBy": "Dec 18, 2026",
-    "projectTimeline": "Dec 22 – Jan 8, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our beauty campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Beauty Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#BeautyReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_beauty",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹35,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Beauty reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Beauty Seasonal Launch Campaign",
-        "payout": "₹35,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-128",
-    "title": "High-Torque Electric Cycle All-Terrain Hill Climb Test",
-    "brandName": "Sustainable Smart Mobility (Verified)",
-    "partnerLogo": "/logos/tesla-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "FLAT_FEE",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹85,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 27,
-    "acceptanceChance": 89,
-    "eligibilityRate": 95,
-    "categories": [
-      "Automobile",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Dec 6, 2026 • 1:50 PM",
-    "applyBy": "Dec 24, 2026",
-    "projectTimeline": "Dec 29 – Jan 19, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM",
-      "YOUTUBE"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our automobile campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Automobile Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#AutomobileReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_automobile",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹85,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Automobile reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Automobile Seasonal Launch Campaign",
-        "payout": "₹85,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-129",
-    "title": "Organic Stone-Ground A2 Cow Ghee Tadka Aroma Test",
-    "brandName": "Certified Organic Farm Dairy (Verified)",
-    "partnerLogo": "/logos/amazon-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "COMMISSION",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹40,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 28,
-    "acceptanceChance": 90,
-    "eligibilityRate": 96,
-    "categories": [
-      "Food",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Dec 2, 2026 • 5:25 PM",
-    "applyBy": "Dec 26, 2026",
-    "projectTimeline": "Jan 1 – Jan 22, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our food campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Food Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FoodReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_food",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹40,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Food reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Food Seasonal Launch Campaign",
-        "payout": "₹40,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-130",
-    "title": "Noise-Cancelling Studio Boom Mic Podcast Audio Test",
-    "brandName": "Creator Studio Acoustics (Verified)",
-    "partnerLogo": "/logos/spotify.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "FLAT_FEE",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹50,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 29,
-    "acceptanceChance": 91,
-    "eligibilityRate": 97,
-    "categories": [
-      "Technology",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Nov 28, 2026 • 1:50 PM",
-    "applyBy": "Jan 1, 2027",
-    "projectTimeline": "Jan 8 – Feb 2, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM",
-      "YOUTUBE"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our technology campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Technology Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#TechnologyReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_technology",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹50,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Technology reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Technology Seasonal Launch Campaign",
-        "payout": "₹50,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-131",
-    "title": "Pure Mulberry Silk Pillowcase Hair Frizz Reduction Test",
-    "brandName": "Luxury Sleep & Silk Essentials (Verified)",
-    "partnerLogo": "/logos/zara-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "COMMISSION",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹45,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 30,
-    "acceptanceChance": 92,
-    "eligibilityRate": 88,
-    "categories": [
-      "Fashion",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Nov 29, 2026 • 9:15 AM",
-    "applyBy": "Dec 20, 2026",
-    "projectTimeline": "Dec 23 – Jan 6, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our fashion campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Fashion Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FashionReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_fashion",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹45,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Fashion reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Fashion Seasonal Launch Campaign",
-        "payout": "₹45,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-132",
-    "title": "Plant-Based Fermented Pea Protein Shake Taste Test",
-    "brandName": "Vegan Sports Nutrition (Verified)",
-    "partnerLogo": "/logos/nike.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "FLAT_FEE",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹42,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 31,
-    "acceptanceChance": 93,
-    "eligibilityRate": 89,
-    "categories": [
-      "Fitness",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Dec 9, 2026 • 5:25 PM",
-    "applyBy": "Dec 26, 2026",
-    "projectTimeline": "Dec 30 – Jan 17, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our fitness campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Fitness Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FitnessReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_fitness",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹42,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Fitness reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Fitness Seasonal Launch Campaign",
-        "payout": "₹42,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-133",
-    "title": "Smart Self-Watering Indoor Herb Garden Time-Lapse",
-    "brandName": "Urban Hydroponic Living (Verified)",
-    "partnerLogo": "/logos/shopify.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "COMMISSION",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹48,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 32,
-    "acceptanceChance": 82,
-    "eligibilityRate": 90,
-    "categories": [
-      "Home",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Dec 5, 2026 • 9:15 AM",
-    "applyBy": "Dec 28, 2026",
-    "projectTimeline": "Jan 2 – Jan 20, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM",
-      "YOUTUBE"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our home campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Home Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#HomeReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_home",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹48,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Home reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Home Seasonal Launch Campaign",
-        "payout": "₹48,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-134",
-    "title": "Multi-Peptide Lash & Brow Enhancing Density Serum",
-    "brandName": "Clinical Cosmetics (Verified)",
-    "partnerLogo": "/logos/canva.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1586495777744-4413f21062fa?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "FLAT_FEE",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹37,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 33,
-    "acceptanceChance": 83,
-    "eligibilityRate": 91,
-    "categories": [
-      "Beauty",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Dec 1, 2026 • 5:25 PM",
-    "applyBy": "Dec 16, 2026",
-    "projectTimeline": "Dec 22 – Jan 13, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our beauty campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Beauty Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#BeautyReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_beauty",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹37,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Beauty reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Beauty Seasonal Launch Campaign",
-        "payout": "₹37,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-135",
-    "title": "Compact Folding Ultra-Light Drone 4K Sunset Flight",
-    "brandName": "Consumer Drone & Robotics (Verified)",
-    "partnerLogo": "/logos/sony-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "COMMISSION",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹95,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 34,
-    "acceptanceChance": 84,
-    "eligibilityRate": 92,
-    "categories": [
-      "Travel",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Dec 11, 2026 • 1:50 PM",
-    "applyBy": "Dec 22, 2026",
-    "projectTimeline": "Dec 29 – Jan 24, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM",
-      "YOUTUBE"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our travel campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Travel Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#TravelReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_travel",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹95,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Travel reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Travel Seasonal Launch Campaign",
-        "payout": "₹95,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-136",
-    "title": "Gluten-Free Almond Flour Keto Cookie Baking Session",
-    "brandName": "Healthy Gourmet Bakery (Verified)",
-    "partnerLogo": "/logos/starbucks-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "FLAT_FEE",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹34,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 35,
-    "acceptanceChance": 85,
-    "eligibilityRate": 93,
-    "categories": [
-      "Food",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Nov 28, 2026 • 9:15 AM",
-    "applyBy": "Dec 28, 2026",
-    "projectTimeline": "Dec 31 – Jan 15, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our food campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Food Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FoodReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_food",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹34,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Food reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Food Seasonal Launch Campaign",
-        "payout": "₹34,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-137",
-    "title": "Anti-Theft RFID Blocking Minimalist Leather Bifold",
-    "brandName": "Heritage Leathercraft Studio (Verified)",
-    "partnerLogo": "/logos/puma-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "COMMISSION",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹36,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 36,
-    "acceptanceChance": 86,
-    "eligibilityRate": 94,
-    "categories": [
-      "Fashion",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Dec 8, 2026 • 1:50 PM",
-    "applyBy": "Dec 30, 2026",
-    "projectTimeline": "Jan 3 – Jan 18, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our fashion campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Fashion Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FashionReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_fashion",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹36,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Fashion reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Fashion Seasonal Launch Campaign",
-        "payout": "₹36,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-138",
-    "title": "Matte Ceramic Coated Non-Stick Sauté Pan Cooking Test",
-    "brandName": "Premium Culinary Cookware Enterprise (Verified)",
-    "partnerLogo": "/logos/amazon-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "FLAT_FEE",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹42,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 37,
-    "acceptanceChance": 87,
-    "eligibilityRate": 95,
-    "categories": [
-      "Fashion",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Dec 4, 2026 • 9:15 AM",
-    "applyBy": "Dec 18, 2026",
-    "projectTimeline": "Dec 23 – Jan 11, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM",
-      "YOUTUBE"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our fashion campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Fashion Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FashionReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_fashion",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹42,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Fashion reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Fashion Seasonal Launch Campaign",
-        "payout": "₹42,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-139",
-    "title": "100% Pure Cold-Pressed Sweet Almond Hair Oil Ritual",
-    "brandName": "Ayurvedic Hair & Scalp Therapeutics Brand (Verified)",
-    "partnerLogo": "/logos/canva-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1527799820374-dcf8d9d4a388?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "COMMISSION",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹38,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 38,
-    "acceptanceChance": 88,
-    "eligibilityRate": 96,
-    "categories": [
-      "Beauty",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Nov 30, 2026 • 5:25 PM",
-    "applyBy": "Dec 24, 2026",
-    "projectTimeline": "Dec 30 – Jan 22, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our beauty campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Beauty Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#BeautyReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_beauty",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹38,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Beauty reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Beauty Seasonal Launch Campaign",
-        "payout": "₹38,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-140",
-    "title": "Ultra-Breathable Bamboo Viscose Underwear Comfort Challenge",
-    "brandName": "Modern Sustainable Essentials Label (Verified)",
-    "partnerLogo": "/logos/zara-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "FLAT_FEE",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹35,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 39,
-    "acceptanceChance": 89,
-    "eligibilityRate": 97,
-    "categories": [
-      "Fashion",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Dec 10, 2026 • 1:50 PM",
-    "applyBy": "Dec 30, 2026",
-    "projectTimeline": "Jan 6 – Jan 18, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our fashion campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Fashion Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FashionReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_fashion",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹35,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Fashion reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Fashion Seasonal Launch Campaign",
-        "payout": "₹35,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-141",
-    "title": "Smart Touchscreen Air Fryer Healthy Samosa Challenge",
-    "brandName": "Smart Kitchen Appliances Enterprise (Verified)",
-    "partnerLogo": "/logos/amazon-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1526367790999-0150786686a2?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "COMMISSION",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹55,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 40,
-    "acceptanceChance": 90,
-    "eligibilityRate": 88,
-    "categories": [
-      "Food",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Dec 11, 2026 • 5:25 PM",
-    "applyBy": "Jan 1, 2027",
-    "projectTimeline": "Jan 4 – Jan 16, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM",
-      "YOUTUBE"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our food campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Food Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FoodReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_food",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹55,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Food reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Food Seasonal Launch Campaign",
-        "payout": "₹55,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-142",
-    "title": "Ergonomic Lumbar Support Mesh Office Chair Assembly & Review",
-    "brandName": "Ergonomic Workspace Solutions (Verified)",
-    "partnerLogo": "/logos/notion.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "FLAT_FEE",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹60,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 41,
-    "acceptanceChance": 91,
-    "eligibilityRate": 89,
-    "categories": [
-      "Home",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Dec 7, 2026 • 1:50 PM",
-    "applyBy": "Dec 20, 2026",
-    "projectTimeline": "Dec 24 – Jan 9, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM",
-      "YOUTUBE"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our home campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Home Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#HomeReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_home",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹60,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Home reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Home Seasonal Launch Campaign",
-        "payout": "₹60,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-143",
-    "title": "Instant Filter Coffee Decoction 30-Second Morning Pour",
-    "brandName": "South Indian Artisanal Coffee Brand (Verified)",
-    "partnerLogo": "/logos/starbucks-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "COMMISSION",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹32,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 42,
-    "acceptanceChance": 92,
-    "eligibilityRate": 90,
-    "categories": [
-      "Food",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Dec 3, 2026 • 9:15 AM",
-    "applyBy": "Dec 26, 2026",
-    "projectTimeline": "Dec 31 – Jan 20, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our food campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Food Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FoodReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_food",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹32,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Food reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Food Seasonal Launch Campaign",
-        "payout": "₹32,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-144",
-    "title": "High-Cushion Carbon Plate Running Shoes 10K Time Trial",
-    "brandName": "Performance Athletic Footwear Label (Verified)",
-    "partnerLogo": "/logos/nike-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "FLAT_FEE",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹65,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 43,
-    "acceptanceChance": 93,
-    "eligibilityRate": 91,
-    "categories": [
-      "Fitness",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Nov 29, 2026 • 5:25 PM",
-    "applyBy": "Jan 1, 2027",
-    "projectTimeline": "Jan 7 – Jan 31, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM",
-      "YOUTUBE"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our fitness campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Fitness Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FitnessReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_fitness",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹65,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Fitness reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Fitness Seasonal Launch Campaign",
-        "payout": "₹65,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-145",
-    "title": "Hydrating Rice Water & Ceramide Night Barrier Moisture Mask",
-    "brandName": "Derma-Approved Clean Cosmetics (Verified)",
-    "partnerLogo": "/logos/canva.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "COMMISSION",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹36,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 44,
-    "acceptanceChance": 82,
-    "eligibilityRate": 92,
-    "categories": [
-      "Beauty",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Dec 9, 2026 • 9:15 AM",
-    "applyBy": "Dec 16, 2026",
-    "projectTimeline": "Dec 23 – Jan 16, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our beauty campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Beauty Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#BeautyReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_beauty",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹36,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Beauty reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Beauty Seasonal Launch Campaign",
-        "payout": "₹36,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-146",
-    "title": "Wireless 65W Fast MagSafe Multi-Device Charging Station",
-    "brandName": "Next-Gen Mobile Accessories Brand (Verified)",
-    "partnerLogo": "/logos/apple-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "FLAT_FEE",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹48,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 45,
-    "acceptanceChance": 83,
-    "eligibilityRate": 93,
-    "categories": [
-      "Technology",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Dec 10, 2026 • 5:25 PM",
-    "applyBy": "Dec 22, 2026",
-    "projectTimeline": "Dec 25 – Jan 7, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM",
-      "YOUTUBE"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our technology campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Technology Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#TechnologyReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_technology",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹48,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Technology reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Technology Seasonal Launch Campaign",
-        "payout": "₹48,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-147",
-    "title": "Direct-Trade Single-Origin Chikmagalur Dark Roast Beans",
-    "brandName": "Specialty Coffee Roasters (Verified)",
-    "partnerLogo": "/logos/starbucks-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "COMMISSION",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹34,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 46,
-    "acceptanceChance": 84,
-    "eligibilityRate": 94,
-    "categories": [
-      "Food",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Dec 6, 2026 • 1:50 PM",
-    "applyBy": "Dec 28, 2026",
-    "projectTimeline": "Jan 1 – Jan 18, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our food campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Food Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FoodReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_food",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹34,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Food reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Food Seasonal Launch Campaign",
-        "payout": "₹34,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-148",
-    "title": "4K Wireless Security Cam Dual-Lens Solar Powered Guard",
-    "brandName": "Smart Home Automation Unicorn (Verified)",
-    "partnerLogo": "/logos/google-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "FLAT_FEE",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹58,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 47,
-    "acceptanceChance": 85,
-    "eligibilityRate": 95,
-    "categories": [
-      "Technology",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Dec 2, 2026 • 9:15 AM",
-    "applyBy": "Dec 16, 2026",
-    "projectTimeline": "Dec 21 – Jan 11, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM",
-      "YOUTUBE"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our technology campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Technology Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#TechnologyReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_technology",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹58,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Technology reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Technology Seasonal Launch Campaign",
-        "payout": "₹58,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-149",
-    "title": "Pure Copper Hammered Water Bottle Ayurvedic Daily Ritual",
-    "brandName": "Heritage Copper & Brass Artisans (Verified)",
-    "partnerLogo": "/logos/patreon.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "COMMISSION",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹30,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 48,
-    "acceptanceChance": 86,
-    "eligibilityRate": 96,
-    "categories": [
-      "Health",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Nov 28, 2026 • 1:50 PM",
-    "applyBy": "Dec 18, 2026",
-    "projectTimeline": "Dec 24 – Jan 14, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our health campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Health Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#HealthReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_health",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹30,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Health reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Health Seasonal Launch Campaign",
-        "payout": "₹30,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-150",
-    "title": "Classic Japanese Selvedge Raw Indigo Jeans Break-In Test",
-    "brandName": "Denim Artisanal Workshop (Verified)",
-    "partnerLogo": "/logos/adidas-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "FLAT_FEE",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹52,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 49,
-    "acceptanceChance": 87,
-    "eligibilityRate": 97,
-    "categories": [
-      "Fashion",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Dec 8, 2026 • 9:15 AM",
-    "applyBy": "Dec 24, 2026",
-    "projectTimeline": "Dec 31 – Jan 25, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM",
-      "PINTEREST"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our fashion campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Fashion Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FashionReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_fashion",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹52,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Fashion reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Fashion Seasonal Launch Campaign",
-        "payout": "₹52,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-151",
-    "title": "Dual-Phase Vitamin E Cleansing Balm Makeup Melt Test",
-    "brandName": "Clean Skincare Lab (Verified)",
-    "partnerLogo": "/logos/shopify.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "COMMISSION",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹33,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 25,
-    "acceptanceChance": 88,
-    "eligibilityRate": 88,
-    "categories": [
-      "Beauty",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Dec 9, 2026 • 5:25 PM",
-    "applyBy": "Dec 30, 2026",
-    "projectTimeline": "Jan 2 – Jan 16, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our beauty campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Beauty Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#BeautyReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_beauty",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹33,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Beauty reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Beauty Seasonal Launch Campaign",
-        "payout": "₹33,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-152",
-    "title": "Lightweight Honeycomb Shell 8000Hz Polling Rate Gaming Mouse",
-    "brandName": "Pro Gaming Gear (Verified)",
-    "partnerLogo": "/logos/twitch.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "FLAT_FEE",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹46,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 26,
-    "acceptanceChance": 89,
-    "eligibilityRate": 89,
-    "categories": [
-      "Gaming",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Dec 5, 2026 • 1:50 PM",
-    "applyBy": "Dec 18, 2026",
-    "projectTimeline": "Dec 22 – Jan 9, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "TWITCH",
-      "YOUTUBE"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our gaming campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Gaming Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#GamingReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_gaming",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹46,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Gaming reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Gaming Seasonal Launch Campaign",
-        "payout": "₹46,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-153",
-    "title": "Adjustable Quick-Lock Dumbbells Home Gym Space Saving Tour",
-    "brandName": "Home Fitness Equipment Innovators (Verified)",
-    "partnerLogo": "/logos/nike-official.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "COMMISSION",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹70,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 27,
-    "acceptanceChance": 90,
-    "eligibilityRate": 90,
-    "categories": [
-      "Fitness",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Dec 1, 2026 • 5:25 PM",
-    "applyBy": "Dec 20, 2026",
-    "projectTimeline": "Dec 25 – Jan 12, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM",
-      "YOUTUBE"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our fitness campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Fitness Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FitnessReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_fitness",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹70,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Fitness reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Fitness Seasonal Launch Campaign",
-        "payout": "₹70,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-154",
-    "title": "Artisanal Himalayan Yak Cheese Churpi Chews Dog Treats",
-    "brandName": "Natural Pet Nutrition Brand (Verified)",
-    "partnerLogo": "/logos/shopify-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1590080875515-8a3a8dc5735e?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "FLAT_FEE",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹28,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 28,
-    "acceptanceChance": 91,
-    "eligibilityRate": 91,
-    "categories": [
-      "Food",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Dec 11, 2026 • 1:50 PM",
-    "applyBy": "Dec 26, 2026",
-    "projectTimeline": "Jan 1 – Jan 23, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our food campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Food Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FoodReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_food",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹28,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Food reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Food Seasonal Launch Campaign",
-        "payout": "₹28,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-155",
-    "title": "Water-Repellent Commuter Laptop Backpack Weather Test",
-    "brandName": "Urban Travel & EDC Gear (Verified)",
-    "partnerLogo": "/logos/puma-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1565026057447-bc90a3dceb87?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "COMMISSION",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹40,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 29,
-    "acceptanceChance": 92,
-    "eligibilityRate": 92,
-    "categories": [
-      "Fashion",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Dec 7, 2026 • 9:15 AM",
-    "applyBy": "Jan 1, 2027",
-    "projectTimeline": "Jan 8 – Feb 3, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM",
-      "YOUTUBE"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our fashion campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Fashion Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FashionReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_fashion",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹40,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Fashion reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Fashion Seasonal Launch Campaign",
-        "payout": "₹40,000 Fixed Pay"
-      }
-    ]
-  },
-  {
-    "id": "camp-156",
-    "title": "Zero-Forex Markup Global Travel Debit Card Airport Test",
-    "brandName": "Neo-Banking Fintech Platform (Verified)",
-    "partnerLogo": "/logos/wise-full.svg",
-    "bannerImage": "https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?auto=format&fit=crop&w=600&q=80",
-    "avatarGradient": "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
-    "commercialType": "FLAT_FEE",
-    "commercialLabel": "Payment verified by client",
-    "payoutAmount": "₹65,000",
-    "currencySymbol": "₹",
-    "currencyCode": "INR",
-    "payType": "Fixed Pay",
-    "deliverablesSummary": "1 4K Reel • 2 Stories • 1 Post",
-    "creatorsApplied": 30,
-    "acceptanceChance": 93,
-    "eligibilityRate": 93,
-    "categories": [
-      "Finance",
-      "Lifestyle",
-      "CreatorCollab"
-    ],
-    "isNew": false,
-    "postedAt": "Dec 8, 2026 • 5:25 PM",
-    "applyBy": "Dec 20, 2026",
-    "projectTimeline": "Dec 23 – Jan 7, 2027",
-    "requirementLabel": "Requirement not met",
-    "language": "Hindi / English",
-    "country": "India",
-    "countryCode": "IN",
-    "countryFlag": "🇮🇳",
-    "socials": [
-      "INSTAGRAM",
-      "YOUTUBE"
-    ],
-    "description": "Create high-impact, engaging content showcasing key product features and real-world performance for our finance campaign with trackable link-in-bio attribution.",
-    "scopeOfWork": [
-      {
-        "title": "Finance Showcase Video",
-        "detail": "High-definition 4K video capturing product in real-world everyday usage scenario."
-      }
-    ],
-    "contentDirections": {
-      "tone": "Authentic, conversational, informative, and visually engaging.",
-      "videoSetup": "Bright natural lighting, clear audio recording, sharp macro product focus.",
-      "hashtags": "#FinanceReview #CreatorCollab #ProductShowcase #Ad",
-      "audio": "Upbeat modern background beat mixed at -18dB with articulate voiceover."
-    },
-    "milestones": [
-      "1. Brief and storyboard approval",
-      "2. Draft edit check",
-      "3. Coordinated publication"
-    ],
-    "proposals": [
-      {
-        "handle": "@creator_finance",
-        "country": "India",
-        "flag": "🇮🇳",
-        "bid": "₹65,000",
-        "days": "7",
-        "rating": "5.0",
-        "reviews": 85,
-        "er": "9.4",
-        "pitch": "Specialized in Finance reviews and styling with high organic conversion."
-      }
-    ],
-    "otherJobs": [
-      {
-        "title": "Finance Seasonal Launch Campaign",
-        "payout": "₹65,000 Fixed Pay"
-      }
-    ]
+    "minFollowers": 2500,
+    "minReach": 12000
   }
 ];

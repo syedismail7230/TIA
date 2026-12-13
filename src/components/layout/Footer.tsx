@@ -298,7 +298,7 @@ export const Footer: React.FC = () => {
               <li><Link href="/brand" className="blue-footer-link">Campaign Studio</Link></li>
               <li><Link href="/creator" className="blue-footer-link">Rate Card Lock</Link></li>
               <li><Link href="/register?role=CREATOR" className="blue-footer-link">I&apos;m a Creator</Link></li>
-              <li><Link href="/register?role=BRAND_ADMIN" className="blue-footer-link">I&apos;m a Brand</Link></li>
+              <li><Link href="/brand-listing" className="blue-footer-link">List a Campaign (Brands)</Link></li>
               <li><Link href="/brand/campaigns" className="blue-footer-link">Agency Management</Link></li>
               <li><Link href="/creator/collaborations" className="blue-footer-link">Case Studies & Guides</Link></li>
             </ul>

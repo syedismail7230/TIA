@@ -51,7 +51,7 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
 
   // Active Navigation Tab
   const [activeTab, setActiveTab] = useState<
-    'OVERVIEW' | 'USERS' | 'CREATORS' | 'ORGS' | 'CAMPAIGNS' | 'COLLABS' | 'FINANCIALS' | 'DISPUTES' | 'MODERATION' | 'SOCIAL_QUEUE' | 'AUDIT'
+    'OVERVIEW' | 'USERS' | 'CREATORS' | 'ORGS' | 'CAMPAIGNS' | 'BRAND_INQUIRIES' | 'COLLABS' | 'FINANCIALS' | 'DISPUTES' | 'MODERATION' | 'SOCIAL_QUEUE' | 'AUDIT'
   >('OVERVIEW');
 
   // Loading & Global States
@@ -64,6 +64,7 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
   const [creators, setCreators] = useState<any[]>([]);
   const [orgs, setOrgs] = useState<any[]>([]);
   const [campaigns, setCampaigns] = useState<any[]>([]);
+  const [brandInquiries, setBrandInquiries] = useState<any[]>([]);
   const [collabThreads, setCollabThreads] = useState<any[]>([]);
   const [selectedCollabId, setSelectedCollabId] = useState<string>('');
   const [adminReplyText, setAdminReplyText] = useState<string>('');
@@ -150,6 +151,19 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
       const res = await fetch(`/api/admin/campaigns?search=${encodeURIComponent(searchTerm)}&status=${statusFilter}`);
       const data = await res.json();
       if (data.success) setCampaigns(data.campaigns || []);
+    } catch (e: any) {
+      showToast(e.message, 'error');
+    } finally {
+      setLoading(false);
+    }
+  }, [searchTerm, statusFilter]);
+
+  const fetchBrandInquiries = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetch(`/api/brand-inquiries?search=${encodeURIComponent(searchTerm)}&status=${statusFilter}`);
+      const data = await res.json();
+      if (data.success) setBrandInquiries(data.inquiries || []);
     } catch (e: any) {
       showToast(e.message, 'error');
     } finally {
@@ -321,13 +335,14 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
     if (activeTab === 'CREATORS') fetchCreators();
     if (activeTab === 'ORGS') fetchOrgs();
     if (activeTab === 'CAMPAIGNS') fetchCampaigns();
+    if (activeTab === 'BRAND_INQUIRIES') fetchBrandInquiries();
     if (activeTab === 'COLLABS') fetchCollabThreads();
     if (activeTab === 'FINANCIALS') fetchTransactions();
     if (activeTab === 'DISPUTES') fetchDisputes();
     if (activeTab === 'MODERATION') fetchModeration();
     if (activeTab === 'SOCIAL_QUEUE') fetchSocialQueue('PENDING');
     if (activeTab === 'AUDIT') fetchAuditLogs();
-  }, [activeTab, fetchOverview, fetchUsers, fetchCreators, fetchOrgs, fetchCampaigns, fetchCollabThreads, fetchTransactions, fetchDisputes, fetchModeration, fetchSocialQueue, fetchAuditLogs]);
+  }, [activeTab, fetchOverview, fetchUsers, fetchCreators, fetchOrgs, fetchCampaigns, fetchBrandInquiries, fetchCollabThreads, fetchTransactions, fetchDisputes, fetchModeration, fetchSocialQueue, fetchAuditLogs]);
 
   // Logout Handler
   const handleLogout = async () => {
@@ -493,6 +508,13 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
     }
   };
 
+  const formatScopeText = (scope: any) =>
+    Array.isArray(scope)
+      ? scope.map((s: any) => `${s.title}: ${s.detail}`).join('\n')
+      : '';
+  const formatMilestonesText = (ms: any) =>
+    Array.isArray(ms) ? ms.join('\n') : '';
+
   const handleSaveCampaign = async (e: React.FormEvent) => {
     e.preventDefault();
     setModalLoading(true);
@@ -501,10 +523,28 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
       const url = '/api/admin/campaigns';
       const method = isEdit ? 'PATCH' : 'POST';
 
+      const payload = {
+        ...modalData,
+        scopeOfWork:
+          modalData.scopeOfWorkText !== undefined
+            ? modalData.scopeOfWorkText
+            : modalData.scopeOfWork,
+        milestones:
+          modalData.milestonesText !== undefined
+            ? modalData.milestonesText
+            : modalData.milestones,
+        contentDirections: {
+          tone: modalData.tone || modalData.contentDirections?.tone || '',
+          videoSetup: modalData.videoSetup || modalData.contentDirections?.videoSetup || '',
+          hashtags: modalData.hashtags || modalData.contentDirections?.hashtags || '',
+          audio: modalData.audio || modalData.contentDirections?.audio || '',
+        },
+      };
+
       const res = await fetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(modalData),
+        body: JSON.stringify(payload),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to save campaign');
@@ -529,6 +569,22 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
       showToast('Campaign deleted successfully');
       fetchCampaigns();
       fetchOverview();
+    } catch (err: any) {
+      showToast(err.message, 'error');
+    }
+  };
+
+  const handleUpdateInquiryStatus = async (id: string, status: string) => {
+    try {
+      const res = await fetch('/api/brand-inquiries', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, status }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to update inquiry');
+      showToast(`Inquiry marked as ${status}`);
+      fetchBrandInquiries();
     } catch (err: any) {
       showToast(err.message, 'error');
     }
@@ -716,6 +772,7 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
             { id: 'CREATORS', label: 'Verified Creators', icon: Sparkles, count: overview?.stats?.creatorCount },
             { id: 'ORGS', label: 'Brands & Orgs', icon: Building2, count: overview?.stats?.orgCount },
             { id: 'CAMPAIGNS', label: 'Campaigns', icon: Briefcase, count: overview?.stats?.campaignCount },
+            { id: 'BRAND_INQUIRIES', label: 'Brand Requests', icon: Building2, count: brandInquiries.filter((i) => i.status === 'NEW').length },
             { id: 'COLLABS', label: 'Messages & Approvals', icon: MessageSquare, count: collabThreads.filter((t) => (t.unreadByAdmin || 0) > 0 || !t.adminBidAllowed || (t.milestoneStage === 3 && !t.workApprovedByAdmin)).length },
             { id: 'FINANCIALS', label: 'Protection & Financials', icon: CreditCard },
             { id: 'DISPUTES', label: 'Disputes & Governance', icon: Scale, count: overview?.stats?.disputeCount, badgeColor: '#EF4444' },
@@ -777,6 +834,7 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
               if (activeTab === 'CREATORS') fetchCreators();
               if (activeTab === 'ORGS') fetchOrgs();
               if (activeTab === 'CAMPAIGNS') fetchCampaigns();
+              if (activeTab === 'BRAND_INQUIRIES') fetchBrandInquiries();
               if (activeTab === 'FINANCIALS') fetchTransactions();
               if (activeTab === 'DISPUTES') fetchDisputes();
               if (activeTab === 'MODERATION') fetchModeration();
@@ -1535,14 +1593,46 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
            ========================================================= */}
         {activeTab === 'CAMPAIGNS' && (
           <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
               <div>
-                <h1 style={{ fontSize: '22px', fontWeight: 800, margin: 0 }}>Campaigns &amp; Deal Flow</h1>
-                <p style={{ fontSize: '13px', color: '#64748B', margin: '4px 0 0 0' }}>Force state transitions, approve protected contracts, and modify deal parameters.</p>
+                <h1 style={{ fontSize: '22px', fontWeight: 800, margin: 0 }}>
+                  Campaigns &amp; Deal Flow ({campaigns.length})
+                </h1>
+                <p style={{ fontSize: '13px', color: '#64748B', margin: '4px 0 0 0' }}>
+                  Edit deliverables, rates, categories, timelines, and lifecycle statuses across all marketplace and brand campaigns.
+                </p>
               </div>
               <button
                 onClick={() => {
-                  setModalData({ title: '', description: '', budget: '50000', category: 'Tech & AI', objective: 'AWARENESS', status: 'PUBLISHED', organizationId: orgs[0]?.id || '' });
+                  setModalData({
+                    title: '',
+                    brandName: 'Verified TIA Brand Partner',
+                    description: '',
+                    budget: '12000',
+                    currency: 'INR',
+                    payType: 'Fixed Pay',
+                    commercialType: 'FLAT_FEE',
+                    deliverablesSummary: '1 Reel • 2 Stories',
+                    category: 'Lifestyle',
+                    categories: 'Lifestyle, Technology',
+                    socials: 'INSTAGRAM, YOUTUBE',
+                    country: 'India',
+                    language: 'Hindi / English',
+                    projectTimeline: 'Jan 5 – Jan 20, 2027',
+                    applyBy: 'Dec 30, 2026',
+                    minFollowers: 1000,
+                    minReach: 5000,
+                    bannerImage: 'https://images.unsplash.com/photo-1557804506-669a67965ba0?auto=format&fit=crop&w=600&q=80',
+                    scopeOfWorkText: 'Main Deliverable: Create authentic short-form video showcasing key product features and CTA.',
+                    milestonesText: '1. Concept & hook check\n2. Rough cut review\n3. Final live publication',
+                    tone: 'Authentic, clear, and audience-first.',
+                    videoSetup: 'Clean natural daylight with sharp product focus.',
+                    hashtags: '#TIACollab #VerifiedPartner #Ad',
+                    audio: 'Clear voiceover with subtle background music.',
+                    objective: 'AWARENESS',
+                    status: 'PUBLISHED',
+                    organizationId: orgs[0]?.id || '',
+                  });
                   setModalType('CAMPAIGN');
                 }}
                 style={{
@@ -1563,31 +1653,84 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
               </button>
             </div>
 
+            {/* Search & Lifecycle Filter Bar */}
+            <div style={{ display: 'flex', gap: '10px', marginBottom: '16px', flexWrap: 'wrap' }}>
+              <div style={{ position: 'relative', flex: '1 1 260px' }}>
+                <Search size={15} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8' }} />
+                <input
+                  type="text"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  placeholder="Search campaigns by title, brand, category, or country..."
+                  style={{
+                    width: '100%',
+                    padding: '9px 12px 9px 36px',
+                    borderRadius: '10px',
+                    border: '1px solid #E2E8F0',
+                    fontSize: '13px',
+                    background: '#FFFFFF',
+                    boxSizing: 'border-box',
+                  }}
+                />
+              </div>
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                style={{
+                  padding: '9px 12px',
+                  borderRadius: '10px',
+                  border: '1px solid #E2E8F0',
+                  fontSize: '13px',
+                  background: '#FFFFFF',
+                  color: '#0F172A',
+                  fontWeight: 600,
+                }}
+              >
+                <option value="ALL">All Statuses</option>
+                <option value="PUBLISHED">PUBLISHED</option>
+                <option value="ACCEPTING_APPLICATIONS">ACCEPTING_APPLICATIONS</option>
+                <option value="DRAFT">DRAFT (Hidden)</option>
+                <option value="IN_PROGRESS">IN_PROGRESS</option>
+                <option value="COMPLETED">COMPLETED</option>
+                <option value="CANCELLED">CANCELLED</option>
+              </select>
+            </div>
+
             {/* Table */}
             <div className="admin-table-container">
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
                 <thead>
                   <tr style={{ background: '#F8FAFC', borderBottom: '1px solid #E2E8F0', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>
-                    <th style={{ padding: '14px 16px' }}>Campaign Title</th>
+                    <th style={{ padding: '14px 16px' }}>Campaign &amp; Deliverables</th>
                     <th style={{ padding: '14px 16px' }}>Hosting Brand</th>
                     <th style={{ padding: '14px 16px' }}>Budget (Gross)</th>
-                    <th style={{ padding: '14px 16px' }}>Lifecycle Status</th>
-                    <th style={{ padding: '14px 16px' }}>Contracts / Deliverables</th>
+                    <th style={{ padding: '14px 16px' }}>Status &amp; Region</th>
+                    <th style={{ padding: '14px 16px' }}>Activity</th>
                     <th style={{ padding: '14px 16px', textAlign: 'right' }}>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {campaigns.map((camp) => (
                     <tr key={camp.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
-                      <td style={{ padding: '14px 16px' }}>
+                      <td style={{ padding: '14px 16px', maxWidth: '340px' }}>
                         <div style={{ fontWeight: 700, color: '#0F172A' }}>{camp.title}</div>
-                        <div style={{ fontSize: '11.5px', color: '#64748B' }}>{camp.category} • {camp.objective}</div>
+                        <div style={{ fontSize: '11.5px', color: '#475569', marginTop: '2px' }}>
+                          {camp.deliverablesSummary || '1 Reel • 2 Stories'}
+                        </div>
+                        <div style={{ fontSize: '11px', color: '#64748B', marginTop: '2px' }}>
+                          {Array.isArray(camp.categories) ? camp.categories.join(', ') : camp.category} • {camp.objective}
+                        </div>
+                        <div style={{ fontSize: '11px', color: '#0052FF', fontWeight: 600, marginTop: '2px' }}>
+                          {camp.requirementLabel || `Min ${camp.minFollowers || 1000} Followers · ${camp.minReach || 5000} Reach`}
+                        </div>
                       </td>
                       <td style={{ padding: '14px 16px', color: '#475569' }}>
-                        {camp.organization?.name || 'Unassigned Org'}
+                        <div>{camp.brandName || camp.organization?.name || 'Verified TIA Partner'}</div>
+                        <div style={{ fontSize: '11px', color: '#94A3B8', marginTop: '2px' }}>{camp.id}</div>
                       </td>
-                      <td style={{ padding: '14px 16px', fontWeight: 800, color: '#0F172A' }}>
-                        ₹{(camp.budget / 100).toLocaleString('en-IN')}
+                      <td style={{ padding: '14px 16px', fontWeight: 800, color: '#0F172A', whiteSpace: 'nowrap' }}>
+                        <div>{camp.payoutAmount || `₹${(camp.budget / 100).toLocaleString('en-IN')}`}</div>
+                        <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 500 }}>{camp.payType || 'Fixed Pay'}</div>
                       </td>
                       <td style={{ padding: '14px 16px' }}>
                         <span style={{
@@ -1595,23 +1738,40 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
                           fontWeight: 700,
                           padding: '3px 8px',
                           borderRadius: '6px',
-                          background: camp.status === 'PUBLISHED' || camp.status === 'IN_PROGRESS' ? '#ECFDF5' : '#F1F5F9',
-                          color: camp.status === 'PUBLISHED' || camp.status === 'IN_PROGRESS' ? '#059669' : '#475569',
+                          background: camp.status === 'PUBLISHED' || camp.status === 'ACCEPTING_APPLICATIONS' || camp.status === 'IN_PROGRESS' ? '#ECFDF5' : '#F1F5F9',
+                          color: camp.status === 'PUBLISHED' || camp.status === 'ACCEPTING_APPLICATIONS' || camp.status === 'IN_PROGRESS' ? '#059669' : '#475569',
                         }}>
                           {camp.status}
                         </span>
+                        <div style={{ fontSize: '11px', color: '#64748B', marginTop: '4px' }}>
+                          {camp.country || 'India'}
+                        </div>
                       </td>
                       <td style={{ padding: '14px 16px', fontSize: '12px', color: '#64748B' }}>
-                        {camp._count?.contracts || 0} active • {camp._count?.deliverables || 0} items
+                        {camp._count?.contracts || 0} active • {camp._count?.deliverableItems || 0} items
                       </td>
                       <td style={{ padding: '14px 16px', textAlign: 'right' }}>
                         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '6px' }}>
                           <button
                             onClick={() => {
-                              setModalData({ ...camp, budget: camp.budget / 100 });
+                              setModalData({
+                                ...camp,
+                                budget: camp.budgetMajor ?? Math.round((camp.budget || 0) / 100),
+                                currency: camp.currency || 'INR',
+                                minFollowers: camp.minFollowers ?? 1000,
+                                minReach: camp.minReach ?? 5000,
+                                categories: Array.isArray(camp.categories) ? camp.categories.join(', ') : (camp.category || ''),
+                                socials: Array.isArray(camp.socials) ? camp.socials.join(', ') : 'INSTAGRAM, YOUTUBE',
+                                scopeOfWorkText: formatScopeText(camp.scopeOfWork),
+                                milestonesText: formatMilestonesText(camp.milestones),
+                                tone: camp.contentDirections?.tone || '',
+                                videoSetup: camp.contentDirections?.videoSetup || '',
+                                hashtags: camp.contentDirections?.hashtags || '',
+                                audio: camp.contentDirections?.audio || '',
+                              });
                               setModalType('CAMPAIGN');
                             }}
-                            title="Edit Campaign & Status"
+                            title="Edit Campaign Details"
                             style={{ background: '#F1F5F9', border: 'none', padding: '6px', borderRadius: '6px', cursor: 'pointer', color: '#334155' }}
                           >
                             <Edit2 size={14} />
@@ -1631,6 +1791,219 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
                     <tr>
                       <td colSpan={6} style={{ padding: '40px', textAlign: 'center', color: '#64748B' }}>
                         No campaigns found.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {/* =========================================================
+            TAB 5B: BRAND LISTING REQUESTS
+           ========================================================= */}
+        {activeTab === 'BRAND_INQUIRIES' && (
+          <div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
+              <div>
+                <h1 style={{ fontSize: '22px', fontWeight: 800, margin: 0 }}>
+                  Brand Campaign Listing Requests ({brandInquiries.length})
+                </h1>
+                <p style={{ fontSize: '13px', color: '#64748B', margin: '4px 0 0 0' }}>
+                  Review inbound requests from brands, reach out via email or WhatsApp, and publish their campaigns directly to Creator Marketplace.
+                </p>
+              </div>
+              <a
+                href="/brand-listing"
+                target="_blank"
+                rel="noreferrer"
+                style={{
+                  background: '#EFF6FF',
+                  color: '#0052FF',
+                  border: '1px solid #BFDBFE',
+                  padding: '9px 14px',
+                  borderRadius: '10px',
+                  fontSize: '12.5px',
+                  fontWeight: 700,
+                  textDecoration: 'none',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                }}
+              >
+                <span>Open Public Form</span>
+                <ExternalLink size={14} />
+              </a>
+            </div>
+
+            <div style={{ display: 'flex', gap: '10px', marginBottom: '16px', flexWrap: 'wrap' }}>
+              <div style={{ position: 'relative', flex: '1 1 260px' }}>
+                <Search size={15} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8' }} />
+                <input
+                  type="text"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  placeholder="Search by brand, contact, email, or reference code..."
+                  style={{
+                    width: '100%',
+                    padding: '9px 12px 9px 36px',
+                    borderRadius: '10px',
+                    border: '1px solid #E2E8F0',
+                    fontSize: '13px',
+                    background: '#FFFFFF',
+                    boxSizing: 'border-box',
+                  }}
+                />
+              </div>
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                style={{
+                  padding: '9px 12px',
+                  borderRadius: '10px',
+                  border: '1px solid #E2E8F0',
+                  fontSize: '13px',
+                  background: '#FFFFFF',
+                  color: '#0F172A',
+                  fontWeight: 600,
+                }}
+              >
+                <option value="ALL">All Statuses</option>
+                <option value="NEW">NEW</option>
+                <option value="CONTACTED">CONTACTED</option>
+                <option value="LISTED">LISTED</option>
+                <option value="ARCHIVED">ARCHIVED</option>
+              </select>
+            </div>
+
+            <div className="admin-table-container">
+              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
+                <thead>
+                  <tr style={{ background: '#F8FAFC', borderBottom: '1px solid #E2E8F0', color: '#475569', fontSize: '11.5px', textTransform: 'uppercase' }}>
+                    <th style={{ padding: '14px 16px' }}>Brand &amp; Brief</th>
+                    <th style={{ padding: '14px 16px' }}>Contact</th>
+                    <th style={{ padding: '14px 16px' }}>Budget &amp; Deliverables</th>
+                    <th style={{ padding: '14px 16px' }}>Status</th>
+                    <th style={{ padding: '14px 16px', textAlign: 'right' }}>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {brandInquiries.map((inq) => (
+                    <tr key={inq.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
+                      <td style={{ padding: '14px 16px', maxWidth: '320px' }}>
+                        <div style={{ fontWeight: 700, color: '#0F172A' }}>{inq.companyName}</div>
+                        <div style={{ fontSize: '11.5px', color: '#0052FF', fontWeight: 600 }}>
+                          {inq.referenceCode} • {inq.category}
+                        </div>
+                        <div style={{ fontSize: '12px', color: '#475569', marginTop: '4px', lineHeight: 1.45 }}>
+                          {inq.campaignGoal}
+                        </div>
+                        {inq.website && (
+                          <div style={{ fontSize: '11px', color: '#64748B', marginTop: '3px' }}>{inq.website}</div>
+                        )}
+                      </td>
+                      <td style={{ padding: '14px 16px', color: '#334155' }}>
+                        <div style={{ fontWeight: 600 }}>
+                          {inq.contactName}{inq.contactRole ? ` (${inq.contactRole})` : ''}
+                        </div>
+                        <div style={{ fontSize: '12px', color: '#475569', marginTop: '2px' }}>{inq.workEmail}</div>
+                        <div style={{ fontSize: '12px', color: '#059669', fontWeight: 600, marginTop: '2px' }}>{inq.phone}</div>
+                      </td>
+                      <td style={{ padding: '14px 16px', color: '#334155' }}>
+                        <div style={{ fontWeight: 700 }}>{inq.estimatedBudget}</div>
+                        <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '2px' }}>{inq.deliverables}</div>
+                        <div style={{ fontSize: '11px', color: '#94A3B8', marginTop: '2px' }}>
+                          {Array.isArray(inq.platforms) ? inq.platforms.join(', ') : ''} • {inq.timeline}
+                        </div>
+                      </td>
+                      <td style={{ padding: '14px 16px' }}>
+                        <select
+                          value={inq.status || 'NEW'}
+                          onChange={(e) => handleUpdateInquiryStatus(inq.id, e.target.value)}
+                          style={{
+                            padding: '5px 8px',
+                            borderRadius: '6px',
+                            border: '1px solid #CBD5E1',
+                            fontSize: '11.5px',
+                            fontWeight: 700,
+                            backgroundColor:
+                              inq.status === 'LISTED'
+                                ? '#ECFDF5'
+                                : inq.status === 'NEW'
+                                ? '#EFF6FF'
+                                : '#F8FAFC',
+                            color:
+                              inq.status === 'LISTED'
+                                ? '#059669'
+                                : inq.status === 'NEW'
+                                ? '#0052FF'
+                                : '#334155',
+                          }}
+                        >
+                          <option value="NEW">NEW</option>
+                          <option value="CONTACTED">CONTACTED</option>
+                          <option value="LISTED">LISTED</option>
+                          <option value="ARCHIVED">ARCHIVED</option>
+                        </select>
+                      </td>
+                      <td style={{ padding: '14px 16px', textAlign: 'right' }}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setModalData({
+                              title: `${inq.companyName} Creator Collaboration`,
+                              brandName: `${inq.companyName} (Verified)`,
+                              description: inq.campaignGoal,
+                              budget: '12000',
+                              currency: 'INR',
+                              payType: 'Fixed Pay',
+                              commercialType: 'FLAT_FEE',
+                              deliverablesSummary: inq.deliverables || '1 Reel • 2 Stories',
+                              category: inq.category || 'Lifestyle',
+                              categories: inq.category || 'Lifestyle',
+                              socials: Array.isArray(inq.platforms) ? inq.platforms.join(', ') : 'INSTAGRAM, YOUTUBE',
+                              country: 'India',
+                              language: 'Hindi / English',
+                              projectTimeline: inq.timeline || 'Jan 5 – Jan 20, 2027',
+                              applyBy: 'Dec 30, 2026',
+                              minFollowers: 2500,
+                              minReach: 12000,
+                              bannerImage: 'https://images.unsplash.com/photo-1557804506-669a67965ba0?auto=format&fit=crop&w=600&q=80',
+                              scopeOfWorkText: `${inq.companyName} Showcase: ${inq.deliverables || 'Produce short-form hero reel + 2 Story frames featuring brand CTA'}`,
+                              milestonesText: '1. Concept & hook check\n2. Rough cut review\n3. Final live publication',
+                              tone: 'Authentic, clear, and audience-first.',
+                              videoSetup: 'Clean natural daylight with sharp product focus.',
+                              hashtags: `#${String(inq.companyName || 'Brand').replace(/[^a-zA-Z0-9]/g, '')} #TIACollab #Ad`,
+                              audio: 'Clear voiceover with subtle background music.',
+                              objective: 'AWARENESS',
+                              status: 'PUBLISHED',
+                              organizationId: '',
+                            });
+                            setModalType('CAMPAIGN');
+                            handleUpdateInquiryStatus(inq.id, 'LISTED');
+                          }}
+                          style={{
+                            background: '#0052FF',
+                            color: '#FFFFFF',
+                            border: 'none',
+                            padding: '7px 12px',
+                            borderRadius: '8px',
+                            fontSize: '12px',
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                            whiteSpace: 'nowrap',
+                          }}
+                        >
+                          Publish as Campaign
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                  {brandInquiries.length === 0 && !loading && (
+                    <tr>
+                      <td colSpan={5} style={{ padding: '40px', textAlign: 'center', color: '#64748B' }}>
+                        No brand listing requests yet.
                       </td>
                     </tr>
                   )}
@@ -2791,7 +3164,7 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
           zIndex: 100,
           padding: '20px',
         }}>
-          <div style={{ background: '#FFFFFF', borderRadius: '16px', maxWidth: '520px', width: '100%', padding: '24px', boxShadow: '0 20px 40px rgba(0, 0, 0, 0.2)' }}>
+          <div style={{ background: '#FFFFFF', borderRadius: '16px', maxWidth: '620px', maxHeight: '90vh', overflowY: 'auto', width: '100%', padding: '24px', boxShadow: '0 20px 40px rgba(0, 0, 0, 0.2)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
               <h2 style={{ fontSize: '18px', fontWeight: 800, margin: 0 }}>
                 {modalData.id ? 'Edit Campaign Details' : 'Launch Administrative Campaign'}
@@ -2799,7 +3172,7 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
               <button onClick={() => setModalType(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748B' }}><X size={20} /></button>
             </div>
 
-            <form onSubmit={handleSaveCampaign} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <form onSubmit={handleSaveCampaign} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <div>
                 <label style={{ fontSize: '12px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>Campaign Title</label>
                 <input
@@ -2807,8 +3180,32 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
                   required
                   value={modalData.title || ''}
                   onChange={(e) => setModalData({ ...modalData, title: e.target.value })}
-                  style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', boxSizing: 'border-box' }}
+                  style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', boxSizing: 'border-box' }}
                 />
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                <div>
+                  <label style={{ fontSize: '12px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>Brand Display Name</label>
+                  <input
+                    type="text"
+                    value={modalData.brandName || ''}
+                    onChange={(e) => setModalData({ ...modalData, brandName: e.target.value })}
+                    placeholder="e.g. Neo-Banking Fintech Platform (Verified)"
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ fontSize: '12px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>Deliverables Summary</label>
+                  <input
+                    type="text"
+                    required
+                    value={modalData.deliverablesSummary || ''}
+                    onChange={(e) => setModalData({ ...modalData, deliverablesSummary: e.target.value })}
+                    placeholder="e.g. 1 Assembly Reel • 2 Stories"
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                </div>
               </div>
 
               <div>
@@ -2818,54 +3215,274 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
                   rows={3}
                   value={modalData.description || ''}
                   onChange={(e) => setModalData({ ...modalData, description: e.target.value })}
-                  style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', boxSizing: 'border-box' }}
+                  style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', boxSizing: 'border-box' }}
                 />
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 110px 1fr', gap: '10px' }}>
+                <div>
+                  <label style={{ fontSize: '12px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>Payout Amount</label>
+                  <input
+                    type="number"
+                    min="0"
+                    required
+                    value={modalData.budget ?? ''}
+                    onChange={(e) => setModalData({ ...modalData, budget: e.target.value })}
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ fontSize: '12px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>Currency</label>
+                  <select
+                    value={modalData.currency || 'INR'}
+                    onChange={(e) => setModalData({ ...modalData, currency: e.target.value })}
+                    style={{ width: '100%', padding: '9px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', boxSizing: 'border-box' }}
+                  >
+                    <option value="INR">INR (₹)</option>
+                    <option value="USD">USD ($)</option>
+                    <option value="EUR">EUR (€)</option>
+                    <option value="GBP">GBP (£)</option>
+                    <option value="AUD">AUD (A$)</option>
+                    <option value="JPY">JPY (¥)</option>
+                  </select>
+                </div>
+                <div>
+                  <label style={{ fontSize: '12px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>Pay Type</label>
+                  <select
+                    value={modalData.payType || 'Fixed Pay'}
+                    onChange={(e) =>
+                      setModalData({
+                        ...modalData,
+                        payType: e.target.value,
+                        commercialType: e.target.value === 'Commission' ? 'COMMISSION' : 'FLAT_FEE',
+                      })
+                    }
+                    style={{ width: '100%', padding: '9px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', boxSizing: 'border-box' }}
+                  >
+                    <option value="Fixed Pay">Fixed Pay</option>
+                    <option value="Commission">Commission %</option>
+                  </select>
+                </div>
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                 <div>
-                  <label style={{ fontSize: '12px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>Total Budget (INR ₹)</label>
+                  <label style={{ fontSize: '12px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>Categories / Niches</label>
                   <input
-                    type="number"
-                    required
-                    value={modalData.budget || ''}
-                    onChange={(e) => setModalData({ ...modalData, budget: e.target.value })}
-                    style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', boxSizing: 'border-box' }}
+                    type="text"
+                    value={modalData.categories || ''}
+                    onChange={(e) => setModalData({ ...modalData, categories: e.target.value })}
+                    placeholder="Technology, Lifestyle"
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', boxSizing: 'border-box' }}
                   />
                 </div>
+                <div>
+                  <label style={{ fontSize: '12px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>Required Platforms</label>
+                  <input
+                    type="text"
+                    value={modalData.socials || 'INSTAGRAM, YOUTUBE'}
+                    onChange={(e) => setModalData({ ...modalData, socials: e.target.value })}
+                    placeholder="INSTAGRAM, YOUTUBE"
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                </div>
+              </div>
 
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                <div>
+                  <label style={{ fontSize: '12px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>Target Country</label>
+                  <input
+                    type="text"
+                    value={modalData.country || 'India'}
+                    onChange={(e) => setModalData({ ...modalData, country: e.target.value })}
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ fontSize: '12px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>Languages</label>
+                  <input
+                    type="text"
+                    value={modalData.language || 'Hindi / English'}
+                    onChange={(e) => setModalData({ ...modalData, language: e.target.value })}
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                <div>
+                  <label style={{ fontSize: '12px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>Min Followers Required</label>
+                  <input
+                    type="number"
+                    min="1000"
+                    required
+                    value={modalData.minFollowers ?? 1000}
+                    onChange={(e) => setModalData({ ...modalData, minFollowers: e.target.value })}
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ fontSize: '12px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>Min Monthly Reach Required</label>
+                  <input
+                    type="number"
+                    min="0"
+                    required
+                    value={modalData.minReach ?? 5000}
+                    onChange={(e) => setModalData({ ...modalData, minReach: e.target.value })}
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px' }}>
+                <div>
+                  <label style={{ fontSize: '12px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>Project Timeline</label>
+                  <input
+                    type="text"
+                    value={modalData.projectTimeline || ''}
+                    onChange={(e) => setModalData({ ...modalData, projectTimeline: e.target.value })}
+                    placeholder="Jan 2 – Jan 15, 2027"
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ fontSize: '12px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>Apply By Date</label>
+                  <input
+                    type="text"
+                    value={modalData.applyBy || ''}
+                    onChange={(e) => setModalData({ ...modalData, applyBy: e.target.value })}
+                    placeholder="Dec 30, 2026"
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', boxSizing: 'border-box' }}
+                  />
+                </div>
                 <div>
                   <label style={{ fontSize: '12px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>Campaign Status</label>
                   <select
                     value={modalData.status || 'PUBLISHED'}
                     onChange={(e) => setModalData({ ...modalData, status: e.target.value })}
-                    style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', boxSizing: 'border-box' }}
+                    style={{ width: '100%', padding: '9px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', boxSizing: 'border-box' }}
                   >
-                    <option value="DRAFT">DRAFT</option>
-                    <option value="PUBLISHED">PUBLISHED (Active on Marketplace)</option>
-                    <option value="IN_PROGRESS">IN_PROGRESS (Under Execution)</option>
-                    <option value="COMPLETED">COMPLETED (Settled)</option>
+                    <option value="DRAFT">DRAFT (Hidden)</option>
+                    <option value="PUBLISHED">PUBLISHED (Active)</option>
+                    <option value="ACCEPTING_APPLICATIONS">ACCEPTING_APPLICATIONS</option>
+                    <option value="IN_PROGRESS">IN_PROGRESS</option>
+                    <option value="COMPLETED">COMPLETED</option>
                     <option value="CANCELLED">CANCELLED</option>
                   </select>
                 </div>
               </div>
 
-              {!modalData.id && (
+              <div>
+                <label style={{ fontSize: '12px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>Cover Banner Image URL</label>
+                <input
+                  type="url"
+                  value={modalData.bannerImage || ''}
+                  onChange={(e) => setModalData({ ...modalData, bannerImage: e.target.value })}
+                  placeholder="https://images.unsplash.com/..."
+                  style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', boxSizing: 'border-box' }}
+                />
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                 <div>
-                  <label style={{ fontSize: '12px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>Select Sponsoring Brand / Organization</label>
+                  <label style={{ fontSize: '12px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>Scope of Work (Title: Detail per line)</label>
+                  <textarea
+                    rows={3}
+                    value={modalData.scopeOfWorkText ?? formatScopeText(modalData.scopeOfWork)}
+                    onChange={(e) => setModalData({ ...modalData, scopeOfWorkText: e.target.value })}
+                    placeholder="Product Unboxing Reel: 4K 9:16 video with clear feature walkthrough"
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '12.5px', boxSizing: 'border-box' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ fontSize: '12px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>Milestones (one stage per line)</label>
+                  <textarea
+                    rows={3}
+                    value={modalData.milestonesText ?? formatMilestonesText(modalData.milestones)}
+                    onChange={(e) => setModalData({ ...modalData, milestonesText: e.target.value })}
+                    placeholder={"1. Concept & hook check\n2. Rough cut review\n3. Final live publication"}
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '12.5px', boxSizing: 'border-box' }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                <div>
+                  <label style={{ fontSize: '12px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>Creative Tone &amp; Mood</label>
+                  <input
+                    type="text"
+                    value={modalData.tone ?? modalData.contentDirections?.tone ?? ''}
+                    onChange={(e) => setModalData({ ...modalData, tone: e.target.value })}
+                    placeholder="Authentic, conversational, engaging"
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '12.5px', boxSizing: 'border-box' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ fontSize: '12px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>Video &amp; Lighting Setup</label>
+                  <input
+                    type="text"
+                    value={modalData.videoSetup ?? modalData.contentDirections?.videoSetup ?? ''}
+                    onChange={(e) => setModalData({ ...modalData, videoSetup: e.target.value })}
+                    placeholder="Natural daylight, macro detail framing"
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '12.5px', boxSizing: 'border-box' }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                <div>
+                  <label style={{ fontSize: '12px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>Required Hashtags &amp; Mentions</label>
+                  <input
+                    type="text"
+                    value={modalData.hashtags ?? modalData.contentDirections?.hashtags ?? ''}
+                    onChange={(e) => setModalData({ ...modalData, hashtags: e.target.value })}
+                    placeholder="#BrandCollab #CreatorReview #Ad"
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '12.5px', boxSizing: 'border-box' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ fontSize: '12px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>Audio &amp; Voiceover Direction</label>
+                  <input
+                    type="text"
+                    value={modalData.audio ?? modalData.contentDirections?.audio ?? ''}
+                    onChange={(e) => setModalData({ ...modalData, audio: e.target.value })}
+                    placeholder="Clear voiceover + subtle lo-fi bed"
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '12.5px', boxSizing: 'border-box' }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                <div>
+                  <label style={{ fontSize: '12px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>Campaign Objective</label>
                   <select
-                    required
-                    value={modalData.organizationId || ''}
-                    onChange={(e) => setModalData({ ...modalData, organizationId: e.target.value })}
-                    style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', boxSizing: 'border-box' }}
+                    value={modalData.objective || 'AWARENESS'}
+                    onChange={(e) => setModalData({ ...modalData, objective: e.target.value })}
+                    style={{ width: '100%', padding: '9px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', boxSizing: 'border-box' }}
                   >
-                    <option value="">-- Choose Organization --</option>
-                    {orgs.map((o) => (
-                      <option key={o.id} value={o.id}>{o.name}</option>
-                    ))}
+                    <option value="AWARENESS">AWARENESS</option>
+                    <option value="PRODUCT_LAUNCH">PRODUCT_LAUNCH</option>
+                    <option value="CONVERSIONS">CONVERSIONS</option>
+                    <option value="ENGAGEMENT">ENGAGEMENT</option>
+                    <option value="CONTENT_GEN">CONTENT_GEN</option>
                   </select>
                 </div>
-              )}
+                {!modalData.id && (
+                  <div>
+                    <label style={{ fontSize: '12px', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>Sponsoring Organization (Optional)</label>
+                    <select
+                      value={modalData.organizationId || ''}
+                      onChange={(e) => setModalData({ ...modalData, organizationId: e.target.value })}
+                      style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', boxSizing: 'border-box' }}
+                    >
+                      <option value="">TIA Verified Brand Network (Marketplace Default)</option>
+                      {orgs.map((o) => (
+                        <option key={o.id} value={o.id}>{o.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+              </div>
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '12px' }}>
                 <button

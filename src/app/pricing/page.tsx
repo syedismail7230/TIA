@@ -411,7 +411,7 @@ export default function PricingPage() {
 
                 <div>
                   <Link
-                    href="/register?role=BRAND_ADMIN"
+                    href="/brand-listing"
                     style={{
                       width: '100%',
                       padding: '14px 24px',
@@ -751,7 +751,7 @@ export default function PricingPage() {
                   </div>
 
                   <Link
-                    href="/register?role=BRAND_ADMIN"
+                    href="/brand-listing"
                     style={{
                       width: '100%',
                       padding: '12px',
@@ -766,7 +766,7 @@ export default function PricingPage() {
                       display: 'block',
                     }}
                   >
-                    Get Started Free
+                    Request Campaign Listing
                   </Link>
                 </div>
 
@@ -843,7 +843,7 @@ export default function PricingPage() {
                   </div>
 
                   <Link
-                    href="/register?role=BRAND_ADMIN"
+                    href="/brand-listing"
                     style={{
                       width: '100%',
                       padding: '13px',
@@ -858,7 +858,7 @@ export default function PricingPage() {
                       boxShadow: '0 4px 12px rgba(0, 82, 255, 0.25)',
                     }}
                   >
-                    Launch Growth Desk
+                    Request Growth Campaign Listing
                   </Link>
                 </div>
 
@@ -1351,7 +1351,7 @@ export default function PricingPage() {
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <Link
-              href={persona === 'brand' ? '/register?role=BRAND_ADMIN' : '/register?role=CREATOR'}
+              href={persona === 'brand' ? '/brand-listing' : '/register?role=CREATOR'}
               style={{
                 backgroundColor: '#0052FF',
                 color: '#FFFFFF',
@@ -1368,7 +1368,7 @@ export default function PricingPage() {
                 boxShadow: '0 4px 16px rgba(0, 82, 255, 0.4)',
               }}
             >
-              <span>{persona === 'brand' ? 'Get Started as a Brand' : 'Join as a Creator (Free)'}</span>
+              <span>{persona === 'brand' ? 'Request Brand Listing' : 'Join as a Creator (Free)'}</span>
               <ArrowRightIcon size={14} color="#FFFFFF" />
             </Link>
 

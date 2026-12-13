@@ -123,7 +123,7 @@ test('buildCampaignTimelinePhases adapts phase durations and labels to campaign 
   assert.match(phases[2].sub, /Day \d+–17/);
 });
 
-test('evaluateCampaignBatch requires connected socials for Best Match while keeping open-track eligibility', () => {
+test('evaluateCampaignBatch enforces 1,000+ followers and connected socials for eligibility and Best Match', () => {
   const brandNewCreator: CreatorMatchContext = {
     socialAccounts: [],
     primaryNiches: [],
@@ -137,8 +137,39 @@ test('evaluateCampaignBatch requires connected socials for Best Match while keep
   const blankEligible = blankValues.filter((m) => m.isEligible);
   const blankBestMatches = blankValues.filter((m) => m.isBestMatch);
 
-  assert.ok(blankEligible.length >= 10);
+  assert.equal(blankEligible.length, 0);
   assert.equal(blankBestMatches.length, 0);
+
+  const underOneKCreator: CreatorMatchContext = {
+    socialAccounts: [
+      {
+        platform: 'INSTAGRAM',
+        username: 'nano_ig',
+        audienceSize: 14,
+        engagementRate: 4.5,
+        connected: true,
+      },
+      {
+        platform: 'YOUTUBE',
+        username: 'nano_yt',
+        audienceSize: 16,
+        engagementRate: 5.0,
+        connected: true,
+      },
+    ],
+    primaryNiches: ['Food', 'Lifestyle'],
+    country: 'Italy',
+    languages: 'English, Italian',
+    hasVerifiedAccount: true,
+  };
+
+  const singleUnder1k = evaluateCampaignMatch(sampleCampaign, underOneKCreator);
+  assert.equal(singleUnder1k.isEligible, false);
+  assert.match(singleUnder1k.ineligibleReason || '', /1,000\+? followers/i);
+
+  const under1kBatch = evaluateCampaignBatch(INITIAL_CAMPAIGNS, underOneKCreator, 10);
+  assert.equal(Object.values(under1kBatch).filter((m) => m.isEligible).length, 0);
+  assert.equal(Object.values(under1kBatch).filter((m) => m.isBestMatch).length, 0);
 
   const disconnectedCreator: CreatorMatchContext = {
     socialAccounts: [
@@ -155,10 +186,9 @@ test('evaluateCampaignBatch requires connected socials for Best Match while keep
     languages: 'English',
     hasVerifiedAccount: false,
   };
-  const disconnectedBestMatches = Object.values(
-    evaluateCampaignBatch(INITIAL_CAMPAIGNS, disconnectedCreator, 10)
-  ).filter((m) => m.isBestMatch);
-  assert.equal(disconnectedBestMatches.length, 0);
+  const disconnectedBatch = evaluateCampaignBatch(INITIAL_CAMPAIGNS, disconnectedCreator, 10);
+  assert.equal(Object.values(disconnectedBatch).filter((m) => m.isEligible).length, 0);
+  assert.equal(Object.values(disconnectedBatch).filter((m) => m.isBestMatch).length, 0);
 
   const activeCreator: CreatorMatchContext = {
     socialAccounts: [
@@ -185,4 +215,61 @@ test('evaluateCampaignBatch requires connected socials for Best Match while keep
   assert.ok(activeEligible.length >= 10);
   assert.equal(activeBestMatches.length, 1);
   assert.equal(activeBestMatches[0].isEligible, true);
+
+  // Per-campaign dynamic followers and reach threshold check
+  const highGateCampaign = {
+    ...sampleCampaign,
+    id: 'camp-high-gate',
+    minFollowers: 25000,
+    minReach: 120000,
+  };
+  const lowGateCampaign = {
+    ...sampleCampaign,
+    id: 'camp-low-gate',
+    minFollowers: 2000,
+    minReach: 8000,
+  };
+  const midCreator: CreatorMatchContext = {
+    socialAccounts: [
+      {
+        platform: 'INSTAGRAM',
+        username: 'mid_ig',
+        audienceSize: 4000,
+        monthlyReach: 15000,
+        engagementRate: 5.5,
+        connected: true,
+      },
+    ],
+    primaryNiches: ['Food', 'Lifestyle'],
+    country: 'Italy',
+    languages: 'English',
+    hasVerifiedAccount: true,
+  };
+  assert.equal(evaluateCampaignMatch(lowGateCampaign, midCreator).isEligible, true);
+  const highRes = evaluateCampaignMatch(highGateCampaign, midCreator);
+  assert.equal(highRes.isEligible, false);
+  assert.match(highRes.ineligibleReason || '', /25,000\+? followers/i);
+
+  const lowReachCreator: CreatorMatchContext = {
+    ...midCreator,
+    socialAccounts: [
+      {
+        platform: 'INSTAGRAM',
+        username: 'low_reach_ig',
+        audienceSize: 30000,
+        monthlyReach: 10000,
+        engagementRate: 5.5,
+        connected: true,
+      },
+    ],
+  };
+  const reachRes = evaluateCampaignMatch(highGateCampaign, lowReachCreator);
+  assert.equal(reachRes.isEligible, false);
+  assert.match(reachRes.ineligibleReason || '', /120,000\+? reach/i);
+
+  // Confirm catalog carries varying dynamic requirements
+  const distinctFollowers = new Set(INITIAL_CAMPAIGNS.map((c) => c.minFollowers));
+  const distinctReaches = new Set(INITIAL_CAMPAIGNS.map((c) => c.minReach));
+  assert.ok(distinctFollowers.size >= 4);
+  assert.ok(distinctReaches.size >= 4);
 });

@@ -1,3 +1,5 @@
+export const MIN_ELIGIBLE_FOLLOWERS = 1000;
+
 export interface CreatorSocialAccountInput {
   platform: string;
   username?: string;
@@ -33,6 +35,9 @@ export interface CampaignMatchAnalysis {
   avgApplicantEr: number;
   erDeltaPct: number;
   totalFollowers: number;
+  totalReach: number;
+  requiredFollowers: number;
+  requiredReach: number;
   engScore: number;
   nicheScore: number;
   geoScore: number;
@@ -169,6 +174,20 @@ export function evaluateCampaignMatch(
     0
   );
 
+  const totalReach = relevantAccounts.reduce((sum, a) => {
+    const explicitReach = Number(a.monthlyReach) || 0;
+    const avgViews = Number((a as any).averageViews) || 0;
+    if (explicitReach > 0) return sum + explicitReach;
+    if (avgViews > 0) return sum + avgViews * 8;
+    return sum + Math.round((Number(a.audienceSize) || 0) * 2);
+  }, 0);
+
+  const requiredFollowers = Math.max(
+    MIN_ELIGIBLE_FOLLOWERS,
+    Number(campaign?.minFollowers) || MIN_ELIGIBLE_FOLLOWERS
+  );
+  const requiredReach = Math.max(0, Number(campaign?.minReach) || 0);
+
   const erValues = relevantAccounts
     .map((a) => Number(a.engagementRate) || 0)
     .filter((er) => er > 0);
@@ -280,10 +299,12 @@ export function evaluateCampaignMatch(
   const matchPct = clamp(hasAnyConnected ? rawMatch : Math.min(44, rawMatch), 0, 99);
   const topPct = Math.max(2, 100 - matchPct);
 
-  // Eligibility Gate: Must have required connected social + minimum niche/geo fit
+  // Eligibility Gate: Must have required connected social, >= campaign minFollowers, >= campaign minReach, and minimum niche/geo fit
+  const hasMinimumFollowers = totalFollowers >= requiredFollowers;
+  const hasMinimumReach = requiredReach <= 0 || totalReach >= requiredReach;
   const hasMinimumFit =
     nicheScore >= 55 || (geoAligned && creatorNiches.length > 0 && nicheScore >= 20);
-  const isEligible = platformMet && hasMinimumFit;
+  const isEligible = platformMet && hasMinimumFollowers && hasMinimumReach && hasMinimumFit;
 
   let ineligibleReason: string | null = null;
   if (!isEligible) {
@@ -300,6 +321,10 @@ export function evaluateCampaignMatch(
         .map((p) => PLATFORM_DISPLAY_NAMES[p] || p)
         .join(' or ');
       ineligibleReason = `Requires a connected ${reqNames} account`;
+    } else if (!hasMinimumFollowers) {
+      ineligibleReason = `Requires ${requiredFollowers.toLocaleString('en-US')}+ followers (${totalFollowers.toLocaleString('en-US')} connected)`;
+    } else if (!hasMinimumReach) {
+      ineligibleReason = `Requires ${requiredReach.toLocaleString('en-US')}+ reach (${totalReach.toLocaleString('en-US')} connected)`;
     } else if (creatorNiches.length === 0) {
       ineligibleReason = 'Add your creator niches in Profile & Settings';
     } else {
@@ -339,6 +364,9 @@ export function evaluateCampaignMatch(
     avgApplicantEr,
     erDeltaPct,
     totalFollowers,
+    totalReach,
+    requiredFollowers,
+    requiredReach,
     engScore,
     nicheScore,
     geoScore,
@@ -375,7 +403,15 @@ export function evaluateCampaignBatch(
 
   if (currentEligible.length < targetEligibleCount) {
     const candidates = campaigns
-      .filter((c) => c?.id && !map[c.id]?.isEligible)
+      .filter((c) => {
+        if (!c?.id) return false;
+        const m = map[c.id];
+        if (!m || m.isEligible) return false;
+        // Enforce per-campaign followers & reach thresholds + required platform match even on Open Creator Track
+        const meetsPlatform = m.requiredPlatforms.length === 0 || m.matchedPlatforms.length > 0;
+        const meetsReach = m.requiredReach <= 0 || m.totalReach >= m.requiredReach;
+        return m.hasConnectedMetrics && meetsPlatform && m.totalFollowers >= m.requiredFollowers && meetsReach;
+      })
       .sort((a, b) => {
         const ma = map[a.id];
         const mb = map[b.id];

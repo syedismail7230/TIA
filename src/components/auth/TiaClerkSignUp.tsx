@@ -57,17 +57,20 @@ function TiaClerkSignUpContent() {
 
   const roleParam = searchParams.get('role');
   const stepParam = searchParams.get('step');
-  const initialRole = roleParam === 'BRAND_ADMIN' ? 'BRAND_ADMIN' : 'CREATOR';
+  const initialRole = 'CREATOR';
 
   const [role, setRole] = useState<'CREATOR' | 'BRAND_ADMIN'>(initialRole);
   const [step, setStep] = useState<1 | 2 | 'VERIFY_EMAIL' | 'VERIFY_PHONE' | 3>(
-    stepParam === '3' && initialRole === 'CREATOR' ? 3 : 1
+    stepParam === '3' ? 3 : 1
   );
 
   useEffect(() => {
-    if (roleParam === 'CREATOR') setRole('CREATOR');
-    else if (roleParam === 'BRAND_ADMIN') setRole('BRAND_ADMIN');
-  }, [roleParam]);
+    if (roleParam === 'BRAND_ADMIN' || roleParam === 'BRAND_USER') {
+      router.replace('/brand-listing');
+      return;
+    }
+    setRole('CREATOR');
+  }, [roleParam, router]);
 
   useEffect(() => {
     if (stepParam === '3' && role === 'CREATOR') {

@@ -63,6 +63,13 @@ const CARD_ABSTRACT_PALETTES = [
   },
 ];
 
+function formatCompactMetric(n: number): string {
+  if (!Number.isFinite(n) || n <= 0) return '0';
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
+  if (n >= 1_000) return `${(n / 1_000).toFixed(1).replace(/\.0$/, '')}K`;
+  return String(Math.round(n));
+}
+
 function getAnonymousCampaignVisuals(seed: string) {
   let hash = 0;
   for (let i = 0; i < seed.length; i += 1) {
@@ -321,8 +328,8 @@ export function MarketplaceTab({
                       {matchPct >= 75 ? `Top ${topPct}%` : 'Eligible'}
                     </span>
                   ) : (
-                    <span style={{ fontSize: '10.5px', fontWeight: 700, color: '#DC2626', backgroundColor: '#FEF2F2', padding: '2px 8px', borderRadius: '9999px' }}>
-                      Not Eligible
+                    <span style={{ fontSize: '10.5px', fontWeight: 700, color: '#475569', backgroundColor: '#F1F5F9', padding: '2px 8px', borderRadius: '9999px' }}>
+                      {formatCompactMetric(match.requiredFollowers)}+ Followers Req
                     </span>
                   )}
                 </div>
@@ -531,30 +538,39 @@ export function MarketplaceTab({
             </div>
           )}
 
+          {/* Dynamic Campaign Eligibility Threshold */}
+          <div style={{ paddingTop: '10px', borderTop: '1px solid #F1F5F9', fontSize: '11.5px', color: '#475569', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+            <span style={{ fontWeight: 600 }}>Required Threshold</span>
+            <span style={{ fontWeight: 700, color: '#0F172A' }}>
+              {formatCompactMetric(match.requiredFollowers)}+ followers
+              {match.requiredReach > 0 ? ` • ${formatCompactMetric(match.requiredReach)}+ reach` : ''}
+            </span>
+          </div>
+
           {/* Footnote */}
-          <div style={{ paddingTop: '10px', borderTop: '1px solid #F1F5F9', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: match.isEligible ? '#059669' : '#DC2626', fontWeight: 600 }}>
+          <div style={{ paddingTop: '8px', borderTop: '1px solid #F1F5F9', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: match.isEligible ? '#059669' : '#475569', fontWeight: 600 }}>
             {match.isEligible ? (
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#059669" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
                 <polyline points="20 6 9 17 4 12" />
               </svg>
             ) : (
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#DC2626" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#64748B" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
                 <circle cx="12" cy="12" r="10" />
-                <line x1="12" y1="8" x2="12" y2="12" />
-                <line x1="12" y1="16" x2="12.01" y2="16" />
+                <line x1="12" y1="16" x2="12" y2="12" />
+                <line x1="12" y1="8" x2="12.01" y2="8" />
               </svg>
             )}
             <span>
               {match.isEligible
                 ? match.isOpenTrackEligible && !match.hasConnectedMetrics
-                  ? 'Eligible via Open Creator Track — connect socials to boost score'
-                  : 'High client visibility based on connected stats'
-                : `Not Eligible — ${match.ineligibleReason}`}
+                  ? 'Open Creator Track — connect socials to boost score'
+                  : 'Strong fit with campaign target requirements'
+                : `${match.ineligibleReason || `Preferred: ${formatCompactMetric(match.requiredFollowers)}+ followers`} — open for applications`}
             </span>
           </div>
         </div>
 
-        {/* Action Card (Apply to Project or Already Applied / Requirements Action) */}
+        {/* Action Card (Apply to Project or Already Applied) */}
         <div className="cd-card">
           {isCampaignApplied(selectedCampaign) ? (
             <button
@@ -582,7 +598,7 @@ export function MarketplaceTab({
               </svg>
               <span>Already Applied</span>
             </button>
-          ) : match.isEligible ? (
+          ) : (
             <button
               type="button"
               onClick={() => setShowApplyModal(true)}
@@ -609,29 +625,6 @@ export function MarketplaceTab({
                 <line x1="5" y1="12" x2="19" y2="12" />
                 <polyline points="12 5 19 12 12 19" />
               </svg>
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => handleTabChange(match.hasConnectedMetrics ? 'settings' : 'social-media')}
-              style={{
-                width: '100%',
-                padding: '13px 18px',
-                backgroundColor: '#FEF2F2',
-                color: '#DC2626',
-                border: '1px solid #FECACA',
-                borderRadius: '14px',
-                fontSize: '13.5px',
-                fontWeight: 700,
-                cursor: 'pointer',
-                marginBottom: '10px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '8px',
-              }}
-            >
-              <span>Not Eligible — {match.hasConnectedMetrics ? 'Update Profile & Niches' : 'Connect Social Account'}</span>
             </button>
           )}
           <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '11.5px', color: '#059669', fontWeight: 600, justifyContent: 'center' }}>
@@ -759,11 +752,11 @@ export function MarketplaceTab({
                     return (
                   <div className="cd-intel-grid">
                     <div style={{ backgroundColor: '#FFFFFF', padding: '12px 10px', borderRadius: '14px', textAlign: 'center', border: '1px solid rgba(241, 245, 249, 0.9)', boxShadow: '0 2px 8px rgba(15, 23, 42, 0.02)' }}>
-                      <div style={{ fontSize: '16px', fontWeight: 500, color: heroMatch.isEligible ? '#0052FF' : '#DC2626', lineHeight: 1.25 }}>
-                        {heroMatch.isEligible ? `${heroMatch.matchPct}%` : 'Not Eligible'}
+                      <div style={{ fontSize: '16px', fontWeight: 500, color: '#0052FF', lineHeight: 1.25 }}>
+                        {heroMatch.matchPct}%
                       </div>
                       <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 400, marginTop: '4px' }}>
-                        {heroMatch.isEligible ? 'Match Rate' : 'Eligibility'}
+                        Profile Match
                       </div>
                     </div>
                     <div style={{ backgroundColor: '#FFFFFF', padding: '12px 10px', borderRadius: '14px', textAlign: 'center', border: '1px solid rgba(241, 245, 249, 0.9)', boxShadow: '0 2px 8px rgba(15, 23, 42, 0.02)' }}>
@@ -2814,30 +2807,24 @@ export function MarketplaceTab({
                           })}
                         </div>
 
-                        <div
-                          style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '4px',
-                            color: cardMatch.isEligible ? '#16A34A' : '#DC2626',
-                            fontSize: '12px',
-                            fontWeight: 600,
-                            whiteSpace: 'nowrap',
-                          }}
-                        >
-                          {cardMatch.isEligible ? (
+                        {cardMatch.isEligible && (
+                          <div
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '4px',
+                              color: '#16A34A',
+                              fontSize: '12px',
+                              fontWeight: 600,
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#16A34A" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
                               <polyline points="20 6 9 17 4 12" />
                             </svg>
-                          ) : (
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#DC2626" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                              <circle cx="12" cy="12" r="10" />
-                              <line x1="15" y1="9" x2="9" y2="15" />
-                              <line x1="9" y1="9" x2="15" y2="15" />
-                            </svg>
-                          )}
-                          <span>{cardMatch.isEligible ? 'Eligible' : 'Not Eligible'}</span>
-                        </div>
+                            <span>Criteria Met</span>
+                          </div>
+                        )}
                       </div>
 
                       {/* Compact 2-Row Metadata Strip */}
@@ -2858,9 +2845,23 @@ export function MarketplaceTab({
                             {camp.country} · {shortLang}
                           </span>
                           <span style={{ color: '#CBD5E1' }}>•</span>
-                          <span style={{ fontWeight: 500, color: cardMatch.isEligible ? '#334155' : '#DC2626' }}>
+                          <span style={{ fontWeight: 500, color: '#334155' }}>
                             {cardMatch.isEligible ? `${cardMatch.matchPct}% match rate` : `${cardMatch.matchPct}% fit`}
                           </span>
+                        </div>
+
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', fontSize: '11.5px', color: '#475569' }}>
+                          <span style={{ fontWeight: 600, color: '#0F172A' }}>
+                            Min {formatCompactMetric(cardMatch.requiredFollowers)} followers
+                          </span>
+                          {cardMatch.requiredReach > 0 && (
+                            <>
+                              <span style={{ color: '#CBD5E1' }}>·</span>
+                              <span style={{ fontWeight: 600, color: '#0F172A' }}>
+                                {formatCompactMetric(cardMatch.requiredReach)} reach
+                              </span>
+                            </>
+                          )}
                         </div>
 
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>

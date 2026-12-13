@@ -162,10 +162,11 @@ async function handleMiddlewareRequest(
   // /creator (dashboard) and /creator/profile (authenticated self-view) remain protected.
   const isPublicCreatorProfileRoute =
     /^\/creator\/[^/]+\/?$/.test(pathname) && pathname !== '/creator/profile';
+  const isPublicBrandListingRoute = pathname.startsWith('/brand-listing');
 
   const isProtectedRoute =
     pathname.startsWith('/admin') ||
-    pathname.startsWith('/brand') ||
+    (pathname.startsWith('/brand') && !isPublicBrandListingRoute) ||
     (pathname.startsWith('/creator') && !isPublicCreatorProfileRoute) ||
     pathname.startsWith('/workspace') ||
     pathname.startsWith('/oauth/consent');

@@ -2851,7 +2851,7 @@ export function CreatorProfileView({
                   {/* Action Buttons */}
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '4px' }}>
                     <Link
-                      href={`/register?role=BRAND_ADMIN&redirect=${encodeURIComponent(`/creator/${cleanUsername}`)}`}
+                      href="/brand-listing"
                       style={{
                         display: 'flex',
                         alignItems: 'center',
@@ -2868,7 +2868,7 @@ export function CreatorProfileView({
                         transition: 'transform 0.15s ease, background-color 0.15s ease',
                       }}
                     >
-                      <span>Register as a Brand →</span>
+                      <span>Submit Campaign Listing Inquiry →</span>
                     </Link>
 
                     <Link
