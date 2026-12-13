@@ -1,201 +1,134 @@
 import { NextResponse } from 'next/server';
 import {
-  getLinkedSocialProvidersForUser,
+  BIO_VERIFICATION_PLATFORMS,
+  refreshBioVerifiedSnapshot,
+} from '@/lib/social/bio-verification';
+import {
   requireAuthenticatedClerkUserId,
   SocialTokenError,
 } from '@/lib/social/clerk-tokens';
 import {
-  fetchDirectInstagramAnalytics,
-  fetchMetaAnalytics,
-  fetchXAnalytics,
-  fetchYouTubeAnalytics,
-} from '@/lib/social/fetchers';
-import { getStoredDirectInstagramToken } from '@/lib/social/instagram-oauth';
-import {
   getStoredSocialSnapshots,
   upsertSocialAnalyticsSnapshot,
 } from '@/lib/social/repository';
-import type { SyncAllResult } from '@/lib/social/types';
+import type { SupportedSocialProvider, SyncAllResult } from '@/lib/social/types';
 
 export const dynamic = 'force-dynamic';
 
+function collectConnectedProviders(
+  snapshots: Awaited<ReturnType<typeof getStoredSocialSnapshots>>
+): SupportedSocialProvider[] {
+  const connected: SupportedSocialProvider[] = [];
+  for (const platform of BIO_VERIFICATION_PLATFORMS) {
+    const snap = snapshots[platform];
+    if (snap && snap.status === 'connected') {
+      connected.push(platform);
+    }
+  }
+  return connected;
+}
+
+/**
+ * GET /api/social/sync-all
+ * Hydrates stored Bio-Code verified channel snapshots from PostgreSQL.
+ */
 export async function GET() {
   try {
     const userId = await requireAuthenticatedClerkUserId();
-    const [{ providers }, snapshots] = await Promise.all([
-      getLinkedSocialProvidersForUser(userId),
-      getStoredSocialSnapshots(userId),
-    ]);
+    const results = await getStoredSocialSnapshots(userId);
+    const linkedProviders = collectConnectedProviders(results);
 
-    return NextResponse.json(
-      {
-        syncedAt: new Date().toISOString(),
-        linkedProviders: providers,
-        results: snapshots,
-        errors: [],
-      } satisfies SyncAllResult,
-      { status: 200 }
-    );
-  } catch (error) {
-    if (error instanceof SocialTokenError) {
+    return NextResponse.json({
+      results,
+      errors: [],
+      linkedProviders,
+      syncedAt: new Date().toISOString(),
+    } satisfies SyncAllResult);
+  } catch (err) {
+    if (err instanceof SocialTokenError) {
       return NextResponse.json(
-        { errorCode: error.code, errorMessage: error.message },
-        { status: error.status }
+        {
+          errorCode: err.code,
+          errorMessage: err.message,
+          results: {},
+          errors: [],
+          linkedProviders: [],
+        },
+        { status: err.status }
       );
     }
     return NextResponse.json(
-      { errorCode: 'INTERNAL_ERROR', errorMessage: 'Failed to load stored social analytics.' },
+      {
+        errorMessage: 'Failed to load connected social channels.',
+        results: {},
+        errors: [],
+        linkedProviders: [],
+      },
       { status: 500 }
     );
   }
 }
 
+/**
+ * POST /api/social/sync-all
+ * Refreshes public metrics for all Bio-Code verified channels for the current creator.
+ */
 export async function POST() {
   try {
     const userId = await requireAuthenticatedClerkUserId();
-    const { providers, rawProviders } = await getLinkedSocialProvidersForUser(userId);
-    const syncedAt = new Date().toISOString();
-
-    const shouldSyncYouTube = providers.includes('youtube');
-    const hasDirectIg =
-      rawProviders.includes('instagram_direct') ||
-      Boolean((await getStoredDirectInstagramToken(userId))?.accessToken);
-    const shouldSyncMeta =
-      providers.includes('facebook') ||
-      (!hasDirectIg && providers.includes('instagram'));
-    const shouldSyncDirectIg = hasDirectIg;
-    const shouldSyncX = providers.includes('x');
-
-    const [ytSettled, metaSettled, igSettled, xSettled] = await Promise.allSettled([
-      shouldSyncYouTube ? fetchYouTubeAnalytics(userId) : Promise.resolve(null),
-      shouldSyncMeta ? fetchMetaAnalytics(userId) : Promise.resolve(null),
-      shouldSyncDirectIg ? fetchDirectInstagramAnalytics(userId) : Promise.resolve(null),
-      shouldSyncX ? fetchXAnalytics(userId) : Promise.resolve(null),
-    ]);
-
-    const results: SyncAllResult['results'] = {};
+    const stored = await getStoredSocialSnapshots(userId);
+    const results: SyncAllResult['results'] = { ...stored };
     const errors: SyncAllResult['errors'] = [];
 
-    if (ytSettled.status === 'fulfilled' && ytSettled.value) {
-      const saved = await upsertSocialAnalyticsSnapshot(userId, ytSettled.value);
-      results.youtube = saved;
-      if (saved.errorCode && saved.status !== 'connected') {
+    for (const platform of BIO_VERIFICATION_PLATFORMS) {
+      const existing = stored[platform];
+      if (!existing || existing.status !== 'connected') continue;
+
+      try {
+        const refreshed = await refreshBioVerifiedSnapshot({
+          existingSnapshot: existing,
+        });
+        const persisted = await upsertSocialAnalyticsSnapshot(userId, refreshed);
+        results[platform] = persisted;
+      } catch (err) {
         errors.push({
-          platform: 'youtube',
-          code: saved.errorCode,
-          message: saved.errorMessage || 'YouTube sync warning.',
-          needsReauthorization: saved.status === 'needs_reauthorization',
+          platform,
+          code: 'REFRESH_FAILED',
+          message:
+            err instanceof Error
+              ? err.message
+              : `Could not refresh ${platform} public metrics.`,
         });
       }
-    } else if (ytSettled.status === 'rejected') {
-      errors.push({
-        platform: 'youtube',
-        code: 'SYNC_FAILED',
-        message:
-          ytSettled.reason instanceof Error
-            ? ytSettled.reason.message
-            : 'YouTube sync failed.',
-      });
     }
 
-    if (metaSettled.status === 'fulfilled' && metaSettled.value) {
-      const fbSaved = await upsertSocialAnalyticsSnapshot(
-        userId,
-        metaSettled.value.facebook
-      );
-      results.facebook = fbSaved;
-
-      const itemsToReport = [fbSaved];
-      if (!shouldSyncDirectIg && metaSettled.value.instagram.status !== 'not_connected') {
-        const igSaved = await upsertSocialAnalyticsSnapshot(
-          userId,
-          metaSettled.value.instagram
-        );
-        results.instagram = igSaved;
-        itemsToReport.push(igSaved);
-      }
-
-      for (const item of itemsToReport) {
-        if (item.errorCode && item.status !== 'connected') {
-          errors.push({
-            platform: item.platform,
-            code: item.errorCode,
-            message: item.errorMessage || `${item.platform} sync warning.`,
-            needsReauthorization: item.status === 'needs_reauthorization',
-          });
-        }
-      }
-    } else if (metaSettled.status === 'rejected') {
-      errors.push({
-        platform: 'meta',
-        code: 'SYNC_FAILED',
-        message:
-          metaSettled.reason instanceof Error
-            ? metaSettled.reason.message
-            : 'Meta sync failed.',
-      });
-    }
-
-    if (igSettled.status === 'fulfilled' && igSettled.value) {
-      const igSaved = await upsertSocialAnalyticsSnapshot(userId, igSettled.value);
-      results.instagram = igSaved;
-      if (igSaved.errorCode && igSaved.status !== 'connected') {
-        errors.push({
-          platform: 'instagram',
-          code: igSaved.errorCode,
-          message: igSaved.errorMessage || 'Instagram sync warning.',
-          needsReauthorization: igSaved.status === 'needs_reauthorization',
-        });
-      }
-    } else if (igSettled.status === 'rejected') {
-      errors.push({
-        platform: 'instagram',
-        code: 'SYNC_FAILED',
-        message:
-          igSettled.reason instanceof Error
-            ? igSettled.reason.message
-            : 'Instagram sync failed.',
-      });
-    }
-
-    if (xSettled.status === 'fulfilled' && xSettled.value) {
-      const saved = await upsertSocialAnalyticsSnapshot(userId, xSettled.value);
-      results.x = saved;
-      if (saved.errorCode && saved.status !== 'connected') {
-        errors.push({
-          platform: 'x',
-          code: saved.errorCode,
-          message: saved.errorMessage || 'X sync warning.',
-          needsReauthorization: saved.status === 'needs_reauthorization',
-        });
-      }
-    } else if (xSettled.status === 'rejected') {
-      errors.push({
-        platform: 'x',
-        code: 'SYNC_FAILED',
-        message:
-          xSettled.reason instanceof Error ? xSettled.reason.message : 'X sync failed.',
-      });
-    }
-
-    const payload: SyncAllResult = {
-      syncedAt,
-      linkedProviders: providers,
+    return NextResponse.json({
       results,
       errors,
-    };
-
-    return NextResponse.json(payload, { status: 200 });
-  } catch (error) {
-    if (error instanceof SocialTokenError) {
+      linkedProviders: collectConnectedProviders(results),
+      syncedAt: new Date().toISOString(),
+    } satisfies SyncAllResult);
+  } catch (err) {
+    if (err instanceof SocialTokenError) {
       return NextResponse.json(
-        { errorCode: error.code, errorMessage: error.message },
-        { status: error.status }
+        {
+          errorCode: err.code,
+          errorMessage: err.message,
+          results: {},
+          errors: [],
+          linkedProviders: [],
+        },
+        { status: err.status }
       );
     }
-
     return NextResponse.json(
-      { errorCode: 'INTERNAL_ERROR', errorMessage: 'Failed to sync connected accounts.' },
+      {
+        errorMessage:
+          err instanceof Error ? err.message : 'Failed to sync connected channels.',
+        results: {},
+        errors: [],
+        linkedProviders: [],
+      },
       { status: 500 }
     );
   }

@@ -1,14 +1,15 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useReverification, useUser } from '@clerk/nextjs';
+import { useUser } from '@clerk/nextjs';
 import {
   AlertCircle,
   ArrowLeft,
   BarChart3,
+  Check,
   CheckCircle2,
   ChevronRight,
-  Clock,
+  Copy,
   ExternalLink,
   Eye,
   Heart,
@@ -19,21 +20,7 @@ import {
   TrendingUp,
   Users,
 } from 'lucide-react';
-import {
-  hasAllRequiredScopes,
-  isVerifiedExternalAccount,
-  matchesSocialPlatform,
-  META_REQUIRED_SCOPES,
-  SOCIAL_PROVIDER_CONFIG,
-  YOUTUBE_REQUIRED_SCOPES,
-} from '@/lib/social/scopes';
-import {
-  linkExternalAccountWithFallback,
-  sanitizeSocialUiError,
-} from '@/lib/social/client-oauth';
 import type {
-  ClerkStrategyName,
-  MetaAnalyticsBundle,
   NormalizedContentItem,
   NormalizedSocialAnalytics,
   SupportedSocialProvider,
@@ -69,9 +56,9 @@ const PLATFORM_CARDS: Array<{
   key: PlatformKey;
   title: string;
   subtitle: string;
+  bioLocationHint: string;
+  inputPlaceholder: string;
   legacyToastKey: string;
-  strategy: ClerkStrategyName;
-  requiredScopes: readonly string[];
   accentBg: string;
   accentColor: string;
   comingSoon?: boolean;
@@ -79,33 +66,42 @@ const PLATFORM_CARDS: Array<{
   {
     key: 'instagram',
     title: 'Instagram',
-    subtitle: 'Direct Instagram Login (no Facebook Page required) or Meta Page link',
+    subtitle: 'Instant Bio Code verification (no Meta app review needed)',
+    bioLocationHint: 'Paste this code anywhere in your Instagram bio (Settings → Edit Profile → Bio).',
+    inputPlaceholder: '@username or https://instagram.com/username',
     legacyToastKey: 'Instagram',
-    strategy: 'oauth_facebook',
-    requiredScopes: META_REQUIRED_SCOPES,
     accentBg: '#FDF2F8',
     accentColor: '#DB2777',
   },
   {
     key: 'facebook',
     title: 'Facebook Pages',
-    subtitle: 'Synced via Meta Graph API v21.0',
+    subtitle: 'Instant Bio Code verification on your public Facebook Page',
+    bioLocationHint: 'Paste this code into your public Facebook Page Intro / Bio.',
+    inputPlaceholder: 'Page handle or https://facebook.com/yourpage',
     legacyToastKey: 'Facebook',
-    strategy: 'oauth_facebook',
-    requiredScopes: META_REQUIRED_SCOPES,
     accentBg: '#EFF6FF',
     accentColor: '#0052FF',
   },
   {
     key: 'youtube',
     title: 'YouTube',
-    subtitle: 'YouTube Data & Analytics integration — launching once verification completes',
+    subtitle: 'Instant Bio Code verification via your YouTube Channel Description',
+    bioLocationHint: 'Paste this code anywhere in YouTube Studio → Customization → Description.',
+    inputPlaceholder: '@channel or https://youtube.com/@channel',
     legacyToastKey: 'YouTube',
-    strategy: 'oauth_google',
-    requiredScopes: YOUTUBE_REQUIRED_SCOPES,
     accentBg: '#FEF2F2',
     accentColor: '#DC2626',
-    comingSoon: true,
+  },
+  {
+    key: 'x',
+    title: 'X (Twitter)',
+    subtitle: 'Instant Bio Code verification via your public X profile bio',
+    bioLocationHint: 'Paste this code anywhere in your X Edit Profile → Bio.',
+    inputPlaceholder: '@username or https://x.com/username',
+    legacyToastKey: 'X (Twitter)',
+    accentBg: '#F1F5F9',
+    accentColor: '#0F172A',
   },
 ];
 
@@ -761,21 +757,183 @@ function ContentMixDonutChart({
   );
 }
 
-function parseScopesString(raw?: string): string[] {
-  if (!raw) return [];
-  return raw
-    .split(/[\s,]+/)
-    .map((s) => s.trim())
-    .filter(Boolean);
+interface BioVerifyPanelProps {
+  card: (typeof PLATFORM_CARDS)[number];
+  code?: string;
+  inputValue: string;
+  copied: boolean;
+  verifying: boolean;
+  error?: string;
+  onInputChange: (value: string) => void;
+  onCopyCode: () => void;
+  onVerify: () => void;
+  onCancel?: () => void;
 }
 
-function findExternalAccountForPlatform(
-  accounts: ExternalAccountLike[],
-  platform: PlatformKey
-): ExternalAccountLike | undefined {
-  return accounts.find(
-    (acc) =>
-      isVerifiedExternalAccount(acc) && matchesSocialPlatform(acc.provider, platform)
+function BioVerifyPanel({
+  card,
+  code,
+  inputValue,
+  copied,
+  verifying,
+  error,
+  onInputChange,
+  onCopyCode,
+  onVerify,
+  onCancel,
+}: BioVerifyPanelProps) {
+  return (
+    <div
+      style={{
+        marginTop: '6px',
+        padding: '14px',
+        borderRadius: '16px',
+        backgroundColor: '#F8FAFC',
+        border: '1px solid #E2E8F0',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '11px',
+      }}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 700, color: '#0F172A' }}>
+          <ShieldCheck size={14} color="#0052FF" />
+          <span>Step 1 · Copy your unique Bio Code</span>
+        </div>
+        {onCancel && (
+          <button
+            type="button"
+            onClick={onCancel}
+            style={{
+              background: 'none',
+              border: 'none',
+              fontSize: '11.5px',
+              fontWeight: 600,
+              color: '#64748B',
+              cursor: 'pointer',
+              padding: 0,
+            }}
+          >
+            Close
+          </button>
+        )}
+      </div>
+
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+        <code
+          style={{
+            padding: '7px 12px',
+            borderRadius: '10px',
+            backgroundColor: '#EFF6FF',
+            border: '1px dashed #93C5FD',
+            color: '#0052FF',
+            fontSize: '14px',
+            fontWeight: 800,
+            letterSpacing: '0.08em',
+            fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+          }}
+        >
+          {code || 'Generating...'}
+        </code>
+
+        <button
+          type="button"
+          onClick={onCopyCode}
+          disabled={!code}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '5px',
+            padding: '7px 12px',
+            borderRadius: '9999px',
+            backgroundColor: copied ? '#DCFCE7' : '#FFFFFF',
+            color: copied ? '#15803D' : '#0F172A',
+            border: `1px solid ${copied ? '#86EFAC' : '#CBD5E1'}`,
+            fontSize: '12px',
+            fontWeight: 700,
+            cursor: code ? 'pointer' : 'not-allowed',
+          }}
+        >
+          {copied ? <Check size={13} /> : <Copy size={13} />}
+          <span>{copied ? 'Copied!' : 'Copy code'}</span>
+        </button>
+      </div>
+
+      <div style={{ fontSize: '11.5px', color: '#475569', lineHeight: 1.45 }}>
+        {card.bioLocationHint} You can remove the code right after verification succeeds.
+      </div>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+        <label style={{ fontSize: '12px', fontWeight: 700, color: '#0F172A' }}>
+          Step 2 · Enter your {card.title} handle or public URL
+        </label>
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          <input
+            type="text"
+            value={inputValue}
+            onChange={(e) => onInputChange(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !verifying) {
+                e.preventDefault();
+                onVerify();
+              }
+            }}
+            placeholder={card.inputPlaceholder}
+            style={{
+              flex: '1 1 200px',
+              minWidth: 0,
+              padding: '9px 12px',
+              borderRadius: '12px',
+              border: '1px solid #CBD5E1',
+              backgroundColor: '#FFFFFF',
+              fontSize: '13px',
+              color: '#0F172A',
+              outline: 'none',
+            }}
+          />
+          <button
+            type="button"
+            onClick={onVerify}
+            disabled={verifying || !inputValue.trim()}
+            style={{
+              padding: '9px 18px',
+              backgroundColor: '#0052FF',
+              color: '#FFFFFF',
+              border: 'none',
+              borderRadius: '9999px',
+              fontSize: '12.5px',
+              fontWeight: 700,
+              cursor: verifying || !inputValue.trim() ? 'not-allowed' : 'pointer',
+              opacity: verifying || !inputValue.trim() ? 0.7 : 1,
+              boxShadow: '0 4px 12px rgba(0, 82, 255, 0.2)',
+            }}
+          >
+            {verifying ? 'Checking Bio...' : 'Verify Bio Code'}
+          </button>
+        </div>
+      </div>
+
+      {error && (
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'flex-start',
+            gap: '6px',
+            padding: '9px 11px',
+            borderRadius: '10px',
+            backgroundColor: '#FEF2F2',
+            border: '1px solid #FECACA',
+            color: '#DC2626',
+            fontSize: '12px',
+            fontWeight: 600,
+            lineHeight: 1.4,
+          }}
+        >
+          <AlertCircle size={14} style={{ flexShrink: 0, marginTop: '2px' }} />
+          <span>{error}</span>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -813,29 +971,15 @@ function renderPlatformIcon(platform: PlatformKey) {
 export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
   const { user, isLoaded, isSignedIn } = useUser();
 
-  const createExternalAccountWithReverify = useReverification(
-    (params: {
-      strategy: ClerkStrategyName;
-      redirectUrl: string;
-      additionalScopes?: string[];
-    }) => {
-      if (!user) {
-        throw new Error('Please sign in before linking social accounts.');
-      }
-      return user.createExternalAccount(params);
-    }
-  );
-
-  const reauthorizeAccountWithReverify = useReverification(
-    (
-      account: ExternalAccountLike,
-      params: { additionalScopes: string[]; redirectUrl: string }
-    ) => account.reauthorize(params)
-  );
   const [snapshots, setSnapshots] = useState<
     Partial<Record<PlatformKey, NormalizedSocialAnalytics>>
   >({});
   const [linkedProviders, setLinkedProviders] = useState<PlatformKey[]>([]);
+  const [bioCodes, setBioCodes] = useState<Partial<Record<PlatformKey, string>>>({});
+  const [bioInputs, setBioInputs] = useState<Partial<Record<PlatformKey, string>>>({});
+  const [expandedVerifyPlatform, setExpandedVerifyPlatform] = useState<PlatformKey | null>(null);
+  const [copiedCodePlatform, setCopiedCodePlatform] = useState<PlatformKey | null>(null);
+  const [cardErrors, setCardErrors] = useState<Partial<Record<PlatformKey, string>>>({});
   const [syncingPlatform, setSyncingPlatform] = useState<PlatformKey | 'all' | null>(null);
   const [connectingPlatform, setConnectingPlatform] = useState<PlatformKey | null>(null);
   const [selectedInsightsPlatform, setSelectedInsightsPlatform] = useState<PlatformKey | null>(null);
@@ -854,11 +998,6 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
   linkedProvidersRef.current = linkedProviders;
   const syncingPlatformRef = useRef(syncingPlatform);
   syncingPlatformRef.current = syncingPlatform;
-
-  const externalAccounts = useMemo(
-    () => (user?.externalAccounts ?? []) as unknown as ExternalAccountLike[],
-    [user?.externalAccounts]
-  );
 
   // Surface Meta / Instagram direct OAuth callback feedback and clean URL query params
   useEffect(() => {
@@ -937,12 +1076,12 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
         if ((data.linkedProviders ?? []).length === 0) {
           setBannerMessage({
             type: 'info',
-            text: 'No social OAuth accounts linked yet. Connect Instagram Business or Facebook below.',
+            text: 'No channels verified yet. Add your unique TIA Bio Code to any channel bio below to connect.',
           });
         } else {
           setBannerMessage({
             type: 'success',
-            text: `Synced analytics for ${data.linkedProviders.join(', ')}.`,
+            text: `Synced public metrics for ${data.linkedProviders.join(', ')}.`,
           });
         }
       }
@@ -965,7 +1104,18 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
 
     async function loadStoredAndAutoSync() {
       try {
-        const res = await fetch('/api/social/sync-all', { cache: 'no-store' });
+        const [res, bioRes] = await Promise.all([
+          fetch('/api/social/sync-all', { cache: 'no-store' }),
+          fetch('/api/social/bio', { cache: 'no-store' }),
+        ]);
+        if (bioRes.ok && !cancelled) {
+          const bioData = (await bioRes.json()) as {
+            codes?: Partial<Record<PlatformKey, string>>;
+          };
+          if (bioData?.codes) {
+            setBioCodes(bioData.codes);
+          }
+        }
         if (!res.ok) return;
         const data = (await res.json()) as SyncAllResult;
         if (cancelled) return;
@@ -1044,36 +1194,23 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
     };
   }, [isLoaded, isSignedIn, runSyncAll]);
 
-  const getRedirectUrl = useCallback(() => {
-    if (typeof window === 'undefined') return '/creator?tab=social-media';
-    if (window.location.pathname.startsWith('/creator')) {
-      return `${window.location.origin}/creator?tab=social-media`;
+  const ensureBioCodesLoaded = useCallback(async () => {
+    if (Object.keys(bioCodes).length > 0) return;
+    try {
+      const res = await fetch('/api/social/bio', { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = (await res.json()) as {
+        codes?: Partial<Record<PlatformKey, string>>;
+      };
+      if (data?.codes) {
+        setBioCodes(data.codes);
+      }
+    } catch {
+      // ignore
     }
-    return window.location.href;
-  }, []);
+  }, [bioCodes]);
 
-  const getDirectOAuthConnectUrl = useCallback(
-    (platform: 'facebook' | 'instagram', reauthorize = false) => {
-      const returnTo =
-        typeof window === 'undefined'
-          ? '/creator?tab=social-media'
-          : window.location.pathname.startsWith('/creator')
-            ? '/creator?tab=social-media'
-            : `${window.location.pathname}${window.location.search}`;
-      const params = new URLSearchParams({ returnTo });
-      if (reauthorize) {
-        params.set('reauthorize', '1');
-      }
-      if (platform === 'instagram') {
-        return `/api/social/instagram/connect?${params.toString()}`;
-      }
-      params.set('platform', 'facebook');
-      return `/api/social/meta/connect?${params.toString()}`;
-    },
-    []
-  );
-
-  const handleConnect = async (platform: PlatformKey) => {
+  const handleConnect = (platform: PlatformKey) => {
     if (!user) {
       setBannerMessage({
         type: 'error',
@@ -1081,176 +1218,133 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
       });
       return;
     }
+    setCardErrors((prev) => {
+      const next = { ...prev };
+      delete next[platform];
+      return next;
+    });
+    setExpandedVerifyPlatform((prev) => (prev === platform ? null : platform));
+    void ensureBioCodesLoaded();
+  };
 
-    if (platform === 'facebook' || platform === 'instagram') {
-      setConnectingPlatform(platform);
-      setBannerMessage(null);
-      window.location.href = getDirectOAuthConnectUrl(platform, false);
+  const handleCopyBioCode = async (platform: PlatformKey) => {
+    const code = bioCodes[platform];
+    if (!code || typeof navigator === 'undefined' || !navigator.clipboard) return;
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopiedCodePlatform(platform);
+      window.setTimeout(() => {
+        setCopiedCodePlatform((curr) => (curr === platform ? null : curr));
+      }, 2200);
+    } catch {
+      // Clipboard blocked in non-HTTPS or denied context
+    }
+  };
+
+  const handleVerifyBioCode = async (platform: PlatformKey) => {
+    if (!user) {
+      setBannerMessage({
+        type: 'error',
+        text: 'Please sign in before verifying social accounts.',
+      });
       return;
     }
 
-    const cfg = SOCIAL_PROVIDER_CONFIG[platform];
+    const handleOrUrl = (bioInputs[platform] || '').trim();
+    if (!handleOrUrl) {
+      setCardErrors((prev) => ({
+        ...prev,
+        [platform]: 'Enter your channel @handle or full public profile URL first.',
+      }));
+      return;
+    }
+
     setConnectingPlatform(platform);
     setBannerMessage(null);
+    setCardErrors((prev) => {
+      const next = { ...prev };
+      delete next[platform];
+      return next;
+    });
 
     try {
-      const existingMatching = externalAccounts.find((acc) =>
-        matchesSocialPlatform(acc.provider, platform)
-      );
+      const res = await fetch('/api/social/bio', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ platform, handleOrUrl }),
+      });
+      const data = (await res.json()) as {
+        verified?: boolean;
+        expectedCode?: string;
+        snapshot?: NormalizedSocialAnalytics;
+        errorMessage?: string;
+      };
 
-      const externalAccount = existingMatching
-        ? await reauthorizeAccountWithReverify(existingMatching, {
-            additionalScopes: [...cfg.requiredScopes],
-            redirectUrl: getRedirectUrl(),
-          })
-        : await linkExternalAccountWithFallback(
-            createExternalAccountWithReverify,
-            {
-              strategy: cfg.strategy,
-              redirectUrl: getRedirectUrl(),
-              additionalScopes: cfg.requiredScopes,
-            }
-          );
+      if (data.expectedCode) {
+        setBioCodes((prev) => ({ ...prev, [platform]: data.expectedCode }));
+      }
 
-      const redirectTarget =
-        externalAccount?.verification?.externalVerificationRedirectURL;
-      if (redirectTarget) {
-        window.location.href = redirectTarget.toString();
+      if (!res.ok || !data.verified || !data.snapshot) {
+        const msg =
+          data.errorMessage || 'Could not confirm the Bio Code on that public profile.';
+        setCardErrors((prev) => ({ ...prev, [platform]: msg }));
+        setBannerMessage({ type: 'error', text: msg });
         return;
       }
 
-      await user.reload();
-      onStatusChange?.(cfg.label, true);
+      const verifiedSnap = data.snapshot;
+      setSnapshots((prev) => ({ ...prev, [platform]: verifiedSnap }));
+      setLinkedProviders((prev) =>
+        prev.includes(platform) ? prev : [...prev, platform]
+      );
+      setExpandedVerifyPlatform(null);
+
+      const card = PLATFORM_CARDS.find((c) => c.key === platform);
+      if (card) {
+        onStatusChange?.(card.legacyToastKey, true);
+      }
+
       setBannerMessage({
         type: 'success',
-        text: `${cfg.label} account linked! Syncing live metrics...`,
+        text: `${card?.title || platform} verified via Bio Code (${verifiedSnap.handle})! You can remove the code from your bio whenever you like.`,
       });
-      void handleSyncPlatform(platform, true);
     } catch (err) {
-      if ((err as { code?: string })?.code === 'reverification_cancelled') {
-        setBannerMessage({
-          type: 'info',
-          text: `${cfg.label} verification was cancelled.`,
-        });
-        return;
-      }
-      const msg = sanitizeSocialUiError(
-        err,
-        `Unable to start ${cfg.label} OAuth connection.`
-      );
-      setBannerMessage({
-        type: 'error',
-        text: `${cfg.label} connection failed: ${msg}`,
-      });
+      const msg =
+        err instanceof Error
+          ? err.message
+          : 'Network error while verifying Bio Code.';
+      setCardErrors((prev) => ({ ...prev, [platform]: msg }));
+      setBannerMessage({ type: 'error', text: msg });
     } finally {
       setConnectingPlatform(null);
     }
   };
 
-  const handleReauthorize = async (
-    platform: PlatformKey,
-    account: ExternalAccountLike | null | undefined,
-    requiredScopes: readonly string[]
-  ) => {
-    setConnectingPlatform(platform);
-    setBannerMessage(null);
-
-    if (platform === 'facebook' || platform === 'instagram') {
-      window.location.href = getDirectOAuthConnectUrl(platform, true);
-      return;
-    }
-
-    if (!account) {
-      setConnectingPlatform(null);
-      setBannerMessage({
-        type: 'error',
-        text: `Please connect ${SOCIAL_PROVIDER_CONFIG[platform].label} first.`,
-      });
-      return;
-    }
-
-    try {
-      const updated = await reauthorizeAccountWithReverify(account, {
-        additionalScopes: [...requiredScopes],
-        redirectUrl: getRedirectUrl(),
-      });
-
-      const redirectTarget = updated?.verification?.externalVerificationRedirectURL;
-      if (redirectTarget) {
-        window.location.href = redirectTarget.toString();
-        return;
-      }
-
-      await user?.reload();
-      setBannerMessage({
-        type: 'success',
-        text: `${SOCIAL_PROVIDER_CONFIG[platform].label} permissions updated. Syncing live metrics...`,
-      });
-      void handleSyncPlatform(platform, true);
-    } catch (err) {
-      if ((err as { code?: string })?.code === 'reverification_cancelled') {
-        setBannerMessage({
-          type: 'info',
-          text: 'Reauthorization verification was cancelled.',
-        });
-        return;
-      }
-      const msg = sanitizeSocialUiError(err, 'Unable to reauthorize OAuth scopes.');
-      setBannerMessage({
-        type: 'error',
-        text: `Reauthorization failed: ${msg}`,
-      });
-    } finally {
-      setConnectingPlatform(null);
-    }
-  };
-
-  const handleDisconnectPlatform = async (
-    platform: 'facebook' | 'instagram',
-    isDirectIg: boolean
-  ) => {
+  const handleDisconnectBioPlatform = async (platform: PlatformKey) => {
     setSyncingPlatform(platform);
     setBannerMessage(null);
     try {
-      if (platform === 'instagram' && isDirectIg) {
-        const res = await fetch('/api/social/instagram/disconnect', { method: 'POST' });
-        if (!res.ok) {
-          throw new Error('Unable to disconnect Instagram account.');
-        }
-        setSnapshots((prev) => {
-          const next = { ...prev };
-          delete next.instagram;
-          return next;
-        });
-        setLinkedProviders((prev) => prev.filter((p) => p !== 'instagram'));
-        onStatusChange?.('Instagram', false);
-        setBannerMessage({
-          type: 'info',
-          text: 'Instagram Business / Creator disconnected.',
-        });
-      } else {
-        const res = await fetch('/api/social/meta/disconnect', { method: 'POST' });
-        if (!res.ok) {
-          throw new Error('Unable to disconnect Meta connection.');
-        }
-        setSnapshots((prev) => {
-          const next = { ...prev };
-          delete next.facebook;
-          if (!isDirectIg) {
-            delete next.instagram;
-          }
-          return next;
-        });
-        setLinkedProviders((prev) => prev.filter((p) => p !== 'facebook' && p !== 'instagram'));
-        onStatusChange?.('Facebook', false);
-        if (!isDirectIg) {
-          onStatusChange?.('Instagram', false);
-        }
-        setBannerMessage({
-          type: 'info',
-          text: 'Meta Facebook connection disconnected.',
-        });
+      const res = await fetch(
+        `/api/social/bio?platform=${encodeURIComponent(platform)}`,
+        { method: 'DELETE' }
+      );
+      if (!res.ok) {
+        throw new Error(`Unable to disconnect ${platform}.`);
       }
+      setSnapshots((prev) => {
+        const next = { ...prev };
+        delete next[platform];
+        return next;
+      });
+      setLinkedProviders((prev) => prev.filter((p) => p !== platform));
+      const card = PLATFORM_CARDS.find((c) => c.key === platform);
+      if (card) {
+        onStatusChange?.(card.legacyToastKey, false);
+      }
+      setBannerMessage({
+        type: 'info',
+        text: `${card?.title || platform} disconnected.`,
+      });
     } catch (err) {
       setBannerMessage({
         type: 'error',
@@ -1268,78 +1362,36 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
     }
 
     try {
-      if (platform === 'youtube') {
-        const res = await fetch('/api/social/youtube/analytics', { cache: 'no-store' });
-        const data = (await res.json()) as NormalizedSocialAnalytics;
-        setSnapshots((prev) => ({ ...prev, youtube: data }));
-        onStatusChange?.('YouTube', data.status === 'connected');
-        if (data.errorMessage) {
-          setBannerMessage({ type: 'error', text: data.errorMessage });
-        } else if (data.warning) {
-          setBannerMessage({ type: 'info', text: data.warning });
-        } else if (!silent) {
-          setBannerMessage({ type: 'success', text: 'YouTube analytics synced.' });
-        }
-      } else if (platform === 'instagram') {
-        const res = await fetch('/api/social/instagram/analytics', { cache: 'no-store' });
-        const data = (await res.json()) as NormalizedSocialAnalytics;
-        setSnapshots((prev) => ({ ...prev, instagram: data }));
-        onStatusChange?.('Instagram', data.status === 'connected');
-        if (data.errorMessage) {
-          setBannerMessage({ type: 'info', text: data.errorMessage });
-        } else if (data.warning) {
-          setBannerMessage({ type: 'info', text: data.warning });
-        } else if (!silent) {
+      const res = await fetch('/api/social/bio', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ platform, action: 'refresh' }),
+      });
+      const payload = (await res.json()) as {
+        verified?: boolean;
+        snapshot?: NormalizedSocialAnalytics;
+        errorMessage?: string;
+      };
+      if (res.ok && payload.snapshot) {
+        const updatedSnap = payload.snapshot;
+        setSnapshots((prev) => ({ ...prev, [platform]: updatedSnap }));
+        const toastKey =
+          PLATFORM_CARDS.find((c) => c.key === platform)?.legacyToastKey || platform;
+        onStatusChange?.(toastKey, updatedSnap.status === 'connected');
+        if (!silent) {
           setBannerMessage({
             type: 'success',
-            text: 'Instagram analytics synced.',
+            text: `${PLATFORM_CARDS.find((c) => c.key === platform)?.title || platform} metrics refreshed.`,
           });
         }
-      } else if (platform === 'facebook') {
-        const res = await fetch('/api/social/meta/analytics', { cache: 'no-store' });
-        const bundle = (await res.json()) as MetaAnalyticsBundle & {
-          errorMessage?: string;
-        };
-        if (bundle.facebook && bundle.instagram) {
-          setSnapshots((prev) => ({
-            ...prev,
-            facebook: bundle.facebook,
-            instagram:
-              prev.instagram?.metadata?.authSource === 'instagram_direct' ||
-              bundle.instagram.status === 'not_connected'
-                ? prev.instagram
-                : bundle.instagram,
-          }));
-          onStatusChange?.('Facebook', bundle.facebook.status === 'connected');
-          const msg = bundle.facebook.errorMessage || bundle.facebook.warning;
-          if (msg) {
-            setBannerMessage({ type: 'info', text: msg });
-          } else if (!silent) {
-            setBannerMessage({
-              type: 'success',
-              text: 'Facebook Pages analytics synced.',
-            });
-          }
-        } else if (bundle.errorMessage) {
-          setBannerMessage({ type: 'error', text: bundle.errorMessage });
-        }
-      } else if (platform === 'x') {
-        const res = await fetch('/api/social/x/analytics', { cache: 'no-store' });
-        const data = (await res.json()) as NormalizedSocialAnalytics;
-        setSnapshots((prev) => ({ ...prev, x: data }));
-        if (data.errorMessage) {
-          setBannerMessage({ type: 'error', text: data.errorMessage });
-        } else if (data.warning) {
-          setBannerMessage({ type: 'info', text: data.warning });
-        } else if (!silent) {
-          setBannerMessage({ type: 'success', text: 'X analytics synced.' });
-        }
+      } else if (!silent && payload.errorMessage) {
+        setBannerMessage({ type: 'error', text: payload.errorMessage });
       }
     } catch (err) {
       if (!silent) {
         setBannerMessage({
           type: 'error',
-          text: err instanceof Error ? err.message : 'Network error while syncing analytics.',
+          text: err instanceof Error ? err.message : 'Network error while refreshing metrics.',
         });
       }
     } finally {
@@ -1359,7 +1411,7 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
 
   const activePlatformSnapshots = useMemo(
     () =>
-      (['instagram', 'facebook'] as PlatformKey[])
+      (['instagram', 'facebook', 'youtube', 'x'] as PlatformKey[])
         .map((key) => snapshots[key])
         .filter((s): s is NormalizedSocialAnalytics =>
           Boolean(s && (s.status === 'connected' || s.followers > 0))
@@ -1462,46 +1514,16 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
     : null;
 
   if (selectedCard) {
-    const linkedAccount = findExternalAccountForPlatform(
-      externalAccounts,
-      selectedCard.key
-    );
     const snapshot = snapshots[selectedCard.key];
-    const isMetaPlatform =
-      selectedCard.key === 'facebook' || selectedCard.key === 'instagram';
-    const isDirectIg =
-      selectedCard.key === 'instagram' &&
-      snapshot?.metadata?.authSource === 'instagram_direct';
-    const isDirectMetaLinked =
-      isMetaPlatform &&
-      (linkedProviders.includes(selectedCard.key) ||
-        snapshot?.status === 'connected' ||
-        snapshot?.status === 'needs_reauthorization' ||
-        snapshot?.status === 'not_linked');
-    const hasConnection = selectedCard.comingSoon
-      ? false
-      : Boolean(linkedAccount) || isDirectMetaLinked;
-    const approvedScopes = parseScopesString(linkedAccount?.approvedScopes);
-    const effectiveScopes =
-      approvedScopes.length > 0 ? approvedScopes : snapshot?.grantedScopes ?? [];
-    const effectiveRequiredScopes = isDirectIg
-      ? (['instagram_business_basic'] as const)
-      : selectedCard.requiredScopes;
-    const missingRequired = hasConnection
-      ? !hasAllRequiredScopes(effectiveScopes, effectiveRequiredScopes)
-      : false;
-    const needsReauth =
-      hasConnection &&
-      (snapshot?.status === 'needs_reauthorization' ||
-        (effectiveScopes.length > 0 && missingRequired));
-    const isNotLinkedPageOrIg = snapshot?.status === 'not_linked';
-    const isConnected = hasConnection && !needsReauth && !isNotLinkedPageOrIg;
+    const hasConnection =
+      Boolean(snapshot && snapshot.status === 'connected') ||
+      linkedProviders.includes(selectedCard.key);
+    const isConnected = hasConnection;
 
-    const connectedHandle = selectedCard.comingSoon
-      ? null
-      : snapshot?.handle && snapshot.handle !== 'Not connected'
+    const connectedHandle =
+      snapshot?.handle && snapshot.handle !== 'Not connected'
         ? snapshot.handle
-        : linkedAccount?.username || linkedAccount?.emailAddress || null;
+        : null;
 
     const recentItems = snapshot?.recentContent ?? [];
     const derivedTotalLikes =
@@ -1607,31 +1629,26 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
                 </span>
               )}
 
-              {isDirectMetaLinked && (selectedCard.key === 'facebook' || selectedCard.key === 'instagram') && (
-                <button
-                  type="button"
-                  onClick={async () => {
-                    await handleDisconnectPlatform(
-                      selectedCard.key as 'facebook' | 'instagram',
-                      isDirectIg
-                    );
-                    setSelectedInsightsPlatform(null);
-                  }}
-                  disabled={syncingPlatform !== null}
-                  style={{
-                    padding: '8px 14px',
-                    backgroundColor: '#FFFFFF',
-                    color: '#DC2626',
-                    border: '1px solid #FECACA',
-                    borderRadius: '9999px',
-                    fontSize: '12px',
-                    fontWeight: 700,
-                    cursor: syncingPlatform !== null ? 'not-allowed' : 'pointer',
-                  }}
-                >
-                  Disconnect
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={async () => {
+                  await handleDisconnectBioPlatform(selectedCard.key);
+                  setSelectedInsightsPlatform(null);
+                }}
+                disabled={syncingPlatform !== null}
+                style={{
+                  padding: '8px 14px',
+                  backgroundColor: '#FFFFFF',
+                  color: '#DC2626',
+                  border: '1px solid #FECACA',
+                  borderRadius: '9999px',
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  cursor: syncingPlatform !== null ? 'not-allowed' : 'pointer',
+                }}
+              >
+                Disconnect
+              </button>
             </div>
           )}
         </div>
@@ -1669,8 +1686,8 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
                   <h2 style={{ fontSize: '19px', fontWeight: 800, color: '#0F172A', margin: 0, letterSpacing: '-0.02em', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
                     <span>{selectedCard.title}</span>
                     <InfoHint
-                      title="Read-Only OAuth Connection"
-                      description="Channels connect via official read-only OAuth tokens to verify followers, reach, and engagement. TIA never sees your password or posts without permission."
+                      title="Bio Code Verification"
+                      description="Paste your unique TIA-XXXXXX code temporarily into your public bio or channel description to prove ownership instantly—zero OAuth waitlists or password sharing."
                       size={14}
                     />
                   </h2>
@@ -1713,28 +1730,19 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
                   </div>
                 ))}
               </div>
-              <div>
-                <button
-                  type="button"
-                  onClick={() => handleConnect(selectedCard.key)}
-                  disabled={connectingPlatform !== null}
-                  style={{
-                    padding: '10px 24px',
-                    backgroundColor: '#0052FF',
-                    color: '#FFFFFF',
-                    border: 'none',
-                    borderRadius: '9999px',
-                    fontSize: '13px',
-                    fontWeight: 700,
-                    cursor: connectingPlatform !== null ? 'not-allowed' : 'pointer',
-                    boxShadow: '0 4px 14px rgba(0, 82, 255, 0.22)',
-                  }}
-                >
-                  {connectingPlatform === selectedCard.key
-                    ? 'Connecting...'
-                    : `Connect ${selectedCard.title}`}
-                </button>
-              </div>
+              <BioVerifyPanel
+                card={selectedCard}
+                code={bioCodes[selectedCard.key]}
+                inputValue={bioInputs[selectedCard.key] || ''}
+                copied={copiedCodePlatform === selectedCard.key}
+                verifying={connectingPlatform === selectedCard.key}
+                error={cardErrors[selectedCard.key]}
+                onInputChange={(val) =>
+                  setBioInputs((prev) => ({ ...prev, [selectedCard.key]: val }))
+                }
+                onCopyCode={() => void handleCopyBioCode(selectedCard.key)}
+                onVerify={() => void handleVerifyBioCode(selectedCard.key)}
+              />
             </div>
           </div>
         ) : (
@@ -1787,22 +1795,15 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
                       <h2 style={{ fontSize: '19px', fontWeight: 800, color: '#0F172A', margin: 0, letterSpacing: '-0.02em', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
                         <span>{snapshot?.displayName || selectedCard.title}</span>
                         <InfoHint
-                          title="Automatic Real-Time Sync"
-                          description="Your connected channel metrics and daily insights stay synced automatically via official read-only OAuth tokens and power your public Verified Reach & Marketplace match score."
+                          title="Bio-Verified Public Metrics"
+                          description="Your verified channel ownership and public audience metrics sync automatically to power your public Creator Profile and Marketplace Best Match score."
                           size={14}
                         />
                       </h2>
-                      {isConnected ? (
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '12px', fontWeight: 700, color: '#059669' }}>
-                          <CheckCircle2 size={14} strokeWidth={2.4} />
-                          <span>Connected</span>
-                        </span>
-                      ) : (
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '12px', fontWeight: 700, color: '#D97706' }}>
-                          <AlertCircle size={14} />
-                          <span>{isNotLinkedPageOrIg ? 'Setup required' : 'Permissions needed'}</span>
-                        </span>
-                      )}
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '12px', fontWeight: 700, color: '#059669' }}>
+                        <CheckCircle2 size={14} strokeWidth={2.4} />
+                        <span>Bio Verified</span>
+                      </span>
                     </div>
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginTop: '3px', fontSize: '12.5px', color: '#64748B' }}>
@@ -1842,8 +1843,7 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
                 )}
               </div>
 
-              {/* Warnings / Scope Reauth Callout */}
-              {(snapshot?.warning || snapshot?.errorMessage || needsReauth) && (
+              {(snapshot?.warning || snapshot?.errorMessage) && (
                 <div
                   style={{
                     marginTop: '16px',
@@ -1861,31 +1861,8 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
                     <AlertCircle size={15} style={{ flexShrink: 0 }} />
-                    <span>
-                      {snapshot?.errorMessage ||
-                        snapshot?.warning ||
-                        'Additional analytics permissions are needed for full insights.'}
-                    </span>
+                    <span>{snapshot?.errorMessage || snapshot?.warning}</span>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleReauthorize(selectedCard.key, linkedAccount, selectedCard.requiredScopes)
-                    }
-                    disabled={connectingPlatform !== null}
-                    style={{
-                      padding: '6px 14px',
-                      backgroundColor: '#FFFBEB',
-                      color: '#B45309',
-                      border: '1px solid #FDE68A',
-                      borderRadius: '9999px',
-                      fontSize: '12px',
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {connectingPlatform === selectedCard.key ? 'Redirecting...' : 'Grant Access'}
-                  </button>
                 </div>
               )}
             </div>
@@ -2254,8 +2231,10 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
                       <ShieldCheck size={14} color="#059669" />
                       <span>
-                        {isDirectIg ? 'Direct Instagram Business Login' : 'Meta Graph API v21.0'}
-                        {effectiveScopes.length > 0 ? ` · Scopes: ${effectiveScopes.join(', ')}` : ''}
+                        Bio Code Ownership Verification
+                        {typeof snapshot.metadata?.bioCode === 'string'
+                          ? ` · Code: ${snapshot.metadata.bioCode}`
+                          : ''}
                       </span>
                     </span>
                     {snapshot.accountId && (
@@ -2469,50 +2448,26 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
           {PLATFORM_CARDS.map((card) => {
-            const linkedAccount = findExternalAccountForPlatform(externalAccounts, card.key);
             const snapshot = snapshots[card.key];
-            const isMetaPlatform = card.key === 'facebook' || card.key === 'instagram';
-            const isDirectIg =
-              card.key === 'instagram' &&
-              snapshot?.metadata?.authSource === 'instagram_direct';
-            const isDirectMetaLinked =
-              isMetaPlatform &&
-              (linkedProviders.includes(card.key) ||
-                snapshot?.status === 'connected' ||
-                snapshot?.status === 'needs_reauthorization' ||
-                snapshot?.status === 'not_linked');
-            const hasConnection = card.comingSoon ? false : Boolean(linkedAccount) || isDirectMetaLinked;
+            const hasConnection =
+              Boolean(snapshot && snapshot.status === 'connected') ||
+              linkedProviders.includes(card.key);
+            const isConnected = hasConnection;
+            const isExpanded = expandedVerifyPlatform === card.key;
 
-            const approvedScopes = parseScopesString(linkedAccount?.approvedScopes);
-            const effectiveScopes =
-              approvedScopes.length > 0 ? approvedScopes : snapshot?.grantedScopes ?? [];
-            const effectiveRequiredScopes = isDirectIg
-              ? (['instagram_business_basic'] as const)
-              : card.requiredScopes;
-            const missingRequired = hasConnection
-              ? !hasAllRequiredScopes(effectiveScopes, effectiveRequiredScopes)
-              : false;
-
-            const needsReauth =
-              hasConnection &&
-              (snapshot?.status === 'needs_reauthorization' ||
-                (effectiveScopes.length > 0 && missingRequired));
-
-            const isNotLinkedPageOrIg = snapshot?.status === 'not_linked';
-            const isConnected = hasConnection && !needsReauth && !isNotLinkedPageOrIg;
-
-            const connectedHandle = card.comingSoon
-              ? null
-              : snapshot?.handle && snapshot.handle !== 'Not connected'
+            const connectedHandle =
+              snapshot?.handle && snapshot.handle !== 'Not connected'
                 ? snapshot.handle
-                : linkedAccount?.username || linkedAccount?.emailAddress || null;
+                : null;
 
             return (
               <div
                 key={card.key}
                 onClick={() => {
-                  if (!card.comingSoon) {
+                  if (hasConnection) {
                     openChannelInsights(card.key, hasConnection, Boolean(snapshot));
+                  } else if (isSignedIn) {
+                    handleConnect(card.key);
                   }
                 }}
                 style={{
@@ -2520,9 +2475,12 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
                   borderRadius: '20px',
                   padding: '16px 18px',
                   boxShadow: '0 8px 26px rgba(15, 23, 42, 0.045)',
-                  border: isConnected ? '1px solid #DBEAFE' : '1px solid rgba(241, 245, 249, 0.9)',
-                  opacity: card.comingSoon ? 0.78 : 1,
-                  cursor: card.comingSoon ? 'default' : 'pointer',
+                  border: isConnected
+                    ? '1px solid #DBEAFE'
+                    : isExpanded
+                      ? '1px solid #93C5FD'
+                      : '1px solid rgba(241, 245, 249, 0.9)',
+                  cursor: 'pointer',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: '14px',
@@ -2549,23 +2507,14 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
                       <span style={{ fontSize: '15px', fontWeight: 700, color: '#0F172A', letterSpacing: '-0.01em' }}>
                         {card.title}
                       </span>
-                      {card.comingSoon ? (
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11.5px', fontWeight: 600, color: '#64748B' }}>
-                          <Clock size={12} />
-                          <span>Coming soon</span>
-                        </span>
-                      ) : !hasConnection ? (
+                      {!hasConnection ? (
                         <span style={{ fontSize: '11.5px', fontWeight: 600, color: '#94A3B8' }}>
                           Not linked
                         </span>
-                      ) : isNotLinkedPageOrIg || needsReauth ? (
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11.5px', fontWeight: 700, color: '#D97706' }}>
-                          <AlertCircle size={12} />
-                          <span>{isNotLinkedPageOrIg ? 'Setup required' : 'Permissions needed'}</span>
-                        </span>
                       ) : (
-                        <span style={{ fontSize: '11.5px', fontWeight: 700, color: '#15803D' }}>
-                          Linked
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11.5px', fontWeight: 700, color: '#15803D' }}>
+                          <ShieldCheck size={12} />
+                          <span>Bio Verified</span>
                         </span>
                       )}
                     </div>
@@ -2576,8 +2525,6 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
                             ? connectedHandle
                             : `@${connectedHandle}`}
                         </span>
-                      ) : card.comingSoon ? (
-                        'Launching once API verification completes'
                       ) : (
                         card.subtitle
                       )}
@@ -2586,145 +2533,146 @@ export function ConnectedAccounts({ onStatusChange }: ConnectedAccountsProps) {
                 </div>
 
                 {/* Card Bottom Action Row */}
-                {!card.comingSoon && (
-                  <div onClick={(e) => e.stopPropagation()} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                    {!hasConnection ? (
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
+                <div onClick={(e) => e.stopPropagation()} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  {!hasConnection ? (
+                    <>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '8px' }}>
                         <button
                           type="button"
                           onClick={() => handleConnect(card.key)}
                           disabled={!isSignedIn || connectingPlatform !== null}
                           style={{
                             padding: '8px 20px',
-                            backgroundColor: '#0052FF',
-                            color: '#FFFFFF',
-                            border: 'none',
+                            backgroundColor: isExpanded ? '#EFF6FF' : '#0052FF',
+                            color: isExpanded ? '#0052FF' : '#FFFFFF',
+                            border: isExpanded ? '1px solid #BFDBFE' : 'none',
                             borderRadius: '9999px',
                             fontSize: '12.5px',
                             fontWeight: 700,
-                            cursor: connectingPlatform !== null ? 'not-allowed' : 'pointer',
-                            boxShadow: '0 4px 12px rgba(0, 82, 255, 0.22)',
+                            cursor: !isSignedIn || connectingPlatform !== null ? 'not-allowed' : 'pointer',
+                            boxShadow: isExpanded ? 'none' : '0 4px 12px rgba(0, 82, 255, 0.22)',
                           }}
                         >
-                          {connectingPlatform === card.key ? 'Connecting...' : 'Connect'}
+                          {isExpanded ? 'Hide Verification' : 'Verify via Bio Code'}
                         </button>
                       </div>
-                    ) : !snapshot && (syncingPlatform === card.key || syncingPlatform === 'all') ? (
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
-                        <Skeleton width="100%" height="28px" borderRadius="8px" />
-                        <Skeleton width="100%" height="28px" borderRadius="8px" />
-                        <Skeleton width="100%" height="28px" borderRadius="8px" />
-                      </div>
-                    ) : (
-                      <>
-                        {snapshot && (snapshot.followers > 0 || snapshot.totalViews > 0 || snapshot.status === 'connected') && (
-                          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
-                            <div>
-                              <span style={{ fontSize: '20px', fontWeight: 800, color: '#0F172A', letterSpacing: '-0.02em' }}>
-                                {formatCompactNumber(snapshot.followers)}
-                              </span>
-                              <span style={{ fontSize: '11.5px', color: '#64748B', fontWeight: 600, marginLeft: '5px' }}>
-                                followers
-                              </span>
-                            </div>
-                            <div style={{ fontSize: '12px', fontWeight: 700, color: '#0052FF' }}>
-                              {snapshot.engagementMetrics.engagementRate.toFixed(1)}% ER · {formatCompactNumber(snapshot.engagementMetrics.reach30d ?? snapshot.totalViews)} reach
-                            </div>
-                          </div>
-                        )}
 
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', paddingTop: '6px', borderTop: '1px solid #F1F5F9' }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                            {needsReauth && (
-                              <button
-                                type="button"
-                                onClick={() => handleReauthorize(card.key, linkedAccount, card.requiredScopes)}
-                                disabled={connectingPlatform !== null}
-                                style={{
-                                  padding: '6px 12px',
-                                  backgroundColor: '#FFFBEB',
-                                  color: '#B45309',
-                                  border: '1px solid #FDE68A',
-                                  borderRadius: '9999px',
-                                  fontSize: '11.5px',
-                                  fontWeight: 700,
-                                  cursor: connectingPlatform !== null ? 'not-allowed' : 'pointer',
-                                }}
-                              >
-                                {connectingPlatform === card.key ? 'Redirecting...' : 'Grant Access'}
-                              </button>
-                            )}
-                            <button
-                              type="button"
-                              onClick={() => openChannelInsights(card.key, hasConnection, Boolean(snapshot))}
-                              style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '4px',
-                                padding: '6px 12px',
-                                backgroundColor: '#EFF6FF',
-                                color: '#0052FF',
-                                border: 'none',
-                                borderRadius: '9999px',
-                                fontSize: '12px',
-                                fontWeight: 700,
-                                cursor: 'pointer',
-                              }}
-                            >
-                              <span>View Insights</span>
-                              <ChevronRight size={13} strokeWidth={2.3} />
-                            </button>
+                      {isExpanded && (
+                        <BioVerifyPanel
+                          card={card}
+                          code={bioCodes[card.key]}
+                          inputValue={bioInputs[card.key] || ''}
+                          copied={copiedCodePlatform === card.key}
+                          verifying={connectingPlatform === card.key}
+                          error={cardErrors[card.key]}
+                          onInputChange={(val) =>
+                            setBioInputs((prev) => ({ ...prev, [card.key]: val }))
+                          }
+                          onCopyCode={() => void handleCopyBioCode(card.key)}
+                          onVerify={() => void handleVerifyBioCode(card.key)}
+                          onCancel={() => setExpandedVerifyPlatform(null)}
+                        />
+                      )}
+                    </>
+                  ) : !snapshot && (syncingPlatform === card.key || syncingPlatform === 'all') ? (
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
+                      <Skeleton width="100%" height="28px" borderRadius="8px" />
+                      <Skeleton width="100%" height="28px" borderRadius="8px" />
+                      <Skeleton width="100%" height="28px" borderRadius="8px" />
+                    </div>
+                  ) : (
+                    <>
+                      {snapshot && (snapshot.followers > 0 || snapshot.totalViews > 0 || snapshot.status === 'connected') && (
+                        <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
+                          <div>
+                            <span style={{ fontSize: '20px', fontWeight: 800, color: '#0F172A', letterSpacing: '-0.02em' }}>
+                              {formatCompactNumber(snapshot.followers)}
+                            </span>
+                            <span style={{ fontSize: '11.5px', color: '#64748B', fontWeight: 600, marginLeft: '5px' }}>
+                              {card.key === 'youtube' ? 'subscribers' : 'followers'}
+                            </span>
                           </div>
-
-                          {isDirectMetaLinked && (card.key === 'facebook' || card.key === 'instagram') && (
-                            <button
-                              type="button"
-                              onClick={() => handleDisconnectPlatform(card.key as 'facebook' | 'instagram', isDirectIg)}
-                              disabled={syncingPlatform !== null}
-                              style={{
-                                padding: '6px 10px',
-                                backgroundColor: 'transparent',
-                                color: '#64748B',
-                                border: '1px solid #E2E8F0',
-                                borderRadius: '9999px',
-                                fontSize: '11.5px',
-                                fontWeight: 600,
-                                cursor: syncingPlatform !== null ? 'not-allowed' : 'pointer',
-                              }}
-                            >
-                              Disconnect
-                            </button>
-                          )}
+                          <div style={{ fontSize: '12px', fontWeight: 700, color: '#0052FF' }}>
+                            {snapshot.engagementMetrics.engagementRate.toFixed(1)}% ER ·{' '}
+                            {formatCompactNumber(snapshot.engagementMetrics.reach30d ?? snapshot.totalViews)} views
+                          </div>
                         </div>
-                      </>
-                    )}
+                      )}
 
-                    {(snapshot?.warning || snapshot?.errorMessage) && (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', fontSize: '11.5px', color: snapshot.status === 'error' ? '#DC2626' : '#B45309', fontWeight: 600 }}>
-                        <AlertCircle size={13} style={{ flexShrink: 0 }} />
-                        <span>{snapshot.errorMessage || snapshot.warning}</span>
-                        {isConnected && !needsReauth && (
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', paddingTop: '6px', borderTop: '1px solid #F1F5F9' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                           <button
                             type="button"
-                            onClick={() => handleReauthorize(card.key, linkedAccount, card.requiredScopes)}
+                            onClick={() => openChannelInsights(card.key, hasConnection, Boolean(snapshot))}
                             style={{
-                              background: 'none',
-                              border: 'none',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '4px',
+                              padding: '6px 12px',
+                              backgroundColor: '#EFF6FF',
                               color: '#0052FF',
+                              border: 'none',
+                              borderRadius: '9999px',
+                              fontSize: '12px',
                               fontWeight: 700,
-                              textDecoration: 'underline',
                               cursor: 'pointer',
-                              fontSize: '11.5px',
-                              padding: 0,
                             }}
                           >
-                            Grant scopes
+                            <span>View Insights</span>
+                            <ChevronRight size={13} strokeWidth={2.3} />
                           </button>
-                        )}
+
+                          <button
+                            type="button"
+                            onClick={() => void handleSyncPlatform(card.key)}
+                            disabled={syncingPlatform !== null}
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '4px',
+                              padding: '6px 10px',
+                              backgroundColor: '#F8FAFC',
+                              color: '#475569',
+                              border: '1px solid #E2E8F0',
+                              borderRadius: '9999px',
+                              fontSize: '11.5px',
+                              fontWeight: 600,
+                              cursor: syncingPlatform !== null ? 'not-allowed' : 'pointer',
+                            }}
+                          >
+                            <RefreshCw size={12} className={syncingPlatform === card.key ? 'animate-spin' : ''} />
+                            <span>Refresh</span>
+                          </button>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => void handleDisconnectBioPlatform(card.key)}
+                          disabled={syncingPlatform !== null}
+                          style={{
+                            padding: '6px 10px',
+                            backgroundColor: 'transparent',
+                            color: '#64748B',
+                            border: '1px solid #E2E8F0',
+                            borderRadius: '9999px',
+                            fontSize: '11.5px',
+                            fontWeight: 600,
+                            cursor: syncingPlatform !== null ? 'not-allowed' : 'pointer',
+                          }}
+                        >
+                          Disconnect
+                        </button>
                       </div>
-                    )}
-                  </div>
-                )}
+                    </>
+                  )}
+
+                  {(snapshot?.warning || snapshot?.errorMessage) && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', fontSize: '11.5px', color: snapshot.status === 'error' ? '#DC2626' : '#B45309', fontWeight: 600 }}>
+                      <AlertCircle size={13} style={{ flexShrink: 0 }} />
+                      <span>{snapshot.errorMessage || snapshot.warning}</span>
+                    </div>
+                  )}
+                </div>
               </div>
             );
           })}
