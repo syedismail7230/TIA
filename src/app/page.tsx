@@ -41,7 +41,8 @@ export default function HomePage() {
           <div
             className="hero-image-column"
             style={{
-              width: 'min(100%, calc(100vw - 32px), 680px)',
+              width: '100%',
+              maxWidth: '1440px',
               height: 'min(68vh, 620px)',
               minHeight: '520px',
               display: 'flex',
