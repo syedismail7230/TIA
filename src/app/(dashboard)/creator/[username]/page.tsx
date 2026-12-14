@@ -7,6 +7,14 @@ import { getCurrentUser } from '@/lib/auth/session';
 
 export const dynamic = 'force-dynamic';
 
+const RESERVED_CREATOR_SLUGS = new Set([
+  'collaborations',
+  'rate-card',
+  'settings',
+  'payments',
+  'social-media',
+]);
+
 interface Props {
   params: {
     username: string;
@@ -18,6 +26,9 @@ interface Props {
  */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const cleanUsername = decodeURIComponent(params.username).replace(/^@/, '');
+  if (RESERVED_CREATOR_SLUGS.has(cleanUsername.toLowerCase())) {
+    notFound();
+  }
   const isSarah = cleanUsername === 'creator.official' || cleanUsername === 'sarahjenkins';
   const displayName = isSarah
     ? 'Sarah Jenkins'
@@ -73,8 +84,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function DynamicCreatorProfilePage({ params }: Props) {
   const cleanUsername = decodeURIComponent(params.username).replace(/^@/, '');
-  const reservedCreatorRoutes = new Set(['collaborations', 'rate-card', 'settings', 'payments', 'social-media']);
-  if (reservedCreatorRoutes.has(cleanUsername.toLowerCase())) {
+  if (RESERVED_CREATOR_SLUGS.has(cleanUsername.toLowerCase())) {
     notFound();
   }
   const isSarah = cleanUsername === 'creator.official' || cleanUsername === 'sarahjenkins';
