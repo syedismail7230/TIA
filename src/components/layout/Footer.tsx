@@ -300,7 +300,6 @@ export const Footer: React.FC = () => {
               <li><Link href="/register?role=CREATOR" className="blue-footer-link">I&apos;m a Creator</Link></li>
               <li><Link href="/brand-listing" className="blue-footer-link">List a Campaign (Brands)</Link></li>
               <li><Link href="/brand-listing" className="blue-footer-link">Agency Management</Link></li>
-              <li><Link href="/creator/collaborations" className="blue-footer-link">Case Studies & Guides</Link></li>
             </ul>
           </div>
 
@@ -327,7 +326,6 @@ export const Footer: React.FC = () => {
               <li><Link href="/brand/creators" className="blue-footer-link">Instagram Fake Follower Audit</Link></li>
               <li><Link href="/creator" className="blue-footer-link">Creator Pricing Calculator</Link></li>
               <li><Link href="/brand/creators" className="blue-footer-link">Engagement Rate Checker</Link></li>
-              <li><Link href="/creator/rate-card" className="blue-footer-link">Deliverable Rate Lock</Link></li>
               <li><Link href="/pricing" className="blue-footer-link">5% Platform Fee Estimator</Link></li>
               <li><Link href="/brand/creators" className="blue-footer-link">Free Influencer Search Tool</Link></li>
               <li><Link href="/brand" className="blue-footer-link">More Tools</Link></li>

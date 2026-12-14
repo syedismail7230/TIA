@@ -1,5 +1,6 @@
 import React from 'react';
 import { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { CreatorProfileView } from '@/components/creator-profile/creator-profile-view';
 import { getPublicCreatorProfileByUsername } from '@/lib/creators/public-profile';
 import { getCurrentUser } from '@/lib/auth/session';
@@ -72,6 +73,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function DynamicCreatorProfilePage({ params }: Props) {
   const cleanUsername = decodeURIComponent(params.username).replace(/^@/, '');
+  const reservedCreatorRoutes = new Set(['collaborations', 'rate-card', 'settings', 'payments', 'social-media']);
+  if (reservedCreatorRoutes.has(cleanUsername.toLowerCase())) {
+    notFound();
+  }
   const isSarah = cleanUsername === 'creator.official' || cleanUsername === 'sarahjenkins';
 
   const [{ profile }, sessionUser] = await Promise.all([
