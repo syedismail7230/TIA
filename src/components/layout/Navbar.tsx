@@ -635,27 +635,6 @@ export const Navbar: React.FC<NavbarProps> = ({ user }) => {
             }}
           >
             <div style={{ maxWidth: '1440px', margin: '0 auto' }}>
-              {/* Top Highlight Banner */}
-              <div style={{ marginBottom: '20px' }}>
-                <Link
-                  href="/brand/creators"
-                  onClick={closeMenu}
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    fontSize: '12px',
-                    fontWeight: 700,
-                    color: '#0052FF',
-                    textDecoration: 'none',
-                  }}
-                >
-                  <SparklesIcon size={14} color="#0052FF" />
-                  <span>The autonomous creator intelligence platform powered by TIA Engine</span>
-                  <ArrowRightIcon size={11} color="#0052FF" />
-                </Link>
-              </div>
-
               {/* Mega Menu Grid: 4 Visual Cards + Right Use Cases Column */}
               <div style={{
                 display: 'grid',
