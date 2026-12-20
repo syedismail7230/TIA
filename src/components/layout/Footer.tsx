@@ -294,7 +294,6 @@ export const Footer: React.FC = () => {
               gap: '12px',
               fontSize: '14px',
             }}>
-              <li><Link href="/brand/creators" className="blue-footer-link">Creator Marketplace</Link></li>
               <li><Link href="/brand-listing" className="blue-footer-link">Campaign Studio</Link></li>
               <li><Link href="/creator" className="blue-footer-link">Rate Card Lock</Link></li>
               <li><Link href="/register?role=CREATOR" className="blue-footer-link">I&apos;m a Creator</Link></li>
@@ -323,11 +322,11 @@ export const Footer: React.FC = () => {
               gap: '12px',
               fontSize: '14px',
             }}>
-              <li><Link href="/brand/creators" className="blue-footer-link">Instagram Fake Follower Audit</Link></li>
+              <li><Link href="/brand-listing" className="blue-footer-link">Instagram Fake Follower Audit</Link></li>
               <li><Link href="/creator" className="blue-footer-link">Creator Pricing Calculator</Link></li>
-              <li><Link href="/brand/creators" className="blue-footer-link">Engagement Rate Checker</Link></li>
+              <li><Link href="/brand-listing" className="blue-footer-link">Engagement Rate Checker</Link></li>
               <li><Link href="/pricing" className="blue-footer-link">5% Platform Fee Estimator</Link></li>
-              <li><Link href="/brand/creators" className="blue-footer-link">Free Influencer Search Tool</Link></li>
+              <li><Link href="/brand-listing" className="blue-footer-link">Free Influencer Search Tool</Link></li>
               <li><Link href="/brand" className="blue-footer-link">More Tools</Link></li>
             </ul>
           </div>

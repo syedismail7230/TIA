@@ -644,7 +644,7 @@ export const Navbar: React.FC<NavbarProps> = ({ user }) => {
               }}>
                 {/* Card 1: Find & Attract Creators */}
                 <Link
-                  href="/brand/creators"
+                  href="/brand-listing"
                   onClick={closeMenu}
                   style={{
                     textDecoration: 'none',
@@ -1126,7 +1126,7 @@ export const Navbar: React.FC<NavbarProps> = ({ user }) => {
             gap: '16px',
           }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', paddingBottom: '12px', borderBottom: '1px solid #E2E8F0' }}>
-              <Link href="/brand/creators" onClick={closeMenu} style={{ fontSize: '14px', fontWeight: 600 }}>Product: Creator Intelligence</Link>
+              <Link href="/brand-listing" onClick={closeMenu} style={{ fontSize: '14px', fontWeight: 600 }}>Product: Creator Intelligence</Link>
               <Link href="/brand-listing" onClick={closeMenu} style={{ fontSize: '14px', fontWeight: 600 }}>Agency</Link>
               <Link href="/pricing" onClick={closeMenu} style={{ fontSize: '14px', fontWeight: 600 }}>Pricing</Link>
               <Link href="/legal" onClick={closeMenu} style={{ fontSize: '14px', fontWeight: 600 }}>Resources: Legal Hub</Link>

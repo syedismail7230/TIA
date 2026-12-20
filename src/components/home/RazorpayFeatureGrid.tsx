@@ -27,7 +27,7 @@ const PRODUCT_CARDS: ProductCard[] = [
     id: 'creator-intelligence',
     title: 'Creator Intelligence',
     description: 'Multi-dimensional authenticity scoring & bot detection for brands of all sizes',
-    href: '/brand/creators',
+    href: '/brand-listing',
     bgGradient: 'linear-gradient(135deg, #E0F2FE 0%, #BAE6FD 100%)',
     graphic: (
       <div style={{ position: 'relative', width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
