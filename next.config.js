@@ -5,7 +5,6 @@ const nextConfig = {
   compress: true, // Gzip & Brotli compression for Core Web Vitals
   experimental: {
     instrumentationHook: true,
-    serverComponentsExternalPackages: ['argon2'],
   },
   images: {
     formats: ['image/avif', 'image/webp'],
