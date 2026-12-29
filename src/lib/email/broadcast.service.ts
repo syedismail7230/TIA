@@ -273,6 +273,9 @@ export async function getSegmentRecipients(
 async function ensureResendSegment(resend: Resend, segmentKey: BroadcastSegmentKey): Promise<string> {
   const targetName = SEGMENT_NAMES[segmentKey];
   const listed = await resend.segments.list();
+  if (listed.error) {
+    throw new Error(listed.error.message || 'Unable to list Resend segments');
+  }
   const existing = listed.data?.data?.find(
     (s) => s.name.toLowerCase() === targetName.toLowerCase()
   );
@@ -502,34 +505,93 @@ export async function sendOrScheduleResendBroadcast(input: ComposeBroadcastInput
     throw new Error(`No subscribed recipients found in segment "${SEGMENT_NAMES[input.segment]}".`);
   }
 
-  const { segmentId, syncedCount } = await syncRecipientsToResendSegment(
-    resend,
-    input.segment,
-    recipients
-  );
-
-  const html = renderBroadcastEmailHtml(input);
   const broadcastName =
     input.name?.trim() || `${input.subject.slice(0, 48)} (${input.segment})`;
 
-  const created = await resend.broadcasts.create({
-    name: broadcastName,
-    segmentId,
-    from,
-    replyTo,
-    subject: input.subject.trim(),
-    previewText: input.previewText?.trim() || undefined,
-    html,
-    send: true,
-    ...(input.scheduledAt?.trim() ? { scheduledAt: input.scheduledAt.trim() } : {}),
-  });
+  let broadcastId = '';
+  let mode: 'BROADCAST_SENT' | 'BROADCAST_SCHEDULED' = input.scheduledAt?.trim()
+    ? 'BROADCAST_SCHEDULED'
+    : 'BROADCAST_SENT';
+  let syncedCount = 0;
+  let deliveryMethod: 'resend-broadcast' | 'resend-batch' = 'resend-broadcast';
+  let statusLabel: string = mode === 'BROADCAST_SCHEDULED' ? 'SCHEDULED' : 'SENT';
 
-  if (created.error || !created.data?.id) {
-    throw new Error(created.error?.message || 'Failed to create/send Resend broadcast');
+  try {
+    const syncResult = await syncRecipientsToResendSegment(
+      resend,
+      input.segment,
+      recipients
+    );
+    syncedCount = syncResult.syncedCount;
+
+    const html = renderBroadcastEmailHtml(input);
+    const created = await resend.broadcasts.create({
+      name: broadcastName,
+      segmentId: syncResult.segmentId,
+      from,
+      replyTo,
+      subject: input.subject.trim(),
+      previewText: input.previewText?.trim() || undefined,
+      html,
+      send: true,
+      ...(input.scheduledAt?.trim() ? { scheduledAt: input.scheduledAt.trim() } : {}),
+    });
+
+    if (created.error || !created.data?.id) {
+      throw new Error(created.error?.message || 'Failed to create/send Resend broadcast');
+    }
+    broadcastId = created.data.id;
+  } catch (broadcastErr: any) {
+    const errMsg = String(broadcastErr?.message || '');
+    const isSendOnlyRestricted =
+      /restricted/i.test(errMsg) ||
+      /only send emails/i.test(errMsg) ||
+      /permission/i.test(errMsg) ||
+      /forbidden/i.test(errMsg);
+
+    if (!isSendOnlyRestricted) {
+      throw broadcastErr;
+    }
+
+    // Send-only Resend API keys cannot manage Segments/Broadcasts, so dispatch via resend.batch.send()
+    logger.info('Resend key is send-only; dispatching broadcast via resend.batch.send()', {
+      segment: input.segment,
+      recipientCount: recipients.length,
+    });
+
+    const BATCH_LIMIT = 100;
+    const batchIds: string[] = [];
+    for (let i = 0; i < recipients.length; i += BATCH_LIMIT) {
+      const chunk = recipients.slice(i, i + BATCH_LIMIT);
+      const batchPayload = chunk.map((recipient) => {
+        const unsubUrl = `${APP_BASE_URL}/api/newsletter/unsubscribe?email=${encodeURIComponent(recipient.email)}`;
+        return {
+          from,
+          to: [recipient.email],
+          replyTo,
+          subject: input.subject.trim(),
+          html: renderBroadcastEmailHtml(input, { testRecipientEmail: recipient.email }),
+          headers: {
+            'List-Unsubscribe': `<${unsubUrl}>`,
+            'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+          },
+        };
+      });
+
+      const batchResult = await resend.batch.send(batchPayload);
+      if (batchResult.error) {
+        throw new Error(batchResult.error.message || 'Resend batch email dispatch failed');
+      }
+      const firstId = batchResult.data?.data?.[0]?.id;
+      if (firstId) batchIds.push(firstId);
+    }
+
+    deliveryMethod = 'resend-batch';
+    mode = 'BROADCAST_SENT';
+    statusLabel = 'SENT (BATCH)';
+    syncedCount = recipients.length;
+    broadcastId = batchIds[0] || `batch_${Date.now()}`;
   }
-
-  const broadcastId = created.data.id;
-  const mode = input.scheduledAt?.trim() ? 'BROADCAST_SCHEDULED' : 'BROADCAST_SENT';
 
   await prisma.auditLog
     .create({
@@ -546,8 +608,9 @@ export async function sendOrScheduleResendBroadcast(input: ComposeBroadcastInput
           segmentLabel: SEGMENT_NAMES[input.segment],
           recipientCount: recipients.length,
           syncedCount,
+          deliveryMethod,
           scheduledAt: input.scheduledAt?.trim() || null,
-          status: mode === 'BROADCAST_SCHEDULED' ? 'SCHEDULED' : 'SENT',
+          status: statusLabel,
           createdAt: new Date().toISOString(),
         }),
       },
@@ -557,6 +620,7 @@ export async function sendOrScheduleResendBroadcast(input: ComposeBroadcastInput
   return {
     success: true,
     mode,
+    provider: 'resend',
     broadcastId,
     recipientCount: recipients.length,
     segment: input.segment,
