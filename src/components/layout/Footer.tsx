@@ -11,11 +11,30 @@ import { CookieConsentBanner } from '@/components/legal/CookieConsentBanner';
 export const Footer: React.FC = () => {
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
+  const [subscribing, setSubscribing] = useState(false);
+  const [subscribeError, setSubscribeError] = useState('');
 
-  const handleSubscribe = (e: React.FormEvent) => {
+  const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (email.trim()) {
+    const cleaned = email.trim();
+    if (!cleaned || subscribing) return;
+    setSubscribing(true);
+    setSubscribeError('');
+    try {
+      const res = await fetch('/api/newsletter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: cleaned, source: 'footer_newsletter' }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.success) {
+        throw new Error(data?.error || 'Subscription failed');
+      }
       setSubscribed(true);
+    } catch (err: any) {
+      setSubscribeError(err?.message || 'Unable to subscribe right now.');
+    } finally {
+      setSubscribing(false);
     }
   };
 
@@ -98,6 +117,7 @@ export const Footer: React.FC = () => {
                   <span>You&apos;re subscribed to TIA updates!</span>
                 </div>
               ) : (
+                <>
                 <form onSubmit={handleSubscribe} style={{ position: 'relative', maxWidth: '300px' }}>
                   <input
                     type="email"
@@ -120,6 +140,7 @@ export const Footer: React.FC = () => {
                   <button
                     type="submit"
                     aria-label="Subscribe"
+                    disabled={subscribing}
                     style={{
                       position: 'absolute',
                       right: '6px',
@@ -134,12 +155,19 @@ export const Footer: React.FC = () => {
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      cursor: 'pointer',
+                      cursor: subscribing ? 'wait' : 'pointer',
+                      opacity: subscribing ? 0.7 : 1,
                     }}
                   >
                     <ArrowRightIcon size={14} color="#FFFFFF" />
                   </button>
                 </form>
+                {subscribeError && (
+                  <div style={{ fontSize: '11.5px', color: '#FECACA', marginTop: '6px', fontWeight: 600 }}>
+                    {subscribeError}
+                  </div>
+                )}
+                </>
               )}
             </div>
 

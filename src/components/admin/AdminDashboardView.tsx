@@ -5,8 +5,10 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useClerk } from '@clerk/nextjs';
 import { AdminOverviewSkeleton } from '@/components/ui/Skeleton';
+import { BroadcastsTab } from '@/components/admin/BroadcastsTab';
 import {
   Users,
+  Mail,
   ShieldAlert,
   Sparkles,
   Building2,
@@ -51,7 +53,7 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
 
   // Active Navigation Tab
   const [activeTab, setActiveTab] = useState<
-    'OVERVIEW' | 'USERS' | 'CREATORS' | 'ORGS' | 'CAMPAIGNS' | 'BRAND_INQUIRIES' | 'COLLABS' | 'FINANCIALS' | 'DISPUTES' | 'MODERATION' | 'SOCIAL_QUEUE' | 'AUDIT'
+    'OVERVIEW' | 'USERS' | 'CREATORS' | 'ORGS' | 'CAMPAIGNS' | 'BRAND_INQUIRIES' | 'COLLABS' | 'FINANCIALS' | 'DISPUTES' | 'MODERATION' | 'SOCIAL_QUEUE' | 'BROADCASTS' | 'AUDIT'
   >('OVERVIEW');
 
   // Loading & Global States
@@ -825,6 +827,7 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
               { id: 'DISPUTES', label: 'Disputes & Governance', icon: Scale, count: overview?.stats?.disputeCount, badgeColor: '#EF4444' },
               { id: 'MODERATION', label: 'Moderation Queue', icon: ShieldAlert, count: overview?.stats?.flaggedCount, badgeColor: '#F59E0B' },
               { id: 'SOCIAL_QUEUE', label: 'Bio Verification Queue', icon: ShieldCheck, count: socialPendingCount, badgeColor: '#F59E0B' },
+              { id: 'BROADCASTS', label: 'Broadcasts', icon: Mail },
               { id: 'AUDIT', label: 'System Audit Log', icon: FileText },
             ].map((item) => {
               const Icon = item.icon;
@@ -2780,6 +2783,8 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
             </div>
           </div>
         )}
+
+        {activeTab === 'BROADCASTS' && <BroadcastsTab showToast={showToast} />}
 
         {/* =========================================================
             TAB 9: SYSTEM AUDIT LOG

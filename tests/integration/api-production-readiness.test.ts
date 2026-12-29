@@ -40,6 +40,9 @@ import { GET as healthGet } from '../../src/app/api/health/route';
 import { GET as campaignsGet } from '../../src/app/api/campaigns/route';
 import { GET as applicationsGet, POST as applicationsPost } from '../../src/app/api/applications/route';
 import { GET as jobsProcessGet } from '../../src/app/api/jobs/process/route';
+import { GET as adminBroadcastsGet } from '../../src/app/api/admin/broadcasts/route';
+import { POST as newsletterPost } from '../../src/app/api/newsletter/route';
+import { renderBroadcastEmailHtml } from '../../src/lib/email/broadcast.service';
 
 describe('TIA Integration & Production Readiness Suite', () => {
   it('hashes new passwords with Argon2id and preserves legacy bcrypt verification', async () => {
@@ -224,5 +227,28 @@ describe('TIA Integration & Production Readiness Suite', () => {
 
     walk(srcRoot);
     assert.deepEqual(offenders, []);
+  });
+
+  it('guards /api/admin/broadcasts, validates /api/newsletter, and embeds Resend unsubscribe URL', async () => {
+    const adminRes = await adminBroadcastsGet(new Request('http://localhost/api/admin/broadcasts'));
+    assert.equal(adminRes.status, 403);
+
+    const badNewsletterRes = await newsletterPost(
+      new Request('http://localhost/api/newsletter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'not-an-email' }),
+      })
+    );
+    assert.equal(badNewsletterRes.status, 400);
+
+    const html = renderBroadcastEmailHtml({
+      badgeText: 'CAMPAIGN ALERT',
+      title: 'New Creator Briefs',
+      body: 'Check out fresh brand collaborations.',
+      ctaLabel: 'Open Marketplace',
+    });
+    assert.ok(html.includes('{{{RESEND_UNSUBSCRIBE_URL}}}'));
+    assert.ok(html.includes('New Creator Briefs'));
   });
 });
