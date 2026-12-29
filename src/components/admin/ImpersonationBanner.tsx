@@ -81,11 +81,11 @@ export function ImpersonationBanner() {
         position: 'sticky',
         top: 0,
         zIndex: 99999,
-        background: 'linear-gradient(90deg, #1e1b4b 0%, #311042 50%, #450a0a 100%)',
-        color: '#ffffff',
-        borderBottom: '2px solid #f59e0b',
-        boxShadow: '0 4px 20px rgba(0, 0, 0, 0.35)',
-        padding: '10px 24px',
+        background: 'linear-gradient(90deg, #EFF6FF 0%, #FFFFFF 55%, #F8FAFC 100%)',
+        color: '#0F172A',
+        borderBottom: '2px solid #0052FF',
+        boxShadow: '0 4px 16px rgba(0, 82, 255, 0.10)',
+        padding: '10px clamp(14px, 3vw, 24px)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -95,40 +95,43 @@ export function ImpersonationBanner() {
         gap: '12px',
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
         <div
           style={{
             display: 'inline-flex',
             alignItems: 'center',
             gap: '6px',
-            backgroundColor: '#f59e0b',
-            color: '#000000',
-            fontWeight: 700,
+            backgroundColor: '#EFF6FF',
+            border: '1px solid #BFDBFE',
+            color: '#0052FF',
+            fontWeight: 800,
             fontSize: '11px',
             padding: '4px 10px',
-            borderRadius: '999px',
+            borderRadius: '9999px',
             textTransform: 'uppercase',
-            letterSpacing: '0.05em',
+            letterSpacing: '0.04em',
           }}
         >
-          <ShieldAlert size={14} />
+          <ShieldAlert size={14} color="#0052FF" />
           Admin Impersonation Mode
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <UserCheck size={16} color="#fbbf24" />
-          <span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          <UserCheck size={16} color="#0052FF" />
+          <span style={{ color: '#475569' }}>
             Viewing dashboard as{' '}
-            <strong style={{ color: '#ffffff', textDecoration: 'underline' }}>{meta.targetName}</strong>{' '}
-            (<span style={{ color: '#93c5fd' }}>{meta.targetEmail}</span>)
+            <strong style={{ color: '#0F172A' }}>{meta.targetName}</strong>{' '}
+            (<span style={{ color: '#0052FF', fontWeight: 600 }}>{meta.targetEmail}</span>)
           </span>
           <span
             style={{
               fontSize: '11px',
+              fontWeight: 700,
               padding: '2px 8px',
               borderRadius: '6px',
-              backgroundColor: 'rgba(255, 255, 255, 0.12)',
-              color: '#e2e8f0',
+              backgroundColor: '#F1F5F9',
+              border: '1px solid #E2E8F0',
+              color: '#334155',
               fontFamily: 'monospace',
             }}
           >
@@ -145,19 +148,19 @@ export function ImpersonationBanner() {
             display: 'inline-flex',
             alignItems: 'center',
             gap: '8px',
-            padding: '7px 16px',
-            borderRadius: '8px',
-            backgroundColor: '#ffffff',
-            color: '#0f172a',
-            fontWeight: 600,
-            fontSize: '12px',
-            border: 'none',
+            padding: '8px 16px',
+            borderRadius: '10px',
+            backgroundColor: '#0052FF',
+            color: '#FFFFFF',
+            fontWeight: 700,
+            fontSize: '12.5px',
+            border: '1px solid #0052FF',
             cursor: reverting ? 'wait' : 'pointer',
             transition: 'all 0.15s ease',
-            boxShadow: '0 2px 8px rgba(0,0,0,0.2)',
+            boxShadow: '0 4px 12px rgba(0, 82, 255, 0.22)',
           }}
-          onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#f1f5f9')}
-          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#ffffff')}
+          onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#0041CC')}
+          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#0052FF')}
         >
           {reverting ? (
             <>
