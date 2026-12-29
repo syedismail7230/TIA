@@ -436,7 +436,7 @@ export function CreatorProfileView({
       (isOwnerActual &&
         (currentUser?.avatarUrl || currentUser?.imageUrl || currentUser?.creatorProfile?.avatarUrl)) ||
       publicProfileData?.avatarUrl ||
-      (isSarah ? '/profile.png' : '')
+      (isSarah ? '/profile.webp' : '')
     ) || '';
 
   const openQuickEditModal = () => {

@@ -199,20 +199,22 @@ export async function ensureMarketplaceCatalogSeeded(): Promise<void> {
         });
       }
 
-      // Calibrate sample DB brand campaigns camp-101..103 if present so rates remain realistic
+      // Calibrate sample DB brand campaigns camp-101..103 in a single batched transaction
       const dbBrandBudgets: Record<string, number> = {
         'camp-101': 4500000, // ₹45,000
         'camp-102': 2800000, // ₹28,000
         'camp-103': 1200000, // ₹12,000
       };
-      for (const [id, budgetMinor] of Object.entries(dbBrandBudgets)) {
-        await prisma.campaign
-          .updateMany({
-            where: { id },
-            data: { budget: budgetMinor },
-          })
-          .catch(() => {});
-      }
+      await prisma
+        .$transaction(
+          Object.entries(dbBrandBudgets).map(([id, budgetMinor]) =>
+            prisma.campaign.updateMany({
+              where: { id },
+              data: { budget: budgetMinor },
+            })
+          )
+        )
+        .catch(() => {});
 
       await prisma.auditLog.create({
         data: {

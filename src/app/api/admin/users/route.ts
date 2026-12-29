@@ -4,10 +4,13 @@ import prisma from '@/lib/db/prisma';
 import { hashPassword } from '@/lib/auth/password';
 import { logAuditEvent } from '@/lib/audit/logger';
 import { saveStoredUser, deleteStoredUser } from '@/lib/auth/local-auth-store';
+import { buildPaginationMeta, parsePaginationParams } from '@/lib/api/pagination';
+import { withApiObservability } from '@/lib/observability/telemetry';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: Request): Promise<NextResponse> {
+  return withApiObservability('GET /api/admin/users', request, async () => {
   const auth = await requireAdminSession();
   if (!auth.authorized) return auth.response;
 
@@ -15,8 +18,7 @@ export async function GET(request: Request): Promise<NextResponse> {
     const { searchParams } = new URL(request.url);
     const search = searchParams.get('search') || '';
     const role = searchParams.get('role') || '';
-    const take = parseInt(searchParams.get('take') || '50', 10);
-    const skip = parseInt(searchParams.get('skip') || '0', 10);
+    const { page, limit, skip } = parsePaginationParams(searchParams, { defaultLimit: 50, maxLimit: 100 });
 
     const where: any = {};
     if (role && role !== 'ALL') {
@@ -33,10 +35,19 @@ export async function GET(request: Request): Promise<NextResponse> {
     const [users, total] = await Promise.all([
       prisma.user.findMany({
         where,
-        take,
+        take: limit,
         skip,
         orderBy: { createdAt: 'desc' },
-        include: {
+        select: {
+          id: true,
+          email: true,
+          name: true,
+          phone: true,
+          role: true,
+          emailVerified: true,
+          country: true,
+          createdAt: true,
+          updatedAt: true,
           creatorProfile: { select: { id: true, username: true, verificationStatus: true } },
           orgMemberships: { include: { organization: { select: { id: true, name: true } } } },
         },
@@ -44,11 +55,17 @@ export async function GET(request: Request): Promise<NextResponse> {
       prisma.user.count({ where }),
     ]);
 
-    return NextResponse.json({ success: true, users, total });
+    return NextResponse.json({
+      success: true,
+      users,
+      total,
+      pagination: buildPaginationMeta(page, limit, total),
+    });
   } catch (error: any) {
     console.error('Admin users GET error:', error);
     return NextResponse.json({ error: error.message || 'Failed to list users' }, { status: 500 });
   }
+  });
 }
 
 export async function POST(request: Request): Promise<NextResponse> {

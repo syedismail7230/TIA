@@ -356,7 +356,7 @@ export const Navbar: React.FC<NavbarProps> = ({ user }) => {
                     }}
                   >
                     {effectiveAvatar ? (
-                      <img src={effectiveAvatar} alt={effectiveName} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                      <img src={effectiveAvatar} alt={effectiveName} width={36} height={36} loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                     ) : (
                       effectiveInitials
                     )}
@@ -572,7 +572,7 @@ export const Navbar: React.FC<NavbarProps> = ({ user }) => {
                 }}
               >
                 {effectiveAvatar ? (
-                  <img src={effectiveAvatar} alt={effectiveName} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  <img src={effectiveAvatar} alt={effectiveName} width={36} height={36} loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 ) : (
                   effectiveInitials
                 )}
@@ -1167,7 +1167,7 @@ export const Navbar: React.FC<NavbarProps> = ({ user }) => {
                     }}
                   >
                     {effectiveAvatar ? (
-                      <img src={effectiveAvatar} alt={effectiveName} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                      <img src={effectiveAvatar} alt={effectiveName} width={36} height={36} loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                     ) : (
                       effectiveInitials
                     )}

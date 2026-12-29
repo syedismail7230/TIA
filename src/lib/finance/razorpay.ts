@@ -4,6 +4,7 @@
 
 import Razorpay from 'razorpay';
 import crypto from 'crypto';
+import { circuitBreakers } from '@/lib/resilience/circuit-breaker';
 
 const isProd = process.env.NODE_ENV === 'production';
 const key_id = process.env.RAZORPAY_KEY_ID || process.env.VITE_RAZORPAY_KEY_ID || (isProd ? '' : 'rzp_test_mock_key');
@@ -45,7 +46,9 @@ export async function createLiveRazorpayOrder(params: CreateOrderParams): Promis
     notes: params.notes || {},
   };
 
-  const order = await (razorpayClient.orders as any).create(options);
+  const order = await circuitBreakers.razorpay.execute<any>(() =>
+    (razorpayClient.orders as any).create(options)
+  );
   return {
     id: order.id,
     amount: typeof order.amount === 'number' ? order.amount : Number(order.amount),

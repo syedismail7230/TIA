@@ -2,7 +2,7 @@
 // TIA BACKEND - AUTHENTICATION SERVICE
 // ===================================================
 
-import bcrypt from 'bcryptjs';
+import { hashPassword, verifyPassword } from '@/lib/auth/password';
 import { signJwtToken, verifyJwtToken, SessionPayload } from '@/lib/auth/session';
 import { getStoredUserByEmail, createStoredUser, StoredUser } from '@/lib/auth/local-auth-store';
 import { logAudit } from '@/lib/audit/logger';
@@ -48,7 +48,7 @@ export class AuthService {
       throw new Error('Password must be at least 6 characters long.');
     }
 
-    const passwordHash = bcrypt.hashSync(input.password, 10);
+    const passwordHash = await hashPassword(input.password);
     const userId = `usr_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
 
     const newUser: StoredUser = {
@@ -104,7 +104,7 @@ export class AuthService {
       throw new Error('Invalid email or password.');
     }
 
-    const isValid = bcrypt.compareSync(input.password, user.passwordHash);
+    const isValid = await verifyPassword(input.password, user.passwordHash);
     if (!isValid) {
       throw new Error('Invalid email or password.');
     }

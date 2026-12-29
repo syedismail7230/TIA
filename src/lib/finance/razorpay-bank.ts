@@ -1,4 +1,6 @@
 import crypto from 'crypto';
+import { fetchWithTimeout } from '@/lib/http/fetch-with-timeout';
+import { circuitBreakers } from '@/lib/resilience/circuit-breaker';
 import {
   razorpayClient,
   createLiveRazorpayOrder,
@@ -132,10 +134,17 @@ export async function lookupRazorpayIfsc(rawIfsc: string): Promise<RazorpayIfscD
     throw new Error('Invalid IFSC format. Must be 11 characters like HDFC0000128.');
   }
 
-  const res = await fetch(`https://ifsc.razorpay.com/${encodeURIComponent(ifsc)}`, {
-    headers: { Accept: 'application/json' },
-    cache: 'no-store',
-  });
+  const res = await circuitBreakers.razorpay.execute((signal) =>
+    fetchWithTimeout(
+      `https://ifsc.razorpay.com/${encodeURIComponent(ifsc)}`,
+      {
+        headers: { Accept: 'application/json' },
+        cache: 'no-store',
+        signal,
+      },
+      7000
+    )
+  );
 
   if (res.status === 404) {
     throw new Error(`IFSC code "${ifsc}" was not found in RBI directory.`);
@@ -192,14 +201,21 @@ export async function ensureRazorpayCustomer(input: {
 
   for (const payload of attempts) {
     try {
-      const res = await fetch('https://api.razorpay.com/v1/customers', {
-        method: 'POST',
-        headers: {
-          Authorization: authHeader,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(payload),
-      });
+      const res = await circuitBreakers.razorpay.execute((signal) =>
+        fetchWithTimeout(
+          'https://api.razorpay.com/v1/customers',
+          {
+            method: 'POST',
+            headers: {
+              Authorization: authHeader,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(payload),
+            signal,
+          },
+          7000
+        )
+      );
       const data = await res.json();
       if (res.ok && data?.id) {
         return String(data.id);

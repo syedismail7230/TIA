@@ -4,11 +4,14 @@
 
 import { NextResponse } from 'next/server';
 import { OtpService } from '@/lib/services/otp.service';
+import { enforceRateLimit, getClientIp, RATE_LIMIT_TIERS } from '@/lib/security/rate-limiter';
+import { handleApiError } from '@/lib/errors/api-error';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: Request) {
   try {
+    await enforceRateLimit(`otp_verify:${getClientIp(request)}`, RATE_LIMIT_TIERS.AUTH);
     const body = await request.json();
     const { email, code, purpose = 'SIGNUP' } = body;
 
@@ -19,7 +22,9 @@ export async function POST(request: Request) {
     const result = await OtpService.verifyOtp(email, code, purpose);
     return NextResponse.json(result);
   } catch (error: any) {
-    console.error('Verify OTP API Error:', error);
+    if (error?.statusCode === 429) {
+      return handleApiError(error, 'POST /api/auth/otp/verify');
+    }
     return NextResponse.json({ success: false, error: error.message || 'OTP verification failed' }, { status: 400 });
   }
 }

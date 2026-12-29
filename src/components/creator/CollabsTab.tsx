@@ -1,5 +1,6 @@
 import React from 'react';
 import { CollabFilter, CreatorCollab, TabType } from './types';
+import { useDebounce } from '@/hooks/useDebounce';
 
 interface CollabsTabProps {
   collabFilter: CollabFilter;
@@ -47,6 +48,18 @@ export function CollabsTab({
   const composerInputRef = React.useRef<HTMLInputElement | null>(null);
   const chatStreamRef = React.useRef<HTMLDivElement | null>(null);
   const [mobileViewportBox, setMobileViewportBox] = React.useState<{ height: number; offsetTop: number } | null>(null);
+  const [localCollabSearch, setLocalCollabSearch] = React.useState(collabSearchQuery);
+  const debouncedCollabSearch = useDebounce(localCollabSearch, 220);
+
+  React.useEffect(() => {
+    setLocalCollabSearch(collabSearchQuery);
+  }, [collabSearchQuery]);
+
+  React.useEffect(() => {
+    if (debouncedCollabSearch !== collabSearchQuery) {
+      setCollabSearchQuery(debouncedCollabSearch);
+    }
+  }, [debouncedCollabSearch, collabSearchQuery, setCollabSearchQuery]);
 
   const scrollChatToBottom = React.useCallback((smooth = false) => {
     const el = chatStreamRef.current;
@@ -480,8 +493,8 @@ export function CollabsTab({
                 </svg>
                 <input
                   type="text"
-                  value={collabSearchQuery}
-                  onChange={(e) => setCollabSearchQuery(e.target.value)}
+                  value={localCollabSearch}
+                  onChange={(e) => setLocalCollabSearch(e.target.value)}
                   placeholder="Search"
                   style={{
                     width: '100%',

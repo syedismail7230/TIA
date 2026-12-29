@@ -13,10 +13,14 @@ import {
   updateBankAccountById,
   updateBankAccountByValidationId,
 } from '@/lib/finance/bank-repo';
+import { IdempotencyEngine } from '@/lib/security/idempotency';
+import { logger } from '@/lib/logger/logger';
+import { withApiObservability } from '@/lib/observability/telemetry';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: Request) {
+  return withApiObservability('POST /api/webhooks/payments', request, async () => {
   try {
     const rawBody = await request.text();
     const signature = request.headers.get('x-razorpay-signature');
@@ -28,7 +32,7 @@ export async function POST(request: Request) {
     }
 
     if (!webhookSecret && process.env.NODE_ENV === 'production') {
-      console.error('[CRITICAL] RAZORPAY_WEBHOOK_SECRET is not configured on the production server.');
+      logger.error('[CRITICAL] RAZORPAY_WEBHOOK_SECRET is not configured on the production server.');
       return NextResponse.json({ error: 'Payment gateway webhook configuration error' }, { status: 500 });
     }
 
@@ -39,7 +43,18 @@ export async function POST(request: Request) {
 
     const event = JSON.parse(rawBody);
     const eventType = event.event || event.type || 'payment.captured';
-    console.log('Payment Webhook Reconciled:', eventType);
+    const webhookEventId =
+      request.headers.get('x-razorpay-event-id') ||
+      (event?.payload?.payment?.entity?.id ? `wh_${eventType}_${event.payload.payment.entity.id}` : '');
+
+    if (webhookEventId) {
+      const replay = await IdempotencyEngine.getCompletedOperation(webhookEventId);
+      if (replay) {
+        return NextResponse.json({ ...replay, duplicateWebhookIgnored: true });
+      }
+    }
+
+    logger.info('Payment Webhook Reconciled', { eventType, webhookEventId });
 
     // 1. Handle payment capture/authorization -> creator bank verification, brand wallet, or milestone protection
     if (eventType === 'payment.authorized' || eventType === 'payment.captured' || eventType === 'order.paid') {
@@ -172,12 +187,18 @@ export async function POST(request: Request) {
       }
     }
 
-    return NextResponse.json({ received: true, status: 'processed' });
+    const successPayload = { received: true, status: 'processed', eventType };
+    if (webhookEventId) {
+      IdempotencyEngine.recordOperation(webhookEventId, successPayload);
+    }
+
+    return NextResponse.json(successPayload);
   } catch (error: any) {
-    console.error('Payment Webhook Error:', error);
+    logger.error('Payment Webhook Error', { error });
     return NextResponse.json(
       { error: error.message || 'Webhook processing failed' },
       { status: 400 }
     );
   }
+  });
 }

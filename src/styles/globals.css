@@ -2927,3 +2927,32 @@ table {
     padding: 12px 18px;
   }
 }
+
+/* Smooth GPU-Accelerated Route Transitions */
+@keyframes tiaPageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tia-page-transition {
+  animation: tiaPageEnter 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tia-page-transition {
+    animation: none;
+    transform: none;
+  }
+}
+
+html,
+body {
+  overflow-x: clip;
+}

@@ -3,6 +3,10 @@ const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   compress: true, // Gzip & Brotli compression for Core Web Vitals
+  experimental: {
+    instrumentationHook: true,
+    serverComponentsExternalPackages: ['argon2'],
+  },
   images: {
     formats: ['image/avif', 'image/webp'],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048],
@@ -42,11 +46,15 @@ const nextConfig = {
         ],
       },
       {
-        source: '/(main-logo-cropped.png|hero.png|site.webmanifest|llms.txt|llms-full.txt)',
+        source: '/(main-logo-cropped.png|hero.webp|home-business.webp|home-community.webp|influencer-home.webp|profile.webp|hero.png|site.webmanifest|llms.txt|llms-full.txt)',
         headers: [
           {
             key: 'Cache-Control',
             value: 'public, max-age=86400, stale-while-revalidate=604800',
+          },
+          {
+            key: 'Vary',
+            value: 'Accept-Encoding',
           },
         ],
       },

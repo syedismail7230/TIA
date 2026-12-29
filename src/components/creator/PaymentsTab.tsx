@@ -2,6 +2,7 @@ import React from 'react';
 import { CreatorPayment, CreatorBankAccount } from './types';
 import { HashIcon } from './CreatorIcons';
 import { InfoHint } from '@/components/ui/InfoHint';
+import { useDebounce } from '@/hooks/useDebounce';
 
 interface PaymentsTabProps {
   showCreditsStoreView: boolean;
@@ -71,6 +72,18 @@ export function PaymentsTab({
   const [hideBalances, setHideBalances] = React.useState(false);
   const dialRef = React.useRef<SVGSVGElement | null>(null);
   const [isDraggingDial, setIsDraggingDial] = React.useState(false);
+  const [localInvoiceSearch, setLocalInvoiceSearch] = React.useState(invoiceSearchQuery);
+  const debouncedInvoiceSearch = useDebounce(localInvoiceSearch, 220);
+
+  React.useEffect(() => {
+    setLocalInvoiceSearch(invoiceSearchQuery);
+  }, [invoiceSearchQuery]);
+
+  React.useEffect(() => {
+    if (debouncedInvoiceSearch !== invoiceSearchQuery) {
+      setInvoiceSearchQuery(debouncedInvoiceSearch);
+    }
+  }, [debouncedInvoiceSearch, invoiceSearchQuery, setInvoiceSearchQuery]);
 
   const updateCreditsFromPointer = React.useCallback(
     (clientX: number, clientY: number, isDragMove: boolean) => {
@@ -846,8 +859,8 @@ export function PaymentsTab({
                     </svg>
                     <input
                       type="text"
-                      value={invoiceSearchQuery}
-                      onChange={(e) => setInvoiceSearchQuery(e.target.value)}
+                      value={localInvoiceSearch}
+                      onChange={(e) => setLocalInvoiceSearch(e.target.value)}
                       placeholder="Search payouts, brands, or invoice codes..."
                       style={{
                         width: '100%',

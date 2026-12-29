@@ -1,11 +1,14 @@
 // ============================================================================
 // TIA BACKEND - HEALTH & READINESS PROBE API ROUTE
-// Covers: #56 Health Checks, #57 Liveness & Readiness Probes, #61 Metrics,
-// #85 Failover, #91 Latency
+// Reports PostgreSQL, Redis, Circuit Breakers, Job Queue Depth, and p95 Latency.
 // ============================================================================
 
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/db/prisma';
+import { getCacheStats, pingRedis } from '@/lib/cache/redis';
+import { getCircuitBreakerSnapshot } from '@/lib/resilience/circuit-breaker';
+import { getLatencyReport } from '@/lib/observability/telemetry';
+import { getPendingJobCount } from '@/lib/queue/job-queue';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,8 +28,16 @@ export async function GET() {
   } catch (dbErr: any) {
     dbStatus = 'DISCONNECTED';
     dbError = dbErr.message;
-    console.error('Database Health Check Failed:', dbErr.message);
   }
+
+  const [redisPing, pendingJobs] = await Promise.all([
+    pingRedis(),
+    getPendingJobCount(),
+  ]);
+
+  const cacheStats = getCacheStats();
+  const latencyReport = getLatencyReport();
+  const circuitBreakers = getCircuitBreakerSnapshot();
 
   const isHealthy = dbStatus === 'CONNECTED';
   const totalDurationMs = Date.now() - start;
@@ -44,15 +55,31 @@ export async function GET() {
         latencyMs: dbLatencyMs,
         error: dbError,
       },
+      redis: {
+        mode: redisPing.mode,
+        connected: redisPing.connected,
+        latencyMs: redisPing.latencyMs,
+        cacheHits: cacheStats.hits,
+        cacheMisses: cacheStats.misses,
+      },
+      telemetry: {
+        overallP95Ms: latencyReport.overallP95Ms,
+        trackedRequests: latencyReport.totalTrackedRequests,
+        topRoutes: latencyReport.routes.slice(0, 5),
+      },
+      queue: {
+        pendingJobs,
+      },
+      circuitBreakers,
       memory: {
         heapUsedMb: Math.round(memory.heapUsed / 1024 / 1024),
         heapTotalMb: Math.round(memory.heapTotal / 1024 / 1024),
         rssMb: Math.round(memory.rss / 1024 / 1024),
       },
       services: {
-        smtp: 'CONFIGURED',
-        storage: process.env.STORAGE_PROVIDER || 'local',
-        redis: 'IN_MEMORY_FALLBACK',
+        smtp: process.env.RESEND_API_KEY || process.env.SMTP_HOST ? 'CONFIGURED' : 'LOCAL_FALLBACK',
+        storage: process.env.SUPABASE_SERVICE_ROLE_KEY ? 'supabase' : (process.env.STORAGE_PROVIDER || 'local'),
+        redis: redisPing.connected ? 'UPSTASH_REDIS_CONNECTED' : redisPing.mode,
       },
     },
   };
@@ -64,4 +91,3 @@ export async function GET() {
     },
   });
 }
-

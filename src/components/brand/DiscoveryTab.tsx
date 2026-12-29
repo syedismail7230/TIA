@@ -2,7 +2,8 @@
 // TIA BRAND DASHBOARD - CREATOR DISCOVERY TAB COMPONENT
 // ===================================================
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { useDebounce } from '@/hooks/useDebounce';
 import { SearchIcon } from '@/components/dashboard/icons';
 import { BlueCheckBadge } from '@/components/ui/blue-check-badge';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -27,6 +28,19 @@ export const DiscoveryTab: React.FC<DiscoveryTabProps> = ({
   setSelectedCreatorProfile,
   setShowCreateCampaignModal,
 }) => {
+  const [localSearch, setLocalSearch] = useState(discoverySearchQuery);
+  const debouncedSearch = useDebounce(localSearch, 220);
+
+  useEffect(() => {
+    setLocalSearch(discoverySearchQuery);
+  }, [discoverySearchQuery]);
+
+  useEffect(() => {
+    if (debouncedSearch !== discoverySearchQuery) {
+      setDiscoverySearchQuery(debouncedSearch);
+    }
+  }, [debouncedSearch, discoverySearchQuery, setDiscoverySearchQuery]);
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
       {/* Discovery Header & Filters */}
@@ -38,8 +52,8 @@ export const DiscoveryTab: React.FC<DiscoveryTabProps> = ({
           <input
             type="text"
             placeholder="Search by creator name, handle, or niche..."
-            value={discoverySearchQuery}
-            onChange={(e) => setDiscoverySearchQuery(e.target.value)}
+            value={localSearch}
+            onChange={(e) => setLocalSearch(e.target.value)}
             style={{
               width: '100%',
               padding: '9px 12px 9px 36px',

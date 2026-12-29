@@ -1,4 +1,5 @@
 import React from 'react';
+import { useDebounce } from '@/hooks/useDebounce';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Check, Heart, Search, Star } from 'lucide-react';
@@ -248,9 +249,44 @@ export function MarketplaceTab({
 }: MarketplaceTabProps) {
   const [savedCampaignIds, setSavedCampaignIds] = React.useState<Record<string, boolean>>({});
   const [detailInsightsTab, setDetailInsightsTab] = React.useState<'INSIGHTS' | 'TIMELINE'>('INSIGHTS');
+  const [localSearchInput, setLocalSearchInput] = React.useState(searchQuery);
+  const debouncedSearchInput = useDebounce(localSearchInput, 220);
+
+  React.useEffect(() => {
+    setLocalSearchInput(searchQuery);
+  }, [searchQuery]);
+
+  React.useEffect(() => {
+    if (debouncedSearchInput !== searchQuery) {
+      setSearchQuery(debouncedSearchInput);
+    }
+  }, [debouncedSearchInput, searchQuery, setSearchQuery]);
+
+  React.useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem('tia_saved_campaigns');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          setSavedCampaignIds(parsed);
+        }
+      }
+    } catch {
+      // Ignore storage failures
+    }
+  }, []);
+
   const toggleSavedCampaign = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    setSavedCampaignIds((prev) => ({ ...prev, [id]: !prev[id] }));
+    setSavedCampaignIds((prev) => {
+      const next = { ...prev, [id]: !prev[id] };
+      try {
+        window.localStorage.setItem('tia_saved_campaigns', JSON.stringify(next));
+      } catch {
+        // Ignore storage quota issues
+      }
+      return next;
+    });
   };
 
   const resolvedMatchContext: CreatorMatchContext = React.useMemo(
@@ -1431,8 +1467,8 @@ export function MarketplaceTab({
                   <input
                     type="text"
                     className="tia-search-input"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
+                    value={localSearchInput}
+                    onChange={(e) => setLocalSearchInput(e.target.value)}
                     placeholder="Search campaigns..."
                     style={{
                       width: '100%',
@@ -1449,10 +1485,13 @@ export function MarketplaceTab({
                       transition: 'all 0.15s ease',
                     }}
                   />
-                  {searchQuery && (
+                  {localSearchInput && (
                     <button
                       type="button"
-                      onClick={() => setSearchQuery('')}
+                      onClick={() => {
+                        setLocalSearchInput('');
+                        setSearchQuery('');
+                      }}
                       style={{
                         position: 'absolute',
                         right: '8px',

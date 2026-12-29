@@ -681,7 +681,7 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '18px' }}>
           <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none' }}>
-            <img src="/logo-cropped.png" alt="TIA Logo" style={{ height: '32px', width: 'auto' }} />
+            <img src="/logo-cropped.png" alt="TIA Logo" width={126} height={32} decoding="async" style={{ height: '32px', width: 'auto' }} />
           </Link>
           <div style={{ height: '24px', width: '1px', background: '#334155' }} />
           <div>

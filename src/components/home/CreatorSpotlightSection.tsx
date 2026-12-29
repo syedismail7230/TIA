@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { ArrowRightIcon, CheckIcon } from '@/components/ui/Icons';
 
 export const CreatorSpotlightSection: React.FC = () => {
@@ -34,9 +35,12 @@ export const CreatorSpotlightSection: React.FC = () => {
           alignItems: 'center',
           position: 'relative',
         }}>
-          <img
-            src="/influencer-home.png"
+          <Image
+            src="/influencer-home.webp"
             alt="TIA Creator"
+            width={1024}
+            height={1536}
+            loading="lazy"
             style={{
               width: '100%',
               maxWidth: '480px',

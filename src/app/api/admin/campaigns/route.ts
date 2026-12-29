@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { requireAdminSession } from '@/lib/auth/admin-guard';
 import prisma from '@/lib/db/prisma';
 import { logAuditEvent } from '@/lib/audit/logger';
+import { cacheInvalidatePrefix } from '@/lib/cache/redis';
 import {
   CURRENCY_SYMBOLS,
   MARKETPLACE_CATALOG_ORG_ID,
@@ -269,6 +270,8 @@ export async function POST(request: Request): Promise<NextResponse> {
       metadata: { title, budget: budgetMinor, currency: cleanCurrency },
     }).catch(() => {});
 
+    await cacheInvalidatePrefix('campaigns:');
+
     return NextResponse.json(
       { success: true, campaign: serializeAdminCampaignRow(campaign) },
       { status: 201 }
@@ -472,6 +475,8 @@ export async function PATCH(request: Request): Promise<NextResponse> {
       },
     }).catch(() => {});
 
+    await cacheInvalidatePrefix('campaigns:');
+
     return NextResponse.json({ success: true, campaign: serializeAdminCampaignRow(updated) });
   } catch (error: any) {
     console.error('Admin campaigns PATCH error:', error);
@@ -492,6 +497,7 @@ export async function DELETE(request: Request): Promise<NextResponse> {
     }
 
     await prisma.campaign.delete({ where: { id } });
+    await cacheInvalidatePrefix('campaigns:');
 
     await logAuditEvent({
       userId: auth.user!.id,

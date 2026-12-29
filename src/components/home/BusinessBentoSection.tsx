@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import {
   ArrowRightIcon,
   CheckIcon,
@@ -165,9 +166,12 @@ export const BusinessBentoSection: React.FC = () => {
               </div>
 
               {/* Business Director Image */}
-              <img
-                src="/home-business.png"
+              <Image
+                src="/home-business.webp"
                 alt="Brand Marketing Director"
+                width={1536}
+                height={1024}
+                loading="lazy"
                 className="bento-discovery-img"
                 style={{
                   position: 'absolute',
@@ -373,9 +377,12 @@ export const BusinessBentoSection: React.FC = () => {
             </div>
 
             <div style={{ marginTop: '20px', display: 'flex', justifyContent: 'center', overflow: 'hidden' }}>
-              <img
-                src="/home-community.png"
+              <Image
+                src="/home-community.webp"
                 alt="Brand Community Network"
+                width={1536}
+                height={1024}
+                loading="lazy"
                 style={{
                   width: '100%',
                   height: '210px',

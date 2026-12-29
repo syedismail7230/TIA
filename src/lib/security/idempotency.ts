@@ -5,6 +5,7 @@
 
 import prisma from '@/lib/db/prisma';
 import { logger } from '@/lib/logger/logger';
+import { cacheGet, cacheSet } from '@/lib/cache/redis';
 
 export interface IdempotencyRecord {
   key: string;
@@ -59,7 +60,14 @@ export class IdempotencyEngine {
    * Checks if an operation with this idempotency key has already completed.
    */
   static async getCompletedOperation(key: string): Promise<any | null> {
-    // 1. Check in-memory fast cache
+    // 1. Check Redis distributed cache for multi-instance statelessness
+    const redisHit = await cacheGet<any>(`idem:${key}`);
+    if (redisHit) {
+      logger.info(`[Idempotency] Distributed cache hit for key: ${key}`);
+      return redisHit;
+    }
+
+    // 2. Check in-memory fast cache
     const cached = memoryIdempotencyStore.get(key);
     if (cached && Date.now() - cached.createdAt < IDEMPOTENCY_TTL_MS) {
       logger.info(`[Idempotency] Fast-cache hit for key: ${key}`);
@@ -114,5 +122,6 @@ export class IdempotencyEngine {
       response,
       createdAt: Date.now(),
     });
+    void cacheSet(`idem:${key}`, response, Math.floor(IDEMPOTENCY_TTL_MS / 1000));
   }
 }

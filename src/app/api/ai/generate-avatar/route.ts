@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth/session';
 import { enforceRateLimit, getClientIp, RATE_LIMIT_TIERS } from '@/lib/security/rate-limiter';
+import { fetchWithTimeout } from '@/lib/http/fetch-with-timeout';
+import { circuitBreakers } from '@/lib/resilience/circuit-breaker';
 
 const REPLICATE_API_TOKEN = process.env.REPLICATE_API_TOKEN;
 const COLAB_AI_URL = process.env.COLAB_AI_URL || process.env.NEXT_PUBLIC_AI_BACKEND_URL;
@@ -59,17 +61,24 @@ export async function POST(req: NextRequest) {
     if (COLAB_AI_URL) {
       try {
         const colabEndpoint = COLAB_AI_URL.replace(/\/$/, '') + '/api/face-swap';
-        const colabRes = await fetch(colabEndpoint, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Bypass-Tunnel-Reminder': 'true', // For localtunnel
-          },
-          body: JSON.stringify({
-            user_image: image,
-            creator_name: creatorName,
-          }),
-        });
+        const colabRes = await circuitBreakers.aiAvatar.execute((signal) =>
+          fetchWithTimeout(
+            colabEndpoint,
+            {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Bypass-Tunnel-Reminder': 'true', // For localtunnel
+              },
+              body: JSON.stringify({
+                user_image: image,
+                creator_name: creatorName,
+              }),
+              signal,
+            },
+            15000
+          )
+        );
 
         if (colabRes.ok) {
           const colabData = await colabRes.json();
@@ -94,21 +103,28 @@ export async function POST(req: NextRequest) {
       const generatedVariations = await Promise.all(
         BLAZER_TEMPLATES.map(async (tmpl) => {
           try {
-            const res = await fetch('https://api.replicate.com/v1/predictions', {
-              method: 'POST',
-              headers: {
-                'Authorization': `Bearer ${REPLICATE_API_TOKEN}`,
-                'Content-Type': 'application/json',
-                'Prefer': 'wait',
-              },
-              body: JSON.stringify({
-                version: '9a4298548422074c3f57258c5d544497314ae4112df80d116f0d2109e843d20d', // lucataco/faceswap
-                input: {
-                  target: tmpl.targetUrl,
-                  swap_image: image,
+            const res = await circuitBreakers.aiAvatar.execute((signal) =>
+              fetchWithTimeout(
+                'https://api.replicate.com/v1/predictions',
+                {
+                  method: 'POST',
+                  headers: {
+                    'Authorization': `Bearer ${REPLICATE_API_TOKEN}`,
+                    'Content-Type': 'application/json',
+                    'Prefer': 'wait',
+                  },
+                  body: JSON.stringify({
+                    version: '9a4298548422074c3f57258c5d544497314ae4112df80d116f0d2109e843d20d', // lucataco/faceswap
+                    input: {
+                      target: tmpl.targetUrl,
+                      swap_image: image,
+                    },
+                  }),
+                  signal,
                 },
-              }),
-            });
+                15000
+              )
+            );
 
             const data = await res.json();
 

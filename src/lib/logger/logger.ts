@@ -1,13 +1,17 @@
 // ===================================================
 // TIA BACKEND - PRODUCTION STRUCTURED LOGGER
-// Structured JSON Logging with Context & Correlation
+// Structured JSON Logging with OpenTelemetry Trace Correlation
 // ===================================================
+
+import { trace } from '@opentelemetry/api';
 
 export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
 
 export interface LogContext {
   userId?: string;
   requestId?: string;
+  traceId?: string;
+  spanId?: string;
   route?: string;
   method?: string;
   statusCode?: number;
@@ -21,11 +25,16 @@ class Logger {
   private isProduction = process.env.NODE_ENV === 'production';
 
   private formatMessage(level: LogLevel, message: string, context?: LogContext): string {
-    const entry = {
+    const activeSpan = trace.getActiveSpan();
+    const spanCtx = activeSpan?.spanContext();
+
+    const entry: Record<string, any> = {
       timestamp: new Date().toISOString(),
       level: level.toUpperCase(),
+      service: 'tia-web',
       message,
       environment: process.env.NODE_ENV || 'development',
+      ...(spanCtx?.traceId ? { traceId: spanCtx.traceId, spanId: spanCtx.spanId } : {}),
       ...context,
     };
 
@@ -41,12 +50,11 @@ class Logger {
       return JSON.stringify(entry);
     }
 
-    // Colorized developer-friendly output for local development
     const colorMap: Record<LogLevel, string> = {
-      debug: '\x1b[36m', // Cyan
-      info: '\x1b[32m',  // Green
-      warn: '\x1b[33m',  // Yellow
-      error: '\x1b[31m', // Red
+      debug: '\x1b[36m',
+      info: '\x1b[32m',
+      warn: '\x1b[33m',
+      error: '\x1b[31m',
     };
     const reset = '\x1b[0m';
     const color = colorMap[level] || '';

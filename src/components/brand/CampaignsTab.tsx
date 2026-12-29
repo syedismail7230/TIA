@@ -2,7 +2,8 @@
 // TIA BRAND DASHBOARD - CAMPAIGNS TAB COMPONENT
 // ===================================================
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { useDebounce } from '@/hooks/useDebounce';
 import { BrandCampaign, BrandTabType } from './types';
 import { CheckIcon, SearchIcon } from '@/components/dashboard/icons';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -24,6 +25,19 @@ export const CampaignsTab: React.FC<CampaignsTabProps> = ({
   setCampaignStatusFilter,
   handleTabChange,
 }) => {
+  const [localSearch, setLocalSearch] = useState(campaignSearchQuery);
+  const debouncedSearch = useDebounce(localSearch, 220);
+
+  useEffect(() => {
+    setLocalSearch(campaignSearchQuery);
+  }, [campaignSearchQuery]);
+
+  useEffect(() => {
+    if (debouncedSearch !== campaignSearchQuery) {
+      setCampaignSearchQuery(debouncedSearch);
+    }
+  }, [debouncedSearch, campaignSearchQuery, setCampaignSearchQuery]);
+
   const filteredCampaigns = campaigns.filter((c) => {
     const matchesSearch =
       c.title.toLowerCase().includes(campaignSearchQuery.toLowerCase()) ||
@@ -95,8 +109,8 @@ export const CampaignsTab: React.FC<CampaignsTabProps> = ({
           <input
             type="text"
             placeholder="Search campaigns by title, category, or objective..."
-            value={campaignSearchQuery}
-            onChange={(e) => setCampaignSearchQuery(e.target.value)}
+            value={localSearch}
+            onChange={(e) => setLocalSearch(e.target.value)}
             style={{
               width: '100%',
               padding: '9px 12px 9px 36px',

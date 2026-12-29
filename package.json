@@ -11,14 +11,16 @@
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
-    "test": "tsx --test tests/unit/backend-quality.test.ts tests/unit/auth.service.test.ts tests/unit/otp.service.test.ts tests/unit/payment.service.test.ts tests/unit/submission.service.test.ts tests/unit/contract.service.test.ts tests/unit/invoice.service.test.ts tests/unit/circumvention.test.ts tests/unit/finance.test.ts tests/unit/scoring.test.ts tests/scoring-engine.test.ts"
+    "test": "tsx --test tests/unit/backend-quality.test.ts tests/unit/auth.service.test.ts tests/unit/otp.service.test.ts tests/unit/payment.service.test.ts tests/unit/submission.service.test.ts tests/unit/contract.service.test.ts tests/unit/invoice.service.test.ts tests/unit/circumvention.test.ts tests/unit/finance.test.ts tests/unit/scoring.test.ts tests/scoring-engine.test.ts tests/integration/api-production-readiness.test.ts"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.12.3",
     "@mediapipe/selfie_segmentation": "^0.1.1675465747",
+    "@opentelemetry/api": "^1.10.0",
     "@prisma/client": "^5.19.1",
     "@supabase/ssr": "^0.12.4",
     "@supabase/supabase-js": "^2.112.3",
+    "argon2": "^0.45.3",
     "bcryptjs": "^2.4.3",
     "clsx": "^2.1.1",
     "firebase": "^12.18.0",

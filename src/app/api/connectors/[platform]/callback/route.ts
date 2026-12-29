@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { getSocialConnector } from '@/lib/connectors/social';
 import prisma from '@/lib/db/prisma';
 import { getCurrentUser, setSessionCookie } from '@/lib/auth/session';
-import bcrypt from 'bcryptjs';
+import { hashPassword } from '@/lib/auth/password';
 
 export const dynamic = 'force-dynamic';
 
@@ -192,7 +192,7 @@ export async function GET(
     if (!user) {
       // Create new user for social OAuth SSO
       const randomPassword = `Oauth_${Date.now()}_${Math.random().toString(36).substring(2)}`;
-      const passwordHash = await bcrypt.hash(randomPassword, 10);
+      const passwordHash = await hashPassword(randomPassword);
 
       user = await prisma.user.create({
         data: {

@@ -1,3 +1,5 @@
+import { fetchWithTimeout } from '@/lib/http/fetch-with-timeout';
+import { circuitBreakers } from '@/lib/resilience/circuit-breaker';
 import type { OAuthProvider } from '@clerk/shared/types';
 import { getClerkOAuthToken, SocialTokenError } from './clerk-tokens';
 import {
@@ -49,10 +51,18 @@ async function fetchJsonSafe<T>(
   url: string,
   init: RequestInit = {}
 ): Promise<{ ok: boolean; status: number; data: T | null; rawText: string }> {
-  const response = await fetch(url, {
-    ...init,
-    cache: 'no-store',
-  });
+  const breaker = url.includes('googleapis.com') ? circuitBreakers.youtubeApi : circuitBreakers.metaApi;
+  const response = await breaker.execute((signal) =>
+    fetchWithTimeout(
+      url,
+      {
+        ...init,
+        signal,
+        cache: 'no-store',
+      },
+      9000
+    )
+  );
   const rawText = await response.text();
   let data: T | null = null;
   try {

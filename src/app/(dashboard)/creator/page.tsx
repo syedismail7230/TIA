@@ -1974,7 +1974,7 @@ function CreatorPortalContent() {
           setSocialAccounts(DEMO_SOCIAL_ACCOUNTS);
           setApplyCredits(1);
           setHashesLoaded(true);
-          setCustomAvatarUrl('/profile.png');
+          setCustomAvatarUrl('/profile.webp');
           setBankAccount(DEMO_BANK);
           setBankForm({
             accountHolderName: DEMO_BANK.accountHolderName,

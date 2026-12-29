@@ -1,3 +1,5 @@
+import { buildPaginationMeta, parsePaginationParams } from '@/lib/api/pagination';
+import { withApiObservability } from '@/lib/observability/telemetry';
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/db/prisma';
 import { getCurrentUser } from '@/lib/auth/session';
@@ -9,14 +11,18 @@ import {
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export async function GET(request: Request) {
+  return withApiObservability('GET /api/collabs', request, async () => {
   try {
     const user = await getCurrentUser({ minimal: true });
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const [rows, hashSummary] = await Promise.all([
+    const { searchParams } = new URL(request.url);
+    const paginationParams = parsePaginationParams(searchParams, { defaultLimit: 50, maxLimit: 100 });
+
+    const [rows, total, hashSummary] = await Promise.all([
       prisma.creatorCollabThread.findMany({
         where: { userId: user.id },
         include: {
@@ -25,13 +31,17 @@ export async function GET() {
           },
         },
         orderBy: { updatedAt: 'desc' },
+        skip: paginationParams.skip,
+        take: paginationParams.limit,
       }),
+      prisma.creatorCollabThread.count({ where: { userId: user.id } }),
       getCreatorHashSummary(user.id),
     ]);
 
     return NextResponse.json({
       success: true,
       threads: rows.map(serializeCollabThread),
+      pagination: buildPaginationMeta(paginationParams.page, paginationParams.limit, total),
       hashSummary: {
         availableHashes: hashSummary.availableHashes,
         totalCredited: hashSummary.totalCredited,
@@ -45,6 +55,7 @@ export async function GET() {
       { status: 500 }
     );
   }
+  });
 }
 
 export async function POST(request: Request) {
