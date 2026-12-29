@@ -667,198 +667,251 @@ export function AdminDashboardView({ initialUser }: AdminDashboardViewProps) {
         </div>
       )}
 
+      <style>{`
+        .tia-admin-nav-btn {
+          background-color: #FFFFFF;
+          border: 1px solid #E2E8F0;
+          color: #334155;
+          transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .tia-admin-nav-btn:hover {
+          background-color: #EFF6FF;
+          border-color: #93C5FD;
+          color: #0052FF;
+          transform: translateY(-1px);
+        }
+        .tia-admin-nav-btn-active {
+          background-color: #0052FF;
+          border: 1px solid #0052FF;
+          color: #FFFFFF;
+          box-shadow: 0 4px 12px rgba(0, 82, 255, 0.22);
+        }
+        .tia-admin-refresh-btn:hover {
+          border-color: #0052FF !important;
+          color: #0052FF !important;
+          background-color: #EFF6FF !important;
+        }
+        .tia-admin-signout-btn:hover {
+          background-color: #FEE2E2 !important;
+          border-color: #FCA5A5 !important;
+        }
+      `}</style>
+
       {/* TOP COMMAND BAR */}
       <header style={{
-        background: '#0B0F19',
-        borderBottom: '1px solid #1E293B',
-        padding: '14px 28px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
+        background: '#FFFFFF',
+        borderBottom: '1px solid #E2E8F0',
+        boxShadow: '0 1px 3px rgba(15, 23, 42, 0.03)',
         position: 'sticky',
         top: 0,
         zIndex: 50,
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '18px' }}>
-          <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none' }}>
-            <img src="/logo-cropped.png" alt="TIA Logo" width={126} height={32} decoding="async" style={{ height: '32px', width: 'auto' }} />
-          </Link>
-          <div style={{ height: '24px', width: '1px', background: '#334155' }} />
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontSize: '13px', fontWeight: 800, color: '#FFFFFF', letterSpacing: '0.04em' }}>
-                GOVERNANCE &amp; COMMAND CENTER
-              </span>
-              <span style={{
-                fontSize: '10px',
-                fontWeight: 700,
-                background: '#1E3A8A',
-                color: '#60A5FA',
-                padding: '2px 8px',
-                borderRadius: '9999px',
-                border: '1px solid #2563EB',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '4px'
-              }}>
-                <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#60A5FA', animation: 'pulse 1.5s infinite' }} />
-                LIVE PRODUCTION
-              </span>
-            </div>
-            <div style={{ fontSize: '11px', color: '#94A3B8' }}>
-              The Influencer&apos;s Agency • Full Relational Control &amp; Settlement System
+        <div style={{
+          maxWidth: '1600px',
+          margin: '0 auto',
+          padding: '12px clamp(16px, 3vw, 28px)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '16px',
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px', minWidth: 0 }}>
+            <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none', flexShrink: 0 }}>
+              <img src="/logo-cropped.png" alt="TIA Logo" width={126} height={32} decoding="async" style={{ height: '32px', width: 'auto' }} />
+            </Link>
+            <div style={{ height: '24px', width: '1px', background: '#E2E8F0', flexShrink: 0 }} />
+            <div style={{ minWidth: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                <span style={{ fontSize: '13px', fontWeight: 800, color: '#0F172A', letterSpacing: '0.03em' }}>
+                  GOVERNANCE &amp; COMMAND CENTER
+                </span>
+                <span style={{
+                  fontSize: '10px',
+                  fontWeight: 700,
+                  background: '#EFF6FF',
+                  color: '#0052FF',
+                  padding: '2px 8px',
+                  borderRadius: '9999px',
+                  border: '1px solid #BFDBFE',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px'
+                }}>
+                  <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#0052FF', animation: 'pulse 1.5s infinite' }} />
+                  LIVE PRODUCTION
+                </span>
+              </div>
+              <div style={{ fontSize: '11px', color: '#64748B', marginTop: '2px' }}>
+                The Influencer&apos;s Agency • Full Relational Control &amp; Settlement System
+              </div>
             </div>
           </div>
-        </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <div className="admin-pooler-badge" style={{
-            background: 'rgba(255, 255, 255, 0.05)',
-            border: '1px solid rgba(255, 255, 255, 0.1)',
-            borderRadius: '10px',
-            padding: '6px 12px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            fontSize: '12px',
-            color: '#E2E8F0',
-          }}>
-            <ShieldCheck size={14} color="#10B981" />
-            <span>Supabase Pooler: <strong>Connected</strong></span>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <div className="admin-user-details" style={{ textAlign: 'right' }}>
-              <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#FFFFFF' }}>{initialUser.name || 'TIA Administrator'}</div>
-              <div style={{ fontSize: '11px', color: '#38BDF8', fontWeight: 600 }}>{initialUser.role}</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexShrink: 0 }}>
+            <div className="admin-pooler-badge" style={{
+              background: '#ECFDF5',
+              border: '1px solid #A7F3D0',
+              borderRadius: '10px',
+              padding: '6px 12px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '7px',
+              fontSize: '12px',
+              color: '#065F46',
+            }}>
+              <ShieldCheck size={14} color="#059669" />
+              <span>Supabase Pooler: <strong>Connected</strong></span>
             </div>
-            <button
-              onClick={handleLogout}
-              style={{
-                background: 'rgba(239, 68, 68, 0.1)',
-                border: '1px solid rgba(239, 68, 68, 0.3)',
-                color: '#F87171',
-                padding: '7px 12px',
-                borderRadius: '8px',
-                fontSize: '12px',
-                fontWeight: 600,
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                cursor: 'pointer',
-              }}
-            >
-              <LogOut size={14} />
-              <span>Sign Out</span>
-            </button>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <div className="admin-user-details" style={{ textAlign: 'right' }}>
+                <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#0F172A' }}>{initialUser.name || 'TIA Administrator'}</div>
+                <div style={{ fontSize: '11px', color: '#0052FF', fontWeight: 700 }}>{initialUser.role}</div>
+              </div>
+              <button
+                onClick={handleLogout}
+                className="tia-admin-signout-btn"
+                style={{
+                  background: '#FEF2F2',
+                  border: '1px solid #FECACA',
+                  color: '#DC2626',
+                  padding: '8px 13px',
+                  borderRadius: '10px',
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  cursor: 'pointer',
+                  transition: 'all 0.15s ease',
+                }}
+              >
+                <LogOut size={14} />
+                <span>Sign Out</span>
+              </button>
+            </div>
           </div>
         </div>
       </header>
 
-      {/* SECONDARY NAVIGATION BAR */}
-      <nav style={{
-        background: '#FFFFFF',
-        borderBottom: '1px solid #E2E8F0',
-        padding: '0 28px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        overflowX: 'auto',
-      }}>
-        <div style={{ display: 'flex', gap: '4px' }}>
-          {[
-            { id: 'OVERVIEW', label: 'Platform Pulse', icon: Activity },
-            { id: 'USERS', label: 'Users', icon: Users, count: overview?.stats?.userCount },
-            { id: 'CREATORS', label: 'Verified Creators', icon: Sparkles, count: overview?.stats?.creatorCount },
-            { id: 'ORGS', label: 'Brands & Orgs', icon: Building2, count: overview?.stats?.orgCount },
-            { id: 'CAMPAIGNS', label: 'Campaigns', icon: Briefcase, count: overview?.stats?.campaignCount },
-            { id: 'BRAND_INQUIRIES', label: 'Brand Requests', icon: Building2, count: brandInquiries.filter((i) => i.status === 'NEW').length },
-            { id: 'COLLABS', label: 'Messages & Approvals', icon: MessageSquare, count: collabThreads.filter((t) => (t.unreadByAdmin || 0) > 0 || !t.adminBidAllowed || (t.milestoneStage === 3 && !t.workApprovedByAdmin)).length },
-            { id: 'FINANCIALS', label: 'Protection & Financials', icon: CreditCard },
-            { id: 'DISPUTES', label: 'Disputes & Governance', icon: Scale, count: overview?.stats?.disputeCount, badgeColor: '#EF4444' },
-            { id: 'MODERATION', label: 'Moderation Queue', icon: ShieldAlert, count: overview?.stats?.flaggedCount, badgeColor: '#F59E0B' },
-            { id: 'SOCIAL_QUEUE', label: 'Bio Verification Queue', icon: ShieldCheck, count: socialPendingCount, badgeColor: '#F59E0B' },
-            { id: 'AUDIT', label: 'System Audit Log', icon: FileText },
-          ].map((item) => {
-            const Icon = item.icon;
-            const active = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => {
-                  setActiveTab(item.id as any);
-                  setSearchTerm('');
-                  setStatusFilter('ALL');
-                  setRoleFilter('ALL');
-                }}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  borderBottom: active ? '3px solid #0052FF' : '3px solid transparent',
-                  padding: '16px 14px',
-                  fontSize: '13px',
-                  fontWeight: active ? 700 : 600,
-                  color: active ? '#0052FF' : '#64748B',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  cursor: 'pointer',
-                  transition: 'all 0.15s ease',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                <Icon size={16} color={active ? '#0052FF' : '#64748B'} />
-                <span>{item.label}</span>
-                {item.count !== undefined && item.count !== null && item.count > 0 && (
-                  <span style={{
-                    fontSize: '11px',
-                    fontWeight: 700,
-                    background: item.badgeColor || '#EFF6FF',
-                    color: item.badgeColor ? '#FFFFFF' : '#0052FF',
-                    padding: '1px 6px',
-                    borderRadius: '9999px',
-                  }}>
-                    {item.count}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
+      {/* SECONDARY BUTTON NAVIGATION */}
+      <nav
+        aria-label="Admin sections"
+        style={{
+          background: '#F8FAFC',
+          borderBottom: '1px solid #E2E8F0',
+        }}
+      >
+        <div style={{
+          maxWidth: '1600px',
+          margin: '0 auto',
+          padding: '12px clamp(16px, 3vw, 28px)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: '10px',
+        }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', flex: '1 1 auto' }}>
+            {[
+              { id: 'OVERVIEW', label: 'Platform Pulse', icon: Activity },
+              { id: 'USERS', label: 'Users', icon: Users, count: overview?.stats?.userCount },
+              { id: 'CREATORS', label: 'Verified Creators', icon: Sparkles, count: overview?.stats?.creatorCount },
+              { id: 'ORGS', label: 'Brands & Orgs', icon: Building2, count: overview?.stats?.orgCount },
+              { id: 'CAMPAIGNS', label: 'Campaigns', icon: Briefcase, count: overview?.stats?.campaignCount },
+              { id: 'BRAND_INQUIRIES', label: 'Brand Requests', icon: Building2, count: brandInquiries.filter((i) => i.status === 'NEW').length },
+              { id: 'COLLABS', label: 'Messages & Approvals', icon: MessageSquare, count: collabThreads.filter((t) => (t.unreadByAdmin || 0) > 0 || !t.adminBidAllowed || (t.milestoneStage === 3 && !t.workApprovedByAdmin)).length },
+              { id: 'FINANCIALS', label: 'Protection & Financials', icon: CreditCard },
+              { id: 'DISPUTES', label: 'Disputes & Governance', icon: Scale, count: overview?.stats?.disputeCount, badgeColor: '#EF4444' },
+              { id: 'MODERATION', label: 'Moderation Queue', icon: ShieldAlert, count: overview?.stats?.flaggedCount, badgeColor: '#F59E0B' },
+              { id: 'SOCIAL_QUEUE', label: 'Bio Verification Queue', icon: ShieldCheck, count: socialPendingCount, badgeColor: '#F59E0B' },
+              { id: 'AUDIT', label: 'System Audit Log', icon: FileText },
+            ].map((item) => {
+              const Icon = item.icon;
+              const active = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveTab(item.id as any);
+                    setSearchTerm('');
+                    setStatusFilter('ALL');
+                    setRoleFilter('ALL');
+                  }}
+                  className={active ? 'tia-admin-nav-btn-active' : 'tia-admin-nav-btn'}
+                  style={{
+                    borderRadius: '10px',
+                    padding: '8px 13px',
+                    fontSize: '12.5px',
+                    fontWeight: active ? 700 : 600,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '7px',
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  <Icon size={15} color={active ? '#FFFFFF' : '#64748B'} />
+                  <span>{item.label}</span>
+                  {item.count !== undefined && item.count !== null && item.count > 0 && (
+                    <span style={{
+                      fontSize: '11px',
+                      fontWeight: 800,
+                      background: active
+                        ? 'rgba(255, 255, 255, 0.22)'
+                        : (item.badgeColor || '#EFF6FF'),
+                      color: active
+                        ? '#FFFFFF'
+                        : (item.badgeColor ? '#FFFFFF' : '#0052FF'),
+                      padding: '1px 7px',
+                      borderRadius: '9999px',
+                    }}>
+                      {item.count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <button
-            onClick={() => {
-              if (activeTab === 'OVERVIEW') fetchOverview();
-              if (activeTab === 'USERS') fetchUsers();
-              if (activeTab === 'CREATORS') fetchCreators();
-              if (activeTab === 'ORGS') fetchOrgs();
-              if (activeTab === 'CAMPAIGNS') fetchCampaigns();
-              if (activeTab === 'BRAND_INQUIRIES') fetchBrandInquiries();
-              if (activeTab === 'FINANCIALS') fetchTransactions();
-              if (activeTab === 'DISPUTES') fetchDisputes();
-              if (activeTab === 'MODERATION') fetchModeration();
-              if (activeTab === 'SOCIAL_QUEUE') fetchSocialQueue('PENDING');
-              if (activeTab === 'AUDIT') fetchAuditLogs();
-              showToast('Data refreshed');
-            }}
-            style={{
-              background: '#F1F5F9',
-              border: '1px solid #CBD5E1',
-              borderRadius: '8px',
-              padding: '7px 12px',
-              fontSize: '12px',
-              fontWeight: 600,
-              color: '#475569',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              cursor: 'pointer',
-            }}
-          >
-            <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
-            <span>Refresh</span>
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginLeft: 'auto', flexShrink: 0 }}>
+            <button
+              type="button"
+              className="tia-admin-refresh-btn"
+              onClick={() => {
+                if (activeTab === 'OVERVIEW') fetchOverview();
+                if (activeTab === 'USERS') fetchUsers();
+                if (activeTab === 'CREATORS') fetchCreators();
+                if (activeTab === 'ORGS') fetchOrgs();
+                if (activeTab === 'CAMPAIGNS') fetchCampaigns();
+                if (activeTab === 'BRAND_INQUIRIES') fetchBrandInquiries();
+                if (activeTab === 'FINANCIALS') fetchTransactions();
+                if (activeTab === 'DISPUTES') fetchDisputes();
+                if (activeTab === 'MODERATION') fetchModeration();
+                if (activeTab === 'SOCIAL_QUEUE') fetchSocialQueue('PENDING');
+                if (activeTab === 'AUDIT') fetchAuditLogs();
+                showToast('Data refreshed');
+              }}
+              style={{
+                background: '#FFFFFF',
+                border: '1px solid #CBD5E1',
+                borderRadius: '10px',
+                padding: '8px 14px',
+                fontSize: '12.5px',
+                fontWeight: 700,
+                color: '#334155',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                cursor: 'pointer',
+                transition: 'all 0.15s ease',
+              }}
+            >
+              <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
+              <span>Refresh</span>
+            </button>
+          </div>
         </div>
       </nav>
 
