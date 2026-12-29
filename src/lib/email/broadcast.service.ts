@@ -4,7 +4,10 @@
 // ============================================================================
 
 import { Resend } from 'resend';
+import fs from 'fs';
+import path from 'path';
 import prisma from '@/lib/db/prisma';
+import { sendLiveEmail } from '@/lib/email/resend';
 import { renderPlatformEmail } from '@/lib/email/templates';
 import { logger } from '@/lib/logger/logger';
 
@@ -53,8 +56,27 @@ const APP_BASE_URL =
     ? process.env.NEXT_PUBLIC_APP_URL
     : 'https://www.theinfluencers.agency';
 
+function readEnvWithFileFallback(key: string): string {
+  const direct = process.env[key];
+  if (direct && direct.trim()) return direct.trim();
+
+  try {
+    const envPath = path.join(process.cwd(), '.env');
+    if (fs.existsSync(envPath)) {
+      const content = fs.readFileSync(envPath, 'utf-8');
+      const regex = new RegExp(`^${key}=(.*)$`, 'm');
+      const match = content.match(regex);
+      if (match && match[1]) {
+        return match[1].trim().replace(/^["']|["']$/g, '');
+      }
+    }
+  } catch {}
+
+  return '';
+}
+
 export function getResendApiKey(): string {
-  return (process.env.RESEND_API_KEY || '').trim();
+  return readEnvWithFileFallback('RESEND_API_KEY');
 }
 
 export function isResendBroadcastConfigured(): boolean {
@@ -63,14 +85,14 @@ export function isResendBroadcastConfigured(): boolean {
 
 export function getBroadcastFromAddress(): string {
   return (
-    process.env.RESEND_BROADCAST_FROM ||
-    process.env.SMTP_FROM ||
+    readEnvWithFileFallback('RESEND_BROADCAST_FROM') ||
+    readEnvWithFileFallback('SMTP_FROM') ||
     "The Influencer's Agency <noreply@theinfluencers.agency>"
   ).trim();
 }
 
 export function getBroadcastReplyTo(): string {
-  return (process.env.RESEND_REPLY_TO || 'support@theinfluencers.agency').trim();
+  return (readEnvWithFileFallback('RESEND_REPLY_TO') || 'support@theinfluencers.agency').trim();
 }
 
 function getResendClient(): Resend | null {
@@ -412,42 +434,67 @@ async function syncRecipientsToResendSegment(
 export async function sendOrScheduleResendBroadcast(input: ComposeBroadcastInput): Promise<{
   success: boolean;
   mode: 'TEST_EMAIL' | 'BROADCAST_SENT' | 'BROADCAST_SCHEDULED';
+  provider?: 'resend' | 'smtp';
   broadcastId?: string;
   recipientCount: number;
   segment: BroadcastSegmentKey;
 }> {
   const resend = getResendClient();
-  if (!resend) {
-    throw new Error(
-      'RESEND_API_KEY is not configured. Add RESEND_API_KEY to your environment variables to send Resend broadcasts.'
-    );
-  }
-
   const from = getBroadcastFromAddress();
   const replyTo = getBroadcastReplyTo();
 
   if (input.sendTestToEmail) {
     const testEmail = input.sendTestToEmail.toLowerCase().trim();
     const html = renderBroadcastEmailHtml(input, { testRecipientEmail: testEmail });
-    const sent = await resend.emails.send({
+
+    if (resend) {
+      const sent = await resend.emails.send({
+        from,
+        to: [testEmail],
+        replyTo,
+        subject: `[TEST] ${input.subject}`,
+        html,
+      });
+
+      if (!sent.error && sent.data?.id) {
+        return {
+          success: true,
+          mode: 'TEST_EMAIL',
+          provider: 'resend',
+          broadcastId: sent.data.id,
+          recipientCount: 1,
+          segment: input.segment,
+        };
+      }
+      logger.warn('Resend test email failed, trying SMTP fallback', { error: sent.error?.message });
+    }
+
+    const fallback = await sendLiveEmail({
+      to: testEmail,
       from,
-      to: [testEmail],
       replyTo,
       subject: `[TEST] ${input.subject}`,
       html,
     });
 
-    if (sent.error || !sent.data?.id) {
-      throw new Error(sent.error?.message || 'Resend rejected test email');
+    if (!fallback?.success) {
+      throw new Error(fallback?.error || 'Unable to deliver test email.');
     }
 
     return {
       success: true,
       mode: 'TEST_EMAIL',
-      broadcastId: sent.data.id,
+      provider: (fallback.provider as 'resend' | 'smtp') || 'smtp',
+      broadcastId: fallback.messageId || 'smtp_test',
       recipientCount: 1,
       segment: input.segment,
     };
+  }
+
+  if (!resend) {
+    throw new Error(
+      'RESEND_API_KEY is not configured on this server. Add RESEND_API_KEY in Vercel Environment Variables and redeploy.'
+    );
   }
 
   const recipients = await getSegmentRecipients(input.segment);

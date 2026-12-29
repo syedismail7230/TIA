@@ -124,7 +124,9 @@ export function BroadcastsTab({ showToast }: BroadcastsTabProps) {
       }
 
       if (isTest) {
-        showToast(`Test email sent to ${testEmail.trim()} via Resend`);
+        showToast(
+          `Test email sent to ${testEmail.trim()} via ${data.provider === 'resend' ? 'Resend' : 'SMTP fallback'}`
+        );
       } else {
         showToast(`Broadcast sent via Resend to ${data.recipientCount} subscriber(s)!`);
         setSubject('');
@@ -194,6 +196,31 @@ export function BroadcastsTab({ showToast }: BroadcastsTabProps) {
           </button>
         </div>
       </div>
+
+      {/* Missing RESEND_API_KEY Warning Banner */}
+      {!loading && !resendConfigured && (
+        <div
+          style={{
+            backgroundColor: '#FFFBEB',
+            border: '1px solid #FDE68A',
+            borderRadius: '14px',
+            padding: '14px 18px',
+            display: 'flex',
+            alignItems: 'flex-start',
+            gap: '10px',
+            color: '#92400E',
+            fontSize: '13px',
+            lineHeight: 1.55,
+          }}
+        >
+          <ShieldAlert size={18} color="#D97706" style={{ flexShrink: 0, marginTop: '2px' }} />
+          <div>
+            <strong>Resend API key not active on this server:</strong> Add <code>RESEND_API_KEY</code> in{' '}
+            <strong>Vercel → Settings → Environment Variables</strong> and redeploy to send Resend Audience Broadcasts.{' '}
+            <strong>Send Test Email</strong> still works right now via email fallback.
+          </div>
+        </div>
+      )}
 
       {/* Audience Summary Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '14px' }}>
@@ -386,20 +413,21 @@ export function BroadcastsTab({ showToast }: BroadcastsTabProps) {
               />
               <button
                 type="button"
-                disabled={sending || !resendConfigured}
+                disabled={sending}
                 onClick={() => void handleSend(true)}
                 style={{
                   padding: '9px 14px',
                   borderRadius: '10px',
-                  backgroundColor: '#F8FAFC',
+                  backgroundColor: '#FFFFFF',
                   border: '1px solid #CBD5E1',
                   fontSize: '12.5px',
                   fontWeight: 700,
-                  color: '#334155',
-                  cursor: sending || !resendConfigured ? 'not-allowed' : 'pointer',
+                  color: '#0F172A',
+                  cursor: sending ? 'wait' : 'pointer',
+                  opacity: sending ? 0.7 : 1,
                 }}
               >
-                Send Test Email
+                {sending ? 'Sending...' : 'Send Test Email'}
               </button>
               <button
                 type="button"
@@ -425,7 +453,7 @@ export function BroadcastsTab({ showToast }: BroadcastsTabProps) {
 
             <button
               type="button"
-              disabled={sending || !resendConfigured}
+              disabled={sending}
               onClick={() => void handleSend(false)}
               style={{
                 width: '100%',
@@ -436,12 +464,13 @@ export function BroadcastsTab({ showToast }: BroadcastsTabProps) {
                 padding: '12px 18px',
                 borderRadius: '12px',
                 border: 'none',
-                backgroundColor: resendConfigured ? '#0052FF' : '#94A3B8',
+                backgroundColor: '#0052FF',
                 color: '#FFFFFF',
                 fontSize: '13.5px',
                 fontWeight: 700,
-                cursor: sending || !resendConfigured ? 'not-allowed' : 'pointer',
-                boxShadow: resendConfigured ? '0 8px 20px rgba(0, 82, 255, 0.22)' : 'none',
+                cursor: sending ? 'wait' : 'pointer',
+                opacity: sending ? 0.75 : 1,
+                boxShadow: '0 8px 20px rgba(0, 82, 255, 0.22)',
               }}
             >
               <Send size={15} />
