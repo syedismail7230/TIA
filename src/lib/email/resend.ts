@@ -83,16 +83,16 @@ export async function sendLiveEmail(params: SendEmailParams) {
   }
 
   // 2. Fallback: Resend API if configured
-  const resendKey = getEnvVar('RESEND_API_KEY');
+  const resendKey = getEnvVar('RESEND_API_KEY').replace(/[\r\n\0\s]+/g, '');
   if (resendKey) {
     try {
       const resend = new Resend(resendKey);
       const resendResponse = await resend.emails.send({
-        from: fromAddress,
+        from: fromAddress.replace(/[\r\n\0]+/g, ' ').trim(),
         to: Array.isArray(targetRecipient) ? targetRecipient : [targetRecipient],
-        subject: params.subject,
+        subject: params.subject.replace(/[\r\n\0]+/g, ' ').trim(),
         html: params.html,
-        replyTo: params.replyTo || 'support@theinfluencers.agency',
+        replyTo: (params.replyTo || 'support@theinfluencers.agency').replace(/[\r\n\0]+/g, ' ').trim(),
       });
 
       console.log('Resend Fallback Email Dispatched:', resendResponse);

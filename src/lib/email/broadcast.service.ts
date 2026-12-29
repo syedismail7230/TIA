@@ -51,9 +51,10 @@ const SEGMENT_NAMES: Record<BroadcastSegmentKey, string> = {
   NEWSLETTER: 'TIA - Intelligence Newsletter',
 };
 
+const rawAppUrl = (process.env.NEXT_PUBLIC_APP_URL || '').replace(/[\r\n\0\s]+/g, '').replace(/\/+$/, '');
 const APP_BASE_URL =
-  process.env.NEXT_PUBLIC_APP_URL && !process.env.NEXT_PUBLIC_APP_URL.includes('localhost')
-    ? process.env.NEXT_PUBLIC_APP_URL
+  rawAppUrl && !rawAppUrl.includes('localhost')
+    ? rawAppUrl
     : 'https://www.theinfluencers.agency';
 
 function readEnvWithFileFallback(key: string): string {
@@ -75,8 +76,12 @@ function readEnvWithFileFallback(key: string): string {
   return '';
 }
 
+function sanitizeHeaderValue(value: string): string {
+  return value.replace(/[\r\n\0]+/g, ' ').trim();
+}
+
 export function getResendApiKey(): string {
-  return readEnvWithFileFallback('RESEND_API_KEY');
+  return readEnvWithFileFallback('RESEND_API_KEY').replace(/[\r\n\0\s]+/g, '');
 }
 
 export function isResendBroadcastConfigured(): boolean {
@@ -84,15 +89,17 @@ export function isResendBroadcastConfigured(): boolean {
 }
 
 export function getBroadcastFromAddress(): string {
-  return (
+  return sanitizeHeaderValue(
     readEnvWithFileFallback('RESEND_BROADCAST_FROM') ||
-    readEnvWithFileFallback('SMTP_FROM') ||
-    "The Influencer's Agency <noreply@theinfluencers.agency>"
-  ).trim();
+      readEnvWithFileFallback('SMTP_FROM') ||
+      "The Influencer's Agency <noreply@theinfluencers.agency>"
+  );
 }
 
 export function getBroadcastReplyTo(): string {
-  return (readEnvWithFileFallback('RESEND_REPLY_TO') || 'support@theinfluencers.agency').trim();
+  return sanitizeHeaderValue(
+    readEnvWithFileFallback('RESEND_REPLY_TO') || 'support@theinfluencers.agency'
+  );
 }
 
 function getResendClient(): Resend | null {
@@ -445,9 +452,10 @@ export async function sendOrScheduleResendBroadcast(input: ComposeBroadcastInput
   const resend = getResendClient();
   const from = getBroadcastFromAddress();
   const replyTo = getBroadcastReplyTo();
+  const cleanSubject = sanitizeHeaderValue(input.subject);
 
   if (input.sendTestToEmail) {
-    const testEmail = input.sendTestToEmail.toLowerCase().trim();
+    const testEmail = sanitizeHeaderValue(input.sendTestToEmail.toLowerCase());
     const html = renderBroadcastEmailHtml(input, { testRecipientEmail: testEmail });
 
     if (resend) {
@@ -455,7 +463,7 @@ export async function sendOrScheduleResendBroadcast(input: ComposeBroadcastInput
         from,
         to: [testEmail],
         replyTo,
-        subject: `[TEST] ${input.subject}`,
+        subject: `[TEST] ${cleanSubject}`,
         html,
       });
 
@@ -564,13 +572,16 @@ export async function sendOrScheduleResendBroadcast(input: ComposeBroadcastInput
     for (let i = 0; i < recipients.length; i += BATCH_LIMIT) {
       const chunk = recipients.slice(i, i + BATCH_LIMIT);
       const batchPayload = chunk.map((recipient) => {
-        const unsubUrl = `${APP_BASE_URL}/api/newsletter/unsubscribe?email=${encodeURIComponent(recipient.email)}`;
+        const cleanEmail = sanitizeHeaderValue(recipient.email.toLowerCase());
+        const unsubUrl = sanitizeHeaderValue(
+          `${APP_BASE_URL}/api/newsletter/unsubscribe?email=${encodeURIComponent(cleanEmail)}`
+        );
         return {
           from,
-          to: [recipient.email],
+          to: [cleanEmail],
           replyTo,
-          subject: input.subject.trim(),
-          html: renderBroadcastEmailHtml(input, { testRecipientEmail: recipient.email }),
+          subject: cleanSubject,
+          html: renderBroadcastEmailHtml(input, { testRecipientEmail: cleanEmail }),
           headers: {
             'List-Unsubscribe': `<${unsubUrl}>`,
             'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
