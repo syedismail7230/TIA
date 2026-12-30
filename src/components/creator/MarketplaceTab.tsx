@@ -3132,33 +3132,6 @@ export function MarketplaceTab({
 
                         <button
                           type="button"
-                          onClick={(e) => openMessageBrandModal(camp, e)}
-                          aria-label={hasVerifiedSocialAccount ? 'Message Brand' : 'Verify social account to message brand'}
-                          title={
-                            hasVerifiedSocialAccount
-                              ? 'Message Brand directly'
-                              : 'Connect & verify at least one social media account to message brands'
-                          }
-                          style={{
-                            width: '42px',
-                            height: '42px',
-                            borderRadius: '11px',
-                            border: hasVerifiedSocialAccount ? '1px solid #BFDBFE' : '1px solid #E2E8F0',
-                            backgroundColor: hasVerifiedSocialAccount ? '#EFF6FF' : '#F8FAFC',
-                            color: hasVerifiedSocialAccount ? '#0052FF' : '#94A3B8',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            cursor: 'pointer',
-                            flexShrink: 0,
-                            transition: 'all 0.15s ease',
-                          }}
-                        >
-                          {hasVerifiedSocialAccount ? <MessageSquare size={16} /> : <Lock size={15} />}
-                        </button>
-
-                        <button
-                          type="button"
                           onClick={(e) => toggleSavedCampaign(camp.id, e)}
                           aria-label={isSaved ? 'Remove bookmark' : 'Bookmark campaign'}
                           title={isSaved ? 'Saved' : 'Save campaign'}
