@@ -7,9 +7,9 @@ import crypto from 'crypto';
 import { circuitBreakers } from '@/lib/resilience/circuit-breaker';
 
 const isProd = process.env.NODE_ENV === 'production';
-const key_id = process.env.RAZORPAY_KEY_ID || process.env.VITE_RAZORPAY_KEY_ID || (isProd ? '' : 'rzp_test_mock_key');
-const key_secret = process.env.RAZORPAY_KEY_SECRET || (isProd ? '' : 'test_mock_secret_key_tia_2026');
-const webhook_secret = process.env.RAZORPAY_WEBHOOK_SECRET || (isProd ? '' : 'test_mock_webhook_secret_2026');
+const key_id = (process.env.RAZORPAY_KEY_ID || process.env.VITE_RAZORPAY_KEY_ID || (isProd ? '' : 'rzp_test_mock_key')).trim();
+const key_secret = (process.env.RAZORPAY_KEY_SECRET || (isProd ? '' : 'test_mock_secret_key_tia_2026')).trim();
+const webhook_secret = (process.env.RAZORPAY_WEBHOOK_SECRET || (isProd ? '' : 'test_mock_webhook_secret_2026')).trim();
 
 if (isProd && (!key_secret || !webhook_secret)) {
   console.error('[CRITICAL] Missing RAZORPAY_KEY_SECRET or RAZORPAY_WEBHOOK_SECRET in production environment!');
