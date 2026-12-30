@@ -334,7 +334,7 @@ export function evaluateCampaignMatch(
   const isEligible = platformMet && hasMinimumFollowers && hasMinimumReach && hasMinimumFit;
 
   // 5. Creator Scale & Follower Tier Alignment Score (0–98)
-  let tierScore = 15;
+  let tierScore = Math.max(4, Math.round(Math.pow(Math.min(1, MIN_ELIGIBLE_FOLLOWERS / requiredFollowers), 0.38) * 38));
   if (hasAnyConnected) {
     if (hasMinimumFollowers && hasMinimumReach) {
       const ratio = totalFollowers / Math.max(requiredFollowers, MIN_ELIGIBLE_FOLLOWERS);
@@ -349,26 +349,31 @@ export function evaluateCampaignMatch(
     }
   }
 
-  // Weighted Match Score — scaled logically by eligibility requirements so sub-threshold accounts don't show inflated match scores
-  const rawMatch = Math.round(
-    engScore * 0.28 + nicheScore * 0.26 + geoScore * 0.16 + slaScore * 0.1 + tierScore * 0.2
-  );
-  let computedMatch = rawMatch;
-  if (!hasAnyConnected) {
-    computedMatch = Math.min(44, rawMatch);
-  } else if (!platformMet) {
-    computedMatch = clamp(Math.round(rawMatch * 0.42), 6, 32);
-  } else if (!hasMinimumFollowers || !hasMinimumReach) {
-    const volumeProgress = Math.min(1, followerCloseness * 0.7 + reachCloseness * 0.3);
-    computedMatch = clamp(
-      Math.round(rawMatch * (0.2 + 0.65 * Math.sqrt(volumeProgress))),
-      6,
-      68
-    );
-  } else if (!hasMinimumFit) {
-    computedMatch = clamp(Math.min(rawMatch, 64), 32, 64);
-  }
-  const matchPct = clamp(computedMatch, 0, 99);
+  // Dynamic 5-Factor Composite Score (0–99) reflecting Scale, Platform, Niche, Geo/Lang, and Engagement
+  const volRatio = Math.min(1, followerCloseness * 0.65 + reachCloseness * 0.35);
+  const subThresholdScaleCurve = Math.pow(volRatio, 0.28);
+  const scalePts = hasAnyConnected
+    ? hasMinimumFollowers && hasMinimumReach
+      ? Math.round(25 + ((tierScore - 60) / 38) * 10)
+      : Math.max(1, Math.round(subThresholdScaleCurve * 34))
+    : Math.round(Math.pow(Math.min(1, MIN_ELIGIBLE_FOLLOWERS / requiredFollowers), 0.38) * 14);
+  const platformPts = platformMet
+    ? hasMinimumFollowers && hasMinimumReach
+      ? 14 + (slaScore >= 75 ? 4 : 2)
+      : 10 + Math.round(subThresholdScaleCurve * 6)
+    : !hasAnyConnected
+    ? 4 + (requiredPlatforms.length >= 2 ? 2 : 0)
+    : 2;
+  const nichePts = Math.round((nicheScore / 100) * 22);
+  const geoPts = Math.round((geoScore / 100) * 15);
+  const engPts = Math.round((engScore / 100) * 10);
+
+  const rawComposite = scalePts + platformPts + nichePts + geoPts + engPts;
+  const matchPct = isEligible
+    ? clamp(rawComposite, 70, 99)
+    : !hasAnyConnected
+    ? clamp(rawComposite, 6, 44)
+    : clamp(rawComposite, 8, 69);
   const topPct = Math.max(2, 100 - matchPct);
 
   // Closeness Score (0–100): ranks closest achievable campaigns when creator isn't eligible yet

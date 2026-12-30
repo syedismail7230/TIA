@@ -472,12 +472,17 @@ test('all 277 campaigns produce logical scale-gated scores and actionable eligib
   const sorted = sortCampaignsForHighestMatch(INITIAL_CAMPAIGNS, map, [], true);
   const firstResult = map[sorted[0].id];
 
-  // Small sub-1K account should show realistic scale-gated score instead of inflated 59%+
+  // Small sub-1K account should show realistic dynamic fit: higher for closest 1K India IG brief (~35-55%) than huge/foreign campaigns (< 25%)
   assert.equal(firstResult.isEligible, false);
   assert.equal(firstResult.isClosestMatch, true);
-  assert.ok(firstResult.matchPct < 30);
+  assert.ok(firstResult.matchPct >= 35 && firstResult.matchPct <= 55);
   assert.ok(firstResult.engScore < 50);
   assert.ok(firstResult.tierScore <= 10);
+
+  const millionCamp = INITIAL_CAMPAIGNS.find((c) => (c.minFollowers ?? 0) >= 1000000 && c.countryCode !== 'IN');
+  if (millionCamp) {
+    assert.ok(firstResult.matchPct - map[millionCamp.id].matchPct >= 14);
+  }
   assert.equal(firstResult.eligibilityChecks.length, 4);
   assert.equal(firstResult.eligibilityChecks.find((c) => c.key === 'fit')?.actionTab, 'settings');
   assert.equal(firstResult.eligibilityChecks.find((c) => c.key === 'followers')?.actionTab, 'social-media');
