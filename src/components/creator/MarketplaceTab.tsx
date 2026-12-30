@@ -357,6 +357,36 @@ export function MarketplaceTab({
   const getMatchForCampaign = (camp: any): CampaignMatchAnalysis =>
     resolvedMatchMap[camp.id] || evaluateCampaignMatch(camp, resolvedMatchContext);
 
+  const hasConnectedSocialForMatch = React.useMemo(
+    () =>
+      socialAccounts.some(
+        (a) => a.connected || String(a.connectionStatus || '').toUpperCase() === 'CONNECTED'
+      ),
+    [socialAccounts]
+  );
+
+  const spotlightHighlightId = React.useMemo(() => {
+    if (!hasConnectedSocialForMatch) return null;
+    const unapplied = filteredCampaigns.filter((c) => !isCampaignApplied(c));
+    if (unapplied.length === 0) return null;
+    const explicitBest = unapplied.find((c) => resolvedMatchMap[c.id]?.isBestMatch);
+    if (explicitBest) return explicitBest.id;
+    let topCamp = unapplied[0];
+    let topMatch = resolvedMatchMap[topCamp.id] || evaluateCampaignMatch(topCamp, resolvedMatchContext);
+    for (let i = 1; i < unapplied.length; i++) {
+      const candidate = unapplied[i];
+      const m = resolvedMatchMap[candidate.id] || evaluateCampaignMatch(candidate, resolvedMatchContext);
+      if (
+        (m.isEligible && !topMatch.isEligible) ||
+        (m.isEligible === topMatch.isEligible && m.matchPct > topMatch.matchPct)
+      ) {
+        topCamp = candidate;
+        topMatch = m;
+      }
+    }
+    return topCamp.id;
+  }, [hasConnectedSocialForMatch, filteredCampaigns, isCampaignApplied, resolvedMatchMap, resolvedMatchContext]);
+
   const cleanHandle = (creatorHandle || displayName || 'creator').replace(/^@+/, '');
 
   const renderProfileRanksAndApplyWidget = () => {
@@ -2693,11 +2723,8 @@ export function MarketplaceTab({
                     .filter(Boolean);
                   const cardMatch = getMatchForCampaign(camp);
                   const alreadyApplied = isCampaignApplied(camp);
-                  const hasConnectedSocialForMatch = socialAccounts.some(
-                    (a) => a.connected || String(a.connectionStatus || '').toUpperCase() === 'CONNECTED'
-                  );
                   const isCardBestMatch =
-                    hasConnectedSocialForMatch && !alreadyApplied && Boolean(cardMatch.isBestMatch);
+                    hasConnectedSocialForMatch && !alreadyApplied && camp.id === spotlightHighlightId;
                   const cardVisuals = getAnonymousCampaignVisuals(String(camp.id || cleanBrandName));
 
                   const cardElement = (
@@ -2787,7 +2814,7 @@ export function MarketplaceTab({
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="#4338CA" stroke="#4338CA" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                               <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
                             </svg>
-                            <span>Best Match</span>
+                            <span>{cardMatch.isBestMatch ? 'Best Match' : 'Top Match'}</span>
                           </div>
                         )}
                       </div>
