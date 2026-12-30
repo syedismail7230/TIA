@@ -2,8 +2,8 @@ import prisma from '@/lib/db/prisma';
 import { INITIAL_CAMPAIGNS, type CampaignItem } from '@/data/campaigns-data';
 
 export const MARKETPLACE_CATALOG_ORG_ID = 'org-tia-marketplace-catalog';
-const SEED_AUDIT_ACTION = 'SYSTEM_MARKETPLACE_SEED_V3';
-const SEED_AUDIT_ENTITY = 'marketplace-v3';
+const SEED_AUDIT_ACTION = 'SYSTEM_MARKETPLACE_SEED_V4';
+const SEED_AUDIT_ENTITY = 'marketplace-v4';
 
 export const CURRENCY_SYMBOLS: Record<string, string> = {
   INR: '₹',
@@ -148,54 +148,44 @@ export async function ensureMarketplaceCatalogSeeded(): Promise<void> {
         },
       });
 
-      // Upsert calibrated 77 marketplace campaigns idempotently
-      for (const camp of INITIAL_CAMPAIGNS) {
-        const majorPayout = parseNumericPayout(camp.payoutAmount);
-        const minorBudget = Math.max(0, majorPayout * 100);
-        const metaJson = buildTargetDemographicsPayload(camp);
-        const primaryCat = camp.categories?.[0] || 'Lifestyle';
+      // Insert only missing catalog campaigns idempotently so admin edits on existing campaigns are preserved
+      const existingRows = await prisma.campaign.findMany({
+        select: { id: true },
+      });
+      const existingIdSet = new Set(existingRows.map((row) => row.id));
+      const missingCampaigns = INITIAL_CAMPAIGNS.filter((c) => !existingIdSet.has(c.id));
 
-        await prisma.campaign.upsert({
-          where: { id: camp.id },
-          create: {
-            id: camp.id,
-            organizationId: MARKETPLACE_CATALOG_ORG_ID,
-            title: camp.title,
-            description: camp.description,
-            objective: camp.commercialType === 'COMMISSION' ? 'CONVERSIONS' : 'AWARENESS',
-            category: primaryCat,
-            status: 'PUBLISHED',
-            budget: minorBudget,
-            currency: camp.currencyCode || 'INR',
-            targetGeographies: JSON.stringify([camp.country]),
-            targetDemographics: metaJson,
-            targetInterests: JSON.stringify(camp.categories || [primaryCat]),
-            requiredPlatforms: JSON.stringify(camp.socials || ['INSTAGRAM']),
-            deliverables: JSON.stringify(
-              String(camp.deliverablesSummary || '')
-                .split('•')
-                .map((s) => s.trim())
-                .filter(Boolean)
-            ),
-            visibility: 'PUBLIC',
-          },
-          update: {
-            title: camp.title,
-            description: camp.description,
-            category: primaryCat,
-            budget: minorBudget,
-            currency: camp.currencyCode || 'INR',
-            targetGeographies: JSON.stringify([camp.country]),
-            targetDemographics: metaJson,
-            targetInterests: JSON.stringify(camp.categories || [primaryCat]),
-            requiredPlatforms: JSON.stringify(camp.socials || ['INSTAGRAM']),
-            deliverables: JSON.stringify(
-              String(camp.deliverablesSummary || '')
-                .split('•')
-                .map((s) => s.trim())
-                .filter(Boolean)
-            ),
-          },
+      if (missingCampaigns.length > 0) {
+        await prisma.campaign.createMany({
+          data: missingCampaigns.map((camp) => {
+            const majorPayout = parseNumericPayout(camp.payoutAmount);
+            const minorBudget = Math.max(0, majorPayout * 100);
+            const metaJson = buildTargetDemographicsPayload(camp);
+            const primaryCat = camp.categories?.[0] || 'Lifestyle';
+            return {
+              id: camp.id,
+              organizationId: MARKETPLACE_CATALOG_ORG_ID,
+              title: camp.title,
+              description: camp.description,
+              objective: camp.commercialType === 'COMMISSION' ? 'CONVERSIONS' : 'AWARENESS',
+              category: primaryCat,
+              status: 'PUBLISHED',
+              budget: minorBudget,
+              currency: camp.currencyCode || 'INR',
+              targetGeographies: JSON.stringify([camp.country]),
+              targetDemographics: metaJson,
+              targetInterests: JSON.stringify(camp.categories || [primaryCat]),
+              requiredPlatforms: JSON.stringify(camp.socials || ['INSTAGRAM']),
+              deliverables: JSON.stringify(
+                String(camp.deliverablesSummary || '')
+                  .split('•')
+                  .map((s) => s.trim())
+                  .filter(Boolean)
+              ),
+              visibility: 'PUBLIC',
+            };
+          }),
+          skipDuplicates: true,
         });
       }
 

@@ -1,3 +1,5 @@
+import { MARKET_EXPANSION_CAMPAIGNS } from './campaigns-market-expansion';
+
 export interface CampaignScopeItem {
   title: string;
   detail: string;
@@ -5826,5 +5828,6 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     ],
     "minFollowers": 2500,
     "minReach": 12000
-  }
+  },
+  ...MARKET_EXPANSION_CAMPAIGNS,
 ];

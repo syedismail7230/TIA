@@ -34,8 +34,8 @@ export async function GET(request: Request) {
       const marketplaceMode = searchParams.get('marketplace') === '1';
 
       const paginationParams = parsePaginationParams(searchParams, {
-        defaultLimit: marketplaceMode ? 100 : 20,
-        maxLimit: 100,
+        defaultLimit: marketplaceMode ? 300 : 20,
+        maxLimit: marketplaceMode ? 500 : 100,
       });
 
       const scopeKey = marketplaceMode

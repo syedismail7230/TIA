@@ -318,3 +318,104 @@ test('applying to Best Match highlights the next eligible opportunity and moves 
   // Already applied campaign appears immediately in second position
   assert.equal(afterApplySorted[1].id, firstBest.id);
 });
+
+test('catalog covers 177+ campaigns across 1K to 1M+ creator follower tiers with logical tier & closest matching', () => {
+  assert.ok(INITIAL_CAMPAIGNS.length >= 177);
+  const followersList = INITIAL_CAMPAIGNS.map((c) => Number(c.minFollowers) || 0);
+  assert.ok(followersList.some((f) => f === 1000));
+  assert.ok(followersList.some((f) => f >= 100000 && f < 500000));
+  assert.ok(followersList.some((f) => f >= 1000000));
+
+  // 1. Disconnected creator: least follower/amount campaign shows first, followed by top flagship campaigns
+  const disconnected: CreatorMatchContext = {
+    socialAccounts: [],
+    primaryNiches: [],
+    country: 'India',
+    languages: 'English',
+  };
+  const disconnectedMap = evaluateCampaignBatch(INITIAL_CAMPAIGNS, disconnected, 10);
+  const disconnectedSorted = sortCampaignsForHighestMatch(
+    INITIAL_CAMPAIGNS,
+    disconnectedMap,
+    [],
+    false
+  );
+  assert.equal(disconnectedMap[disconnectedSorted[0].id].requiredFollowers, 1000);
+  assert.ok(
+    (disconnectedSorted[1].eligibilityRate ?? 0) + (disconnectedSorted[1].acceptanceChance ?? 0) >= 165
+  );
+
+  // 2. Connected creator below minimums (0 eligible): Closest Match highlighted & sorted first
+  const subMinCreator: CreatorMatchContext = {
+    socialAccounts: [
+      {
+        platform: 'INSTAGRAM',
+        username: 'starter_ig',
+        audienceSize: 750,
+        monthlyReach: 3800,
+        engagementRate: 6.5,
+        connected: true,
+      },
+    ],
+    primaryNiches: ['Food', 'Lifestyle'],
+    country: 'India',
+    languages: 'English, Hindi',
+    hasVerifiedAccount: true,
+  };
+  const subMinMap = evaluateCampaignBatch(INITIAL_CAMPAIGNS, subMinCreator, 10);
+  const subMinSorted = sortCampaignsForHighestMatch(INITIAL_CAMPAIGNS, subMinMap, [], true);
+  assert.equal(subMinMap[subMinSorted[0].id].isEligible, false);
+  assert.equal(subMinMap[subMinSorted[0].id].isClosestMatch, true);
+  assert.equal(subMinMap[subMinSorted[0].id].requiredFollowers, 1000);
+  assert.ok(subMinMap[subMinSorted[0].id].eligibilitySummary.startsWith('Closest match'));
+
+  // 3. Connected 1.5K Nano creator: eligible on 1K+ IG campaigns with clear eligibility breakdown
+  const nanoCreator: CreatorMatchContext = {
+    socialAccounts: [
+      {
+        platform: 'INSTAGRAM',
+        username: 'nano_1500',
+        audienceSize: 1500,
+        monthlyReach: 7500,
+        engagementRate: 7.2,
+        connected: true,
+      },
+    ],
+    primaryNiches: ['Food', 'Lifestyle'],
+    country: 'India',
+    languages: 'English, Hindi',
+    hasVerifiedAccount: true,
+    reputationScore: 92,
+  };
+  const nanoMap = evaluateCampaignBatch(INITIAL_CAMPAIGNS, nanoCreator, 10);
+  const nanoSorted = sortCampaignsForHighestMatch(INITIAL_CAMPAIGNS, nanoMap, [], true);
+  const nanoTop = nanoMap[nanoSorted[0].id];
+  assert.equal(nanoTop.isEligible, true);
+  assert.equal(nanoTop.isBestMatch, true);
+  assert.equal(nanoTop.eligibilityChecks.every((chk) => chk.passed), true);
+  assert.ok(nanoTop.eligibilitySummary.startsWith('Eligible'));
+
+  // 4. Connected 1.5M Mega creator: aligns naturally with high-tier flagship campaigns
+  const megaCreator: CreatorMatchContext = {
+    socialAccounts: [
+      {
+        platform: 'YOUTUBE',
+        username: 'mega_yt_1500k',
+        audienceSize: 1500000,
+        monthlyReach: 6800000,
+        engagementRate: 6.4,
+        connected: true,
+      },
+    ],
+    primaryNiches: ['Technology', 'Lifestyle'],
+    country: 'India',
+    languages: 'English, Hindi',
+    hasVerifiedAccount: true,
+    reputationScore: 98,
+  };
+  const megaMap = evaluateCampaignBatch(INITIAL_CAMPAIGNS, megaCreator, 10);
+  const megaSorted = sortCampaignsForHighestMatch(INITIAL_CAMPAIGNS, megaMap, [], true);
+  assert.equal(megaMap[megaSorted[0].id].isEligible, true);
+  assert.equal(megaMap[megaSorted[0].id].isBestMatch, true);
+  assert.ok(megaMap[megaSorted[0].id].requiredFollowers >= 100000);
+});

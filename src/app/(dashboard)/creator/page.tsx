@@ -2216,9 +2216,18 @@ function CreatorPortalContent() {
     return true;
   });
 
+  const hasConnectedSocialsForMatch = socialAccounts.some(
+    (a) => a.connected || String(a.connectionStatus || '').toUpperCase() === 'CONNECTED'
+  );
+
   const filteredCampaigns =
     sortBy === 'success_rate'
-      ? sortCampaignsForHighestMatch(matchingBaseCampaigns, campaignMatchMap, appliedCampaignIds)
+      ? sortCampaignsForHighestMatch(
+          matchingBaseCampaigns,
+          campaignMatchMap,
+          appliedCampaignIds,
+          hasConnectedSocialsForMatch
+        )
       : [...matchingBaseCampaigns].sort((a, b) => {
           if (sortBy === 'payout_high') {
             const numA = parseInt(a.payoutAmount.replace(/[^0-9]/g, ''), 10) || 0;

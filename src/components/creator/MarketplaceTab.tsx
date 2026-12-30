@@ -371,6 +371,8 @@ export function MarketplaceTab({
     if (unapplied.length === 0) return null;
     const explicitBest = unapplied.find((c) => resolvedMatchMap[c.id]?.isBestMatch);
     if (explicitBest) return explicitBest.id;
+    const explicitClosest = unapplied.find((c) => resolvedMatchMap[c.id]?.isClosestMatch);
+    if (explicitClosest) return explicitClosest.id;
     let topCamp = unapplied[0];
     let topMatch = resolvedMatchMap[topCamp.id] || evaluateCampaignMatch(topCamp, resolvedMatchContext);
     for (let i = 1; i < unapplied.length; i++) {
@@ -378,7 +380,10 @@ export function MarketplaceTab({
       const m = resolvedMatchMap[candidate.id] || evaluateCampaignMatch(candidate, resolvedMatchContext);
       if (
         (m.isEligible && !topMatch.isEligible) ||
-        (m.isEligible === topMatch.isEligible && m.matchPct > topMatch.matchPct)
+        (m.isEligible === topMatch.isEligible && (m.closenessScore ?? 0) > (topMatch.closenessScore ?? 0)) ||
+        (m.isEligible === topMatch.isEligible &&
+          (m.closenessScore ?? 0) === (topMatch.closenessScore ?? 0) &&
+          m.matchPct > topMatch.matchPct)
       ) {
         topCamp = candidate;
         topMatch = m;
@@ -443,6 +448,10 @@ export function MarketplaceTab({
                   ) : match.isEligible ? (
                     <span style={{ fontSize: '10.5px', fontWeight: 700, color: '#166534', backgroundColor: '#DCFCE7', padding: '2px 8px', borderRadius: '9999px' }}>
                       {matchPct >= 75 ? `Top ${topPct}%` : 'Eligible'}
+                    </span>
+                  ) : match.isClosestMatch ? (
+                    <span style={{ fontSize: '10.5px', fontWeight: 700, color: '#1D4ED8', backgroundColor: '#DBEAFE', padding: '2px 8px', borderRadius: '9999px' }}>
+                      Closest Match
                     </span>
                   ) : (
                     <span style={{ fontSize: '10.5px', fontWeight: 700, color: '#475569', backgroundColor: '#F1F5F9', padding: '2px 8px', borderRadius: '9999px' }}>
@@ -565,9 +574,9 @@ export function MarketplaceTab({
                       )}
                     </svg>
                     <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-                      <span style={{ fontSize: '18px', fontWeight: 800, color: match.isEligible ? '#0F172A' : '#DC2626', lineHeight: 1 }}>{matchPct}%</span>
-                      <span style={{ fontSize: '8.5px', fontWeight: 700, color: match.isEligible ? '#64748B' : '#DC2626', marginTop: '2px' }}>
-                        {match.isEligible ? 'MATCH' : 'UNFIT'}
+                      <span style={{ fontSize: '18px', fontWeight: 800, color: match.isEligible ? '#0F172A' : '#334155', lineHeight: 1 }}>{matchPct}%</span>
+                      <span style={{ fontSize: '8.5px', fontWeight: 700, color: match.isEligible ? '#059669' : '#64748B', marginTop: '2px' }}>
+                        {match.isEligible ? 'ELIGIBLE' : match.isClosestMatch ? 'CLOSEST' : 'FIT'}
                       </span>
                     </div>
                   </div>
@@ -589,8 +598,8 @@ export function MarketplaceTab({
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px', marginBottom: '12px' }}>
                 <div style={{ backgroundColor: '#F8FAFC', borderRadius: '14px', padding: '12px 14px', border: '1px solid #F1F5F9' }}>
                   <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 500 }}>Match Score</div>
-                  <div style={{ fontSize: '20px', fontWeight: 700, color: match.isEligible ? '#0F172A' : '#DC2626', marginTop: '2px', lineHeight: 1.1 }}>{matchPct}%</div>
-                  <div style={{ fontSize: '10.5px', color: match.isEligible ? '#059669' : '#DC2626', fontWeight: 600, marginTop: '3px' }}>{match.standingNote}</div>
+                  <div style={{ fontSize: '20px', fontWeight: 700, color: match.isEligible ? '#0F172A' : '#334155', marginTop: '2px', lineHeight: 1.1 }}>{matchPct}%</div>
+                  <div style={{ fontSize: '10.5px', color: match.isEligible ? '#059669' : '#2563EB', fontWeight: 600, marginTop: '3px' }}>{match.standingNote}</div>
                 </div>
                 <div style={{ backgroundColor: '#F8FAFC', borderRadius: '14px', padding: '12px 14px', border: '1px solid #F1F5F9' }}>
                   <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 500 }}>Engagement</div>
@@ -664,6 +673,31 @@ export function MarketplaceTab({
             </span>
           </div>
 
+          {/* Logical Eligibility Breakdown Checklist */}
+          {Array.isArray(match.eligibilityChecks) && match.eligibilityChecks.length > 0 && (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '6px', paddingTop: '10px', borderTop: '1px solid #F1F5F9', marginBottom: '8px' }}>
+              {match.eligibilityChecks.map((chk) => (
+                <div
+                  key={chk.key}
+                  style={{
+                    backgroundColor: chk.passed ? '#F0FDF4' : '#F8FAFC',
+                    border: chk.passed ? '1px solid #BBF7D0' : '1px solid #E2E8F0',
+                    borderRadius: '8px',
+                    padding: '6px 8px',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '10px', fontWeight: 700, color: chk.passed ? '#166534' : '#475569' }}>
+                    <span>{chk.passed ? '✓' : '•'}</span>
+                    <span>{chk.label}</span>
+                  </div>
+                  <div style={{ fontSize: '10.5px', fontWeight: 600, color: '#0F172A', marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {chk.detail}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
           {/* Footnote */}
           <div style={{ paddingTop: '8px', borderTop: '1px solid #F1F5F9', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: match.isEligible ? '#059669' : '#475569', fontWeight: 600 }}>
             {match.isEligible ? (
@@ -677,13 +711,7 @@ export function MarketplaceTab({
                 <line x1="12" y1="8" x2="12.01" y2="8" />
               </svg>
             )}
-            <span>
-              {match.isEligible
-                ? match.isOpenTrackEligible && !match.hasConnectedMetrics
-                  ? 'Open Creator Track — connect socials to boost score'
-                  : 'Strong fit with campaign target requirements'
-                : `${match.ineligibleReason || `Preferred: ${formatCompactMetric(match.requiredFollowers)}+ followers`} — open for applications`}
-            </span>
+            <span>{match.eligibilitySummary || (match.isEligible ? 'All eligibility criteria matched' : `${match.ineligibleReason} — open for applications`)}</span>
           </div>
         </div>
 
@@ -2814,7 +2842,13 @@ export function MarketplaceTab({
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="#4338CA" stroke="#4338CA" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                               <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
                             </svg>
-                            <span>{cardMatch.isBestMatch ? 'Best Match' : 'Top Match'}</span>
+                            <span>
+                              {cardMatch.isBestMatch
+                                ? 'Best Match'
+                                : cardMatch.isClosestMatch
+                                ? 'Closest Match'
+                                : 'Top Match'}
+                            </span>
                           </div>
                         )}
                       </div>
@@ -3008,6 +3042,28 @@ export function MarketplaceTab({
                             </>
                           )}
                         </div>
+
+                        {cardMatch.eligibilitySummary && (
+                          <div
+                            style={{
+                              fontSize: '11px',
+                              fontWeight: 600,
+                              color: cardMatch.isEligible
+                                ? '#059669'
+                                : cardMatch.isClosestMatch
+                                ? '#2563EB'
+                                : '#64748B',
+                              whiteSpace: 'nowrap',
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                            }}
+                            title={cardMatch.eligibilitySummary}
+                          >
+                            {!hasConnectedSocialForMatch && cIndex === 0 && !alreadyApplied
+                              ? `Starter entry (${formatCompactMetric(cardMatch.requiredFollowers)}+ min) · Connect social to match`
+                              : cardMatch.eligibilitySummary}
+                          </div>
+                        )}
 
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
                           <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', minWidth: 0, flexWrap: 'wrap' }}>

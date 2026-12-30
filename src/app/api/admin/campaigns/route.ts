@@ -100,7 +100,7 @@ export async function GET(request: Request): Promise<NextResponse> {
     const { searchParams } = new URL(request.url);
     const search = searchParams.get('search') || '';
     const status = searchParams.get('status') || '';
-    const take = Math.min(250, Math.max(1, parseInt(searchParams.get('take') || '200', 10) || 200));
+    const take = Math.min(500, Math.max(1, parseInt(searchParams.get('take') || '300', 10) || 300));
     const skip = Math.max(0, parseInt(searchParams.get('skip') || '0', 10) || 0);
 
     const where: any = {};

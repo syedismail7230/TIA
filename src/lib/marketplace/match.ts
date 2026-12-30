@@ -22,13 +22,23 @@ export interface CreatorMatchContext {
   appliedCampaignIds?: string[];
 }
 
+export interface EligibilityCheckItem {
+  key: 'platform' | 'followers' | 'reach' | 'fit';
+  label: string;
+  passed: boolean;
+  detail: string;
+}
+
 export interface CampaignMatchAnalysis {
   isEligible: boolean;
   isBestMatch?: boolean;
+  isClosestMatch?: boolean;
   isOpenTrackEligible?: boolean;
   ineligibleReason: string | null;
   matchPct: number;
   topPct: number;
+  tierScore: number;
+  closenessScore: number;
   hasConnectedMetrics: boolean;
   matchedPlatforms: string[];
   requiredPlatforms: string[];
@@ -49,6 +59,8 @@ export interface CampaignMatchAnalysis {
   nicheNote: string;
   geoNote: string;
   standingNote: string;
+  eligibilityChecks: EligibilityCheckItem[];
+  eligibilitySummary: string;
 }
 
 export interface CampaignTimelinePhase {
@@ -94,6 +106,19 @@ const PLATFORM_DISPLAY_NAMES: Record<string, string> = {
 
 function clamp(val: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, val));
+}
+
+function formatCompactCount(val: number): string {
+  const num = Math.max(0, Math.round(Number(val) || 0));
+  if (num >= 1_000_000) return `${(num / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
+  if (num >= 1_000) return `${(num / 1_000).toFixed(1).replace(/\.0$/, '')}K`;
+  return String(num);
+}
+
+function parsePayoutDigits(raw: any): number {
+  const digits = String(raw || '').replace(/[^0-9]/g, '');
+  const n = parseInt(digits, 10);
+  return Number.isFinite(n) ? n : 0;
 }
 
 function normalizePlatform(raw: string): string {
@@ -293,9 +318,24 @@ export function evaluateCampaignMatch(
   if (creator.bio && creator.bio.trim().length > 15) slaScore += 2;
   slaScore = clamp(slaScore, 20, 98);
 
+  // 5. Creator Follower Tier Alignment Score (0–98) — pairs nano->mega creators logically with matching campaign brackets
+  let tierScore = 30;
+  if (hasAnyConnected) {
+    if (totalFollowers >= requiredFollowers) {
+      const ratio = totalFollowers / Math.max(requiredFollowers, MIN_ELIGIBLE_FOLLOWERS);
+      if (ratio <= 3.5) tierScore = 98;
+      else if (ratio <= 8) tierScore = 90;
+      else if (ratio <= 20) tierScore = 80;
+      else if (ratio <= 50) tierScore = 70;
+      else tierScore = 60;
+    } else {
+      tierScore = clamp(Math.round((totalFollowers / Math.max(requiredFollowers, 1)) * 58), 4, 58);
+    }
+  }
+
   // Weighted Match Score
   const rawMatch = Math.round(
-    engScore * 0.35 + nicheScore * 0.3 + geoScore * 0.2 + slaScore * 0.15
+    engScore * 0.32 + nicheScore * 0.28 + geoScore * 0.18 + slaScore * 0.12 + tierScore * 0.1
   );
   const matchPct = clamp(hasAnyConnected ? rawMatch : Math.min(44, rawMatch), 0, 99);
   const topPct = Math.max(2, 100 - matchPct);
@@ -306,6 +346,30 @@ export function evaluateCampaignMatch(
   const hasMinimumFit =
     nicheScore >= 55 || (geoAligned && creatorNiches.length > 0 && nicheScore >= 20);
   const isEligible = platformMet && hasMinimumFollowers && hasMinimumReach && hasMinimumFit;
+
+  // Closeness Score (0–100): ranks closest achievable campaigns when creator isn't eligible yet
+  const followerCloseness = Math.min(1, totalFollowers / Math.max(requiredFollowers, MIN_ELIGIBLE_FOLLOWERS));
+  const reachCloseness = requiredReach > 0 ? Math.min(1, totalReach / requiredReach) : 1;
+  const closenessScore = hasAnyConnected
+    ? clamp(
+        Math.round(
+          (platformMet ? 40 : 0) +
+            followerCloseness * 34 +
+            reachCloseness * 14 +
+            (nicheScore / 100) * 8 +
+            (geoScore / 100) * 4
+        ),
+        1,
+        100
+      )
+    : clamp(Math.round(1000 / Math.max(requiredFollowers, 1000)) * 50, 1, 99);
+
+  const reqPlatformLabels = requiredPlatforms
+    .map((p) => PLATFORM_DISPLAY_NAMES[p] || p)
+    .join(' or ');
+  const matchedPlatformLabels = matchedPlatforms
+    .map((p) => PLATFORM_DISPLAY_NAMES[p] || p)
+    .join(', ');
 
   let ineligibleReason: string | null = null;
   if (!isEligible) {
@@ -318,10 +382,7 @@ export function evaluateCampaignMatch(
         ? `Connect ${reqNames} to verify stats and unlock eligibility`
         : 'Connect a verified social channel to unlock eligibility';
     } else if (!platformMet) {
-      const reqNames = requiredPlatforms
-        .map((p) => PLATFORM_DISPLAY_NAMES[p] || p)
-        .join(' or ');
-      ineligibleReason = `Requires a connected ${reqNames} account`;
+      ineligibleReason = `Requires a connected ${reqPlatformLabels} account`;
     } else if (!hasMinimumFollowers) {
       ineligibleReason = `Requires ${requiredFollowers.toLocaleString('en-US')}+ followers (${totalFollowers.toLocaleString('en-US')} connected)`;
     } else if (!hasMinimumReach) {
@@ -349,15 +410,86 @@ export function evaluateCampaignMatch(
 
   const standingNote = isEligible
     ? `Top ${topPct}% pool standing`
-    : 'Not eligible for this brief';
+    : hasAnyConnected
+    ? `Closest gap check · ${matchPct}% profile fit`
+    : 'Connect social account to unlock match';
+
+  const followerDiff = Math.max(0, requiredFollowers - totalFollowers);
+  const eligibilityChecks: EligibilityCheckItem[] = [
+    {
+      key: 'platform',
+      label: 'Platform',
+      passed: platformMet,
+      detail: !hasAnyConnected
+        ? `Requires ${reqPlatformLabels || 'Social channel'}`
+        : platformMet
+        ? `${matchedPlatformLabels || 'Connected'} verified`
+        : `Needs ${reqPlatformLabels}`,
+    },
+    {
+      key: 'followers',
+      label: 'Followers',
+      passed: hasAnyConnected && hasMinimumFollowers,
+      detail: !hasAnyConnected
+        ? `${formatCompactCount(requiredFollowers)}+ min`
+        : hasMinimumFollowers
+        ? `${formatCompactCount(totalFollowers)} ≥ ${formatCompactCount(requiredFollowers)} min`
+        : `${formatCompactCount(totalFollowers)} / ${formatCompactCount(requiredFollowers)} (+${formatCompactCount(followerDiff)})`,
+    },
+    {
+      key: 'reach',
+      label: 'Reach',
+      passed: hasAnyConnected && hasMinimumReach,
+      detail:
+        requiredReach <= 0
+          ? 'No minimum'
+          : !hasAnyConnected
+          ? `${formatCompactCount(requiredReach)}+ min`
+          : hasMinimumReach
+          ? `${formatCompactCount(totalReach)} ≥ ${formatCompactCount(requiredReach)} min`
+          : `${formatCompactCount(totalReach)} / ${formatCompactCount(requiredReach)}`,
+    },
+    {
+      key: 'fit',
+      label: 'Niche & Geo',
+      passed: hasAnyConnected && hasMinimumFit,
+      detail:
+        matchedCategories.length > 0 && geoAligned
+          ? `${matchedCategories[0]} · ${campCountry}`
+          : matchedCategories.length > 0
+          ? `${matchedCategories[0]} niche match`
+          : geoAligned && creatorNiches.length > 0
+          ? `${campCountry} audience aligned`
+          : creatorNiches.length === 0
+          ? 'Set niches in Settings'
+          : `${campaignCategories[0] || 'Niche'} / ${campCountry}`,
+    },
+  ];
+
+  const eligibilitySummary = isEligible
+    ? `Eligible: ${matchedPlatformLabels || 'Social'} (${formatCompactCount(totalFollowers)} ≥ ${formatCompactCount(requiredFollowers)}) · ${
+        matchedCategories[0] || (geoAligned ? `${campCountry} fit` : 'Brief aligned')
+      }`
+    : !hasAnyConnected
+    ? `Connect ${reqPlatformLabels || 'social'} (${formatCompactCount(requiredFollowers)}+ followers) to unlock`
+    : !platformMet
+    ? `Needs ${reqPlatformLabels} connected`
+    : !hasMinimumFollowers
+    ? `Needs +${formatCompactCount(followerDiff)} followers (${formatCompactCount(totalFollowers)} / ${formatCompactCount(requiredFollowers)})`
+    : !hasMinimumReach
+    ? `Needs ${formatCompactCount(requiredReach)}+ reach (${formatCompactCount(totalReach)} now)`
+    : ineligibleReason || 'Open for applications';
 
   return {
     isEligible,
     isBestMatch: false,
+    isClosestMatch: false,
     isOpenTrackEligible: false,
     ineligibleReason,
     matchPct,
     topPct,
+    tierScore,
+    closenessScore,
     hasConnectedMetrics,
     matchedPlatforms,
     requiredPlatforms,
@@ -378,6 +510,8 @@ export function evaluateCampaignMatch(
     nicheNote,
     geoNote,
     standingNote,
+    eligibilityChecks,
+    eligibilitySummary,
   };
 }
 
@@ -462,6 +596,15 @@ export function evaluateCampaignBatch(
         84
       );
       const promotedTopPct = Math.max(2, 100 - promotedMatchPct);
+      const updatedChecks = (base.eligibilityChecks || []).map((chk) =>
+        chk.key === 'fit'
+          ? {
+              ...chk,
+              passed: true,
+              detail: base.geoAligned ? `Open Track · ${camp.country}` : 'Open Creator Track',
+            }
+          : chk
+      );
       map[camp.id] = {
         ...base,
         isEligible: true,
@@ -472,6 +615,12 @@ export function evaluateCampaignBatch(
         standingNote: base.hasConnectedMetrics
           ? `Open track · Top ${promotedTopPct}%`
           : 'Open Creator Track eligible',
+        eligibilityChecks: updatedChecks,
+        eligibilitySummary: `Eligible via Open Track: ${
+          base.matchedPlatforms.map((p) => PLATFORM_DISPLAY_NAMES[p] || p).join(', ') || 'Verified Social'
+        } (${formatCompactCount(base.totalFollowers)} ≥ ${formatCompactCount(base.requiredFollowers)}) · ${
+          base.geoAligned ? `${camp.country} fit` : 'Metrics qualified'
+        }`,
       };
     }
   }
@@ -483,7 +632,8 @@ export function evaluateCampaignBatch(
     return true;
   });
 
-  // Pick strictly 1 highest-ranked unapplied eligible campaign as Best Match when at least 1 social is connected
+  // Pick strictly 1 highest-ranked unapplied eligible campaign as Best Match when at least 1 social is connected;
+  // otherwise identify the single Closest Match so the creator sees their most achievable opportunity first.
   if (hasConnectedSocials) {
     const eligibleUnapplied = campaigns.filter(
       (c) => c?.id && map[c.id]?.isEligible && !appliedSet.has(c.id)
@@ -493,6 +643,7 @@ export function evaluateCampaignBatch(
         const ma = map[a.id];
         const mb = map[b.id];
         if (mb.matchPct !== ma.matchPct) return mb.matchPct - ma.matchPct;
+        if (mb.tierScore !== ma.tierScore) return mb.tierScore - ma.tierScore;
         const sumB = mb.engScore + mb.nicheScore + mb.geoScore;
         const sumA = ma.engScore + ma.nicheScore + ma.geoScore;
         if (sumB !== sumA) return sumB - sumA;
@@ -503,6 +654,26 @@ export function evaluateCampaignBatch(
         ...map[bestId],
         isBestMatch: true,
       };
+    } else {
+      const unappliedAll = campaigns.filter((c) => c?.id && map[c.id] && !appliedSet.has(c.id));
+      if (unappliedAll.length > 0) {
+        unappliedAll.sort((a, b) => {
+          const ma = map[a.id];
+          const mb = map[b.id];
+          if (mb.closenessScore !== ma.closenessScore) return mb.closenessScore - ma.closenessScore;
+          if (ma.requiredFollowers !== mb.requiredFollowers) {
+            return ma.requiredFollowers - mb.requiredFollowers;
+          }
+          return mb.matchPct - ma.matchPct;
+        });
+        const closestId = unappliedAll[0].id;
+        map[closestId] = {
+          ...map[closestId],
+          isClosestMatch: true,
+          standingNote: 'Closest opportunity to your profile',
+          eligibilitySummary: `Closest match · ${map[closestId].eligibilitySummary}`,
+        };
+      }
     }
   }
 
@@ -511,18 +682,68 @@ export function evaluateCampaignBatch(
 
 /**
  * Sorts campaigns for Marketplace Highest Match view:
- * 1. Top unapplied eligible / spotlight opportunity first (highlighted Best Match when connected & eligible)
- * 2. Already-applied campaigns immediately in second position(s)
- * 3. Remaining unapplied eligible opportunities by match score
- * 4. Remaining unapplied ineligible opportunities by match score
+ * - Disconnected accounts: lowest follower & lowest payout starter card first, followed immediately by Already Applied (if any) and top flagship opportunities.
+ * - Connected + eligible: Best Match unapplied opportunity first, Already Applied second, remaining eligible by score, then closest ineligible briefs.
+ * - Connected + 0 eligible: Closest unapplied opportunity first (by platform/follower/reach distance), Already Applied second, remaining ordered by closeness.
  */
-export function sortCampaignsForHighestMatch<T extends { id: string }>(
+export function sortCampaignsForHighestMatch<
+  T extends { id: string; payoutAmount?: string; eligibilityRate?: number; acceptanceChance?: number }
+>(
   campaigns: T[],
   matchMap: Record<string, CampaignMatchAnalysis>,
-  appliedCampaignIds?: Iterable<string>
+  appliedCampaignIds?: Iterable<string>,
+  hasConnectedSocialsOverride?: boolean
 ): T[] {
   if (!Array.isArray(campaigns) || campaigns.length <= 1) return [...(campaigns || [])];
   const appliedSet = new Set(appliedCampaignIds || []);
+
+  const hasConnected =
+    hasConnectedSocialsOverride !== undefined
+      ? hasConnectedSocialsOverride
+      : Object.values(matchMap).some(
+          (m) =>
+            Boolean(m) &&
+            (m.hasConnectedMetrics ||
+              m.totalFollowers > 0 ||
+              m.isEligible ||
+              m.isClosestMatch ||
+              (m.ineligibleReason !== null &&
+                !m.ineligibleReason.toLowerCase().startsWith('connect ')))
+        );
+
+  if (!hasConnected) {
+    const unapplied = campaigns.filter((c) => !appliedSet.has(c.id));
+    // Pick least followers + least payout starter campaign first, then top campaigns right next to it
+    const sortedStarters = [...unapplied].sort((a, b) => {
+      const reqA = matchMap[a.id]?.requiredFollowers ?? MIN_ELIGIBLE_FOLLOWERS;
+      const reqB = matchMap[b.id]?.requiredFollowers ?? MIN_ELIGIBLE_FOLLOWERS;
+      if (reqA !== reqB) return reqA - reqB;
+      const payA = parsePayoutDigits(a.payoutAmount);
+      const payB = parsePayoutDigits(b.payoutAmount);
+      if (payA !== payB) return payA - payB;
+      return (matchMap[b.id]?.matchPct ?? 0) - (matchMap[a.id]?.matchPct ?? 0);
+    });
+    const starterId = sortedStarters[0]?.id || null;
+
+    const getDisconnectedBucket = (camp: T): number => {
+      if (starterId && camp.id === starterId) return 0;
+      if (appliedSet.has(camp.id)) return 1;
+      return 2;
+    };
+
+    return [...campaigns].sort((a, b) => {
+      const bucketDiff = getDisconnectedBucket(a) - getDisconnectedBucket(b);
+      if (bucketDiff !== 0) return bucketDiff;
+      const scoreA = (a.eligibilityRate ?? 85) + (a.acceptanceChance ?? 80);
+      const scoreB = (b.eligibilityRate ?? 85) + (b.acceptanceChance ?? 80);
+      if (scoreB !== scoreA) return scoreB - scoreA;
+      return parsePayoutDigits(b.payoutAmount) - parsePayoutDigits(a.payoutAmount);
+    });
+  }
+
+  const hasAnyEligibleUnapplied = campaigns.some(
+    (c) => !appliedSet.has(c.id) && matchMap[c.id]?.isEligible
+  );
 
   const compareMatchScore = (a: T, b: T) => {
     const matchA = matchMap[a.id];
@@ -533,11 +754,24 @@ export function sortCampaignsForHighestMatch<T extends { id: string }>(
     if (Boolean(matchA?.isEligible) !== Boolean(matchB?.isEligible)) {
       return matchB?.isEligible ? 1 : -1;
     }
+    if (matchA?.isEligible && matchB?.isEligible) {
+      if ((matchB?.matchPct ?? 0) !== (matchA?.matchPct ?? 0)) {
+        return (matchB?.matchPct ?? 0) - (matchA?.matchPct ?? 0);
+      }
+      return (matchB?.tierScore ?? 0) - (matchA?.tierScore ?? 0);
+    }
+    // For ineligible opportunities, rank closest achievable campaigns first
+    if ((matchB?.closenessScore ?? 0) !== (matchA?.closenessScore ?? 0)) {
+      return (matchB?.closenessScore ?? 0) - (matchA?.closenessScore ?? 0);
+    }
+    if ((matchA?.requiredFollowers ?? 0) !== (matchB?.requiredFollowers ?? 0)) {
+      return (matchA?.requiredFollowers ?? 0) - (matchB?.requiredFollowers ?? 0);
+    }
     return (matchB?.matchPct ?? 0) - (matchA?.matchPct ?? 0);
   };
 
   let spotlightId: string | null = null;
-  if (appliedSet.size > 0) {
+  if (appliedSet.size > 0 || !hasAnyEligibleUnapplied) {
     const unappliedSorted = campaigns
       .filter((c) => !appliedSet.has(c.id))
       .sort(compareMatchScore);
