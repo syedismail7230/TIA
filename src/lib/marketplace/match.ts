@@ -27,6 +27,7 @@ export interface EligibilityCheckItem {
   label: string;
   passed: boolean;
   detail: string;
+  actionTab?: 'social-media' | 'settings';
 }
 
 export interface CampaignMatchAnalysis {
@@ -230,15 +231,21 @@ export function evaluateCampaignMatch(
       ? Math.round(((realEngagementRate - avgApplicantEr) / Math.max(avgApplicantEr, 0.1)) * 100)
       : 0;
 
-  // 1. Engagement Score (0–99)
+  // 1. Engagement Score (0–99), damped realistically for sub-1K follower accounts whose tiny bases inflate % ratios
   let engScore = 0;
   if (realEngagementRate > 0) {
-    engScore = clamp(
+    const rawEng = clamp(
       Math.round((realEngagementRate / Math.max(avgApplicantEr, 1)) * 68 + 16),
       28,
       99
     );
-  } else if (totalFollowers >= 1000) {
+    if (totalFollowers >= MIN_ELIGIBLE_FOLLOWERS) {
+      engScore = rawEng;
+    } else {
+      const credibilityScale = 0.24 + 0.76 * (totalFollowers / MIN_ELIGIBLE_FOLLOWERS);
+      engScore = clamp(Math.round(rawEng * credibilityScale), 10, 48);
+    }
+  } else if (totalFollowers >= MIN_ELIGIBLE_FOLLOWERS) {
     engScore = 48;
   }
 
@@ -318,10 +325,18 @@ export function evaluateCampaignMatch(
   if (creator.bio && creator.bio.trim().length > 15) slaScore += 2;
   slaScore = clamp(slaScore, 20, 98);
 
-  // 5. Creator Follower Tier Alignment Score (0–98) — pairs nano->mega creators logically with matching campaign brackets
-  let tierScore = 30;
+  const followerCloseness = Math.min(1, totalFollowers / Math.max(requiredFollowers, MIN_ELIGIBLE_FOLLOWERS));
+  const reachCloseness = requiredReach > 0 ? Math.min(1, totalReach / requiredReach) : 1;
+  const hasMinimumFollowers = totalFollowers >= requiredFollowers;
+  const hasMinimumReach = requiredReach <= 0 || totalReach >= requiredReach;
+  const hasMinimumFit =
+    nicheScore >= 55 || (geoAligned && creatorNiches.length > 0 && nicheScore >= 20);
+  const isEligible = platformMet && hasMinimumFollowers && hasMinimumReach && hasMinimumFit;
+
+  // 5. Creator Scale & Follower Tier Alignment Score (0–98)
+  let tierScore = 15;
   if (hasAnyConnected) {
-    if (totalFollowers >= requiredFollowers) {
+    if (hasMinimumFollowers && hasMinimumReach) {
       const ratio = totalFollowers / Math.max(requiredFollowers, MIN_ELIGIBLE_FOLLOWERS);
       if (ratio <= 3.5) tierScore = 98;
       else if (ratio <= 8) tierScore = 90;
@@ -329,27 +344,34 @@ export function evaluateCampaignMatch(
       else if (ratio <= 50) tierScore = 70;
       else tierScore = 60;
     } else {
-      tierScore = clamp(Math.round((totalFollowers / Math.max(requiredFollowers, 1)) * 58), 4, 58);
+      const scaleReadiness = followerCloseness * 0.7 + reachCloseness * 0.3;
+      tierScore = clamp(Math.round(scaleReadiness * 100), 1, 88);
     }
   }
 
-  // Weighted Match Score
+  // Weighted Match Score — scaled logically by eligibility requirements so sub-threshold accounts don't show inflated match scores
   const rawMatch = Math.round(
-    engScore * 0.32 + nicheScore * 0.28 + geoScore * 0.18 + slaScore * 0.12 + tierScore * 0.1
+    engScore * 0.28 + nicheScore * 0.26 + geoScore * 0.16 + slaScore * 0.1 + tierScore * 0.2
   );
-  const matchPct = clamp(hasAnyConnected ? rawMatch : Math.min(44, rawMatch), 0, 99);
+  let computedMatch = rawMatch;
+  if (!hasAnyConnected) {
+    computedMatch = Math.min(44, rawMatch);
+  } else if (!platformMet) {
+    computedMatch = clamp(Math.round(rawMatch * 0.42), 6, 32);
+  } else if (!hasMinimumFollowers || !hasMinimumReach) {
+    const volumeProgress = Math.min(1, followerCloseness * 0.7 + reachCloseness * 0.3);
+    computedMatch = clamp(
+      Math.round(rawMatch * (0.2 + 0.65 * Math.sqrt(volumeProgress))),
+      6,
+      68
+    );
+  } else if (!hasMinimumFit) {
+    computedMatch = clamp(Math.min(rawMatch, 64), 32, 64);
+  }
+  const matchPct = clamp(computedMatch, 0, 99);
   const topPct = Math.max(2, 100 - matchPct);
 
-  // Eligibility Gate: Must have required connected social, >= campaign minFollowers, >= campaign minReach, and minimum niche/geo fit
-  const hasMinimumFollowers = totalFollowers >= requiredFollowers;
-  const hasMinimumReach = requiredReach <= 0 || totalReach >= requiredReach;
-  const hasMinimumFit =
-    nicheScore >= 55 || (geoAligned && creatorNiches.length > 0 && nicheScore >= 20);
-  const isEligible = platformMet && hasMinimumFollowers && hasMinimumReach && hasMinimumFit;
-
   // Closeness Score (0–100): ranks closest achievable campaigns when creator isn't eligible yet
-  const followerCloseness = Math.min(1, totalFollowers / Math.max(requiredFollowers, MIN_ELIGIBLE_FOLLOWERS));
-  const reachCloseness = requiredReach > 0 ? Math.min(1, totalReach / requiredReach) : 1;
   const closenessScore = hasAnyConnected
     ? clamp(
         Math.round(
@@ -408,23 +430,34 @@ export function evaluateCampaignMatch(
     ? `Language fit (${campCountry})`
     : `Outside ${campCountry}`;
 
+  const followerDiff = Math.max(0, requiredFollowers - totalFollowers);
+  const reachDiff = Math.max(0, requiredReach - totalReach);
+
   const standingNote = isEligible
     ? `Top ${topPct}% pool standing`
-    : hasAnyConnected
-    ? `Closest gap check · ${matchPct}% profile fit`
-    : 'Connect social account to unlock match';
+    : !hasAnyConnected
+    ? 'Connect social account to match'
+    : !platformMet
+    ? `Needs ${reqPlatformLabels} channel`
+    : !hasMinimumFollowers
+    ? `Needs +${formatCompactCount(followerDiff)} followers`
+    : !hasMinimumReach
+    ? `Needs +${formatCompactCount(reachDiff)} reach`
+    : creatorNiches.length === 0
+    ? 'Set profile niches to match'
+    : `Needs ${campaignCategories[0] || 'niche'} fit`;
 
-  const followerDiff = Math.max(0, requiredFollowers - totalFollowers);
   const eligibilityChecks: EligibilityCheckItem[] = [
     {
       key: 'platform',
       label: 'Platform',
       passed: platformMet,
       detail: !hasAnyConnected
-        ? `Requires ${reqPlatformLabels || 'Social channel'}`
+        ? `Connect ${reqPlatformLabels || 'Social channel'}`
         : platformMet
         ? `${matchedPlatformLabels || 'Connected'} verified`
         : `Needs ${reqPlatformLabels}`,
+      ...(!platformMet ? { actionTab: 'social-media' as const } : {}),
     },
     {
       key: 'followers',
@@ -435,6 +468,7 @@ export function evaluateCampaignMatch(
         : hasMinimumFollowers
         ? `${formatCompactCount(totalFollowers)} ≥ ${formatCompactCount(requiredFollowers)} min`
         : `${formatCompactCount(totalFollowers)} / ${formatCompactCount(requiredFollowers)} (+${formatCompactCount(followerDiff)})`,
+      ...(!hasAnyConnected || !hasMinimumFollowers ? { actionTab: 'social-media' as const } : {}),
     },
     {
       key: 'reach',
@@ -447,7 +481,10 @@ export function evaluateCampaignMatch(
           ? `${formatCompactCount(requiredReach)}+ min`
           : hasMinimumReach
           ? `${formatCompactCount(totalReach)} ≥ ${formatCompactCount(requiredReach)} min`
-          : `${formatCompactCount(totalReach)} / ${formatCompactCount(requiredReach)}`,
+          : `${formatCompactCount(totalReach)} / ${formatCompactCount(requiredReach)} (+${formatCompactCount(reachDiff)})`,
+      ...(requiredReach > 0 && (!hasAnyConnected || !hasMinimumReach)
+        ? { actionTab: 'social-media' as const }
+        : {}),
     },
     {
       key: 'fit',
@@ -461,8 +498,9 @@ export function evaluateCampaignMatch(
           : geoAligned && creatorNiches.length > 0
           ? `${campCountry} audience aligned`
           : creatorNiches.length === 0
-          ? 'Set niches in Settings'
+          ? 'Add niches in Settings'
           : `${campaignCategories[0] || 'Niche'} / ${campCountry}`,
+      ...(creatorNiches.length === 0 ? { actionTab: 'settings' as const } : {}),
     },
   ];
 

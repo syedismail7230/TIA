@@ -359,20 +359,21 @@ export function MarketplaceTab({
     const matchPct = match.matchPct;
     const topPct = match.topPct;
 
-    // Segmented arc math proportional to real Eng / Niche / Geo scores (max ~88% of circle so pill caps separate cleanly)
+    // Segmented arc math proportional to Scale / Eng / Niche / Geo scores and overall matchPct
     const ringRadius = 36;
     const ringCirc = 2 * Math.PI * ringRadius;
-    const totalComponents = Math.max(match.engScore + match.nicheScore + match.geoScore, 1);
-    const filledScale = match.matchPct > 0 ? Math.min(0.88, Math.max(0.24, (match.matchPct / 100) * 0.88)) : 0;
-    const seg1Len = ringCirc * filledScale * (match.engScore / totalComponents);
+    const scaleDriver = match.tierScore ?? 0;
+    const totalComponents = Math.max(scaleDriver + match.engScore + match.nicheScore + match.geoScore, 1);
+    const filledScale = match.matchPct > 0 ? Math.min(0.94, Math.max(0.06, (match.matchPct / 100) * 0.94)) : 0;
+    const seg1Len = ringCirc * filledScale * ((scaleDriver + match.engScore) / totalComponents);
     const seg2Len = ringCirc * filledScale * (match.nicheScore / totalComponents);
     const seg3Len = ringCirc * filledScale * (match.geoScore / totalComponents);
 
     const capsuleBars = [
-      { label: 'Eng.', you: match.engScore, color: match.isEligible ? '#0052FF' : '#94A3B8' },
-      { label: 'Niche', you: match.nicheScore, color: match.nicheScore >= 55 ? '#60A5FA' : '#CBD5E1' },
+      { label: 'Scale', you: scaleDriver, color: scaleDriver >= 60 ? '#0052FF' : '#94A3B8' },
+      { label: 'Eng.', you: match.engScore, color: match.engScore >= 55 ? '#2563EB' : '#94A3B8' },
+      { label: 'Niche', you: match.nicheScore, color: match.nicheScore >= 55 ? '#10B981' : '#CBD5E1' },
       { label: 'Geo', you: match.geoScore, color: match.geoScore >= 55 ? '#38BDF8' : '#CBD5E1' },
-      { label: 'SLA', you: match.slaScore, color: match.slaScore >= 70 ? '#10B981' : '#94A3B8' },
     ];
 
     const phaseTracks = buildCampaignTimelinePhases(selectedCampaign);
@@ -473,8 +474,9 @@ export function MarketplaceTab({
                   <div style={{ fontSize: '10px', color: '#64748B', marginBottom: '10px' }}>Your stats vs brief</div>
                   <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', height: '86px', gap: '6px', padding: '0 2px', borderBottom: '1px solid #E2E8F0', paddingBottom: '6px' }}>
                     {capsuleBars.map((b) => (
-                      <div key={b.label} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', height: '100%', justifyContent: 'flex-end', gap: '4px' }}>
-                        <div style={{ width: '100%', maxWidth: '16px', height: '72px', backgroundColor: '#E2E8F0', borderRadius: '9999px', position: 'relative', overflow: 'hidden', display: 'flex', alignItems: 'flex-end' }}>
+                      <div key={b.label} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', height: '100%', justifyContent: 'flex-end', gap: '3px' }}>
+                        <span style={{ fontSize: '9px', fontWeight: 700, color: '#475569', lineHeight: 1 }}>{b.you}%</span>
+                        <div style={{ width: '100%', maxWidth: '16px', height: '62px', backgroundColor: '#E2E8F0', borderRadius: '9999px', position: 'relative', overflow: 'hidden', display: 'flex', alignItems: 'flex-end' }}>
                           <div style={{ width: '100%', height: `${b.you}%`, backgroundColor: b.color, borderRadius: '9999px', transition: 'height 0.3s ease' }} />
                         </div>
                       </div>
@@ -635,25 +637,58 @@ export function MarketplaceTab({
           {/* Logical Eligibility Breakdown Checklist */}
           {Array.isArray(match.eligibilityChecks) && match.eligibilityChecks.length > 0 && (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '6px', paddingTop: '10px', borderTop: '1px solid #F1F5F9', marginBottom: '8px' }}>
-              {match.eligibilityChecks.map((chk) => (
-                <div
-                  key={chk.key}
-                  style={{
-                    backgroundColor: chk.passed ? '#F0FDF4' : '#F8FAFC',
-                    border: chk.passed ? '1px solid #BBF7D0' : '1px solid #E2E8F0',
-                    borderRadius: '8px',
-                    padding: '6px 8px',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '10px', fontWeight: 700, color: chk.passed ? '#166534' : '#475569' }}>
-                    <span>{chk.passed ? '✓' : '•'}</span>
-                    <span>{chk.label}</span>
+              {match.eligibilityChecks.map((chk) => {
+                const clickable = !chk.passed && Boolean(chk.actionTab);
+                const inner = (
+                  <>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '4px', fontSize: '10px', fontWeight: 700, color: chk.passed ? '#166534' : '#475569' }}>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                        <span>{chk.passed ? '✓' : '•'}</span>
+                        <span>{chk.label}</span>
+                      </span>
+                      {clickable && (
+                        <span style={{ fontSize: '9.5px', fontWeight: 700, color: '#0052FF' }}>Fix →</span>
+                      )}
+                    </div>
+                    <div style={{ fontSize: '10.5px', fontWeight: 600, color: '#0F172A', marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', textAlign: 'left' }}>
+                      {chk.detail}
+                    </div>
+                  </>
+                );
+                if (clickable && chk.actionTab) {
+                  return (
+                    <button
+                      key={chk.key}
+                      type="button"
+                      onClick={() => handleTabChange(chk.actionTab!)}
+                      style={{
+                        backgroundColor: '#F8FAFC',
+                        border: '1px solid #CBD5E1',
+                        borderRadius: '8px',
+                        padding: '6px 8px',
+                        cursor: 'pointer',
+                        width: '100%',
+                        textAlign: 'left',
+                      }}
+                    >
+                      {inner}
+                    </button>
+                  );
+                }
+                return (
+                  <div
+                    key={chk.key}
+                    style={{
+                      backgroundColor: chk.passed ? '#F0FDF4' : '#F8FAFC',
+                      border: chk.passed ? '1px solid #BBF7D0' : '1px solid #E2E8F0',
+                      borderRadius: '8px',
+                      padding: '6px 8px',
+                    }}
+                  >
+                    {inner}
                   </div>
-                  <div style={{ fontSize: '10.5px', fontWeight: 600, color: '#0F172A', marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    {chk.detail}
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
 
@@ -1018,8 +1053,22 @@ export function MarketplaceTab({
                         {cat}
                       </span>
                     ))}
-                    <span style={{ fontSize: '11px', fontWeight: 600, color: '#475569', backgroundColor: '#F1F5F9', padding: '2px 8px', borderRadius: '14px' }}>Instagram Reels</span>
-                    <span style={{ fontSize: '11px', fontWeight: 600, color: '#475569', backgroundColor: '#F1F5F9', padding: '2px 8px', borderRadius: '14px' }}>4K Video Editing</span>
+                    {(selectedCampaign.socials || []).map((plat: string) => {
+                      const platLabelMap: Record<string, string> = {
+                        INSTAGRAM: 'Instagram Reels',
+                        YOUTUBE: 'YouTube Video / Shorts',
+                        FACEBOOK: 'Facebook Video',
+                        LINKEDIN: 'LinkedIn Content',
+                        X: 'X Threads',
+                        X_TWITTER: 'X Threads',
+                      };
+                      const label = platLabelMap[String(plat).toUpperCase()] || plat;
+                      return (
+                        <span key={plat} style={{ fontSize: '11px', fontWeight: 600, color: '#475569', backgroundColor: '#F1F5F9', padding: '2px 8px', borderRadius: '14px' }}>
+                          {label}
+                        </span>
+                      );
+                    })}
                   </div>
                 </div>
               </div>

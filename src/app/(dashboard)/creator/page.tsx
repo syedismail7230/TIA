@@ -1105,7 +1105,7 @@ function CreatorPortalContent() {
 
   const filterMatchTiers = [
     { id: 'ALL', label: 'All Opportunities' },
-    { id: 'HIGH_MATCH', label: 'High Match (90%+)' },
+    { id: 'HIGH_MATCH', label: 'High Match (75%+)' },
     { id: 'LOW_COMPETITION', label: 'Low Competition (< 35 Applicants)' },
   ];
 
@@ -2083,6 +2083,9 @@ function CreatorPortalContent() {
   const handleTabChange = (tab: TabType) => {
     setShowBankModal(false);
     setInvoiceDetailOpen(false);
+    if (tab !== 'marketplace') {
+      setSelectedCampaign(null);
+    }
     setActiveTab(tab);
     if (tab === 'settings') {
       setMobileSettingsSubPage(null);
@@ -2187,22 +2190,25 @@ function CreatorPortalContent() {
       if (!hasPlatform) return false;
     }
 
-    // 6. Budget Tier Filter
+    // 6. Budget Tier Filter (normalized cleanly across INR, JPY, and USD/EUR/GBP/AUD)
     if (selectedBudgetTier !== 'ALL') {
       const numericAmount = parseInt(camp.payoutAmount.replace(/[^0-9]/g, ''), 10) || 0;
-      if (selectedBudgetTier === 'UNDER_10K') {
-        if (camp.currencyCode === 'INR' && numericAmount >= 10000) return false;
-        if (camp.currencyCode !== 'INR' && numericAmount >= 450) return false;
-      } else if (selectedBudgetTier === '10K_20K') {
-        if (camp.currencyCode === 'INR' && (numericAmount < 10000 || numericAmount > 20000)) return false;
-        if (camp.currencyCode !== 'INR' && (numericAmount < 450 || numericAmount > 750)) return false;
-      } else if (selectedBudgetTier === '20K_35K') {
-        if (camp.currencyCode === 'INR' && (numericAmount < 20000 || numericAmount > 35000)) return false;
-        if (camp.currencyCode !== 'INR' && (numericAmount < 750 || numericAmount > 1200)) return false;
-      } else if (selectedBudgetTier === 'ABOVE_35K') {
-        if (camp.currencyCode === 'INR' && numericAmount < 35000) return false;
-        if (camp.currencyCode !== 'INR' && numericAmount < 1200) return false;
-      }
+      const inrApprox =
+        camp.currencyCode === 'INR'
+          ? numericAmount
+          : camp.currencyCode === 'JPY'
+          ? Math.round(numericAmount / 1.82)
+          : camp.currencyCode === 'AUD'
+          ? numericAmount * 55
+          : camp.currencyCode === 'GBP'
+          ? numericAmount * 106
+          : camp.currencyCode === 'EUR'
+          ? numericAmount * 92
+          : numericAmount * 84;
+      if (selectedBudgetTier === 'UNDER_10K' && inrApprox >= 10000) return false;
+      if (selectedBudgetTier === '10K_20K' && (inrApprox < 10000 || inrApprox > 20000)) return false;
+      if (selectedBudgetTier === '20K_35K' && (inrApprox < 20000 || inrApprox > 35000)) return false;
+      if (selectedBudgetTier === 'ABOVE_35K' && inrApprox < 35000) return false;
     }
 
     // 7. Success / Match Filter

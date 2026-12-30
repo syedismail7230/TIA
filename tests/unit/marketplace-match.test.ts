@@ -449,3 +449,46 @@ test('100 India-only expansion campaigns are unique and span 1K to 3M+ followers
   assert.equal(Math.min(...followers), 1000);
   assert.ok(Math.max(...followers) >= 3000000);
 });
+
+test('all 277 campaigns produce logical scale-gated scores and actionable eligibility checks', () => {
+  const subOneKAccount: CreatorMatchContext = {
+    socialAccounts: [
+      {
+        platform: 'INSTAGRAM',
+        username: 'small_test_ig',
+        audienceSize: 14,
+        monthlyReach: 14,
+        engagementRate: 16.1,
+        connected: true,
+      },
+    ],
+    primaryNiches: [],
+    country: 'India',
+    languages: 'English',
+    hasVerifiedAccount: true,
+  };
+
+  const map = evaluateCampaignBatch(INITIAL_CAMPAIGNS, subOneKAccount, 10);
+  const sorted = sortCampaignsForHighestMatch(INITIAL_CAMPAIGNS, map, [], true);
+  const firstResult = map[sorted[0].id];
+
+  // Small sub-1K account should show realistic scale-gated score instead of inflated 59%+
+  assert.equal(firstResult.isEligible, false);
+  assert.equal(firstResult.isClosestMatch, true);
+  assert.ok(firstResult.matchPct < 30);
+  assert.ok(firstResult.engScore < 50);
+  assert.ok(firstResult.tierScore <= 10);
+  assert.equal(firstResult.eligibilityChecks.length, 4);
+  assert.equal(firstResult.eligibilityChecks.find((c) => c.key === 'fit')?.actionTab, 'settings');
+  assert.equal(firstResult.eligibilityChecks.find((c) => c.key === 'followers')?.actionTab, 'social-media');
+
+  // Verify every single campaign in the 277-item catalog evaluates cleanly without NaN or empty fields
+  for (const camp of INITIAL_CAMPAIGNS) {
+    const analysis = map[camp.id];
+    assert.ok(analysis, `Missing analysis for ${camp.id}`);
+    assert.ok(Number.isFinite(analysis.matchPct));
+    assert.ok(Number.isFinite(analysis.closenessScore));
+    assert.ok(analysis.eligibilityChecks.length === 4);
+    assert.ok(analysis.eligibilitySummary.length > 0);
+  }
+});
