@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 const HERO_EMBED_ORIGIN = 'https://tia-hero.pages.dev';
 
@@ -13,9 +13,15 @@ export function HeroEmbed() {
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const resetTimerRef = useRef<number | null>(null);
+  const [isMobileViewport, setIsMobileViewport] = useState<boolean | null>(null);
 
   useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const sync = () => setIsMobileViewport(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
     return () => {
+      mq.removeEventListener('change', sync);
       if (resetTimerRef.current !== null) {
         window.clearTimeout(resetTimerRef.current);
       }
@@ -103,34 +109,51 @@ export function HeroEmbed() {
     postToHero({ type: 'tia-pointer', x: 0, y: 0, active: false });
   };
 
+  const iframeSrc =
+    isMobileViewport === null
+      ? null
+      : isMobileViewport
+      ? `${HERO_EMBED_ORIGIN}/?embed=1&bg=transparent&headline=0`
+      : `${HERO_EMBED_ORIGIN}/?embed=1&bg=transparent`;
+
   return (
-    <div
-      ref={containerRef}
-      className="hero-image-column"
-      onTouchStart={handleTouchStart}
-      onTouchMove={handleTouchMove}
-      onTouchEnd={handleTouchEnd}
-      onTouchCancel={scheduleCenterReset}
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
-      style={{
-        width: '100%',
-        maxWidth: '1440px',
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        position: 'relative',
-        touchAction: 'pan-y pinch-zoom',
-      }}
-    >
-      <iframe
-        ref={iframeRef}
-        src={`${HERO_EMBED_ORIGIN}/?embed=1&bg=transparent`}
-        title="Interactive 3D TIA Hero"
-        loading="eager"
-        className="hero-embed-iframe"
-      />
+    <div style={{ width: '100%', maxWidth: '1440px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+      {isMobileViewport && (
+        <h1 className="hero-mobile-headline">
+          Chase your dreams with us
+        </h1>
+      )}
+      <div
+        ref={containerRef}
+        className="hero-image-column"
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        onTouchCancel={scheduleCenterReset}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerLeave={handlePointerLeave}
+        style={{
+          width: '100%',
+          maxWidth: '1440px',
+          display: 'block',
+          position: 'relative',
+          overflow: 'hidden',
+          touchAction: 'pan-y pinch-zoom',
+        }}
+      >
+        {iframeSrc && (
+          <iframe
+            ref={iframeRef}
+            src={iframeSrc}
+            title="Interactive 3D TIA Hero"
+            loading="eager"
+            width="100%"
+            height="100%"
+            className="hero-embed-iframe"
+          />
+        )}
+      </div>
     </div>
   );
 }
