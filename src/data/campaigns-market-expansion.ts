@@ -79,7 +79,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   // === TIER 1: NANO CREATORS (1,000 – 4,000 followers | 5K – 20K reach) — 20 Campaigns ===
   {
     title: 'Pocket Cold-Brew Concentrate Pour & Taste Reaction',
-    brand: 'RoastBox Everyday Coffee (Verified)',
+    brand: 'Specialty Cold-Brew D2C Brand (Verified)',
     categories: ['Food', 'Lifestyle'],
     deliverables: '1 Instagram Reel • 2 Stories',
     description: 'Film a 15-second iced latte pour from our single-serve cold brew pouch in your morning routine.',
@@ -98,7 +98,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Matte Lip & Cheek Tint 8-Hour College/Office Wear Check',
-    brand: 'PetalDew Botanicals (Verified)',
+    brand: 'Clean Botanical Tint Label (Verified)',
     categories: ['Beauty', 'Fashion'],
     deliverables: '1 Swatch & Wear-Test Reel • 2 Stories',
     description: 'Apply one shade on lips and cheeks at 9 AM and check transfer resistance after lunch.',
@@ -117,7 +117,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'AI Meeting Note-Taker 60-Second Productivity Demo',
-    brand: 'ScribeFlow Workspace (Verified)',
+    brand: 'AI Workspace Productivity SaaS (Verified)',
     categories: ['Technology', 'Finance'],
     deliverables: '1 YouTube Short • 1 LinkedIn Post',
     description: 'Show how one click summarizes a 45-minute call into action items and Slack follow-ups.',
@@ -136,7 +136,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Bamboo Compostable Phone Case Drop & Grip Test',
-    brand: 'EarthShell Accessories (Verified)',
+    brand: 'Eco-Friendly Tech Accessories Brand (Verified)',
     categories: ['Sustainability', 'Technology'],
     deliverables: '1 Instagram Reel • 2 Stories',
     description: 'Test textured side grip, MagSafe ring hold, and unboxing in biodegradable kraft packaging.',
@@ -155,7 +155,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Electrolyte Hydration Stick Post-Run Recovery Mix',
-    brand: 'StrideFuel Nutrition (Verified)',
+    brand: 'Clean Sports Hydration Label (Verified)',
     categories: ['Fitness', 'Health'],
     deliverables: '1 Workout Recovery Reel • 2 Stories',
     description: 'Mix one citrus electrolyte packet into cold water straight after a 5K jog or gym session.',
@@ -174,7 +174,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Minimalist Mechanical Keycap Sound & Desk Setup Swap',
-    brand: 'KeyCraft Studio (Verified)',
+    brand: 'Custom Mechanical Keyboards Studio (Verified)',
     categories: ['Technology', 'Gaming'],
     deliverables: '1 ASMR Typing Short • 1 Story',
     description: 'Swap in PBT keycaps and capture close-up thock sound test during late-night coding or gaming.',
@@ -193,7 +193,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Refillable Hand Wash Tablet Dissolve Time-Lapse',
-    brand: 'PureDrop Home Care (Verified)',
+    brand: 'Zero-Waste Home Care Brand (Verified)',
     categories: ['Sustainability', 'Lifestyle'],
     deliverables: '1 Instagram Reel • 2 Stories',
     description: 'Drop one foaming tablet into warm tap water and show full foaming dispenser refill in 30 seconds.',
@@ -212,7 +212,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Zero-Fee Micro-SIP Savings Challenge Thread & Video',
-    brand: 'CoinNest Everyday Wealth (Verified)',
+    brand: 'Micro-Savings Fintech App (Verified)',
     categories: ['Finance', 'Lifestyle'],
     deliverables: '1 X Thread • 1 Short Explainer Clip',
     description: 'Walk through automating ₹100 daily round-ups and tracking monthly savings milestones.',
@@ -231,7 +231,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'High-Protein Roasted Makhana Office Snack Box Unboxing',
-    brand: 'CrunchBowl Foods (Verified)',
+    brand: 'Better-For-You Indian Snack Brand (Verified)',
     categories: ['Food', 'Health'],
     deliverables: '1 Tasting Reel • 2 Stories',
     description: 'Unbox 4 savory flavors at your study or office desk and rank your top 2 crisp snacks.',
@@ -250,7 +250,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'UV-Shield Lightweight Gel Sunscreen Zero-White-Cast Check',
-    brand: 'Solara Skin Lab (Verified)',
+    brand: 'Clinical Gel Sunscreen Lab (Verified)',
     categories: ['Beauty', 'Health'],
     deliverables: '1 Outdoor Sunlight Reel • 2 Stories',
     description: 'Apply two fingers of gel SPF in bright afternoon sunlight and film immediate finish under makeup.',
@@ -269,7 +269,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Compact MagSafe Power Bank Airport Pocket Carry Review',
-    brand: 'VoltClip Hardware (Verified)',
+    brand: 'Compact MagSafe Charging Brand (Verified)',
     categories: ['Technology', 'Travel'],
     deliverables: '1 Travel Reel • 1 YouTube Short',
     description: 'Show slim 5000mAh magnetic snap-on charging while navigating boarding gates or metro rides.',
@@ -288,7 +288,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Breathable Cotton Linen Overshirt 3-Way Outfit Styling',
-    brand: 'Loom & Harbor Apparel (Verified)',
+    brand: 'Sustainable Menswear Linen Label (Verified)',
     categories: ['Fashion', 'Lifestyle'],
     deliverables: '1 Transition Styling Reel • 2 Stories',
     description: 'Style one olive linen overshirt buttoned for work, layered over a tee, and rolled for weekend coffee.',
@@ -307,7 +307,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Noise-Reducing Foam Mic Pop Filter Podcast Setup Check',
-    brand: 'ClearCast Audio Gear (Verified)',
+    brand: 'Creator Studio Audio Gear Brand (Verified)',
     categories: ['Music', 'Technology'],
     deliverables: '1 YouTube Short • 1 Audio Comparison Clip',
     description: 'Record raw desk audio vs shielded vocal take so creators hear immediate plosive & echo reduction.',
@@ -326,7 +326,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Foldable Magnetic Phone Tripod Street Vlog Test',
-    brand: 'SnapStand Gear (Verified)',
+    brand: 'Mobile Vlogging Hardware Label (Verified)',
     categories: ['Travel', 'Technology'],
     deliverables: '1 Street Vlog Reel • 2 Stories',
     description: 'Clip your phone onto cafe tables, gym racks, or poles using the pocket magnetic tripod.',
@@ -345,7 +345,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Matcha Ceremonial Tin Whisking Morning Calm Ritual',
-    brand: 'UjiLeaf Craft Matcha (Verified)',
+    brand: 'Artisanal Matcha Tea Brand (Verified)',
     categories: ['Food', 'Lifestyle'],
     deliverables: '1 Aesthetic Recipe Reel • 2 Stories',
     description: 'Sift, whisk microfoam, and pour vibrant iced oat matcha at home using starter whisk kit.',
@@ -364,7 +364,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Indie Pixel RPG Early-Access First Boss Run Gameplay',
-    brand: 'PixelForge Interactive (Verified)',
+    brand: 'Independent RPG Game Publisher (Verified)',
     categories: ['Gaming', 'Technology'],
     deliverables: '1 YouTube Short • 1 X Clip + Link',
     description: 'Capture your live reaction defeating the first dungeon boss and highlight controller support.',
@@ -383,7 +383,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Microfiber Car Interior Detailing Brush & Mist Kit',
-    brand: 'AutoShine Garage (Verified)',
+    brand: 'Automotive Detailing Care Brand (Verified)',
     categories: ['Automobile', 'Lifestyle'],
     deliverables: '1 Detailing Transformation Reel • 2 Stories',
     description: 'Clean dusty AC vents, matte dashboard, and piano-black console in a crisp 20-second reset.',
@@ -402,7 +402,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'B2B Freelancer Invoice & GST Tracker LinkedIn Breakdown',
-    brand: 'LedgerPulse India (Verified)',
+    brand: 'Freelancer Invoicing SaaS Platform (Verified)',
     categories: ['Finance', 'Technology'],
     deliverables: '1 LinkedIn Carousel + Post • 1 X Post',
     description: 'Share how solo designers and creators track retainer invoices, TDS deductions, and quarterly filings.',
@@ -421,7 +421,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Grip-Lock Resistance Band 15-Minute Travel Room Workout',
-    brand: 'FlexCore Athletics (Verified)',
+    brand: 'Portable Strength Fitness Brand (Verified)',
     categories: ['Fitness', 'Travel'],
     deliverables: '1 Full-Body Routine Reel • 2 Stories',
     description: 'Demonstrate 4 compound moves using non-slip fabric resistance bands in a hotel or living room.',
@@ -440,7 +440,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Artisan Spice Infused Chili Crisp Noodle Upgrade',
-    brand: 'EmberPantry Craft Foods (Verified)',
+    brand: 'Artisanal Gourmet Condiments Brand (Verified)',
     categories: ['Food', 'Lifestyle'],
     deliverables: '1 Recipe Reel • 2 Stories',
     description: 'Drizzle smoky chili crisp over crispy fried eggs or noodles and capture crunchy garlic sizzle.',
@@ -461,7 +461,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   // === TIER 2: MICRO CREATORS (5,000 – 20,000 followers | 24K – 100K reach) — 25 Campaigns ===
   {
     title: 'Ceramide Barrier Repair Night Cream 7-Day Skin Diary',
-    brand: 'DermaRoot Science (Verified)',
+    brand: 'Dermatologist Barrier Skincare Brand (Verified)',
     categories: ['Beauty', 'Health'],
     deliverables: '1 7-Day Progress Reel • 3 Stories',
     description: 'Document calming redness and overnight hydration across 7 nights on compromised barrier skin.',
@@ -480,7 +480,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Fast GaN 65W Dual-USB-C Travel Adapter Desk & Flight Test',
-    brand: 'ChargeGrid Labs (Verified)',
+    brand: 'Fast-Charging Power Electronics Brand (Verified)',
     categories: ['Technology', 'Travel'],
     deliverables: '1 Tech Comparison Reel • 1 YouTube Short',
     description: 'Charge laptop and smartphone simultaneously and compare pocket size against bulky stock bricks.',
@@ -499,7 +499,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Cold-Pressed Hair Fall Control Rosemary Scalp Serum',
-    brand: 'RootVeda Naturals (Verified)',
+    brand: 'Clean Ayurvedic Haircare Lab (Verified)',
     categories: ['Beauty', 'Health'],
     deliverables: '1 Application Routine Reel • 2 Stories',
     description: 'Show dropper scalp parting massage with non-greasy water-based formula before wash day.',
@@ -518,7 +518,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Tailored Stretchy Chino Trousers 12-Hour Travel Comfort Test',
-    brand: 'StrideTailor Menswear (Verified)',
+    brand: 'Performance Menswear Apparel Label (Verified)',
     categories: ['Fashion', 'Travel'],
     deliverables: '1 Fit & Movement Reel • 2 Stories',
     description: 'Wear wrinkle-resistant 4-way stretch chinos on a commute and show squat mobility & crisp drape.',
@@ -537,7 +537,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Plant-Based Clear Whey Isolate Zero-Chalky Taste Test',
-    brand: 'VerdeLift Nutrition (Verified)',
+    brand: 'Plant-Based Sports Nutrition Brand (Verified)',
     categories: ['Fitness', 'Sustainability'],
     deliverables: '1 Gym Shaker Reel • 2 Stories',
     description: 'Shake iced mango clear vegan protein after lifting and give an honest reaction vs milky shakes.',
@@ -556,7 +556,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Zero-Trust Password & Passkey Vault Family Setup Guide',
-    brand: 'KeyGuard Cyber (Verified)',
+    brand: 'Consumer Cybersecurity Vault SaaS (Verified)',
     categories: ['Technology', 'Finance'],
     deliverables: '1 YouTube Video Integration • 1 X Thread',
     description: 'Explain passkey login migration in plain language with a 60-second phone-to-laptop sync demo.',
@@ -575,7 +575,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Smart LED Monitor Light Bar Night Desk Eye-Strain Fix',
-    brand: 'LumenDesk Studio (Verified)',
+    brand: 'Ergonomic Desk Lighting Brand (Verified)',
     categories: ['Technology', 'Lifestyle'],
     deliverables: '1 Desk Transformation Reel • 2 Stories',
     description: 'Compare harsh ceiling glare vs asymmetric monitor bar illumination for late-night editing.',
@@ -594,7 +594,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Cold-Pressed Moroccan Argan Frizz-Control Serum Demo',
-    brand: 'SilkVeil Hair Lab (Verified)',
+    brand: 'Botanical Frizz-Control Hair Lab (Verified)',
     categories: ['Beauty', 'Lifestyle'],
     deliverables: '1 Half-Head Comparison Reel • 2 Stories',
     description: 'Apply serum on one humid-frizz side of air-dried hair to show instant weightless shine.',
@@ -613,7 +613,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Weekend Espresso Grinder & Bottomless Portafilter Pull',
-    brand: 'CremaHouse Appliances (Verified)',
+    brand: 'Specialty Home Espresso Brand (Verified)',
     categories: ['Food', 'Lifestyle'],
     deliverables: '1 Barista ASMR Reel • 2 Stories',
     description: 'Dial in fresh beans and film a tiger-striped bottomless extraction on your kitchen counter.',
@@ -632,7 +632,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Modular Packing Cubes 7-Day Carry-On Pack With Me',
-    brand: 'NomadGrid Luggage (Verified)',
+    brand: 'Smart Carry-On Travel Gear Label (Verified)',
     categories: ['Travel', 'Lifestyle'],
     deliverables: '1 Packing Tutorial Reel • 2 Stories',
     description: 'Fit 7 days of outfits and tech pouches cleanly inside a cabin bag using compression cubes.',
@@ -651,7 +651,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Wireless Hall-Effect Gaming Controller Latency & Stick Test',
-    brand: 'ApexPad Peripherals (Verified)',
+    brand: 'Competitive Gaming Peripherals Brand (Verified)',
     categories: ['Gaming', 'Technology'],
     deliverables: '1 YouTube Gameplay Review • 1 Short',
     description: 'Test zero deadzone drift in competitive shooters and multi-device Bluetooth switching.',
@@ -670,7 +670,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Multi-Currency Travel Debit Card Zero-Forex Airport Pay',
-    brand: 'BorderPay Global (Verified)',
+    brand: 'Multi-Currency Travel Fintech Unicorn (Verified)',
     categories: ['Finance', 'Travel'],
     deliverables: '1 Travel Checkout Reel • 1 X Post',
     description: 'Tap card at a foreign airport cafe and compare real interbank exchange rate vs bank markup.',
@@ -689,7 +689,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Dual-Camera Motorcycle Helmet Dashcam Night Ride Clarity',
-    brand: 'MotoLens Vision (Verified)',
+    brand: 'Two-Wheeler Safety Dashcam Brand (Verified)',
     categories: ['Automobile', 'Technology'],
     deliverables: '1 Highway Ride Reel • 1 YouTube Video Clip',
     description: 'Mount front/rear stabilizer lens and display license-plate legibility at dusk and night.',
@@ -708,7 +708,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Acoustic Loop Earplugs Concert & Deep-Work Focus Test',
-    brand: 'QuietTone Labs (Verified)',
+    brand: 'Acoustic Hearing Protection Brand (Verified)',
     categories: ['Music', 'Health'],
     deliverables: '1 Festival & Cafe Reel • 2 Stories',
     description: 'Wear acoustic filter earplugs in a loud club or coffee shop showing crisp music without ear ringing.',
@@ -727,7 +727,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Breathable Merino Wool Running Tee Multi-Day Odor Test',
-    brand: 'AlpineThread Active (Verified)',
+    brand: 'Merino Outdoor Running Apparel Label (Verified)',
     categories: ['Fitness', 'Sustainability'],
     deliverables: '1 Trail Run Reel • 2 Stories',
     description: 'Run steep morning trails in lightweight merino wool showing sweat-wicking and packable warmth.',
@@ -746,7 +746,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Cloud ERP Automation Case Study Breakdown for Founders',
-    brand: 'ScaleOps Flow (Verified)',
+    brand: 'Enterprise Cloud ERP Platform (Verified)',
     categories: ['Technology', 'Finance'],
     deliverables: '1 LinkedIn Video Walkthrough • 1 Carousel',
     description: 'Break down how D2C teams automate PO tracking, GST reconciliation, and inventory alerts.',
@@ -765,7 +765,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Solar-Powered Balcony Camping Lantern Powerbank Demo',
-    brand: 'TrailWatt Energy (Verified)',
+    brand: 'Off-Grid Solar Camping Gear Brand (Verified)',
     categories: ['Sustainability', 'Travel'],
     deliverables: '1 Weekend Camp Reel • 2 Stories',
     description: 'Charge the lantern on a sunny trek and light up your tent plus top up phone battery overnight.',
@@ -784,7 +784,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Hand-Poured Botanical Soy Candle Evening Unwind Routine',
-    brand: 'CedarHearth Home (Verified)',
+    brand: 'Sustainable Home Fragrance Studio (Verified)',
     categories: ['Lifestyle', 'Sustainability'],
     deliverables: '1 Aesthetic Evening Reel • 2 Stories',
     description: 'Film crackling wooden wick lighting, clean evening reading corner, and ceramic jar reuse idea.',
@@ -803,7 +803,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Smart Body-Composition Scale App Sync & Morning Check-In',
-    brand: 'VitalMetric Health (Verified)',
+    brand: 'Connected Body Composition Brand (Verified)',
     categories: ['Health', 'Fitness'],
     deliverables: '1 Morning Routine Reel • 2 Stories',
     description: 'Step onto the ITO-glass scale and walk through muscle mass, hydration, and trend charts in-app.',
@@ -822,7 +822,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Zero-Oil Crispy Air-Fryer Spice-Rubbed Paneer Tikka',
-    brand: 'AeroCrisp Kitchens (Verified)',
+    brand: 'Smart Kitchen Air-Fryer Enterprise (Verified)',
     categories: ['Food', 'Health'],
     deliverables: '1 Cooking Reel • 2 Stories',
     description: 'Marinate, crisp in 11 minutes, and show non-stick basket wipe-down without scrubbing.',
@@ -841,7 +841,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Streetwear Heavyweight 300GSM Boxy Hoodie Drop Lookbook',
-    brand: 'KuroBlock Apparel (Verified)',
+    brand: 'Heavyweight Urban Streetwear Label (Verified)',
     categories: ['Fashion', 'Lifestyle'],
     deliverables: '1 Urban Lookbook Reel • 3 Carousel Frames',
     description: 'Shoot golden-hour urban street transitions highlighting dropped shoulders and puff-print detail.',
@@ -860,7 +860,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'USB-C Studio Condenser Mic Vocal & Acoustic Guitar Session',
-    brand: 'WarmWave Audio (Verified)',
+    brand: 'Plug-and-Play Studio Mic Brand (Verified)',
     categories: ['Music', 'Technology'],
     deliverables: '1 YouTube Cover Session • 1 Instagram Reel',
     description: 'Record a 45-second acoustic chorus directly via USB-C plug-and-play into phone or laptop.',
@@ -879,7 +879,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Ceramic Graphene Car Wash Coat Rain-Beading Hydrophobic Test',
-    brand: 'HydroShield Auto (Verified)',
+    brand: 'Graphene Automotive Coatings Label (Verified)',
     categories: ['Automobile', 'Sustainability'],
     deliverables: '1 Water-Bead Test Reel • 2 Stories',
     description: 'Apply spray graphene sealant on clean hood and pour water bottle to reveal instant sheet beading.',
@@ -898,7 +898,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Automated Portfolio Rebalancing & Index Basket Review',
-    brand: 'WealthAxis Capital (Verified)',
+    brand: 'Automated Index Investing Platform (Verified)',
     categories: ['Finance', 'Technology'],
     deliverables: '1 YouTube Deep Dive • 1 LinkedIn Summary',
     description: 'Compare DIY ETF picking vs automated quarterly rebalancing with tax-harvesting preview.',
@@ -917,7 +917,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Peptide Under-Eye Cooling Roller Morning Depuff Routine',
-    brand: 'LumiClarity Clinical (Verified)',
+    brand: 'Clinical Peptide Eye-Care Brand (Verified)',
     categories: ['Beauty', 'Health'],
     deliverables: '1 Morning Depuff Reel • 2 Stories',
     description: 'Glide chilled stainless-steel peptide roller under one tired eye and show visible smoothing in 10 mins.',
@@ -938,7 +938,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   // === TIER 3: MID-TIER CREATORS (25,000 – 90,000 followers | 120K – 450K reach) — 25 Campaigns ===
   {
     title: 'Ultra-Light Carbon Marathon Super-Shoe Pace & Bounce Test',
-    brand: 'VelocityStride Athletics (Verified)',
+    brand: 'Elite Carbon Marathon Footwear Brand (Verified)',
     categories: ['Fitness', 'Fashion'],
     deliverables: '1 Track Interval Reel • 1 YouTube Short',
     description: 'Test carbon-plate propulsion over 1K repeats and review heel lockdown and breathable upper.',
@@ -957,7 +957,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: '4K Dual-Screen OLED Ultrabook Creator Edit & Battery Test',
-    brand: 'ZenCore Computing (Verified)',
+    brand: 'Tier-1 OLED Creator Laptop Enterprise (Verified)',
     categories: ['Technology', 'Gaming'],
     deliverables: '1 Dedicated YouTube Review • 1 Reel',
     description: 'Render a 4K timeline on battery in a cafe and benchmark OLED color accuracy and fan noise.',
@@ -976,7 +976,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Heritage Handloom Silk-Cotton Festive Capsule Lookbook',
-    brand: 'ZariLoom Artisans (Verified)',
+    brand: 'Artisanal Handloom Silk Label (Verified)',
     categories: ['Fashion', 'Lifestyle'],
     deliverables: '1 Editorial Reel • 3 Stories + Link',
     description: 'Showcase artisanal handloom weave textures styled for contemporary festive evenings.',
@@ -995,7 +995,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'EV Home Wallbox Fast Charger Overnight Cost Calculator',
-    brand: 'VoltDrive Mobility (Verified)',
+    brand: 'Home EV Charging Infrastructure Brand (Verified)',
     categories: ['Automobile', 'Sustainability'],
     deliverables: '1 Garage Walkthrough Video • 1 X Thread',
     description: 'Walk through smart scheduled off-peak charging and monthly per-km cost savings vs petrol.',
@@ -1014,7 +1014,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Vitamin C + Ferulic Brightening Ampoule Oxidation Comparison',
-    brand: 'CeraGlow Clinical (Verified)',
+    brand: 'Clinical Vitamin C Dermaceuticals (Verified)',
     categories: ['Beauty', 'Health'],
     deliverables: '1 Lab-Style Skincare Reel • 3 Stories',
     description: 'Demonstrate airtight pump protection against oxidation and show 14-day radiance results.',
@@ -1033,7 +1033,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Spatial Audio ANC Over-Ear Headphones Flight Cabin Test',
-    brand: 'Sonora Acoustics (Verified)',
+    brand: 'Flagship Spatial Headphones Brand (Verified)',
     categories: ['Music', 'Travel'],
     deliverables: '1 Flight Review Reel • 1 YouTube Short',
     description: 'Capture live engine hum cut-off on an actual flight and review 60-hour multipoint comfort.',
@@ -1052,7 +1052,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Ergonomic Split-Mesh Standing Desk & Chair Back-Pain Audit',
-    brand: 'PosturePro Workspaces (Verified)',
+    brand: 'Workplace Ergonomics Furniture Brand (Verified)',
     categories: ['Health', 'Technology'],
     deliverables: '1 Full Setup YouTube Video • 1 Reel',
     description: 'Audit lumbar dynamic recline, whisper-quiet dual-motor desk lift, and cable management tray.',
@@ -1071,7 +1071,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Luxury Desert Eco-Camp Sunset Safari & Stargazing Stay',
-    brand: 'DuneHorizon Retreats (Verified)',
+    brand: 'Luxury Solar Desert Retreats Group (Verified)',
     categories: ['Travel', 'Sustainability'],
     deliverables: '2 Cinematic Reels • 5 Stories',
     description: 'Showcase solar-cooled luxury tents, local dining under stars, and conservation wildlife drive.',
@@ -1090,7 +1090,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Co-Op Extraction Shooter Squad Tournament Livestream',
-    brand: 'Vanguard Interactive (Verified)',
+    brand: 'AAA Extraction Shooter Publisher (Verified)',
     categories: ['Gaming', 'Technology'],
     deliverables: '1 2-Hour Stream Integration • 2 Highlight Shorts',
     description: 'Squad up with viewers, showcase new winter map drop, and highlight zero-lag crossplay.',
@@ -1109,7 +1109,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Zero-Waste Refillable Luxury Perfume Travel Atomizer Launch',
-    brand: 'Atelier Neroli Paris (Verified)',
+    brand: 'Refillable Parisian Fragrance Maison (Verified)',
     categories: ['Beauty', 'Sustainability'],
     deliverables: '1 Aesthetic Storytelling Reel • 3 Stories',
     description: 'Refill sleek magnetic pocket atomizer from glass flacon and describe botanical top/heart notes.',
@@ -1128,7 +1128,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Cast-Iron Pre-Seasoned Skillet Sourdough & Steak Sear',
-    brand: 'ForgeKitchen Heirloom (Verified)',
+    brand: 'Heirloom Cast-Iron Cookware Label (Verified)',
     categories: ['Food', 'Lifestyle'],
     deliverables: '1 Recipe Cinema Reel • 1 YouTube Short',
     description: 'Demonstrate even searing crust retention and quick warm-water wipe seasoning maintenance.',
@@ -1147,7 +1147,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Private Credit & Treasury Yield Account Educational Deep-Dive',
-    brand: 'HarborYield Treasury (Verified)',
+    brand: 'Institutional Treasury Yield Platform (Verified)',
     categories: ['Finance', 'Lifestyle'],
     deliverables: '1 YouTube Breakdown (8 min) • 1 LinkedIn Post',
     description: 'Educate high-earning professionals on liquid treasury T-bill yields vs idle savings accounts.',
@@ -1166,7 +1166,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'All-Weather Waterproof Gore-Shell Hiking Jacket Monsoon Test',
-    brand: 'PeakBound Outdoor (Verified)',
+    brand: 'All-Weather Technical Hiking Brand (Verified)',
     categories: ['Travel', 'Fitness'],
     deliverables: '1 Outdoor Storm Reel • 3 Stories',
     description: 'Hike wet mountain trails showing taped-seam water beading, pit-zip venting, and packable hood.',
@@ -1185,7 +1185,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Compact Hybrid-EV City Hatch Range & One-Pedal Drive Test',
-    brand: 'UrbanVolt Motors (Verified)',
+    brand: 'Compact Hybrid-EV Mobility Enterprise (Verified)',
     categories: ['Automobile', 'Technology'],
     deliverables: '1 YouTube City Drive Review • 1 Reel',
     description: 'Navigate dense bumper-to-bumper traffic showing regen braking energy recovery and parking camera.',
@@ -1204,7 +1204,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Clinically Studied Ashwagandha + Magnesium Deep Sleep Drops',
-    brand: 'RestoraBio Wellness (Verified)',
+    brand: 'Evidence-Backed Sleep Wellness Brand (Verified)',
     categories: ['Health', 'Lifestyle'],
     deliverables: '1 Night Wind-Down Reel • 3 Stories',
     description: 'Show calming bedtime wind-down routine alongside sleep-tracker REM/deep-sleep score trend.',
@@ -1223,7 +1223,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Pocket Full-Frame Mirrorless Vlogging Camera Low-Light Walk',
-    brand: 'OpticPrime Imaging (Verified)',
+    brand: 'Leading Full-Frame Mirrorless Brand (Verified)',
     categories: ['Technology', 'Travel'],
     deliverables: '1 YouTube Cinema Showcase • 1 Reel',
     description: 'Shoot handheld neon night markets and highlight active eye-AF and in-body stabilization.',
@@ -1242,7 +1242,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Recycled Ocean-Plastic Running Sunglasses Polarized Glare Cut',
-    brand: 'SunDrift Optics (Verified)',
+    brand: 'Recycled Ocean Eyewear Label (Verified)',
     categories: ['Sustainability', 'Fitness'],
     deliverables: '1 Waterfront Run Reel • 2 Stories',
     description: 'Showcase zero-bounce nose pads and polarized glare elimination on bright waterfront runs.',
@@ -1261,7 +1261,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Spatial Synth & Loop Pedal Live Rooftop Jam Performance',
-    brand: 'PulseAudio Instruments (Verified)',
+    brand: 'Electronic Music Hardware Enterprise (Verified)',
     categories: ['Music', 'Lifestyle'],
     deliverables: '1 Rooftop Live Jam Reel • 1 YouTube Video',
     description: 'Build a 4-layer beat from scratch live at sunset using portable battery-powered sampler.',
@@ -1280,7 +1280,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Tailored Linen Bridal & Summer Guest Capsule Edit',
-    brand: 'VeronaSartoria Fashion (Verified)',
+    brand: 'Italian Luxury Sartorial Fashion House (Verified)',
     categories: ['Fashion', 'Travel'],
     deliverables: '1 Destination Lookbook Reel • 4 Stories',
     description: 'Present 3 effortless warm-weather wedding guest outfits styled for outdoor garden venues.',
@@ -1299,7 +1299,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Zero-Sugar Gut-Health Sparkling Prebiotic Soda Blind Taste',
-    brand: 'FizzFlora Botanicals (Verified)',
+    brand: 'Functional Prebiotic Beverage Unicorn (Verified)',
     categories: ['Food', 'Health'],
     deliverables: '1 Blind Taste Test Reel • 2 Stories',
     description: 'Challenge friends to guess classic soda vs 35-calorie prebiotic fiber ginger-yuzu fizz.',
@@ -1318,7 +1318,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'B2B Enterprise AI Workflow Copilot Security & ROI Panel',
-    brand: 'CortexGrid Enterprise (Verified)',
+    brand: 'Enterprise AI Copilot Unicorn (Verified)',
     categories: ['Technology', 'Finance'],
     deliverables: '1 LinkedIn Executive Post + Video • 1 X Thread',
     description: 'Review SOC-2 compliance controls, SSO governance, and real team hours saved per sprint.',
@@ -1337,7 +1337,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Smart Hydroponic Countertop Herb Garden 21-Day Harvest',
-    brand: 'LeafLoop Indoor Farms (Verified)',
+    brand: 'Smart Countertop Hydroponics Brand (Verified)',
     categories: ['Sustainability', 'Food'],
     deliverables: '1 Time-Lapse Harvest Reel • 2 Stories',
     description: 'Grow fresh basil and mint from pods to kitchen harvest in 21 days with zero soil mess.',
@@ -1356,7 +1356,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Custom Water-Cooled SFF Gaming PC Thermals & 4K Benchmark',
-    brand: 'ForgeRig Systems (Verified)',
+    brand: 'Custom Small-Form Gaming PC Builder (Verified)',
     categories: ['Gaming', 'Technology'],
     deliverables: '1 Full Build YouTube Video • 1 Short',
     description: 'Assemble compact 11L aluminum chassis and stress-test AAA 4K frame-times & acoustic dBA.',
@@ -1375,7 +1375,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Swiss Quartz Solar Field Watch Trail & Swim Endurance Check',
-    brand: 'HeliosChrono Horology (Verified)',
+    brand: 'Swiss Heritage Field Watch Maison (Verified)',
     categories: ['Fashion', 'Travel'],
     deliverables: '1 Adventure Wrist-Check Reel • 3 Stories',
     description: 'Showcase sapphire crystal, 200m water resistance, and 6-month solar power reserve outdoors.',
@@ -1394,7 +1394,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Precision Retinol Micro-Dose Night Serum Sensitivity Check',
-    brand: 'PureCell Dermaceuticals (Verified)',
+    brand: 'Clinical Retinol Skincare Lab (Verified)',
     categories: ['Beauty', 'Health'],
     deliverables: '1 Clinical Routine Reel • 3 Stories',
     description: 'Explain encapsulated slow-release retinol usage for beginners without peeling or dryness.',
@@ -1415,7 +1415,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   // === TIER 4: MACRO CREATORS (100,000 – 400,000 followers | 500K – 2M reach) — 18 Campaigns ===
   {
     title: 'Flagship Foldable OLED Smartphone Hinges & Multitask Review',
-    brand: 'NovaTech Mobile Global (Verified)',
+    brand: 'Tier-1 Foldable Smartphone Enterprise (Verified)',
     categories: ['Technology', 'Lifestyle'],
     deliverables: '1 Dedicated YouTube Review • 2 Reels',
     description: 'Put ultra-thin foldable flagship through split-screen productivity, 5x zoom, and 30-day wear.',
@@ -1434,7 +1434,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Connected Smart Home Gym Cable Resistance Strength Series',
-    brand: 'TitanArc Fitness Systems (Verified)',
+    brand: 'Connected Smart Home-Gym Unicorn (Verified)',
     categories: ['Fitness', 'Technology'],
     deliverables: '1 Home Gym Transformation Video • 2 Reels',
     description: 'Demonstrate 100kg digital electromagnetic weight adjustment & eccentric overload from wall unit.',
@@ -1453,7 +1453,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Global Luxury Resort & Boutique Villa Seasonal Film Series',
-    brand: 'Aurelia Hospitality Group (Verified)',
+    brand: 'Global Luxury Resorts Collection (Verified)',
     categories: ['Travel', 'Lifestyle'],
     deliverables: '2 Cinema Reels • 1 YouTube Vlog • 6 Stories',
     description: 'Capture cliffside infinity villas, chef tasting menus, and sunrise coastal excursions.',
@@ -1472,7 +1472,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Next-Gen Electric SUV Highway Roadtrip 600km Range Challenge',
-    brand: 'Zenith Auto Mobility (Verified)',
+    brand: 'Next-Gen Electric SUV Manufacturer (Verified)',
     categories: ['Automobile', 'Travel'],
     deliverables: '1 Full YouTube Roadtrip Film • 2 Reels',
     description: 'Drive intercity highway corridor with full family luggage and document DC fast-charging stop.',
@@ -1491,7 +1491,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Signature Glass-Skin Clinical Serum Seasonal Campaign',
-    brand: 'VelourDerma Prestige (Verified)',
+    brand: 'Prestige Glass-Skin Serum Maison (Verified)',
     categories: ['Beauty', 'Fashion'],
     deliverables: '2 Hero Reels • 4 Stories + Whitelisting',
     description: 'Lead seasonal glass-skin routine campaign featuring clinical peptide glow serum and makeup prep.',
@@ -1510,7 +1510,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Smart Zero-Waste Home Composting & Kitchen Recycler Launch',
-    brand: 'TerraCycle Home Labs (Verified)',
+    brand: 'Smart Kitchen Composting Brand (Verified)',
     categories: ['Sustainability', 'Food'],
     deliverables: '1 Kitchen Demo Video • 2 Reels',
     description: 'Convert daily fruit peels and coffee grounds into dry odorless plant soil overnight.',
@@ -1529,7 +1529,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'AAA Fantasy RPG Launch Sponsored Creator Quest & Lore Video',
-    brand: 'Aetheris Studios (Verified)',
+    brand: 'Global Fantasy RPG Game Studio (Verified)',
     categories: ['Gaming', 'Music'],
     deliverables: '1 3-Hour Launch Stream • 1 YouTube Lore Essay',
     description: 'Explore opening open-world region, combat classes, and orchestral score with community drops.',
@@ -1548,7 +1548,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Signature Artisanal Chocolate & Specialty Coffee Tasting Box',
-    brand: 'CacaoOrigin Roasters (Verified)',
+    brand: 'Single-Origin Craft Cacao Roaster (Verified)',
     categories: ['Food', 'Lifestyle'],
     deliverables: '2 Tasting Reels • 3 Stories',
     description: 'Pair single-estate dark chocolate bars with pour-over coffee tasting notes for festive gifting.',
@@ -1567,7 +1567,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Next-Gen Wealth Tax & Global Equity Investing Masterclass',
-    brand: 'FinBridge Prime (Verified)',
+    brand: 'Global Wealth Management Fintech (Verified)',
     categories: ['Finance', 'Technology'],
     deliverables: '1 YouTube Deep-Dive • 1 LinkedIn Breakdown',
     description: 'Walk affluent retail investors through LRS global equity allocation and automated tax reports.',
@@ -1586,7 +1586,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Runway-Inspired Tailored Trench & Cashmere Knit Winter Capsule',
-    brand: 'NordicAtelier Apparel (Verified)',
+    brand: 'European Luxury Outerwear House (Verified)',
     categories: ['Fashion', 'Lifestyle'],
     deliverables: '2 Editorial Reels • 4 Stories',
     description: 'Produce European city street-style reel wearing wool-blend double-breasted winter coat.',
@@ -1605,7 +1605,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Smart Continuous Glucose & Metabolic Wellness Biopatch Study',
-    brand: 'MetaboSense Health (Verified)',
+    brand: 'Continuous Glucose Wellness Brand (Verified)',
     categories: ['Health', 'Fitness'],
     deliverables: '1 14-Day Experiment YouTube Video • 2 Reels',
     description: 'Log post-meal glucose spikes across favorite meals and evening walks over two full weeks.',
@@ -1624,7 +1624,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Wireless Spatial Club Monitor & DJ Controller Live Set',
-    brand: 'DeckWave Pro Audio (Verified)',
+    brand: 'Wireless Pro DJ Audio Enterprise (Verified)',
     categories: ['Music', 'Technology'],
     deliverables: '1 Live DJ Set Video • 2 Reels',
     description: 'Perform a 15-minute house/afro mix outdoors using cable-free battery speakers & controller.',
@@ -1643,7 +1643,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Aero-Carbon Endurance Road Bike Alpine Climb Showcase',
-    brand: 'VeloApex Cycles (Verified)',
+    brand: 'Endurance Carbon Road Cycling Brand (Verified)',
     categories: ['Fitness', 'Travel'],
     deliverables: '1 Cycling Cinema Film • 2 Reels',
     description: 'Test climbing stiffness and electronic shifting precision across scenic mountain switchbacks.',
@@ -1662,7 +1662,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'AI Creator Studio Cloud Render & Auto-Dubbing Platform',
-    brand: 'DubVerse Cloud AI (Verified)',
+    brand: 'Multilingual AI Video Localization SaaS (Verified)',
     categories: ['Technology', 'Music'],
     deliverables: '1 Multi-Language Demo Video • 1 X Post',
     description: 'Translate a flagship video seamlessly into Hindi, Spanish, and Japanese preserving natural voice tone.',
@@ -1681,7 +1681,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Modular Circular-Fashion Sneaker Lifecycle & Recycling Drop',
-    brand: 'LoopSole Footwear (Verified)',
+    brand: 'Circular Sustainable Footwear Brand (Verified)',
     categories: ['Sustainability', 'Fashion'],
     deliverables: '2 Concept Reels • 4 Stories',
     description: 'Show replaceable bio-foam insoles and zero-glue modular sole repair at flagship concept store.',
@@ -1700,7 +1700,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Direct-Inject Performance Adventure Motorcycle Desert Tour',
-    brand: 'TerraMoto Overland (Verified)',
+    brand: 'Overland Adventure Motorcycle Maker (Verified)',
     categories: ['Automobile', 'Travel'],
     deliverables: '1 Expedition YouTube Film • 2 Reels',
     description: 'Put long-travel suspension and switchable traction control through sand, gravel, and tarmac.',
@@ -1719,7 +1719,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Private Chef Home Tasting & Smart Induction Suite Showcase',
-    brand: 'hearthFlame Luxury Kitchen (Verified)',
+    brand: 'Luxury Smart Kitchen Appliances Brand (Verified)',
     categories: ['Food', 'Technology'],
     deliverables: '1 3-Course Tasting Video • 2 Reels',
     description: 'Cook precision sous-vide & flash-sear tasting menu on temperature-controlled induction glass.',
@@ -1738,7 +1738,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Signature Prestige Hair Styling Tool Damage-Free Silk Blowout',
-    brand: 'AeroSilk Prestige (Verified)',
+    brand: 'Prestige Airflow Hair-Styling Leader (Verified)',
     categories: ['Beauty', 'Lifestyle'],
     deliverables: '2 Styling Hero Reels • 4 Stories + Usage',
     description: 'Style salon-volume curls with controlled low-heat airflow technology in under 8 minutes.',
@@ -1759,7 +1759,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   // === TIER 5: MEGA & CELEBRITY CREATORS (500,000 – 3,000,000 followers | 2.5M – 12M reach) — 12 Campaigns ===
   {
     title: 'Flagship Snapdragon Ultra Smartphone India Launch Anthem',
-    brand: 'ApexMobile Flagship Division (Verified)',
+    brand: 'Global Flagship Chipset & Mobile Leader (Verified)',
     categories: ['Technology', 'Lifestyle'],
     deliverables: '1 Hero YouTube Film • 2 Reels • 4 Stories',
     description: 'Star in national launch campaign testing on-device generative AI photography & titanium frame.',
@@ -1778,7 +1778,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Global Sportswear Marathon Kit & Athlete Mindset Campaign',
-    brand: 'Kinetix Global Athletics (Verified)',
+    brand: 'Leading Global Sportswear Enterprise (Verified)',
     categories: ['Fitness', 'Fashion'],
     deliverables: '2 Anthem Reels • 1 YouTube Feature • 5 Stories',
     description: 'Front regional marathon apparel drop celebrating pre-dawn training and race-day grit.',
@@ -1797,7 +1797,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Luxury Fine Jewelry Diwali & Bridal Heritage Collection',
-    brand: 'Maharani Royale Jewels (Verified)',
+    brand: 'Heritage Couture Fine Jewelry House (Verified)',
     categories: ['Fashion', 'Beauty'],
     deliverables: '2 Cinema Reels • 4 Editorial Frames • Whitelisting',
     description: 'Headline festive heritage diamond & 22K gold collection film with bespoke couture styling.',
@@ -1816,7 +1816,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Global Tourism Board 5-City Culinary & Culture Series',
-    brand: 'Visit Nippon Tourism Board (Verified)',
+    brand: 'National Cultural Tourism Board (Verified)',
     categories: ['Travel', 'Food'],
     deliverables: '1 15-Min YouTube Documentary • 3 Reels',
     description: 'Lead international travel documentary exploring Kyoto artisans, Tokyo street food, and bullet trains.',
@@ -1835,7 +1835,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Global Esports Arena Championship Co-Stream & Watch Party',
-    brand: 'NexusArena Esports (Verified)',
+    brand: 'Global Esports Championship League (Verified)',
     categories: ['Gaming', 'Technology'],
     deliverables: '1 Grand Finals Co-Stream • 3 Viral Clips',
     description: 'Host official grand-finals co-stream watch party with live commentary and merch giveaways.',
@@ -1854,7 +1854,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'National Consumer Fintech Instant UPI & Credit Card Launch',
-    brand: 'SwiftRupee Banking (Verified)',
+    brand: 'National Consumer UPI Banking Leader (Verified)',
     categories: ['Finance', 'Lifestyle'],
     deliverables: '1 Hero Ad Film Reel • 1 YouTube Integration • 4 Stories',
     description: 'Headline national rollout of zero-forex metal credit card with instant UPI scan rewards.',
@@ -1873,7 +1873,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Prestige French Skincare Global Ambassador Holiday Film',
-    brand: 'MaisonLumiere Paris (Verified)',
+    brand: 'Iconic French Luxury Skincare Maison (Verified)',
     categories: ['Beauty', 'Lifestyle'],
     deliverables: '2 Hero Holiday Reels • 5 Stories + Global Paid Rights',
     description: 'Front winter holiday gifting campaign featuring iconic botanical radiance elixir serum.',
@@ -1892,7 +1892,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Performance Electric Grand Tourer Track & Coastline Premiere',
-    brand: 'PolestarApex Automotive (Verified)',
+    brand: 'Flagship Performance EV Automaker (Verified)',
     categories: ['Automobile', 'Sustainability'],
     deliverables: '1 Hero Automotive Film • 2 Reels',
     description: 'Headline global press drive testing 800V fast-charging EV grand tourer on coastal circuits.',
@@ -1911,7 +1911,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'National Clean-Energy Solar Roof & Home Battery Initiative',
-    brand: 'SunGrid National Power (Verified)',
+    brand: 'National Rooftop Clean-Energy Leader (Verified)',
     categories: ['Sustainability', 'Technology'],
     deliverables: '1 Documentary Integration • 2 Reels',
     description: 'Tour a zero-electricity-bill smart home powered by rooftop solar tiles and home backup battery.',
@@ -1930,7 +1930,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Flagship Hydration & Electrolytes Stadium Concert Tour',
-    brand: 'AquaPulse Global Beverages (Verified)',
+    brand: 'Global Sports Beverage Giant (Verified)',
     categories: ['Food', 'Music'],
     deliverables: '2 Tour Backstage Reels • 1 YouTube Feature',
     description: 'Document sold-out stadium tour backstage prep powered by zero-sugar vitamin hydration.',
@@ -1949,7 +1949,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'National Longevity & Preventive Full-Body MRI Screening Drive',
-    brand: 'PulseLongevity Clinics (Verified)',
+    brand: 'Preventive Longevity Diagnostics Leader (Verified)',
     categories: ['Health', 'Technology'],
     deliverables: '1 Full Experience YouTube Film • 2 Reels',
     description: 'Walk millions of viewers step-by-step through a radiation-free preventive health scan & report.',
@@ -1968,7 +1968,7 @@ const EXPANSION_SPECS: MarketSeedSpec[] = [
   },
   {
     title: 'Worldwide Flagship Airline Business Suite & Lounge Unveiling',
-    brand: 'Emirates Horizon Airways (Verified)',
+    brand: 'Flagship International Aviation Carrier (Verified)',
     categories: ['Travel', 'Lifestyle'],
     deliverables: '1 Full Experience YouTube Film • 2 Hero Reels • 5 Stories',
     description: 'Present next-gen private suite doors, 4K inflight cinema, and flagship hub lounge dining.',

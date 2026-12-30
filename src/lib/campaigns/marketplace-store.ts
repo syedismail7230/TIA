@@ -1,9 +1,10 @@
 import prisma from '@/lib/db/prisma';
+import { cacheInvalidatePrefix } from '@/lib/cache/redis';
 import { INITIAL_CAMPAIGNS, type CampaignItem } from '@/data/campaigns-data';
 
 export const MARKETPLACE_CATALOG_ORG_ID = 'org-tia-marketplace-catalog';
-const SEED_AUDIT_ACTION = 'SYSTEM_MARKETPLACE_SEED_V5';
-const SEED_AUDIT_ENTITY = 'marketplace-v5';
+const SEED_AUDIT_ACTION = 'SYSTEM_MARKETPLACE_SEED_V6';
+const SEED_AUDIT_ENTITY = 'marketplace-v6';
 
 export const CURRENCY_SYMBOLS: Record<string, string> = {
   INR: '₹',
@@ -189,6 +190,23 @@ export async function ensureMarketplaceCatalogSeeded(): Promise<void> {
         });
       }
 
+      // Refresh anonymized metadata on expansion campaigns camp-201..400 in catalog org
+      const expansionCatalog = INITIAL_CAMPAIGNS.filter(
+        (c) =>
+          existingIdSet.has(c.id) &&
+          /^camp-(2\d{2}|3\d{2}|400)$/.test(c.id)
+      );
+      if (expansionCatalog.length > 0) {
+        await prisma.$transaction(
+          expansionCatalog.map((camp) =>
+            prisma.campaign.updateMany({
+              where: { id: camp.id, organizationId: MARKETPLACE_CATALOG_ORG_ID },
+              data: { targetDemographics: buildTargetDemographicsPayload(camp) },
+            })
+          )
+        );
+      }
+
       // Calibrate sample DB brand campaigns camp-101..103 in a single batched transaction
       const dbBrandBudgets: Record<string, number> = {
         'camp-101': 4500000, // ₹45,000
@@ -205,6 +223,8 @@ export async function ensureMarketplaceCatalogSeeded(): Promise<void> {
           )
         )
         .catch(() => {});
+
+      await cacheInvalidatePrefix('campaigns:').catch(() => {});
 
       await prisma.auditLog.create({
         data: {
@@ -281,13 +301,10 @@ export function serializeDbCampaignToMarketplaceItem(dbCamp: any): CampaignItem 
           },
         ];
 
+  const primaryCat = categories[0] || dbCamp?.category || 'Lifestyle';
   const brandName =
     meta.brandName ||
-    (dbCamp?.organization?.name && dbCamp.organization.id !== MARKETPLACE_CATALOG_ORG_ID
-      ? `${dbCamp.organization.name}${
-          dbCamp.organization.verificationStatus === 'VERIFIED' ? ' (Verified)' : ''
-        }`
-      : 'Verified TIA Brand Partner');
+    `Verified ${primaryCat} Brand Partner`;
 
   const minFollowers = Math.max(
     1000,

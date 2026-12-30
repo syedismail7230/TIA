@@ -53,7 +53,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   // === TIER 1: NANO INDIA CREATORS (1,000 – 4,500 followers | 5K – 20K reach) — 20 Campaigns ===
   {
     title: '60-Second Madras Filter Kaapi Decoction Froth Pour',
-    brand: 'Mylapore Beanworks (Verified)',
+    brand: 'Chennai Craft Filter Coffee Brand (Verified)',
     categories: ['Food', 'Lifestyle'],
     deliverables: '1 Instagram Reel • 2 Stories',
     description: 'Tear open liquid filter coffee decoction pouch and whisk hot frothed davara tumbler in under one minute.',
@@ -72,7 +72,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Ayurvedic Kumkumadi Night Glow Facial Oil 3-Drop Massage',
-    brand: 'VaidyaGlow Herbals (Verified)',
+    brand: 'Ayurvedic Heritage Skincare Brand (Verified)',
     categories: ['Beauty', 'Health'],
     deliverables: '1 Skincare Reel • 2 Stories',
     description: 'Demonstrate 3-drop saffron facial oil gua-sha massage before bed with natural morning radiance check.',
@@ -91,7 +91,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'UPI Auto-Budget Split App Monthly Hostel Expense Check',
-    brand: 'SplitKhata FinTech (Verified)',
+    brand: 'Indian Student Expense Fintech App (Verified)',
     categories: ['Finance', 'Lifestyle'],
     deliverables: '1 Reel • 1 X Post',
     description: 'Track flatmate chai, groceries, and Wi-Fi splits automatically from UPI SMS alerts without manual entry.',
@@ -110,7 +110,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Braided Magnetic USB-C 100W Charging Cable Desk Durability Test',
-    brand: 'KabelKart Electronics (Verified)',
+    brand: 'Magnetic Fast-Charge Accessories Label (Verified)',
     categories: ['Technology', 'Lifestyle'],
     deliverables: '1 Tech Short • 1 Story',
     description: 'Snap tidy coiled magnetic fast-charge cable onto desk setups and show tangle-free backpack pack-up.',
@@ -129,7 +129,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Zero-Maida Millet Choco Crunch Puffs Tiffin Snack Taste',
-    brand: 'MilletMunch Foods (Verified)',
+    brand: 'Millet-Based Healthy Snacks D2C Brand (Verified)',
     categories: ['Food', 'Health'],
     deliverables: '1 Crunch Taste Reel • 2 Stories',
     description: 'Swap fried evening biscuits for baked jowar-ragi chocolate puffs during 5 PM chai time.',
@@ -148,7 +148,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Hand-Block Printed Jaipur Cotton Tote Work Bag Essentials',
-    brand: 'Sanganer Looms Co. (Verified)',
+    brand: 'Artisanal Jaipur Hand-Block Label (Verified)',
     categories: ['Fashion', 'Sustainability'],
     deliverables: '1 What-Fits-In-My-Bag Reel • 2 Stories',
     description: 'Pack laptop, water bottle, umbrella, and tiffin into reinforced organic cotton block-print tote.',
@@ -167,7 +167,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Banyan Copper-Bottom Insulated Bottle 12-Hour Ice Retention',
-    brand: 'TamraPure Vessels (Verified)',
+    brand: 'Traditional Copper Hydration Brand (Verified)',
     categories: ['Sustainability', 'Fitness'],
     deliverables: '1 Outdoor Commute Reel • 2 Stories',
     description: 'Fill bottle with ice water at 8 AM in peak summer sun and pour chilled sip at 8 PM.',
@@ -186,7 +186,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Bluetooth Tracker Card Wallet Finder Ringtone Test',
-    brand: 'PinPoint Hardware IN (Verified)',
+    brand: 'Smart Bluetooth Tracker Hardware Label (Verified)',
     categories: ['Technology', 'Travel'],
     deliverables: '1 YouTube Short • 1 Reel',
     description: 'Slip ultra-thin 1.8mm card tracker inside bifold wallet and trigger loud chime from across apartment.',
@@ -205,7 +205,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Pure Ashwagandha + Brahmi Stress-Calm Morning Tea Bags',
-    brand: 'NilgiriVana Botanicals (Verified)',
+    brand: 'Nilgiri Botanicals Herbal Tea Brand (Verified)',
     categories: ['Health', 'Food'],
     deliverables: '1 Desk Ritual Reel • 2 Stories',
     description: 'Brew caffeine-free herbal pyramid teabag between back-to-back Zoom calls for calm focus.',
@@ -224,7 +224,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Anti-Fog Helmet Visor Spray Monsoon Night Visibility Test',
-    brand: 'MonsoonRide Care (Verified)',
+    brand: 'Monsoon Two-Wheeler Safety Brand (Verified)',
     categories: ['Automobile', 'Lifestyle'],
     deliverables: '1 Bike Visor Split Test Reel • 2 Stories',
     description: 'Spray half of helmet visor before riding into evening rain showing crystal clear water runoff.',
@@ -243,7 +243,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Regional BGMI & Valorant Ping-Optimizer Router Plug Guide',
-    brand: 'LagZero Gaming Gear (Verified)',
+    brand: 'Indian Esports Network Gear Brand (Verified)',
     categories: ['Gaming', 'Technology'],
     deliverables: '1 YouTube Short • 1 Gameplay Clip',
     description: 'Show in-game ping spike elimination switching to QoS gaming ethernet priority during ranked match.',
@@ -262,7 +262,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Non-Sticky Neem & Salicylic Back-Acne Mist Easy Reach Spray',
-    brand: 'ClearDermal India (Verified)',
+    brand: 'Active Acne Bodycare D2C Label (Verified)',
     categories: ['Beauty', 'Fitness'],
     deliverables: '1 Post-Gym Routine Reel • 2 Stories',
     description: 'Use 360-degree upside-down nozzle spray mist after sweaty gym sessions to prevent body breakouts.',
@@ -281,7 +281,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Kala Khatta & Kokum Zero-Sugar Sparkling Electrolyte Shots',
-    brand: 'DesiFizz Hydration (Verified)',
+    brand: 'Desi Electrolytes Beverage Brand (Verified)',
     categories: ['Fitness', 'Food'],
     deliverables: '1 Desi Drink Taste Reel • 2 Stories',
     description: 'Mix fizzy kokum electrolyte tablet in chilled soda/water after afternoon cricket or gym workout.',
@@ -300,7 +300,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Khadi Indigo Casual Nehru Jacket 2-Way Office & Wedding Look',
-    brand: 'Sutradhar Menswear (Verified)',
+    brand: 'Handspun Khadi Menswear Label (Verified)',
     categories: ['Fashion', 'Lifestyle'],
     deliverables: '1 Styling Reel • 2 Stories',
     description: 'Layer textured indigo khadi waistcoat over crisp white kurta and denim shirt for office-to-sangeet look.',
@@ -319,7 +319,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Coorg Rainforest Eco-Homestay Weekend Workation Vlog',
-    brand: 'MistEstate Stays (Verified)',
+    brand: 'Western Ghats Eco-Homestay Network (Verified)',
     categories: ['Travel', 'Sustainability'],
     deliverables: '1 Cozy Workation Reel • 2 Stories',
     description: 'Show high-speed starlink Wi-Fi porch setup amidst misty coffee plantations and home-cooked Kodava meals.',
@@ -338,7 +338,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Acoustic Fingerstyle Capo & Phosphor-Bronze String Tone Check',
-    brand: 'SwaraStrings Workshop (Verified)',
+    brand: 'Indian Acoustic Instrument Craft Brand (Verified)',
     categories: ['Music', 'Lifestyle'],
     deliverables: '1 Guitar Jam Short • 1 Reel',
     description: 'Restring acoustic guitar with warm coated phosphor-bronze strings and play a 30-second Bollywood medley.',
@@ -357,7 +357,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Bamboo Toothbrush & Neem Charcoal Powder Family Travel Kit',
-    brand: 'PrakritiCare Essentials (Verified)',
+    brand: 'Zero-Plastic Oral Care D2C Brand (Verified)',
     categories: ['Sustainability', 'Health'],
     deliverables: '1 Travel Pouch Reel • 2 Stories',
     description: 'Switch single-use hotel toiletries for lightweight linen travel kit with neem bamboo brushes.',
@@ -376,7 +376,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Digital Gold & Sovereign Bond Monthly SIP Reminder Setup',
-    brand: 'SuvarnaVault Wealth (Verified)',
+    brand: 'Digital Gold Micro-Savings App (Verified)',
     categories: ['Finance', 'Technology'],
     deliverables: '1 LinkedIn Carousel • 1 Instagram Reel',
     description: 'Explain automated ₹500/week 24K digital gold vault accumulation with zero locker fees.',
@@ -395,7 +395,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Portable Tyre Inflator Digital PSI Auto-Stop Car Boot Test',
-    brand: 'GripAir Auto Tools (Verified)',
+    brand: 'Roadside Automotive Inflator Brand (Verified)',
     categories: ['Automobile', 'Technology'],
     deliverables: '1 Roadside Tool Demo Reel • 2 Stories',
     description: 'Plug cordless USB-C pump onto deflated SUV tyre, set 33 PSI, and show automatic cutoff precision.',
@@ -414,7 +414,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Cold-Pressed A2 Gir Cow Ghee Roasted Dry-Fruit Laddu',
-    brand: 'GokulVanshi Farms (Verified)',
+    brand: 'Bilona A2 Heritage Dairy Farm (Verified)',
     categories: ['Food', 'Health'],
     deliverables: '1 Kitchen Recipe Reel • 2 Stories',
     description: 'Roast cashews, dates, and sesame in aromatic bilona A2 ghee for clean homemade festive energy bites.',
@@ -435,7 +435,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   // === TIER 2: MICRO INDIA CREATORS (5,000 – 20,000 followers | 24K – 100K reach) — 25 Campaigns ===
   {
     title: '12-Hour Humidity-Proof Kajal & Smudge-Test Monsoon Look',
-    brand: 'KajraVelvet Cosmetics (Verified)',
+    brand: 'Humidity-Proof Indian Cosmetics Brand (Verified)',
     categories: ['Beauty', 'Fashion'],
     deliverables: '1 Rub & Splash Test Reel • 3 Stories',
     description: 'Run water splash and finger smudge check over intensely pigmented matte kajal waterline swatch.',
@@ -454,7 +454,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'AMOLED Outdoor-Peak Fitness Watch GPS Park Run Tracking',
-    brand: 'PulseBharat Wearables (Verified)',
+    brand: 'Leading Indian Wearables Enterprise (Verified)',
     categories: ['Fitness', 'Technology'],
     deliverables: '1 Morning Park Run Reel • 2 Stories',
     description: 'Track accurate 5K pace splits under bright morning sun with offline Bluetooth buds music control.',
@@ -473,7 +473,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Pre-Seasoned Cast Iron Dosa Tawa Crispy Paper Roast Test',
-    brand: 'LohaCraft Kitchenware (Verified)',
+    brand: 'Zero-Coating Cast Iron Cookware Brand (Verified)',
     categories: ['Food', 'Sustainability'],
     deliverables: '1 Crispy Dosa ASMR Reel • 2 Stories',
     description: 'Pour fermented batter onto chemical-free pure iron tawa and peel effortless golden crisp paper dosa.',
@@ -492,7 +492,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Lightweight Dual-Sim 5G Budget Campus Smartphone Speed Check',
-    brand: 'VayuTel Mobile India (Verified)',
+    brand: 'Tier-1 Budget 5G Smartphone Brand (Verified)',
     categories: ['Technology', 'Gaming'],
     deliverables: '1 YouTube Short • 1 App Launch Reel',
     description: 'Test multi-app switching, 5000mAh all-day campus battery, and crisp daytime portrait camera.',
@@ -511,7 +511,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Chanderi Silk Organza Pastel Kurta Set Haldi Styling Reel',
-    brand: 'MeeraWeave Couture (Verified)',
+    brand: 'Handwoven Chanderi Couture Label (Verified)',
     categories: ['Fashion', 'Lifestyle'],
     deliverables: '1 Festive Styling Reel • 3 Stories',
     description: 'Style handwoven Chanderi pastel kurta set with juttis and chandbalis for sunlit daytime weddings.',
@@ -530,7 +530,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Zero-TDS Alkaline UV Water Purifier Kitchen Tap Installation',
-    brand: 'JalShuddhi Home Systems (Verified)',
+    brand: 'Mineral Alkaline Water Purifier Brand (Verified)',
     categories: ['Health', 'Technology'],
     deliverables: '1 TDS Meter Test Reel • 2 Stories',
     description: 'Measure municipal tap TDS vs mineral-balanced alkaline purified glass in 30-second kitchen demo.',
@@ -549,7 +549,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Spiti & Leh Altitude-Ready Wool Trekking Socks & Layer Kit',
-    brand: 'HimYatra Mountain Gear (Verified)',
+    brand: 'Himalayan Thermal Trekking Gear Brand (Verified)',
     categories: ['Travel', 'Fitness'],
     deliverables: '1 Mountain Trek Pack Reel • 2 Stories',
     description: 'Pack 3-layer merino thermal kit for sub-zero Himalayan passes without bulky heavy jackets.',
@@ -568,7 +568,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Instant GST Invoice & Tally Sync Utility for Small D2C Shops',
-    brand: 'VyaparBridge SaaS (Verified)',
+    brand: 'SMB GST & Tally Cloud SaaS (Verified)',
     categories: ['Finance', 'Technology'],
     deliverables: '1 LinkedIn Demo Video • 1 YouTube Explainer',
     description: 'Show shop owners creating e-way bills, WhatsApp payment reminders, and GSTR-1 export in 2 clicks.',
@@ -587,7 +587,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Dual-Driver Neckband 10-Min Charge 20-Hour Commute Review',
-    brand: 'DhwaniBeats Audio (Verified)',
+    brand: 'Commuter Wireless Neckband Leader (Verified)',
     categories: ['Music', 'Technology'],
     deliverables: '1 Metro Commute Audio Reel • 1 Short',
     description: 'Compare mic wind-cancellation on crowded Indian streets plus 10-minute warp fast charging.',
@@ -606,7 +606,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Low-GI High-Fiber Roti Atta 7-Day Energy & Bloating Check',
-    brand: 'DhanyaRoots Milling (Verified)',
+    brand: 'Low-GI Multigrain Staples Brand (Verified)',
     categories: ['Food', 'Health'],
     deliverables: '1 Soft Phulka Puff Reel • 2 Stories',
     description: 'Knead multigrain diabetic-friendly chakki atta and show fluffy soft rotis staying pliable in tiffin.',
@@ -625,7 +625,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Magnetic Sunshade Privacy Mesh Custom Fit Highway Car Test',
-    brand: 'SafarShade Auto India (Verified)',
+    brand: 'Custom Fit Automotive Sunshade Brand (Verified)',
     categories: ['Automobile', 'Lifestyle'],
     deliverables: '1 Cabin Heat Drop Reel • 2 Stories',
     description: 'Snap magnetic UV mesh shades onto rear windows and check cabin thermometer cooling on sunny drives.',
@@ -644,7 +644,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Upcycled Cotton Rag Handmade Watercolor Sketchbook Review',
-    brand: 'KagazKala Studio (Verified)',
+    brand: 'Upcycled Handmade Paper Studio (Verified)',
     categories: ['Sustainability', 'Lifestyle'],
     deliverables: '1 Painting Time-Lapse Reel • 2 Stories',
     description: 'Paint vibrant wet-on-wet Indian architecture sketch on deckle-edge 300GSM cotton waste paper.',
@@ -663,7 +663,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Curly Hair Indian Monsoon Flaxseed Define Cream Routine',
-    brand: 'CurlKatha Naturals (Verified)',
+    brand: 'Curly Textured Indian Haircare Brand (Verified)',
     categories: ['Beauty', 'Lifestyle'],
     deliverables: '1 Wash-Day Crunch Cast Reel • 3 Stories',
     description: 'Squish-to-condish and diffuse natural Indian waves/curls for bouncy frizz-free day-3 definition.',
@@ -682,7 +682,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Mobile Gaming Trigger Clip & Finger Sleeve Cooling Kit',
-    brand: 'ClutchPro Esports IN (Verified)',
+    brand: 'Competitive Mobile Gaming Gear Brand (Verified)',
     categories: ['Gaming', 'Technology'],
     deliverables: '1 4-Finger Claw Gameplay Short • 1 Reel',
     description: 'Clip mechanical shoulder triggers onto smartphone and drop solo-vs-squad hot-drop clutches.',
@@ -701,7 +701,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: '1-Minute Protein Sattu Post-Workout Desi Shake Recipe',
-    brand: 'DesiPehlwan Fuel (Verified)',
+    brand: 'Desi Plant-Protein Nutrition Label (Verified)',
     categories: ['Fitness', 'Food'],
     deliverables: '1 Desi Protein Recipe Reel • 2 Stories',
     description: 'Blend roasted organic chana sattu with banana, cardamom, and chilled milk for budget muscle recovery.',
@@ -720,7 +720,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Zero-Brokerage Mutual Fund Direct Plan Switch Audit',
-    brand: 'NiveshClear India (Verified)',
+    brand: 'Direct Mutual Fund Fintech Unicorn (Verified)',
     categories: ['Finance', 'Lifestyle'],
     deliverables: '1 YouTube Explainer • 1 X Thread',
     description: 'Scan existing regular mutual fund CAS statement to spot hidden 1% trail commissions saved.',
@@ -739,7 +739,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Gokarna & Varkala Coastal Hostel Hopper Packing Checklist',
-    brand: 'ShoreLine Trails India (Verified)',
+    brand: 'Indian Coastal Hostel & Trails Brand (Verified)',
     categories: ['Travel', 'Fashion'],
     deliverables: '1 Coastal Packing Reel • 3 Stories',
     description: 'Showcase quick-dry microfiber towel, anti-theft sling, and breezy resort shirts along cliff beaches.',
@@ -758,7 +758,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Traditional Tabla & Dholak Studio Mic Percussive Mic Placement',
-    brand: 'TaalWave Audio India (Verified)',
+    brand: 'Classical Percussion Studio Mic Brand (Verified)',
     categories: ['Music', 'Technology'],
     deliverables: '1 Studio Acoustic Short • 1 Reel',
     description: 'Test dynamic cardioid percussion mic capturing crisp dayan treble and deep bayan bass thump.',
@@ -777,7 +777,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Terracotta Self-Watering Clay Planters Balcony Kitchen Garden',
-    brand: 'MittiRoots Urban Farms (Verified)',
+    brand: 'Terracotta Urban Gardening Brand (Verified)',
     categories: ['Sustainability', 'Lifestyle'],
     deliverables: '1 Balcony Makeover Reel • 2 Stories',
     description: 'Repot pudina, dhaniya, and curry leaves into breathable terracotta reservoir pots on flat balcony.',
@@ -796,7 +796,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Orthopedic Memory Foam Lumbar Pillow 8-Hour Coding Posture Check',
-    brand: 'SpineEase Work India (Verified)',
+    brand: 'Ergonomic WFH Comfort Brand (Verified)',
     categories: ['Health', 'Technology'],
     deliverables: '1 WFH Desk Chair Test Reel • 2 Stories',
     description: 'Strap contoured bamboo-cover lumbar cushion onto any chair and measure lower-back posture support.',
@@ -815,7 +815,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Bespoke Kolhapuri Handcrafted Vegan Leather Sandal Styling',
-    brand: 'KalaStep Footwear (Verified)',
+    brand: 'Handcrafted Vegan Footwear Label (Verified)',
     categories: ['Fashion', 'Sustainability'],
     deliverables: '1 Casual & Ethnic Lookbook Reel • 2 Stories',
     description: 'Pair cushioned plant-based Kolhapuri flats with linen trousers, denim, and festive kurtas.',
@@ -834,7 +834,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'City Electric Scooter Under-Seat Grocery Storage & Home Plug',
-    brand: 'BijliRide Urban EV (Verified)',
+    brand: 'Urban City Electric Scooter Maker (Verified)',
     categories: ['Automobile', 'Sustainability'],
     deliverables: '1 Market Run Reel • 1 YouTube Short',
     description: 'Load weekly sabzi-mandi haul in 34L boot space and top up battery via normal 5A kitchen balcony socket.',
@@ -853,7 +853,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: '2% Alpha Arbutin + Kojic Hyperpigmentation Spot Corrector Test',
-    brand: 'TattvaSkin Clinical (Verified)',
+    brand: 'Clinical Pigmentation Skincare Label (Verified)',
     categories: ['Beauty', 'Health'],
     deliverables: '1 21-Day Routine Reel • 3 Stories',
     description: 'Document gentle targeted spot fading on stubborn sunspots and acne marks alongside daily SPF.',
@@ -872,7 +872,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Instant Panner & Dal Makhani Gravy Cubes 10-Min Bachelor Meal',
-    brand: 'TadkaCube Foods (Verified)',
+    brand: 'Preservative-Free Indian Meal Brand (Verified)',
     categories: ['Food', 'Lifestyle'],
     deliverables: '1 Dinner Hack Reel • 2 Stories',
     description: 'Drop preservative-free slow-simmered freeze-dried curry cube into boiling water for homemade dinner.',
@@ -891,7 +891,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Mechanical Split Keyboard Hindi/English Transliteration Coding',
-    brand: 'TypeBharat Hardware (Verified)',
+    brand: 'Indian Developer Hardware Studio (Verified)',
     categories: ['Technology', 'Lifestyle'],
     deliverables: '1 Developer Desk Reel • 1 X Thread',
     description: 'Review hot-swap tactile switches and wrist relief coding 9-hour sprints from home or cafe.',
@@ -912,7 +912,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   // === TIER 3: MID-TIER INDIA CREATORS (25,000 – 90,000 followers | 120K – 450K reach) — 25 Campaigns ===
   {
     title: '4K Dashcam Dual Channel Indian Traffic & Night Glare Proof',
-    brand: 'DrishtiAuto Electronics (Verified)',
+    brand: 'Highway Safety Car Dashcam Brand (Verified)',
     categories: ['Automobile', 'Technology'],
     deliverables: '1 YouTube Highway Footage Review • 1 Reel',
     description: 'Show Starvis-2 night license plate clarity on unlit Indian highways and parking-mode impact clip.',
@@ -931,7 +931,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Seamless Breathable Yoga Co-Ord & Grippy Cork Mat Flow',
-    brand: 'PranaLine Activewear (Verified)',
+    brand: 'Sustainable Cork Yoga Gear Brand (Verified)',
     categories: ['Fitness', 'Sustainability'],
     deliverables: '1 Sunset Yoga Flow Reel • 3 Stories',
     description: 'Lead a 5-pose morning vinyasa flow highlighting zero-slip sweat grip on natural Indian cork mat.',
@@ -950,7 +950,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Banarasi Brocade Clutch & Ethnic Jewellery Styling Series',
-    brand: 'KashiVastra Atelier (Verified)',
+    brand: 'Banarasi Silk Accessories House (Verified)',
     categories: ['Fashion', 'Lifestyle'],
     deliverables: '1 Bridal Guest Styling Reel • 4 Stories',
     description: 'Pair handloom Banarasi silk clutch with heirloom jhumkas across 3 festive cocktail looks.',
@@ -969,7 +969,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Health Insurance Claim Transparency & Cashless Hospital Guide',
-    brand: 'KavachCare FinHealth (Verified)',
+    brand: 'Transparent Family Health Insurer (Verified)',
     categories: ['Finance', 'Health'],
     deliverables: '1 YouTube Explainer (6 min) • 1 Reel',
     description: 'Break down room-rent sublimits, restoration benefits, and 30-minute cashless pre-auth approval.',
@@ -988,7 +988,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: '1200W High-Torque Indian Masala & Smoothies Wet Grinder Test',
-    brand: 'ChakraGrind Kitchens (Verified)',
+    brand: 'High-Torque Indian Kitchen Giant (Verified)',
     categories: ['Food', 'Technology'],
     deliverables: '1 Kitchen Power Test Reel • 1 YouTube Short',
     description: 'Grind tough turmeric roots, soaked idli batter, and silky nut butter smoothly without motor overheat.',
@@ -1007,7 +1007,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Meghalaya Living Root Bridge Guided Monsoon Eco-Circuit',
-    brand: 'NorthEast Trails Co. (Verified)',
+    brand: 'North-East Eco Trails Collective (Verified)',
     categories: ['Travel', 'Sustainability'],
     deliverables: '2 Scenic Travel Reels • 5 Stories',
     description: 'Lead responsible village-homestay trek showcasing Cherrapunji waterfalls and zero-litter ethics.',
@@ -1026,7 +1026,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Pro Creator Dual Wireless Lavalier Mic Outdoor Street Interview',
-    brand: 'DhvaniMic Pro India (Verified)',
+    brand: 'Creator Wireless Lavalier Mic Brand (Verified)',
     categories: ['Technology', 'Music'],
     deliverables: '1 Street Mic Range Reel • 1 YouTube Test',
     description: 'Walk 80 meters away in busy bazaar traffic demonstrating crisp 48kHz vocal recording.',
@@ -1045,7 +1045,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Micro-Encapsulated Vitamin D3+K2 Bone & Energy Strips Trial',
-    brand: 'SuryaVita Health IN (Verified)',
+    brand: 'Oral Dissolving Vitamin D3 Lab (Verified)',
     categories: ['Health', 'Fitness'],
     deliverables: '1 Office Sunshine Deficit Reel • 3 Stories',
     description: 'Show dissolvable mouth-strip routine for indoor desk workers tracking energy across 3 weeks.',
@@ -1064,7 +1064,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Indian Mythology Strategy Deckbuilder Mobile Game Launch',
-    brand: 'ChakraPlay Studios (Verified)',
+    brand: 'Indian Strategy Mobile Game Studio (Verified)',
     categories: ['Gaming', 'Lifestyle'],
     deliverables: '1 YouTube Gameplay Showcase • 2 Shorts',
     description: 'Build tactical hero decks inspired by Indian epics and battle viewer-submitted squads live.',
@@ -1083,7 +1083,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Bespoke Suit & Wedding Sherwani Online Custom-Measure Fit Check',
-    brand: 'RajwadaBespoke Tailors (Verified)',
+    brand: 'AI-Measured Custom Ethnic Wear Brand (Verified)',
     categories: ['Fashion', 'Lifestyle'],
     deliverables: '1 Unboxing & Tailored Fit Reel • 3 Stories',
     description: 'Show 5-minute AI smartphone body scan ordering and crisp shoulder-line wedding suit unboxing.',
@@ -1102,7 +1102,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'HEPA-13 Room Air Purifier Delhi-NCR Winter AQI Drop Demo',
-    brand: 'PranaAir Home Tech (Verified)',
+    brand: 'Leading Smart Home Air Purifier Brand (Verified)',
     categories: ['Health', 'Technology'],
     deliverables: '1 Real-Time AQI Timer Reel • 3 Stories',
     description: 'Run laser PM2.5 sensor inside bedroom during evening smog peak showing AQI dropping under 35.',
@@ -1121,7 +1121,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'B2B Cloud Payroll & TDS Compliance Walkthrough for Startup HR',
-    brand: 'PaySutra PeopleOps (Verified)',
+    brand: 'Startup Cloud Payroll & TDS SaaS (Verified)',
     categories: ['Finance', 'Technology'],
     deliverables: '1 LinkedIn Founder Video • 1 Carousel',
     description: 'Demonstrate 1-click Form 16 generation, PF/ESI challans, and contractor payouts in minutes.',
@@ -1140,7 +1140,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Water-Resistant Hybrid Trekking Sneaker Western Ghats Mud Test',
-    brand: 'SahyadriStep Gear (Verified)',
+    brand: 'Monsoon Trekking Footwear Label (Verified)',
     categories: ['Fitness', 'Travel'],
     deliverables: '1 Monsoon Trail Test Reel • 2 Stories',
     description: 'Hike slippery Sahyadri stone trails showing Vibram-style wet lug grip and fast water drainage.',
@@ -1159,7 +1159,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Ceramide + Centella Glass-Skin Barrier Mist Humid Weather Check',
-    brand: 'AnyaBotanica Clinical (Verified)',
+    brand: 'Clinical Barrier Mist Skincare Brand (Verified)',
     categories: ['Beauty', 'Sustainability'],
     deliverables: '1 On-The-Go Skin Mist Reel • 3 Stories',
     description: 'Spritz ultra-fine barrier mist over makeup in humid afternoon heat to calm redness & keep glow fresh.',
@@ -1178,7 +1178,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Regional Acoustic Folk-Fusion Live Session Studio Showcase',
-    brand: 'LokSwar Records India (Verified)',
+    brand: 'Regional Indie Folk Music Label (Verified)',
     categories: ['Music', 'Lifestyle'],
     deliverables: '1 Live Jam YouTube Video • 2 Reels',
     description: 'Reinterpret a classic regional folk melody with acoustic guitar + cajon in intimate studio lighting.',
@@ -1197,7 +1197,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Compact Turbo-Petrol SUV Hill-Climb Mileage & Boot Space Check',
-    brand: 'BharatMotors Overland (Verified)',
+    brand: 'Leading Indian Compact SUV Maker (Verified)',
     categories: ['Automobile', 'Travel'],
     deliverables: '1 YouTube Hill Drive Review • 1 Reel',
     description: 'Load family suitcases for weekend hill station getaway and test incline assist & ground clearance.',
@@ -1216,7 +1216,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Bean-to-Bar Coorg & Idukki Single-Origin Craft Chocolate Tour',
-    brand: 'MalabarCacao Artisans (Verified)',
+    brand: 'South Indian Bean-to-Bar Cacao Brand (Verified)',
     categories: ['Food', 'Sustainability'],
     deliverables: '1 Tasting Notes Reel • 3 Stories',
     description: 'Pair 70% roasted cacao bark, cardamom dark truffle, and filter coffee pairing board.',
@@ -1235,7 +1235,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Solar Rooftop Net-Metering 12-Month Electricity Bill Proof',
-    brand: 'SuryaNet Home Energy (Verified)',
+    brand: 'Residential Rooftop Solar Provider (Verified)',
     categories: ['Sustainability', 'Finance'],
     deliverables: '1 YouTube Bill Audit Video • 1 Reel',
     description: 'Show actual pre-solar ₹9,500 monthly power bills vs post-solar net-metering ₹250 connection fee.',
@@ -1254,7 +1254,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: '144Hz Curved IPS Gaming Monitor Color Accuracy & Valorant Test',
-    brand: 'KromaDisplay Tech IN (Verified)',
+    brand: 'High-Refresh Creator Monitor Brand (Verified)',
     categories: ['Gaming', 'Technology'],
     deliverables: '1 Desk Setup YouTube Video • 1 Reel',
     description: 'Review zero-ghosting 1ms response in tactical FPS alongside 99% DCI-P3 reel color grading.',
@@ -1273,7 +1273,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Heritage Palace Udaipur & Jodhpur Royal Retreat Travelogue',
-    brand: 'RajputanaStay Collection (Verified)',
+    brand: 'Heritage Rajasthan Palace Hotels Group (Verified)',
     categories: ['Travel', 'Lifestyle'],
     deliverables: '2 Cinema Reels • 5 Stories',
     description: 'Present sunset lakeside courtyard dining, folk arts evening, and heritage jharokha suites.',
@@ -1292,7 +1292,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Smart Ring Sleep HRV & Recovery Score Marathon Build Log',
-    brand: 'AuraPulse Biometrics IN (Verified)',
+    brand: 'Smart Titanium Recovery Ring Brand (Verified)',
     categories: ['Fitness', 'Technology'],
     deliverables: '1 Training Block Reel • 1 YouTube Short',
     description: 'Log resting heart rate, HRV readiness, and recovery naps across heavy 60km marathon build week.',
@@ -1311,7 +1311,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Festive Silver Kundan & Contemporary Pearl Jewellery Capsule',
-    brand: 'ZaveriCraft Fine Silver (Verified)',
+    brand: 'Hallmarked Contemporary Silver Label (Verified)',
     categories: ['Fashion', 'Beauty'],
     deliverables: '1 Close-Up Editorial Reel • 3 Stories',
     description: 'Highlight hallmarked 925 sterling silver gold-plated filigree pieces paired with Indo-western silhouettes.',
@@ -1330,7 +1330,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'High-Yield Corporate Bond & T-Bill Retail Ladder Explained',
-    brand: 'ArthaFixed Wealth (Verified)',
+    brand: 'SEBI-Regulated Fixed-Income Platform (Verified)',
     categories: ['Finance', 'Lifestyle'],
     deliverables: '1 YouTube Deep Dive • 1 LinkedIn Summary',
     description: 'Show salaried professionals building predictable quarterly cash-flow bond ladders vs FD lock-ins.',
@@ -1349,7 +1349,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Probiotic Gut-Reset Fermented Kanji & Kombucha 14-Day Trial',
-    brand: 'AmritFerment Labs (Verified)',
+    brand: 'Desi Probiotic Beverage Brand (Verified)',
     categories: ['Health', 'Food'],
     deliverables: '1 Microbiome Routine Reel • 3 Stories',
     description: 'Pair traditional black-carrot probiotic kanji shots with balanced home lunches for digestion clarity.',
@@ -1368,7 +1368,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Waterless Dry-Clean & Fabric Steamer Rapid Refresh Wardrobe Test',
-    brand: 'VastraSteam Care (Verified)',
+    brand: 'Smart Wardrobe Garment Steamer Brand (Verified)',
     categories: ['Lifestyle', 'Fashion'],
     deliverables: '1 Wedding Lehenga/Suit Steam Reel • 2 Stories',
     description: 'De-wrinkle delicate silk saree and embroidered blazer in 90 seconds before stepping out.',
@@ -1389,7 +1389,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   // === TIER 4: MACRO INDIA CREATORS (100,000 – 400,000 followers | 500K – 2M reach) — 18 Campaigns ===
   {
     title: 'Flagship Periscope Telephoto 5x Concert Zoom Phone Test',
-    brand: 'SuryaPhone Flagship Lab (Verified)',
+    brand: 'Flagship Periscope Camera Smartphone Brand (Verified)',
     categories: ['Technology', 'Music'],
     deliverables: '1 Concert Camera Reel • 1 YouTube Comparison',
     description: 'Capture crystal-sharp stage portraits from stadium back rows using lossless 5x optical telephoto.',
@@ -1408,7 +1408,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'National Home-Chef Cast Ceramic Cookware Set Diwali Feast',
-    brand: 'AnnapurnaStudio Kitchen (Verified)',
+    brand: 'Ceramic Non-Toxic Cookware Brand (Verified)',
     categories: ['Food', 'Lifestyle'],
     deliverables: '1 Festive Cooking Film • 2 Reels • 4 Stories',
     description: 'Prepare 3-dish Diwali dinner in pastel toxin-free ceramic Dutch oven straight from stove to table.',
@@ -1427,7 +1427,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: '400cc Adventure Motorcycle Ladakh Zero-Oxygen Pass Expedition',
-    brand: 'GarudaMotors ADV India (Verified)',
+    brand: 'Adventure Motorcycle Manufacturer IN (Verified)',
     categories: ['Automobile', 'Travel'],
     deliverables: '1 12-Min YouTube Expedition Film • 2 Reels',
     description: 'Ride across Khardung La & Hanle gravel stretches highlighting torque delivery & cruise stability.',
@@ -1446,7 +1446,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: '10% Vitamin C + Peptide Clinical Brightening Bridal Prep',
-    brand: 'DivyaDerma Prestige (Verified)',
+    brand: 'Prestige Indian Bridal Skincare Brand (Verified)',
     categories: ['Beauty', 'Fashion'],
     deliverables: '2 Routine Reels • 4 Stories + Paid Rights',
     description: 'Lead 30-day pre-wedding skincare countdown showcasing calm luminous tone under bridal flash photography.',
@@ -1465,7 +1465,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Smart Connected Spin Bike Live Studio Leaderboards at Home',
-    brand: 'GatiCycle Fitness Tech (Verified)',
+    brand: 'Connected Home Spin-Bike Brand (Verified)',
     categories: ['Fitness', 'Technology'],
     deliverables: '1 Home Cardio Challenge Reel • 1 YouTube Vlog',
     description: 'Join live coached Mumbai-Delhi virtual peloton sprint showing real-time wattage resistance sync.',
@@ -1484,7 +1484,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Regional Tax-Saving ELSS & NPS Retirement Corpus Blueprint',
-    brand: 'VriddhiWise Capital (Verified)',
+    brand: 'Wealth & Retirement Planning Fintech (Verified)',
     categories: ['Finance', 'Lifestyle'],
     deliverables: '1 Deep-Dive YouTube Video • 1 X Summary',
     description: 'Compare Old vs New Tax Regime deductions and long-term NPS + equity corpus math cleanly.',
@@ -1503,7 +1503,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Andaman Coral Conservation Scuba & Eco-Resort Documentary',
-    brand: 'NeelaDweep Resorts (Verified)',
+    brand: 'Luxury Island Eco-Resort Sanctuary (Verified)',
     categories: ['Travel', 'Sustainability'],
     deliverables: '1 YouTube Mini-Doc • 2 Underwater Reels',
     description: 'Highlight plastic-free island sanctuary stays, reef restoration dives, and guided kayak mangroves.',
@@ -1522,7 +1522,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Made-in-India Triple-A Tactical Action Game Beta Livestream',
-    brand: 'IndusInteractive Studios (Verified)',
+    brand: 'Made-in-India Tactical Game Studio (Verified)',
     categories: ['Gaming', 'Technology'],
     deliverables: '1 2-Hour Stream + 2 Highlight Shorts',
     description: 'Host early-access co-op boss stream spotlighting Indian futuristic skyline level design.',
@@ -1541,7 +1541,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Handwoven Silk-Zari Bridal Trousseau Couture Campaign Film',
-    brand: 'VastraKala Royale (Verified)',
+    brand: 'Heritage Bridal Lehenga Couture House (Verified)',
     categories: ['Fashion', 'Lifestyle'],
     deliverables: '2 Couture Reels • 4 Stories + Print Rights',
     description: 'Showcase artisanal hand-embroidered festive lehenga silhouette styled across courtyard architecture.',
@@ -1560,7 +1560,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Preventive Blood Biomarker + Gut DNA Home-Sample Longevity Kit',
-    brand: 'AyushScan Diagnostics (Verified)',
+    brand: 'Full-Body Preventive Diagnostics Leader (Verified)',
     categories: ['Health', 'Technology'],
     deliverables: '1 Lab Report Breakdown Video • 2 Reels',
     description: 'Show morning doorstep sample pickup and doctor-reviewed 80-biomarker nutritional report in-app.',
@@ -1579,7 +1579,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'AI Multilingual Voice & Regional Subtitles App for Creators',
-    brand: 'BhashaWave AI India (Verified)',
+    brand: 'Regional AI Dubbing Platform India (Verified)',
     categories: ['Technology', 'Music'],
     deliverables: '1 Multi-Language Reel • 1 YouTube Demo',
     description: 'Convert one Hindi vlog instantly into crisp Tamil, Telugu, and Bengali dubbed audio preserving voice.',
@@ -1598,7 +1598,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'EV Three-City Highway Fast-Charge Network Stress Roadtest',
-    brand: 'ChargeChakra Network (Verified)',
+    brand: 'National Highway EV Charging Network (Verified)',
     categories: ['Automobile', 'Sustainability'],
     deliverables: '1 Roadtrip Documentary • 2 Reels',
     description: 'Drive 700km highway loop testing 120kW ultra-fast highway chargers, tap-to-pay UPI, and food stops.',
@@ -1617,7 +1617,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Indian Artisanal Single-Malt Zero-Proof Botanicals Cocktail Night',
-    brand: 'BotanicaSober Spirits IN (Verified)',
+    brand: 'Artisanal Zero-Proof Mixers Label (Verified)',
     categories: ['Food', 'Lifestyle'],
     deliverables: '2 Mixology Reels • 3 Stories',
     description: 'Craft smoked cardamom & blood-orange non-alcoholic evening aperitifs for mindful house parties.',
@@ -1636,7 +1636,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Home Recording Studio Acoustic Panel & Audio Interface Makeover',
-    brand: 'NadaCraft Acoustics (Verified)',
+    brand: 'Home Studio Acoustic Treatment Brand (Verified)',
     categories: ['Music', 'Technology'],
     deliverables: '1 Studio Makeover YouTube Video • 1 Reel',
     description: 'Transform echoey tiled Indian apartment bedroom into crisp vocal/podcast recording suite.',
@@ -1655,7 +1655,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Circular Textile Waste to Recycled Denim Streetwear Capsule',
-    brand: 'ReWeaveBharat Apparel (Verified)',
+    brand: 'Circular Recycled Denim Brand (Verified)',
     categories: ['Sustainability', 'Fashion'],
     deliverables: '2 Editorial Streetwear Reels • 4 Stories',
     description: 'Follow post-consumer Tiruppur cotton scraps spun into raw selvedge denim jackets and cargos.',
@@ -1674,7 +1674,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Ultra-Lightweight Carbon Badminton Racket Smash Velocity Test',
-    brand: 'SmashCourt India Pro (Verified)',
+    brand: 'Pro Badminton Racquet Sports Brand (Verified)',
     categories: ['Fitness', 'Lifestyle'],
     deliverables: '1 Radar Smash Test Reel • 1 YouTube Short',
     description: 'Measure smash speed on indoor wooden court comparing balance points and high-tension string snap.',
@@ -1693,7 +1693,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Luxury Sleeper Train Heritage Rajasthan Royal Express Tour',
-    brand: 'DeccanOdyssey Luxe (Verified)',
+    brand: 'Luxury Indian Heritage Rail Operator (Verified)',
     categories: ['Travel', 'Food'],
     deliverables: '1 Full YouTube Luxury Vlog • 2 Reels',
     description: 'Document private suite carriages, onboard royal dining cars, and guided fort excursions.',
@@ -1712,7 +1712,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'High-End Bridal Airbrush HD Foundation 16-Hour Sangeet Test',
-    brand: 'NoorPrestige Beauty IN (Verified)',
+    brand: 'Luxury Bridal Base Cosmetics Maison (Verified)',
     categories: ['Beauty', 'Lifestyle'],
     deliverables: '2 Hero Beauty Reels • 4 Stories + Whitelisting',
     description: 'Showcase sweat-proof luminous matte foundation holding cleanly through energetic wedding dance.',
@@ -1733,7 +1733,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   // === TIER 5: MEGA INDIA CREATORS (500,000 – 3,000,000 followers | 2.5M – 12M reach) — 12 Campaigns ===
   {
     title: 'Pan-India Smart Inverter 5-Star AC Summer Cooling Challenge',
-    brand: 'SheetalHome Appliances (Verified)',
+    brand: 'Leading 5-Star Smart AC Enterprise (Verified)',
     categories: ['Technology', 'Lifestyle'],
     deliverables: '1 Hero Comedy/Lifestyle Reel • 1 YouTube Ad Read',
     description: 'Beat 46°C afternoon peak heat while tracking real-time smart watt-meter electricity consumption.',
@@ -1752,7 +1752,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'National Cricket T20 Season Fantasy & Trivia Watch-Along',
-    brand: 'StumpArena India Sports (Verified)',
+    brand: 'National T20 Cricket Gaming Platform (Verified)',
     categories: ['Gaming', 'Fitness'],
     deliverables: '1 Live Pre-Match Stream • 3 Viral Match Reels',
     description: 'Host high-energy pre-match stats debate and live cricket trivia polls with fans across India.',
@@ -1771,14 +1771,14 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Pan-India Festive Jewellery Gold Exchange & Zero-Making Drive',
-    brand: 'SwarnaMandir Jewellers (Verified)',
+    brand: 'National Hallmarked Gold Jewellery Chain (Verified)',
     categories: ['Fashion', 'Finance'],
     deliverables: '2 Hero Festive Films • 4 Stories + Usage Rights',
     description: 'Showcase transparent 100% old-gold purity melt-and-exchange process across showroom experience.',
     scopeTitle: 'Transparent Purity Check & Festive Drop',
     scopeDetail: 'In-store karatmeter readout + joyful family gifting reveal.',
     tone: 'Warm trusted pan-India family heritage.',
-    hashtags: '#AkshayaTritiya #GoldPurity #SwarnaJewels #Ad',
+    hashtags: '#AkshayaTritiya #GoldPurity #FestiveGoldIndia #Ad',
     language: 'Hindi / English',
     socials: ['INSTAGRAM', 'YOUTUBE'],
     minFollowers: 700000,
@@ -1790,7 +1790,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'All-India Premium Airline Domestic Business Cabin Experience',
-    brand: 'AkashLine Aviation India (Verified)',
+    brand: 'Premier Indian Domestic Aviation Carrier (Verified)',
     categories: ['Travel', 'Food'],
     deliverables: '1 Full YouTube Flight Vlog • 2 Reels',
     description: 'Review priority lounge regional thali, flatbed domestic legroom, and high-speed inflight streaming.',
@@ -1809,7 +1809,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'India 100K-Km Long-Range Electric Coupe Coastal Drive Premiere',
-    brand: 'VajraMotors EV Flagship (Verified)',
+    brand: 'Flagship Indian Electric Coupe Maker (Verified)',
     categories: ['Automobile', 'Technology'],
     deliverables: '1 Flagship YouTube Film • 2 Hero Reels',
     description: 'Test 650km range electric flagship along Konkan coastal highway with AR HUD & autonomous parking.',
@@ -1828,7 +1828,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Zero-Added-Sugar Indian Festive Mithai Artisan Tin Campaign',
-    brand: 'AmritMithas Heritage Sweets (Verified)',
+    brand: 'Sugar-Free Artisanal Mithai Brand (Verified)',
     categories: ['Food', 'Health'],
     deliverables: '2 Cinema Tasting Reels • 4 Stories',
     description: 'Headline nationwide healthy Diwali gifting featuring date-sweetened kaju katli & saffron pista barfi.',
@@ -1847,7 +1847,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'National UPI Credit Line & Instant Airport Lounge Card Anthem',
-    brand: 'BharatPay Reserve Bank (Verified)',
+    brand: 'Leading National UPI Card Issuer (Verified)',
     categories: ['Finance', 'Lifestyle'],
     deliverables: '1 Hero Anthem Film • 1 YouTube Deep Dive • 4 Stories',
     description: 'Front nationwide launch of RuPay-UPI lifestyle card with zero annual fee & instant rewards.',
@@ -1866,7 +1866,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Indie Indian Music Festival Mainstage Backstage Documentary',
-    brand: 'SangeetUtsav Live India (Verified)',
+    brand: 'Pan-India Live Indie Music Festival (Verified)',
     categories: ['Music', 'Travel'],
     deliverables: '1 Festival Film • 3 Backstage Reels',
     description: 'Go all-access backstage with headlining Indian indie bands, soundcheck jams, and crowd singalongs.',
@@ -1885,14 +1885,14 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Nationwide Plastic-Bottle-to-Schoolbag Recycling Drive',
-    brand: 'HaritBharat Foundation Co. (Verified)',
+    brand: 'National Circular Plastics Initiative (Verified)',
     categories: ['Sustainability', 'Lifestyle'],
     deliverables: '1 Impact YouTube Film • 2 Reels',
     description: 'Track collected PET bottles turned into durable waterproof school backpacks for rural scholars.',
     scopeTitle: '10 Bottles to 1 Durable Schoolbag',
     scopeDetail: 'Recycling facility shredder-to-stitch montage + school handoff smile.',
     tone: 'Inspiring high-impact social documentary.',
-    hashtags: '#CleanIndia #CircularImpact #HaritBharat #Ad',
+    hashtags: '#CleanIndia #CircularImpact #CircularIndia #Ad',
     language: 'Hindi / English',
     socials: ['YOUTUBE', 'INSTAGRAM'],
     minFollowers: 1600000,
@@ -1904,14 +1904,14 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'National Marathon Series Hydration & Recovery Village Tour',
-    brand: 'OjasSports Nutrition IN (Verified)',
+    brand: 'Pan-India Marathon Nutrition Partner (Verified)',
     categories: ['Fitness', 'Health'],
     deliverables: '2 Race-Day Reels • 1 YouTube Feature',
     description: 'Rally 20,000 runners from pre-dawn warmups in Mumbai/Bengaluru through finish-line recovery.',
     scopeTitle: 'Mumbai to Bengaluru Marathon Series',
     scopeDetail: 'Pre-dawn starting corral energy + finish medal hydration celebration.',
     tone: 'National grassroots marathon movement.',
-    hashtags: '#IndianRunners #MarathonSeason #OjasFuel #Ad',
+    hashtags: '#IndianRunners #MarathonSeason #MarathonFuel #Ad',
     language: 'English',
     socials: ['INSTAGRAM', 'YOUTUBE'],
     minFollowers: 1800000,
@@ -1923,7 +1923,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'National Luxury Hair Spa & Ayurvedic Scalp Revival Campaign',
-    brand: 'KeshVeda Royale Labs (Verified)',
+    brand: 'Prestige Ayurvedic Haircare Maison (Verified)',
     categories: ['Beauty', 'Health'],
     deliverables: '2 Studio Hero Reels • 5 Stories + TVC Cut',
     description: 'Headline flagship bhringraj & keratin repair ritual filmed in sunlit contemporary studio.',
@@ -1942,7 +1942,7 @@ const INDIA_EXPANSION_SPECS: IndiaSeedSpec[] = [
   },
   {
     title: 'Flagship India Fold-AI Smartphone National Festive Premiere',
-    brand: 'NavaratnaTech India Flagship (Verified)',
+    brand: 'Flagship Festive Foldable Phone Leader (Verified)',
     categories: ['Technology', 'Fashion'],
     deliverables: '1 Cinema Premiere Film • 2 Hero Reels • 5 Stories',
     description: 'Unveil limited-edition titanium gold foldable flagship crafted for India festive season.',
