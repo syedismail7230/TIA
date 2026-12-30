@@ -9,6 +9,7 @@ import { MessageService } from '@/lib/services/message.service';
 import { handleApiError, AuthenticationError, ForbiddenError } from '@/lib/errors/api-error';
 import { enforceRateLimit, getClientIp, RATE_LIMIT_TIERS } from '@/lib/security/rate-limiter';
 import { validateRequest, sendMessageSchema } from '@/lib/validations';
+import { hasVerifiedConnectedSocialAccount } from '@/lib/social/verification-guard';
 
 export const dynamic = 'force-dynamic';
 
@@ -58,6 +59,20 @@ export async function POST(request: Request) {
     const validated = validateRequest(sendMessageSchema, rawBody);
 
     const isAdmin = user.role.startsWith('TIA_') || user.role === 'TIA_SUPER_ADMIN';
+
+    if (user.role === 'CREATOR' && !isAdmin) {
+      const verified = await hasVerifiedConnectedSocialAccount(user.id);
+      if (!verified) {
+        return NextResponse.json(
+          {
+            success: false,
+            code: 'SOCIAL_VERIFICATION_REQUIRED',
+            error: 'Connect and verify at least one social media account before messaging brands.',
+          },
+          { status: 403 }
+        );
+      }
+    }
 
     // Security Check: Verify sender belongs to this conversation thread
     const userThreads = await MessageService.getThreadsForUser(user.id);

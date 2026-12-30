@@ -23,6 +23,9 @@ interface CollabsTabProps {
   handleAcceptDeal: (id: string) => void;
   setShowDeliverableModal: (b: boolean) => void;
   handleTabChange: (tab: TabType) => void;
+  hasVerifiedSocial?: boolean;
+  sendMessageError?: string | null;
+  onClearSendMessageError?: () => void;
 }
 
 export function CollabsTab({
@@ -44,6 +47,9 @@ export function CollabsTab({
   handleAcceptDeal,
   setShowDeliverableModal,
   handleTabChange,
+  hasVerifiedSocial = true,
+  sendMessageError,
+  onClearSendMessageError,
 }: CollabsTabProps) {
   const composerInputRef = React.useRef<HTMLInputElement | null>(null);
   const chatStreamRef = React.useRef<HTMLDivElement | null>(null);
@@ -328,8 +334,30 @@ export function CollabsTab({
                 : 'No archived conversations'}
             </h3>
             <p style={{ fontSize: '13px', color: '#64748B', margin: '0 auto 18px auto', lineHeight: 1.5 }}>
-              Apply to verified campaigns in the marketplace to message brand managers directly via SMS.
+              {hasVerifiedSocial
+                ? 'Apply or message verified brands in the marketplace to chat directly with brand managers.'
+                : 'Connect and verify at least one social media account to unlock direct brand messaging.'}
             </p>
+            {!hasVerifiedSocial && (
+              <button
+                type="button"
+                onClick={() => handleTabChange('social-media')}
+                style={{
+                  marginBottom: '18px',
+                  padding: '10px 18px',
+                  borderRadius: '9999px',
+                  border: 'none',
+                  backgroundColor: '#0052FF',
+                  color: '#FFFFFF',
+                  fontSize: '13px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  boxShadow: '0 4px 12px rgba(0, 82, 255, 0.22)',
+                }}
+              >
+                Connect &amp; Verify Social Account →
+              </button>
+            )}
 
             {/* Quick Workflow Preview Rows */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '20px', textAlign: 'left' }}>
@@ -1172,7 +1200,73 @@ export function CollabsTab({
                 )}
               </div>
 
+              {sendMessageError && (
+                <div
+                  style={{
+                    margin: '0 12px 6px 12px',
+                    padding: '8px 12px',
+                    borderRadius: '10px',
+                    backgroundColor: '#FEF2F2',
+                    border: '1px solid #FECACA',
+                    color: '#B91C1C',
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '8px',
+                  }}
+                >
+                  <span>{sendMessageError}</span>
+                  {onClearSendMessageError && (
+                    <button
+                      type="button"
+                      onClick={onClearSendMessageError}
+                      style={{ background: 'none', border: 'none', color: '#B91C1C', cursor: 'pointer', fontWeight: 700 }}
+                    >
+                      ✕
+                    </button>
+                  )}
+                </div>
+              )}
+
               {/* Native SMS Pill Composer */}
+              {!hasVerifiedSocial ? (
+                <div
+                  style={{
+                    padding: '12px 16px max(14px, env(safe-area-inset-bottom, 0px))',
+                    backgroundColor: '#EFF6FF',
+                    borderTop: '1px solid #BFDBFE',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '12px',
+                    flexWrap: 'wrap',
+                    flexShrink: 0,
+                  }}
+                >
+                  <span style={{ fontSize: '12.5px', fontWeight: 600, color: '#1E3A8A' }}>
+                    Connect and verify at least one social media account before messaging brands.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleTabChange('social-media')}
+                    style={{
+                      padding: '8px 14px',
+                      borderRadius: '9999px',
+                      border: 'none',
+                      backgroundColor: '#0052FF',
+                      color: '#FFFFFF',
+                      fontSize: '12px',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    Verify Social Account →
+                  </button>
+                </div>
+              ) : (
               <div
                 style={{
                   padding: '8px 12px max(12px, env(safe-area-inset-bottom, 0px))',
@@ -1289,6 +1383,7 @@ export function CollabsTab({
                   </button>
                 </div>
               </div>
+              )}
             </div>
           ) : (
             <div style={{ backgroundColor: '#FFFFFF', borderRadius: '22px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#94A3B8', fontSize: '13.5px' }}>

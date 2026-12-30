@@ -2,7 +2,7 @@ import React from 'react';
 import { useDebounce } from '@/hooks/useDebounce';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Check, Heart, Search, Star } from 'lucide-react';
+import { Check, Heart, Lock, MessageSquare, Search, ShieldCheck, Star, X } from 'lucide-react';
 import { BlueCheckBadge } from '@/components/ui/blue-check-badge';
 import { InfoHint } from '@/components/ui/InfoHint';
 import {
@@ -189,6 +189,11 @@ interface MarketplaceTabProps {
   setShowApplyModal?: (b: boolean) => void;
   displayName?: string;
   creatorHandle?: string;
+  hasVerifiedSocial?: boolean;
+  handleMessageBrand?: (
+    campaign: any,
+    messageText: string
+  ) => Promise<{ ok: boolean; error?: string; requiresVerification?: boolean }>;
 }
 
 export function MarketplaceTab({
@@ -246,9 +251,50 @@ export function MarketplaceTab({
   setShowApplyModal = () => {},
   displayName = 'Creator',
   creatorHandle = '',
+  hasVerifiedSocial,
+  handleMessageBrand,
 }: MarketplaceTabProps) {
   const [savedCampaignIds, setSavedCampaignIds] = React.useState<Record<string, boolean>>({});
   const [detailInsightsTab, setDetailInsightsTab] = React.useState<'INSIGHTS' | 'TIMELINE'>('INSIGHTS');
+  const [messageModalCampaign, setMessageModalCampaign] = React.useState<any | null>(null);
+  const [brandMessageText, setBrandMessageText] = React.useState('');
+  const [brandMessageSending, setBrandMessageSending] = React.useState(false);
+  const [brandMessageError, setBrandMessageError] = React.useState('');
+  const hasVerifiedSocialAccount = Boolean(
+    hasVerifiedSocial ||
+      socialAccounts.some((a) => a.connected || a.connectionStatus === 'CONNECTED')
+  );
+
+  const openMessageBrandModal = (camp: any, e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
+    setBrandMessageError('');
+    setBrandMessageText('');
+    setMessageModalCampaign(camp);
+  };
+
+  const submitBrandMessage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!messageModalCampaign || !handleMessageBrand) return;
+    if (!brandMessageText.trim()) {
+      setBrandMessageError('Please write a brief message to the brand.');
+      return;
+    }
+    setBrandMessageSending(true);
+    setBrandMessageError('');
+    try {
+      const result = await handleMessageBrand(messageModalCampaign, brandMessageText.trim());
+      if (!result.ok) {
+        setBrandMessageError(
+          result.error || 'Connect and verify at least one social media account first.'
+        );
+        return;
+      }
+      setMessageModalCampaign(null);
+      setBrandMessageText('');
+    } finally {
+      setBrandMessageSending(false);
+    }
+  };
   const [localSearchInput, setLocalSearchInput] = React.useState(searchQuery);
   const debouncedSearchInput = useDebounce(localSearchInput, 220);
 
@@ -663,6 +709,30 @@ export function MarketplaceTab({
               </svg>
             </button>
           )}
+          <button
+            type="button"
+            onClick={() => openMessageBrandModal(selectedCampaign)}
+            style={{
+              width: '100%',
+              padding: '11px 16px',
+              backgroundColor: hasVerifiedSocialAccount ? '#FFFFFF' : '#F8FAFC',
+              color: hasVerifiedSocialAccount ? '#0052FF' : '#64748B',
+              border: hasVerifiedSocialAccount ? '1px solid #BFDBFE' : '1px solid #E2E8F0',
+              borderRadius: '12px',
+              fontSize: '13.5px',
+              fontWeight: 700,
+              cursor: 'pointer',
+              marginBottom: '10px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '7px',
+              transition: 'all 0.15s ease',
+            }}
+          >
+            {hasVerifiedSocialAccount ? <MessageSquare size={15} color="#0052FF" /> : <Lock size={14} color="#64748B" />}
+            <span>{hasVerifiedSocialAccount ? 'Message Brand' : 'Verify Social to Message Brand'}</span>
+          </button>
           <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '11.5px', color: '#059669', fontWeight: 600, justifyContent: 'center' }}>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#059669" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
@@ -2970,6 +3040,33 @@ export function MarketplaceTab({
 
                         <button
                           type="button"
+                          onClick={(e) => openMessageBrandModal(camp, e)}
+                          aria-label={hasVerifiedSocialAccount ? 'Message Brand' : 'Verify social account to message brand'}
+                          title={
+                            hasVerifiedSocialAccount
+                              ? 'Message Brand directly'
+                              : 'Connect & verify at least one social media account to message brands'
+                          }
+                          style={{
+                            width: '42px',
+                            height: '42px',
+                            borderRadius: '11px',
+                            border: hasVerifiedSocialAccount ? '1px solid #BFDBFE' : '1px solid #E2E8F0',
+                            backgroundColor: hasVerifiedSocialAccount ? '#EFF6FF' : '#F8FAFC',
+                            color: hasVerifiedSocialAccount ? '#0052FF' : '#94A3B8',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            cursor: 'pointer',
+                            flexShrink: 0,
+                            transition: 'all 0.15s ease',
+                          }}
+                        >
+                          {hasVerifiedSocialAccount ? <MessageSquare size={16} /> : <Lock size={15} />}
+                        </button>
+
+                        <button
+                          type="button"
                           onClick={(e) => toggleSavedCampaign(camp.id, e)}
                           aria-label={isSaved ? 'Remove bookmark' : 'Bookmark campaign'}
                           title={isSaved ? 'Saved' : 'Save campaign'}
@@ -3060,6 +3157,173 @@ export function MarketplaceTab({
             </div>
           </div>
         )}
+
+      {/* Direct Brand Messaging Modal */}
+      {messageModalCampaign && (
+        <div
+          onClick={() => setMessageModalCampaign(null)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(15, 23, 42, 0.55)',
+            backdropFilter: 'blur(4px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 1100,
+            padding: '16px',
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: '100%',
+              maxWidth: '480px',
+              backgroundColor: '#FFFFFF',
+              borderRadius: '20px',
+              border: '1px solid #E2E8F0',
+              padding: '24px',
+              boxShadow: '0 24px 50px rgba(15, 23, 42, 0.22)',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', marginBottom: '14px' }}>
+              <div>
+                <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#0052FF', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  Direct Brand Message
+                </div>
+                <h3 style={{ fontSize: '18px', fontWeight: 800, color: '#0F172A', margin: '4px 0 2px 0' }}>
+                  Message {messageModalCampaign.brandName || 'Brand Team'}
+                </h3>
+                <div style={{ fontSize: '12.5px', color: '#64748B' }}>
+                  {messageModalCampaign.title}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMessageModalCampaign(null)}
+                aria-label="Close modal"
+                style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '8px', padding: '6px', cursor: 'pointer', color: '#64748B' }}
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            {!hasVerifiedSocialAccount ? (
+              <div
+                style={{
+                  backgroundColor: '#EFF6FF',
+                  border: '1px solid #BFDBFE',
+                  borderRadius: '14px',
+                  padding: '18px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '12px',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#0F172A', fontWeight: 800, fontSize: '14px' }}>
+                  <ShieldCheck size={18} color="#0052FF" />
+                  <span>Social Account Verification Required</span>
+                </div>
+                <p style={{ margin: 0, fontSize: '13px', color: '#475569', lineHeight: 1.55 }}>
+                  Creators cannot message brands until at least one social media account (Instagram, Facebook, YouTube, or X) is connected and verified.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMessageModalCampaign(null);
+                    handleTabChange('social-media');
+                  }}
+                  style={{
+                    width: '100%',
+                    padding: '11px 16px',
+                    borderRadius: '11px',
+                    border: 'none',
+                    backgroundColor: '#0052FF',
+                    color: '#FFFFFF',
+                    fontSize: '13.5px',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Connect &amp; Verify Social Account →
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={submitBrandMessage} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                {brandMessageError && (
+                  <div
+                    style={{
+                      backgroundColor: '#FEF2F2',
+                      border: '1px solid #FECACA',
+                      color: '#B91C1C',
+                      borderRadius: '10px',
+                      padding: '10px 12px',
+                      fontSize: '12.5px',
+                      fontWeight: 600,
+                    }}
+                  >
+                    {brandMessageError}
+                  </div>
+                )}
+
+                <textarea
+                  rows={4}
+                  required
+                  value={brandMessageText}
+                  onChange={(e) => setBrandMessageText(e.target.value)}
+                  placeholder={`Introduce yourself and ask ${messageModalCampaign.brandName || 'the brand'} about deliverables, timeline, or creative brief...`}
+                  style={{
+                    width: '100%',
+                    padding: '12px',
+                    borderRadius: '12px',
+                    border: '1px solid #CBD5E1',
+                    fontSize: '13.5px',
+                    lineHeight: 1.5,
+                    outline: 'none',
+                    resize: 'vertical',
+                    boxSizing: 'border-box',
+                  }}
+                />
+
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+                  <button
+                    type="button"
+                    onClick={() => setMessageModalCampaign(null)}
+                    style={{
+                      padding: '10px 14px',
+                      borderRadius: '10px',
+                      border: '1px solid #CBD5E1',
+                      backgroundColor: '#FFFFFF',
+                      color: '#475569',
+                      fontSize: '13px',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={brandMessageSending}
+                    style={{
+                      padding: '10px 18px',
+                      borderRadius: '10px',
+                      border: 'none',
+                      backgroundColor: '#0052FF',
+                      color: '#FFFFFF',
+                      fontSize: '13px',
+                      fontWeight: 700,
+                      cursor: brandMessageSending ? 'wait' : 'pointer',
+                    }}
+                  >
+                    {brandMessageSending ? 'Sending...' : 'Send Message →'}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </>
   );
 }

@@ -744,6 +744,8 @@ function CreatorPortalContent() {
 
   // Social accounts state (starts empty for real users; demo seeded only for demo@creator.com)
   const [socialAccounts, setSocialAccounts] = useState<any[]>([]);
+  const [serverHasVerifiedSocial, setServerHasVerifiedSocial] = useState<boolean>(false);
+  const [collabSendError, setCollabSendError] = useState<string | null>(null);
   const DEMO_SOCIAL_ACCOUNTS = [
     {
       platform: 'INSTAGRAM',
@@ -2040,6 +2042,9 @@ function CreatorPortalContent() {
             const realThreads = Array.isArray(collabsData?.threads) ? collabsData.threads : [];
             lastCollabsSyncRef.current = Date.now();
             setCollabs(realThreads);
+            if (typeof collabsData?.hasVerifiedSocial === 'boolean') {
+              setServerHasVerifiedSocial(collabsData.hasVerifiedSocial);
+            }
             if (collabsData?.hashSummary) {
               setApplyCredits(Number(collabsData.hashSummary.availableHashes ?? 0));
               setHashSummary(collabsData.hashSummary);
@@ -2047,7 +2052,7 @@ function CreatorPortalContent() {
             }
             const nextApplied: Record<string, { appliedAt: string; proposedRate: string; deliveryDays?: string; collabId?: string }> = {};
             for (const th of realThreads) {
-              if (th.campaignId) {
+              if (th.campaignId && th.proposedRate !== 'Discussion') {
                 nextApplied[th.campaignId] = {
                   appliedAt: th.appliedAt || 'Earlier',
                   proposedRate: th.proposedRate || '',
@@ -2216,8 +2221,9 @@ function CreatorPortalContent() {
     }
     const matchedCollab = collabs.find(
       (c) =>
-        (c.campaignId && c.campaignId === campaign.id) ||
-        (c.campaignTitle && c.campaignTitle === campaign.title)
+        c.proposedRate !== 'Discussion' &&
+        ((c.campaignId && c.campaignId === campaign.id) ||
+          (c.campaignTitle && c.campaignTitle === campaign.title))
     );
     if (matchedCollab) {
       return {
@@ -3301,13 +3307,74 @@ function CreatorPortalContent() {
     }
   };
 
+  const hasVerifiedSocialAccount =
+    socialAccounts.some((a) => a.connected || a.connectionStatus === 'CONNECTED') ||
+    serverHasVerifiedSocial;
+
+  const handleMessageBrand = async (
+    campaign: any,
+    messageText: string
+  ): Promise<{ ok: boolean; error?: string; requiresVerification?: boolean }> => {
+    if (!hasVerifiedSocialAccount) {
+      return {
+        ok: false,
+        requiresVerification: true,
+        error: 'Connect and verify at least one social media account before messaging brands.',
+      };
+    }
+
+    try {
+      const res = await fetch('/api/collabs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'START_INQUIRY_THREAD',
+          campaignId: campaign.id,
+          campaignTitle: campaign.title,
+          brandName: campaign.brandName || 'Brand Partner',
+          message: messageText,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.success) {
+        return {
+          ok: false,
+          requiresVerification: data?.code === 'SOCIAL_VERIFICATION_REQUIRED',
+          error: data?.error || 'Unable to message brand right now.',
+        };
+      }
+
+      if (data.thread) {
+        setCollabs((prev) => {
+          const exists = prev.some((c) => c.id === data.thread.id);
+          return exists
+            ? prev.map((c) => (c.id === data.thread.id ? data.thread : c))
+            : [data.thread, ...prev];
+        });
+        setSelectedCollabId(data.thread.id);
+        setMobileChatViewActive(true);
+      }
+      setCollabSendError(null);
+      handleTabChange('collabs');
+      return { ok: true };
+    } catch (err: any) {
+      return { ok: false, error: err?.message || 'Network error while messaging brand.' };
+    }
+  };
+
   const handleSendMessage = async (customText?: string) => {
     const textToSend = (customText || replyMessage).trim();
     if (!textToSend) return;
 
+    if (!hasVerifiedSocialAccount && !isDemoUser) {
+      setCollabSendError('Connect and verify at least one social media account before messaging brands.');
+      return;
+    }
+
     const currentCollab = collabs.find((c) => c.id === selectedCollabId) || collabs[0];
     if (!currentCollab) return;
 
+    setCollabSendError(null);
     const tempMsgId = `msg-${Date.now()}`;
     const creatorMsg = {
       id: tempMsgId,
@@ -3341,13 +3408,22 @@ function CreatorPortalContent() {
             text: textToSend,
           }),
         });
-        if (res.ok) {
-          const data = await res.json();
-          if (data?.thread) {
-            setCollabs((prev) =>
-              prev.map((c) => (c.id === data.thread.id ? data.thread : c))
-            );
-          }
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          setCollabs((prev) =>
+            prev.map((c) =>
+              c.id === currentCollab.id
+                ? { ...c, messages: c.messages.filter((m: any) => m.id !== tempMsgId) }
+                : c
+            )
+          );
+          setCollabSendError(data?.error || 'Unable to send message right now.');
+          return;
+        }
+        if (data?.thread) {
+          setCollabs((prev) =>
+            prev.map((c) => (c.id === data.thread.id ? data.thread : c))
+          );
         }
       } catch (err) {
         console.warn('Send message error:', err);
@@ -4836,6 +4912,8 @@ function CreatorPortalContent() {
                 setShowApplyModal={setShowApplyModal}
                 displayName={settingsProfile.displayName}
                 creatorHandle={settingsProfile.handle}
+                hasVerifiedSocial={hasVerifiedSocialAccount}
+                handleMessageBrand={handleMessageBrand}
               />
             )}
 
@@ -4864,6 +4942,9 @@ function CreatorPortalContent() {
                 handleAcceptDeal={handleAcceptDeal}
                 setShowDeliverableModal={setShowDeliverableModal}
                 handleTabChange={handleTabChange}
+                hasVerifiedSocial={hasVerifiedSocialAccount}
+                sendMessageError={collabSendError}
+                onClearSendMessageError={() => setCollabSendError(null)}
               />
             )}
 

@@ -43,6 +43,7 @@ import { GET as jobsProcessGet } from '../../src/app/api/jobs/process/route';
 import { GET as adminBroadcastsGet } from '../../src/app/api/admin/broadcasts/route';
 import { POST as newsletterPost } from '../../src/app/api/newsletter/route';
 import { renderBroadcastEmailHtml } from '../../src/lib/email/broadcast.service';
+import { hasVerifiedConnectedSocialAccount } from '../../src/lib/social/verification-guard';
 
 describe('TIA Integration & Production Readiness Suite', () => {
   it('hashes new passwords with Argon2id and preserves legacy bcrypt verification', async () => {
@@ -250,5 +251,10 @@ describe('TIA Integration & Production Readiness Suite', () => {
     });
     assert.ok(html.includes('{{{RESEND_UNSUBSCRIBE_URL}}}'));
     assert.ok(html.includes('New Creator Briefs'));
+  });
+
+  it('requires a connected & verified social account in verification-guard helper', async () => {
+    assert.equal(await hasVerifiedConnectedSocialAccount(''), false);
+    assert.equal(await hasVerifiedConnectedSocialAccount('nonexistent-user-id-check'), false);
   });
 });
