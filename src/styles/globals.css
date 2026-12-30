@@ -633,8 +633,8 @@ table {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 160px;
-  padding: 10px 44px;
+  min-width: 196px;
+  padding: 12px 48px;
   position: relative;
   opacity: 0.92;
   cursor: pointer;
@@ -653,7 +653,7 @@ table {
   right: 0;
   top: 50%;
   transform: translateY(-50%);
-  height: 32px;
+  height: 42px;
   width: 1px;
   background-color: #E2E8F0;
 }
