@@ -1,4 +1,5 @@
 import { MARKET_EXPANSION_CAMPAIGNS } from './campaigns-market-expansion';
+import { INDIA_EXPANSION_CAMPAIGNS } from './campaigns-india-expansion';
 
 export interface CampaignScopeItem {
   title: string;
@@ -5830,4 +5831,5 @@ export const INITIAL_CAMPAIGNS: CampaignItem[] = [
     "minReach": 12000
   },
   ...MARKET_EXPANSION_CAMPAIGNS,
+  ...INDIA_EXPANSION_CAMPAIGNS,
 ];

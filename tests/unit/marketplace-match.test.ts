@@ -8,6 +8,7 @@ import {
   type CreatorMatchContext,
 } from '../../src/lib/marketplace/match';
 import { INITIAL_CAMPAIGNS } from '../../src/data/campaigns-data';
+import { INDIA_EXPANSION_CAMPAIGNS } from '../../src/data/campaigns-india-expansion';
 
 const sampleCampaign = {
   id: 'camp-test-1',
@@ -418,4 +419,33 @@ test('catalog covers 177+ campaigns across 1K to 1M+ creator follower tiers with
   assert.equal(megaMap[megaSorted[0].id].isEligible, true);
   assert.equal(megaMap[megaSorted[0].id].isBestMatch, true);
   assert.ok(megaMap[megaSorted[0].id].requiredFollowers >= 100000);
+});
+
+test('100 India-only expansion campaigns are unique and span 1K to 3M+ followers', () => {
+  assert.equal(INDIA_EXPANSION_CAMPAIGNS.length, 100);
+  assert.ok(INITIAL_CAMPAIGNS.length >= 277);
+
+  const ids = new Set<string>();
+  const titles = new Set<string>();
+  const brands = new Set<string>();
+  const descriptions = new Set<string>();
+
+  for (const camp of INDIA_EXPANSION_CAMPAIGNS) {
+    assert.equal(camp.country, 'India');
+    assert.equal(camp.countryCode, 'IN');
+    assert.equal(camp.currencyCode, 'INR');
+    ids.add(camp.id);
+    titles.add(camp.title);
+    brands.add(camp.brandName);
+    descriptions.add(camp.description);
+  }
+
+  assert.equal(ids.size, 100);
+  assert.equal(titles.size, 100);
+  assert.equal(brands.size, 100);
+  assert.equal(descriptions.size, 100);
+
+  const followers = INDIA_EXPANSION_CAMPAIGNS.map((c) => Number(c.minFollowers) || 0);
+  assert.equal(Math.min(...followers), 1000);
+  assert.ok(Math.max(...followers) >= 3000000);
 });

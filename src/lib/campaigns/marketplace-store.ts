@@ -2,8 +2,8 @@ import prisma from '@/lib/db/prisma';
 import { INITIAL_CAMPAIGNS, type CampaignItem } from '@/data/campaigns-data';
 
 export const MARKETPLACE_CATALOG_ORG_ID = 'org-tia-marketplace-catalog';
-const SEED_AUDIT_ACTION = 'SYSTEM_MARKETPLACE_SEED_V4';
-const SEED_AUDIT_ENTITY = 'marketplace-v4';
+const SEED_AUDIT_ACTION = 'SYSTEM_MARKETPLACE_SEED_V5';
+const SEED_AUDIT_ENTITY = 'marketplace-v5';
 
 export const CURRENCY_SYMBOLS: Record<string, string> = {
   INR: '₹',
