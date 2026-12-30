@@ -19,6 +19,7 @@ export interface CreatorMatchContext {
   reputationScore?: number;
   hasVerifiedAccount?: boolean;
   bio?: string;
+  appliedCampaignIds?: string[];
 }
 
 export interface CampaignMatchAnalysis {
@@ -398,13 +399,21 @@ export function evaluateCampaignBatch(
     map[camp.id] = evaluateCampaignMatch(camp, creator);
   }
 
-  const targetEligibleCount = Math.min(minEligible, campaigns.length);
-  const currentEligible = campaigns.filter((c) => c?.id && map[c.id]?.isEligible);
+  const appliedSet = new Set(
+    (creator.appliedCampaignIds || []).filter(
+      (id): id is string => typeof id === 'string' && id.length > 0
+    )
+  );
 
-  if (currentEligible.length < targetEligibleCount) {
+  const targetEligibleCount = Math.min(minEligible, campaigns.length);
+  const currentEligibleUnapplied = campaigns.filter(
+    (c) => c?.id && map[c.id]?.isEligible && !appliedSet.has(c.id)
+  );
+
+  if (currentEligibleUnapplied.length < targetEligibleCount) {
     const candidates = campaigns
       .filter((c) => {
-        if (!c?.id) return false;
+        if (!c?.id || appliedSet.has(c.id)) return false;
         const m = map[c.id];
         if (!m || m.isEligible) return false;
         // Enforce per-campaign followers & reach thresholds + required platform match even on Open Creator Track
@@ -430,7 +439,7 @@ export function evaluateCampaignBatch(
         return scoreB - scoreA;
       });
 
-    const needed = targetEligibleCount - currentEligible.length;
+    const needed = targetEligibleCount - currentEligibleUnapplied.length;
     for (let i = 0; i < Math.min(needed, candidates.length); i++) {
       const camp = candidates[i];
       const base = map[camp.id];
@@ -474,11 +483,13 @@ export function evaluateCampaignBatch(
     return true;
   });
 
-  // Pick strictly 1 highest-ranked eligible campaign as Best Match only when at least 1 social is connected
+  // Pick strictly 1 highest-ranked unapplied eligible campaign as Best Match when at least 1 social is connected
   if (hasConnectedSocials) {
-    const eligibleCampaigns = campaigns.filter((c) => c?.id && map[c.id]?.isEligible);
-    if (eligibleCampaigns.length > 0) {
-      eligibleCampaigns.sort((a, b) => {
+    const eligibleUnapplied = campaigns.filter(
+      (c) => c?.id && map[c.id]?.isEligible && !appliedSet.has(c.id)
+    );
+    if (eligibleUnapplied.length > 0) {
+      eligibleUnapplied.sort((a, b) => {
         const ma = map[a.id];
         const mb = map[b.id];
         if (mb.matchPct !== ma.matchPct) return mb.matchPct - ma.matchPct;
@@ -487,7 +498,7 @@ export function evaluateCampaignBatch(
         if (sumB !== sumA) return sumB - sumA;
         return (Number(a.creatorsApplied) || 0) - (Number(b.creatorsApplied) || 0);
       });
-      const bestId = eligibleCampaigns[0].id;
+      const bestId = eligibleUnapplied[0].id;
       map[bestId] = {
         ...map[bestId],
         isBestMatch: true,
@@ -496,6 +507,59 @@ export function evaluateCampaignBatch(
   }
 
   return map;
+}
+
+/**
+ * Sorts campaigns for Marketplace Highest Match view:
+ * 1. Top unapplied eligible / spotlight opportunity first (highlighted Best Match when connected & eligible)
+ * 2. Already-applied campaigns immediately in second position(s)
+ * 3. Remaining unapplied eligible opportunities by match score
+ * 4. Remaining unapplied ineligible opportunities by match score
+ */
+export function sortCampaignsForHighestMatch<T extends { id: string }>(
+  campaigns: T[],
+  matchMap: Record<string, CampaignMatchAnalysis>,
+  appliedCampaignIds?: Iterable<string>
+): T[] {
+  if (!Array.isArray(campaigns) || campaigns.length <= 1) return [...(campaigns || [])];
+  const appliedSet = new Set(appliedCampaignIds || []);
+
+  const compareMatchScore = (a: T, b: T) => {
+    const matchA = matchMap[a.id];
+    const matchB = matchMap[b.id];
+    if (Boolean(matchA?.isBestMatch) !== Boolean(matchB?.isBestMatch)) {
+      return matchB?.isBestMatch ? 1 : -1;
+    }
+    if (Boolean(matchA?.isEligible) !== Boolean(matchB?.isEligible)) {
+      return matchB?.isEligible ? 1 : -1;
+    }
+    return (matchB?.matchPct ?? 0) - (matchA?.matchPct ?? 0);
+  };
+
+  let spotlightId: string | null = null;
+  if (appliedSet.size > 0) {
+    const unappliedSorted = campaigns
+      .filter((c) => !appliedSet.has(c.id))
+      .sort(compareMatchScore);
+    if (unappliedSorted.length > 0) {
+      spotlightId = unappliedSorted[0].id;
+    }
+  }
+
+  const getRankBucket = (camp: T): number => {
+    if (spotlightId && camp.id === spotlightId) return 0;
+    if (appliedSet.has(camp.id)) return 1;
+    const match = matchMap[camp.id];
+    if (match?.isBestMatch) return 0;
+    if (match?.isEligible) return 2;
+    return 3;
+  };
+
+  return [...campaigns].sort((a, b) => {
+    const bucketDiff = getRankBucket(a) - getRankBucket(b);
+    if (bucketDiff !== 0) return bucketDiff;
+    return compareMatchScore(a, b);
+  });
 }
 
 export function buildCampaignTimelinePhases(campaign: any): CampaignTimelinePhase[] {

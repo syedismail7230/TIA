@@ -32,6 +32,7 @@ import { MarketplaceTab } from '@/components/creator/MarketplaceTab';
 import { sanitizeAvatarUrl } from '@/lib/auth/avatar';
 import {
   evaluateCampaignBatch,
+  sortCampaignsForHighestMatch,
   type CampaignMatchAnalysis,
   type CreatorMatchContext,
   type CreatorSocialAccountInput,
@@ -1182,129 +1183,6 @@ function CreatorPortalContent() {
     { code: 'VN', label: 'Vietnam' },
   ];
 
-  const creatorMatchContext: CreatorMatchContext = {
-    socialAccounts: socialAccounts as CreatorSocialAccountInput[],
-    primaryNiches: settingsProfile.primaryNiches || [],
-    country: settingsProfile.location || currentUser?.creatorProfile?.country || currentUser?.country || '',
-    languages: settingsProfile.languages || '',
-    reputationScore: currentUser?.creatorProfile?.reputationScore ?? (isDemoUser ? 100 : 0),
-    hasVerifiedAccount: Boolean(
-      currentUser?.emailVerified ||
-      currentUser?.creatorProfile?.verifiedPartner ||
-      socialAccounts.some((a) => a.connected)
-    ),
-    bio: settingsProfile.bio || '',
-  };
-
-  const campaignMatchMap: Record<string, CampaignMatchAnalysis> = evaluateCampaignBatch(
-    campaigns,
-    creatorMatchContext,
-    10
-  );
-
-  // Compute Filtered & Sorted Campaigns
-  const filteredCampaigns = campaigns
-    .filter((camp) => {
-      // 1. Search Query
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase().trim();
-        const matchesTitle = camp.title.toLowerCase().includes(q);
-        const matchesBrand = camp.brandName.toLowerCase().includes(q);
-        const matchesCountry =
-          camp.country.toLowerCase().includes(q) || camp.countryCode.toLowerCase().includes(q);
-        const matchesCategories = camp.categories.some((cat: string) =>
-          cat.toLowerCase().includes(q)
-        );
-        const matchesDesc = camp.description.toLowerCase().includes(q);
-        if (!matchesTitle && !matchesBrand && !matchesCountry && !matchesCategories && !matchesDesc) {
-          return false;
-        }
-      }
-
-      // 2. Category Filter
-      if (selectedCategory !== 'ALL') {
-        const matchesCat = camp.categories.some((c: string) =>
-          c.toLowerCase().includes(selectedCategory.toLowerCase())
-        );
-        if (!matchesCat) return false;
-      }
-
-      // 3. Country Filter
-      if (selectedCountry !== 'ALL') {
-        if (camp.countryCode.toLowerCase() !== selectedCountry.toLowerCase()) {
-          return false;
-        }
-      }
-
-      // 4. Commercial Type Filter
-      if (selectedCommercialType !== 'ALL') {
-        if (camp.commercialType !== selectedCommercialType) {
-          return false;
-        }
-      }
-
-      // 5. Platform Filter
-      if (selectedPlatform !== 'ALL') {
-        const hasPlatform = camp.socials?.some(
-          (s: string) => s.toUpperCase() === selectedPlatform.toUpperCase()
-        );
-        if (!hasPlatform) return false;
-      }
-
-      // 6. Budget Tier Filter
-      if (selectedBudgetTier !== 'ALL') {
-        const numericAmount = parseInt(camp.payoutAmount.replace(/[^0-9]/g, ''), 10) || 0;
-        if (selectedBudgetTier === 'UNDER_10K') {
-          if (camp.currencyCode === 'INR' && numericAmount >= 10000) return false;
-          if (camp.currencyCode !== 'INR' && numericAmount >= 450) return false;
-        } else if (selectedBudgetTier === '10K_20K') {
-          if (camp.currencyCode === 'INR' && (numericAmount < 10000 || numericAmount > 20000)) return false;
-          if (camp.currencyCode !== 'INR' && (numericAmount < 450 || numericAmount > 750)) return false;
-        } else if (selectedBudgetTier === '20K_35K') {
-          if (camp.currencyCode === 'INR' && (numericAmount < 20000 || numericAmount > 35000)) return false;
-          if (camp.currencyCode !== 'INR' && (numericAmount < 750 || numericAmount > 1200)) return false;
-        } else if (selectedBudgetTier === 'ABOVE_35K') {
-          if (camp.currencyCode === 'INR' && numericAmount < 35000) return false;
-          if (camp.currencyCode !== 'INR' && numericAmount < 1200) return false;
-        }
-      }
-
-      // 7. Success / Match Filter
-      if (selectedSuccessFilter === 'HIGH_MATCH') {
-        const match = campaignMatchMap[camp.id];
-        if (!match?.isEligible || (!match.isBestMatch && match.matchPct < 75)) return false;
-      } else if (selectedSuccessFilter === 'LOW_COMPETITION') {
-        if ((camp.creatorsApplied || 0) >= 35) return false;
-      }
-
-      return true;
-    })
-    .sort((a, b) => {
-      if (sortBy === 'success_rate') {
-        const matchA = campaignMatchMap[a.id];
-        const matchB = campaignMatchMap[b.id];
-        if (Boolean(matchA?.isBestMatch) !== Boolean(matchB?.isBestMatch)) {
-          return matchB?.isBestMatch ? 1 : -1;
-        }
-        if (Boolean(matchA?.isEligible) !== Boolean(matchB?.isEligible)) {
-          return matchB?.isEligible ? 1 : -1;
-        }
-        return (matchB?.matchPct ?? 0) - (matchA?.matchPct ?? 0);
-      }
-      if (sortBy === 'payout_high') {
-        const numA = parseInt(a.payoutAmount.replace(/[^0-9]/g, ''), 10) || 0;
-        const numB = parseInt(b.payoutAmount.replace(/[^0-9]/g, ''), 10) || 0;
-        return numB - numA;
-      }
-      if (sortBy === 'applicants') {
-        return b.creatorsApplied - a.creatorsApplied;
-      }
-      if (sortBy === 'newest') {
-        return (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0);
-      }
-      return 0;
-    });
-
   const activeAdvancedCount =
     (selectedPlatform !== 'ALL' ? 1 : 0) +
     (selectedBudgetTier !== 'ALL' ? 1 : 0) +
@@ -2235,6 +2113,126 @@ function CreatorPortalContent() {
     }
     return null;
   };
+
+  const appliedCampaignIds = campaigns
+    .filter((camp) => Boolean(getExistingApplication(camp)))
+    .map((camp) => camp.id);
+
+  const creatorMatchContext: CreatorMatchContext = {
+    socialAccounts: socialAccounts as CreatorSocialAccountInput[],
+    primaryNiches: settingsProfile.primaryNiches || [],
+    country: settingsProfile.location || currentUser?.creatorProfile?.country || currentUser?.country || '',
+    languages: settingsProfile.languages || '',
+    reputationScore: currentUser?.creatorProfile?.reputationScore ?? (isDemoUser ? 100 : 0),
+    hasVerifiedAccount: Boolean(
+      currentUser?.emailVerified ||
+      currentUser?.creatorProfile?.verifiedPartner ||
+      socialAccounts.some((a) => a.connected || String(a.connectionStatus || '').toUpperCase() === 'CONNECTED')
+    ),
+    bio: settingsProfile.bio || '',
+    appliedCampaignIds,
+  };
+
+  const campaignMatchMap: Record<string, CampaignMatchAnalysis> = evaluateCampaignBatch(
+    campaigns,
+    creatorMatchContext,
+    10
+  );
+
+  // Compute Filtered & Sorted Campaigns (after getExistingApplication so applied status advances Best Match & sorts applied cards second)
+  const matchingBaseCampaigns = campaigns.filter((camp) => {
+    // 1. Search Query
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase().trim();
+      const matchesTitle = camp.title.toLowerCase().includes(q);
+      const matchesBrand = camp.brandName.toLowerCase().includes(q);
+      const matchesCountry =
+        camp.country.toLowerCase().includes(q) || camp.countryCode.toLowerCase().includes(q);
+      const matchesCategories = camp.categories.some((cat: string) =>
+        cat.toLowerCase().includes(q)
+      );
+      const matchesDesc = camp.description.toLowerCase().includes(q);
+      if (!matchesTitle && !matchesBrand && !matchesCountry && !matchesCategories && !matchesDesc) {
+        return false;
+      }
+    }
+
+    // 2. Category Filter
+    if (selectedCategory !== 'ALL') {
+      const matchesCat = camp.categories.some((c: string) =>
+        c.toLowerCase().includes(selectedCategory.toLowerCase())
+      );
+      if (!matchesCat) return false;
+    }
+
+    // 3. Country Filter
+    if (selectedCountry !== 'ALL') {
+      if (camp.countryCode.toLowerCase() !== selectedCountry.toLowerCase()) {
+        return false;
+      }
+    }
+
+    // 4. Commercial Type Filter
+    if (selectedCommercialType !== 'ALL') {
+      if (camp.commercialType !== selectedCommercialType) {
+        return false;
+      }
+    }
+
+    // 5. Platform Filter
+    if (selectedPlatform !== 'ALL') {
+      const hasPlatform = camp.socials?.some(
+        (s: string) => s.toUpperCase() === selectedPlatform.toUpperCase()
+      );
+      if (!hasPlatform) return false;
+    }
+
+    // 6. Budget Tier Filter
+    if (selectedBudgetTier !== 'ALL') {
+      const numericAmount = parseInt(camp.payoutAmount.replace(/[^0-9]/g, ''), 10) || 0;
+      if (selectedBudgetTier === 'UNDER_10K') {
+        if (camp.currencyCode === 'INR' && numericAmount >= 10000) return false;
+        if (camp.currencyCode !== 'INR' && numericAmount >= 450) return false;
+      } else if (selectedBudgetTier === '10K_20K') {
+        if (camp.currencyCode === 'INR' && (numericAmount < 10000 || numericAmount > 20000)) return false;
+        if (camp.currencyCode !== 'INR' && (numericAmount < 450 || numericAmount > 750)) return false;
+      } else if (selectedBudgetTier === '20K_35K') {
+        if (camp.currencyCode === 'INR' && (numericAmount < 20000 || numericAmount > 35000)) return false;
+        if (camp.currencyCode !== 'INR' && (numericAmount < 750 || numericAmount > 1200)) return false;
+      } else if (selectedBudgetTier === 'ABOVE_35K') {
+        if (camp.currencyCode === 'INR' && numericAmount < 35000) return false;
+        if (camp.currencyCode !== 'INR' && numericAmount < 1200) return false;
+      }
+    }
+
+    // 7. Success / Match Filter
+    if (selectedSuccessFilter === 'HIGH_MATCH') {
+      const match = campaignMatchMap[camp.id];
+      if (!match?.isEligible || (!match.isBestMatch && match.matchPct < 75)) return false;
+    } else if (selectedSuccessFilter === 'LOW_COMPETITION') {
+      if ((camp.creatorsApplied || 0) >= 35) return false;
+    }
+
+    return true;
+  });
+
+  const filteredCampaigns =
+    sortBy === 'success_rate'
+      ? sortCampaignsForHighestMatch(matchingBaseCampaigns, campaignMatchMap, appliedCampaignIds)
+      : [...matchingBaseCampaigns].sort((a, b) => {
+          if (sortBy === 'payout_high') {
+            const numA = parseInt(a.payoutAmount.replace(/[^0-9]/g, ''), 10) || 0;
+            const numB = parseInt(b.payoutAmount.replace(/[^0-9]/g, ''), 10) || 0;
+            return numB - numA;
+          }
+          if (sortBy === 'applicants') {
+            return b.creatorsApplied - a.creatorsApplied;
+          }
+          if (sortBy === 'newest') {
+            return (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0);
+          }
+          return 0;
+        });
 
   const handleApply = (campaign: any) => {
     setSelectedCampaign(campaign);

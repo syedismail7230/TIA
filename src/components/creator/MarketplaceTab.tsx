@@ -335,16 +335,19 @@ export function MarketplaceTab({
     });
   };
 
-  const resolvedMatchContext: CreatorMatchContext = React.useMemo(
-    () =>
-      creatorMatchContext || {
-        socialAccounts: socialAccounts || [],
-        primaryNiches: [],
-        country: '',
-        languages: '',
-      },
-    [creatorMatchContext, socialAccounts]
-  );
+  const resolvedMatchContext: CreatorMatchContext = React.useMemo(() => {
+    const base: CreatorMatchContext = creatorMatchContext || {
+      socialAccounts: socialAccounts || [],
+      primaryNiches: [],
+      country: '',
+      languages: '',
+    };
+    if (base.appliedCampaignIds) return base;
+    return {
+      ...base,
+      appliedCampaignIds: campaigns.filter((c) => isCampaignApplied(c)).map((c) => c.id),
+    };
+  }, [creatorMatchContext, socialAccounts, campaigns, isCampaignApplied]);
 
   const resolvedMatchMap = React.useMemo(
     () => campaignMatchMap || evaluateCampaignBatch(campaigns, resolvedMatchContext, 10),
@@ -400,7 +403,9 @@ export function MarketplaceTab({
                       size={13}
                     />
                   </h3>
-                  {socialAccounts.some((a) => a.connected) && match.isBestMatch ? (
+                  {socialAccounts.some((a) => a.connected || String(a.connectionStatus || '').toUpperCase() === 'CONNECTED') &&
+                  match.isBestMatch &&
+                  !isCampaignApplied(selectedCampaign) ? (
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '10.5px', fontWeight: 700, color: '#3730A3', backgroundColor: '#E0E7FF', padding: '2px 8px', borderRadius: '9999px' }}>
                       <Star size={11} fill="#4338CA" color="#4338CA" />
                       <span>Best Match</span>
@@ -2687,8 +2692,12 @@ export function MarketplaceTab({
                     .map((s) => s.trim())
                     .filter(Boolean);
                   const cardMatch = getMatchForCampaign(camp);
-                  const isCardBestMatch = socialAccounts.some((a) => a.connected) && cardMatch.isBestMatch;
                   const alreadyApplied = isCampaignApplied(camp);
+                  const hasConnectedSocialForMatch = socialAccounts.some(
+                    (a) => a.connected || String(a.connectionStatus || '').toUpperCase() === 'CONNECTED'
+                  );
+                  const isCardBestMatch =
+                    hasConnectedSocialForMatch && !alreadyApplied && Boolean(cardMatch.isBestMatch);
                   const cardVisuals = getAnonymousCampaignVisuals(String(camp.id || cleanBrandName));
 
                   const cardElement = (

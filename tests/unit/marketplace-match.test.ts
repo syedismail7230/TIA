@@ -4,6 +4,7 @@ import {
   evaluateCampaignBatch,
   evaluateCampaignMatch,
   buildCampaignTimelinePhases,
+  sortCampaignsForHighestMatch,
   type CreatorMatchContext,
 } from '../../src/lib/marketplace/match';
 import { INITIAL_CAMPAIGNS } from '../../src/data/campaigns-data';
@@ -272,4 +273,48 @@ test('evaluateCampaignBatch enforces 1,000+ followers and connected socials for 
   const distinctReaches = new Set(INITIAL_CAMPAIGNS.map((c) => c.minReach));
   assert.ok(distinctFollowers.size >= 4);
   assert.ok(distinctReaches.size >= 4);
+});
+
+test('applying to Best Match highlights the next eligible opportunity and moves Already Applied to second position', () => {
+  const creatorBase: CreatorMatchContext = {
+    socialAccounts: [
+      {
+        platform: 'INSTAGRAM',
+        username: 'creator_pro',
+        audienceSize: 95000,
+        monthlyReach: 400000,
+        engagementRate: 7.5,
+        connected: true,
+      },
+    ],
+    primaryNiches: ['Technology', 'Lifestyle', 'Beauty'],
+    country: 'India',
+    languages: 'English, Hindi',
+    hasVerifiedAccount: true,
+    reputationScore: 95,
+  };
+
+  const subset = INITIAL_CAMPAIGNS.slice(0, 8);
+  const initialMap = evaluateCampaignBatch(subset, creatorBase, 10);
+  const initialSorted = sortCampaignsForHighestMatch(subset, initialMap, []);
+  const firstBest = initialSorted[0];
+  assert.equal(initialMap[firstBest.id]?.isBestMatch, true);
+  assert.equal(initialMap[firstBest.id]?.isEligible, true);
+
+  // Now simulate applying to firstBest
+  const appliedIds = [firstBest.id];
+  const afterApplyMap = evaluateCampaignBatch(
+    subset,
+    { ...creatorBase, appliedCampaignIds: appliedIds },
+    10
+  );
+  assert.equal(Boolean(afterApplyMap[firstBest.id]?.isBestMatch), false);
+
+  const afterApplySorted = sortCampaignsForHighestMatch(subset, afterApplyMap, appliedIds);
+  const nextHighlighted = afterApplySorted[0];
+  assert.notEqual(nextHighlighted.id, firstBest.id);
+  assert.equal(afterApplyMap[nextHighlighted.id]?.isBestMatch, true);
+  assert.equal(afterApplyMap[nextHighlighted.id]?.isEligible, true);
+  // Already applied campaign appears immediately in second position
+  assert.equal(afterApplySorted[1].id, firstBest.id);
 });
